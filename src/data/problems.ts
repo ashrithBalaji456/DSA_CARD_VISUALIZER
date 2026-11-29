@@ -6549,5 +6549,130 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/rotate-image/"
+  },
+  {
+    "id": "3sum-closest",
+    "number": 16,
+    "title": "3Sum Closest",
+    "slug": "3sum-closest",
+    "difficulty": "Medium",
+    "categories": [
+      "Arrays",
+      "Two Pointers",
+      "Sorting"
+    ],
+    "description": "Given an integer array nums of length n and an integer target, find three integers in nums such that the sum is closest to target.\n\nReturn the sum of the three integers. You may assume that each input would have exactly one solution.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "nums = [-1, 2, 1, -4], target = 1",
+        "output": "2",
+        "explanation": "The sum that is closest to the target is 2. (-1 + 2 + 1 = 2).",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "nums = [0, 0, 0], target = 1",
+        "output": "0",
+        "explanation": "The sum that is closest to the target is 0. (0 + 0 + 0 = 0).",
+        "type": "official"
+      }
+    ],
+    "constraints": [
+      "3 <= nums.length <= 500",
+      "-1000 <= nums[i] <= 1000",
+      "-10^4 <= target <= 10^4"
+    ],
+    "approach": "Optimal Sorting + Two Pointers: Sort nums ascending in O(n log n). Initialize closest = nums[0] + nums[1] + nums[2]. For each i from 0 to n - 3, set left = i + 1 and right = n - 1, compute sum = nums[i] + nums[left] + nums[right], update closest when |sum - target| < |closest - target|, return immediately on sum == target, and steer left++ if sum < target or right-- if sum > target.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Sort Array Ascending",
+        "description": "Sort nums so moving left++ monotonically increases the triplet sum and moving right-- decreases it.",
+        "stateSnapshot": "Arrays.sort(nums)",
+        "highlight": "Sort"
+      },
+      {
+        "step": 2,
+        "title": "Fix First Element & Two Pointers",
+        "description": "For each i in 0..n-3, initialize left = i + 1 and right = n - 1.",
+        "stateSnapshot": "left = i + 1, right = n - 1",
+        "highlight": "Pointers"
+      },
+      {
+        "step": 3,
+        "title": "Update Closest & Steer",
+        "description": "Compare |(long)sum - target| against |(long)closest - target|, return early if sum == target, otherwise advance left++ or right--.",
+        "stateSnapshot": "sum < target ? left++ : right--",
+        "highlight": "Steer"
+      },
+      {
+        "step": 4,
+        "title": "Return Closest Sum",
+        "description": "After all windows finish, closest holds the triplet sum with minimum distance to target.",
+        "stateSnapshot": "return closest",
+        "highlight": "Result"
+      }
+    ],
+    "timeComplexity": "O(n²)",
+    "timeComplexityExplanation": "Sorting takes O(n log n); for each of the n - 2 outer indices, left and right scan the remaining subarray in O(n).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only scalar variables (i, left, right, sum, closest) beyond the input array.",
+    "visualizerUrl": "/visualizers/3sum_closest_two_pointers_visualizer.html",
+    "addedDate": "2026-11-29",
+    "keyObservations": [
+      "Sorting turns the 3-sum search into n - 2 linear two-pointer squeezes, reducing O(n³) down to O(n²).",
+      "Cast (long) sum - target before Math.abs() to prevent 32-bit integer overflow when sum and target have large opposite signs."
+    ],
+    "importantPattern": "Sort + Fixed Anchor + Converging Two Pointers",
+    "commonMistakes": [
+      "Initializing closest with Integer.MAX_VALUE instead of nums[0] + nums[1] + nums[2], which can overflow when subtracting a negative target.",
+      "Forgetting to return immediately when sum == target (distance 0)."
+    ],
+    "optimalApproach": "Sorting + Two Pointers in O(n²) Time",
+    "solutions": [
+      {
+        "id": "two-pointers-optimal",
+        "label": "Optimal Sorting + Two Pointers",
+        "badge": "Optimal · O(n²)",
+        "approach": "Sort nums ascending, fix i, and steer left++/right-- toward target while tracking the minimum |sum - target|.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/3sum_closest_two_pointers_visualizer.html"
+      },
+      {
+        "id": "brute-force-triplets",
+        "label": "Brute Force Triplet Scanner",
+        "badge": "Brute Force · O(n³)",
+        "approach": "Evaluate every distinct triplet (i < j < k) with three nested loops and track the sum minimizing |(long)sum - target|.",
+        "timeComplexity": "O(n³)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/3sum_closest_bruteforce_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "Power Programmer"
+      ],
+      "frequency": "Low",
+      "frequencyCount": 1,
+      "years": [
+        2024
+      ],
+      "sourceCount": 1
+    },
+    "relatedProblems": [
+      {
+        "number": 15,
+        "title": "3Sum",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 1,
+        "title": "Two Sum",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/3sum-closest/"
   }
 ];
