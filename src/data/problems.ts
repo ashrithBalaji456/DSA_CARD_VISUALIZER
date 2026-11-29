@@ -6848,12 +6848,21 @@ export const PROBLEMS: DSAProblem[] = [
         "description": "Output Math.min(evensFirst, oddsFirst) as the minimum adjacent swaps."
       }
     ],
-    "timeComplexity": "O(n²)",
-    "timeComplexityExplanation": "The nested loops inspect all n(n - 1) / 2 pairs (j < i) to count out-of-order parity crossings.",
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Single linear pass computing displacement i - targetIndex in O(1) per element without nested loops.",
     "spaceComplexity": "O(1)",
-    "spaceComplexityExplanation": "Uses only two long counters (evensFirst, oddsFirst) and loop indices.",
-    "visualizerUrl": "/visualizers/minimum_adjacent_swaps_separate_evens_odds_brute_force_visualizer.html",
+    "spaceComplexityExplanation": "Uses only 5 scalar variables (evensFirst, oddsFirst, evenIndex, oddIndex, value) without even allocating an array.",
+    "visualizerUrl": "/visualizers/minimum_adjacent_swaps_separate_evens_odds_optimized_visualizer.html",
     "solutions": [
+      {
+        "id": "optimized-single-pass",
+        "label": "Optimized Single-Pass (Misplaced Positions O(n))",
+        "badge": "Optimal",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/minimum_adjacent_swaps_separate_evens_odds_optimized_visualizer.html",
+        "approach": "Stream elements in one pass while tracking next open evenIndex and oddIndex. Add i - evenIndex for evens and i - oddIndex for odds, then return Math.min(evensFirst, oddsFirst)."
+      },
       {
         "id": "brute-force-crossings",
         "label": "Brute Force (Count Crossings O(n²))",
