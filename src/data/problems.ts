@@ -6871,6 +6871,24 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(1)",
         "visualizerUrl": "/visualizers/minimum_adjacent_swaps_separate_evens_odds_brute_force_visualizer.html",
         "approach": "For each element arr[i], scan all earlier indices j < i to count (ODD before EVEN) pairs for Evens-First and (EVEN before ODD) pairs for Odds-First, then take Math.min(evensFirst, oddsFirst)."
+      },
+      {
+        "id": "evens-first-single-pass",
+        "label": "Evens First, Odds Second (O(n))",
+        "badge": "Variation 1",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/minimum_adjacent_swaps_evens_first_visualizer.html",
+        "approach": "Fixed [EVENS | ODDS] order: stream elements in O(1) space and add i - nextEvenPosition whenever an even number is read."
+      },
+      {
+        "id": "odds-first-single-pass",
+        "label": "Odds First, Evens Second (O(n))",
+        "badge": "Variation 2",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/minimum_adjacent_swaps_odds_first_visualizer.html",
+        "approach": "Fixed [ODDS | EVENS] order: stream elements in O(1) space and add i - nextOddPosition whenever an odd number is read."
       }
     ],
     "infosys": {
