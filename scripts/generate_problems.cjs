@@ -6194,54 +6194,63 @@ const problems = [
       "-100 <= nums[i] <= 100",
       "nums is sorted in non-decreasing order"
     ],
-    "approach": "Brute Force In-Place Left-Shift: Iterate i from 1 to n - 1. Whenever nums[i] == nums[i - 1], shift every element from j = i + 1..n - 1 one slot left (nums[j - 1] = nums[j]), decrement the effective length n, and re-check index i without advancing.",
+    "approach": "Optimal Two Pointers (Slow i / Fast j): Keep slow pointer i at the last unique element written (starting at 0). Scan fast pointer j from 1 to n - 1; whenever arr[j] != arr[i], increment i and overwrite arr[i] = arr[j]. Return i + 1 as the new length.",
     "flowSteps": [
       {
         "step": 1,
-        "title": "Initialize Effective Length",
-        "description": "Set n = nums.length and start scanning from i = 1.",
-        "stateSnapshot": "n = nums.length, i = 1",
-        "highlight": "Init"
+        "title": "Handle Empty Array Guard",
+        "description": "If n == 0, immediately return 0 so i + 1 is never evaluated on an empty array.",
+        "stateSnapshot": "if (n == 0) return 0;",
+        "highlight": "Guard"
       },
       {
         "step": 2,
-        "title": "Compare Adjacent Elements",
-        "description": "Because the array is sorted, any duplicate must appear immediately next to its previous value (nums[i] == nums[i - 1]).",
-        "stateSnapshot": "nums[i] == nums[i - 1] ?",
-        "highlight": "Check"
+        "title": "Initialize Slow & Fast Pointers",
+        "description": "Set slow write pointer i = 0 (arr[0] is always unique) and start fast scout pointer j = 1.",
+        "stateSnapshot": "i = 0, j = 1",
+        "highlight": "Init"
       },
       {
         "step": 3,
-        "title": "Shift Left on Duplicate",
-        "description": "Shift all elements from i + 1..n - 1 one index to the left to overwrite the duplicate, decrement n, and keep i unchanged.",
-        "stateSnapshot": "shift left, n--",
-        "highlight": "Shift"
+        "title": "Copy New Unique Values",
+        "description": "When arr[j] != arr[i], increment i++ and copy arr[i] = arr[j] directly in O(1), skipping all duplicates.",
+        "stateSnapshot": "if (arr[j] != arr[i]) arr[++i] = arr[j]",
+        "highlight": "Write"
       },
       {
         "step": 4,
         "title": "Return Unique Count",
-        "description": "When i reaches n, the first n elements hold the deduplicated sorted array.",
-        "stateSnapshot": "return n",
+        "description": "After j reaches n, the unique prefix is arr[0 .. i] with length i + 1.",
+        "stateSnapshot": "return i + 1",
         "highlight": "Result"
       }
     ],
-    "timeComplexity": "O(n²)",
-    "timeComplexityExplanation": "Each duplicate triggers an O(n) left-shift of the remaining suffix, leading to O(n²) worst-case time when all elements are identical.",
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Fast pointer j visits each element once in a single linear pass, and slow pointer i advances at most n - 1 times.",
     "spaceComplexity": "O(1)",
-    "spaceComplexityExplanation": "All shifts happen in-place on the input array without allocating extra memory.",
-    "visualizerUrl": "/visualizers/remove_duplicates_bruteforce_visualizer.html",
+    "spaceComplexityExplanation": "All writes happen in-place on the input array using only two integer pointers.",
+    "visualizerUrl": "/visualizers/remove_duplicates_two_pointers_visualizer.html",
     "addedDate": "2026-11-29",
     "keyObservations": [
-      "Because nums is already sorted, duplicates are always contiguous, so comparing nums[i] with nums[i - 1] suffices.",
-      "Do not increment i immediately after a left-shift because a new element has slid into index i and must also be checked."
+      "Because nums is already sorted, any new unique value is guaranteed to differ from arr[i] (the last unique value written).",
+      "Using a slow write pointer i avoids all O(n²) left-shifts, writing each unique element directly to its final slot."
     ],
-    "importantPattern": "In-Place Array Compaction",
+    "importantPattern": "Slow / Fast Two Pointers (In-Place Compaction)",
     "commonMistakes": [
-      "Incrementing i even after shifting left, which skips checking consecutive triples like [1, 1, 1].",
-      "Looping up to nums.length instead of the shrinking effective length n."
+      "Forgetting the n == 0 guard before returning i + 1.",
+      "Comparing arr[j] != arr[j - 1] works too, but comparing against arr[i] directly maintains the invariant on the compacted prefix."
     ],
-    "optimalApproach": "Two Pointers (Read / Write Index) in O(n) Time",
+    "optimalApproach": "Two Pointers (Slow i / Fast j) in O(n) Time",
     "solutions": [
+      {
+        "id": "two-pointers-optimal",
+        "label": "Optimized Two Pointers (Slow i / Fast j)",
+        "badge": "Optimal · O(n)",
+        "approach": "Maintain slow write pointer i = 0 and scan j = 1..n-1; whenever arr[j] != arr[i], advance i++ and write arr[i] = arr[j].",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/remove_duplicates_two_pointers_visualizer.html"
+      },
       {
         "id": "brute-force-left-shift",
         "label": "Brute Force (In-Place Left-Shift)",
