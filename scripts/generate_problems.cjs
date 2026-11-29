@@ -6786,6 +6786,111 @@ const problems = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-removals-to-make-mountain-array/"
+  },
+  {
+    "id": "minimum-adjacent-swaps-separate-evens-odds",
+    "number": 9001,
+    "title": "Minimum Adjacent Swaps to Separate Evens and Odds",
+    "slug": "minimum-adjacent-swaps-separate-evens-odds",
+    "difficulty": "Medium",
+    "categories": [
+      "Arrays",
+      "Two Pointers",
+      "Greedy"
+    ],
+    "description": "Given an integer array arr of length n, find the minimum number of adjacent swaps required to group all even numbers together and all odd numbers together. Either final grouping is valid: Evens First ([EVEN ... EVEN | ODD ... ODD]) or Odds First ([ODD ... ODD | EVEN ... EVEN]).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "arr = [1, 2, 3, 4, 5, 6]",
+        "output": "3",
+        "explanation": "Evens-First requires 6 adjacent swaps, while Odds-First requires 3 adjacent swaps. Minimum is min(6, 3) = 3.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "arr = [2, 4, 1, 6, 3]",
+        "output": "1",
+        "explanation": "Evens-First requires 1 adjacent swap (move 6 past 1), while Odds-First requires 5. Minimum is min(1, 5) = 1.",
+        "type": "official"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^5",
+      "-10^9 <= arr[i] <= 10^9"
+    ],
+    "approach": "With adjacent swaps only, every swap changes the relative order of exactly one adjacent pair, and elements of the same parity never need to cross. Thus, the minimum adjacent swaps for Evens-First equals the number of (ODD before EVEN) pairs, and for Odds-First equals the number of (EVEN before ODD) pairs. In this brute-force approach, iterate i from 0 to n - 1 and scan all earlier indices j < i to count wrong-order parity pairs for both arrangements, then return Math.min(evensFirst, oddsFirst).",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Two Counters",
+        "description": "Set long evensFirst = 0 and long oddsFirst = 0."
+      },
+      {
+        "step": 2,
+        "title": "Count Crossings for Evens-First",
+        "description": "When arr[i] % 2 == 0, scan j = 0 .. i - 1 and increment evensFirst for every earlier odd (arr[j] % 2 != 0)."
+      },
+      {
+        "step": 3,
+        "title": "Count Crossings for Odds-First",
+        "description": "When arr[i] is odd, scan j = 0 .. i - 1 and increment oddsFirst for every earlier even (arr[j] % 2 == 0)."
+      },
+      {
+        "step": 4,
+        "title": "Return Minimum",
+        "description": "Output Math.min(evensFirst, oddsFirst) as the minimum adjacent swaps."
+      }
+    ],
+    "timeComplexity": "O(n²)",
+    "timeComplexityExplanation": "The nested loops inspect all n(n - 1) / 2 pairs (j < i) to count out-of-order parity crossings.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only two long counters (evensFirst, oddsFirst) and loop indices.",
+    "visualizerUrl": "/visualizers/minimum_adjacent_swaps_separate_evens_odds_brute_force_visualizer.html",
+    "solutions": [
+      {
+        "id": "brute-force-crossings",
+        "label": "Brute Force (Count Crossings O(n²))",
+        "badge": "Brute Force",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/minimum_adjacent_swaps_separate_evens_odds_brute_force_visualizer.html",
+        "approach": "For each element arr[i], scan all earlier indices j < i to count (ODD before EVEN) pairs for Evens-First and (EVEN before ODD) pairs for Odds-First, then take Math.min(evensFirst, oddsFirst)."
+      }
+    ],
+    "infosys": {
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "frequency": "High",
+      "sourceCount": 3
+    },
+    "addedDate": "2026-11-30",
+    "keyObservations": [
+      "Elements of the same parity never need to cross each other in an optimal sequence of adjacent swaps.",
+      "Using arr[j] % 2 != 0 instead of == 1 handles negative odd integers properly in Java."
+    ],
+    "importantPattern": "Inversion / Crossing Counting by Parity: minimum adjacent swaps to partition equals the count of out-of-order parity pairs.",
+    "commonMistakes": [
+      "Checking only one target arrangement (e.g., Evens-First) instead of taking min(evensFirst, oddsFirst).",
+      "Using arr[j] % 2 == 1 which fails for negative odd numbers in Java."
+    ],
+    "optimalApproach": "Track running counts of oddsSeen and evensSeen in a single O(n) pass instead of scanning j < i in an inner loop.",
+    "relatedProblems": [
+      {
+        "number": 189,
+        "title": "Rotate Array",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 53,
+        "title": "Maximum Subarray",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://github.com/srohan-0912/InfosysDSE-SP-Coding/blob/main/adjacentSwap.java"
   }
 ];
 
