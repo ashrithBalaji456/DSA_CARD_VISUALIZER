@@ -42,6 +42,7 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'coin change minimum coins': 'greedy-coin-change',
   'merge two sorted arrays place': 'merge-sorted-array',
   'merge sorted arrays without extra space': 'merge-sorted-array',
+  'string permutations': 'string-permutations',
 };
 
 export interface InfosysResolvedItem {

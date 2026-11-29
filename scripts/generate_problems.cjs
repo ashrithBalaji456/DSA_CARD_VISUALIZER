@@ -6165,6 +6165,240 @@ const problems = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/"
+  },
+  {
+    "id": "remove-duplicates-from-sorted-array",
+    "number": 26,
+    "title": "Remove Duplicates from Sorted Array",
+    "difficulty": "Easy",
+    "category": "Arrays",
+    "categories": [
+      "Arrays",
+      "Two Pointers"
+    ],
+    "description": "Given an integer array nums sorted in non-decreasing order, remove the duplicates in-place such that each unique element appears only once. The relative order of the elements should be kept the same.\n\nReturn k, the number of unique elements in nums, after modifying the first k elements of nums in-place.",
+    "examples": [
+      {
+        "input": "nums = [1, 1, 2]",
+        "output": "2, nums = [1, 2, _]",
+        "explanation": "Your function should return k = 2, with the first two elements of nums being 1 and 2 respectively."
+      },
+      {
+        "input": "nums = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+        "output": "5, nums = [0, 1, 2, 3, 4, _, _, _, _, _]",
+        "explanation": "The 5 unique elements are shifted to the front in sorted order."
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 3 * 10^4",
+      "-100 <= nums[i] <= 100",
+      "nums is sorted in non-decreasing order"
+    ],
+    "approach": "Brute Force In-Place Left-Shift: Iterate i from 1 to n - 1. Whenever nums[i] == nums[i - 1], shift every element from j = i + 1..n - 1 one slot left (nums[j - 1] = nums[j]), decrement the effective length n, and re-check index i without advancing.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Effective Length",
+        "description": "Set n = nums.length and start scanning from i = 1.",
+        "stateSnapshot": "n = nums.length, i = 1",
+        "highlight": "Init"
+      },
+      {
+        "step": 2,
+        "title": "Compare Adjacent Elements",
+        "description": "Because the array is sorted, any duplicate must appear immediately next to its previous value (nums[i] == nums[i - 1]).",
+        "stateSnapshot": "nums[i] == nums[i - 1] ?",
+        "highlight": "Check"
+      },
+      {
+        "step": 3,
+        "title": "Shift Left on Duplicate",
+        "description": "Shift all elements from i + 1..n - 1 one index to the left to overwrite the duplicate, decrement n, and keep i unchanged.",
+        "stateSnapshot": "shift left, n--",
+        "highlight": "Shift"
+      },
+      {
+        "step": 4,
+        "title": "Return Unique Count",
+        "description": "When i reaches n, the first n elements hold the deduplicated sorted array.",
+        "stateSnapshot": "return n",
+        "highlight": "Result"
+      }
+    ],
+    "timeComplexity": "O(n²)",
+    "timeComplexityExplanation": "Each duplicate triggers an O(n) left-shift of the remaining suffix, leading to O(n²) worst-case time when all elements are identical.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "All shifts happen in-place on the input array without allocating extra memory.",
+    "visualizerUrl": "/visualizers/remove_duplicates_bruteforce_visualizer.html",
+    "addedDate": "2026-11-29",
+    "keyObservations": [
+      "Because nums is already sorted, duplicates are always contiguous, so comparing nums[i] with nums[i - 1] suffices.",
+      "Do not increment i immediately after a left-shift because a new element has slid into index i and must also be checked."
+    ],
+    "importantPattern": "In-Place Array Compaction",
+    "commonMistakes": [
+      "Incrementing i even after shifting left, which skips checking consecutive triples like [1, 1, 1].",
+      "Looping up to nums.length instead of the shrinking effective length n."
+    ],
+    "optimalApproach": "Two Pointers (Read / Write Index) in O(n) Time",
+    "solutions": [
+      {
+        "id": "brute-force-left-shift",
+        "label": "Brute Force (In-Place Left-Shift)",
+        "badge": "Brute Force · O(n²)",
+        "approach": "Scan from left to right; whenever nums[i] == nums[i - 1], shift the suffix one index left and decrement effective length n.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/remove_duplicates_bruteforce_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "SP",
+        "DSE",
+        "System Engineer"
+      ],
+      "frequency": "High",
+      "frequencyCount": 6,
+      "years": [
+        2024,
+        2025
+      ],
+      "sourceCount": 5
+    },
+    "relatedProblems": [
+      {
+        "number": 83,
+        "title": "Remove Duplicates from Sorted List",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 88,
+        "title": "Merge Sorted Array",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"
+  },
+  {
+    "id": "string-permutations",
+    "number": 2352,
+    "title": "String Permutations",
+    "difficulty": "Medium",
+    "category": "Backtracking",
+    "categories": [
+      "Backtracking",
+      "Strings",
+      "Recursion"
+    ],
+    "description": "Given a string s (which may contain duplicate characters), generate and print all unique permutations of its characters in lexicographical order.\n\nImplement both a recursive backtracking solution with duplicate pruning and an iterative nextPermutation(char[]) approach.",
+    "examples": [
+      {
+        "input": "s = \"ABC\"",
+        "output": "[\"ABC\", \"ACB\", \"BAC\", \"BCA\", \"CAB\", \"CBA\"]",
+        "explanation": "All 3! = 6 permutations in lexicographical order."
+      },
+      {
+        "input": "s = \"AAB\"",
+        "output": "[\"AAB\", \"ABA\", \"BAA\"]",
+        "explanation": "Duplicate permutations are pruned, yielding 3! / 2! = 3 unique permutations."
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 8",
+      "s may contain duplicate characters",
+      "Output should be in lexicographical order without duplicates"
+    ],
+    "approach": "Sort the characters first. In Backtracking, track used[] and skip duplicate siblings via (i > 0 && chars[i] == chars[i - 1] && !used[i - 1]). Alternatively, in nextPermutation(char[]), start from the sorted array and repeatedly advance to the next lexicographical permutation until none remains.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Sort Input Characters",
+        "description": "Convert the string to char[] and sort ascending so identical characters sit adjacent and output starts at the smallest permutation.",
+        "stateSnapshot": "Arrays.sort(chars)",
+        "highlight": "Sort"
+      },
+      {
+        "step": 2,
+        "title": "Choose or Advance State",
+        "description": "Backtracking picks each unused character while pruning duplicate branches; nextPermutation finds the rightmost ascent pivot i.",
+        "stateSnapshot": "used[i] || nextPermutation(chars)",
+        "highlight": "Branch"
+      },
+      {
+        "step": 3,
+        "title": "Emit Complete Permutation",
+        "description": "Record the permutation once current length == n (backtracking) or on each do-while iteration (nextPermutation).",
+        "stateSnapshot": "result.add(new String(...))",
+        "highlight": "Emit"
+      },
+      {
+        "step": 4,
+        "title": "Backtrack or Reverse Suffix",
+        "description": "Undo used[i] and pop StringBuilder in recursion, or swap pivot with successor and reverse suffix in nextPermutation.",
+        "stateSnapshot": "undo / reverse(i+1..n-1)",
+        "highlight": "Restore"
+      }
+    ],
+    "timeComplexity": "O(n · n!)",
+    "timeComplexityExplanation": "There are up to n! unique permutations and constructing or outputting each takes O(n) time.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Backtracking uses O(n) call stack, used[], and StringBuilder; iterative nextPermutation uses O(1) extra space beyond the char[] buffer.",
+    "visualizerUrl": "/visualizers/string_permutations_backtracking_visualizer.html",
+    "addedDate": "2026-11-29",
+    "keyObservations": [
+      "Sorting the char[] upfront enables both O(1)-check duplicate pruning in backtracking and guarantees lexicographical order in both approaches.",
+      "The condition (i > 0 && chars[i] == chars[i - 1] && !used[i - 1]) ensures identical characters at the same recursion level are only used left-to-right."
+    ],
+    "importantPattern": "Backtracking with Duplicate Pruning & Lexicographic Next Permutation",
+    "commonMistakes": [
+      "Forgetting to sort chars before applying duplicate pruning or nextPermutation.",
+      "Using used[i - 1] instead of !used[i - 1] in duplicate pruning, which still works in some orders but breaks intuitive sibling-pruning."
+    ],
+    "optimalApproach": "Iterative nextPermutation (O(1) Extra Space) / Backtracking (O(n) Stack)",
+    "solutions": [
+      {
+        "id": "backtracking-recursion",
+        "label": "Backtracking Recursion (Sort + Used[])",
+        "badge": "Backtracking · O(n · n!)",
+        "approach": "Sort characters, build permutations with a StringBuilder and boolean used[] array, and prune duplicate branches using !used[i - 1].",
+        "timeComplexity": "O(n · n!)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/string_permutations_backtracking_visualizer.html"
+      },
+      {
+        "id": "next-permutation",
+        "label": "Iterative nextPermutation(char[])",
+        "badge": "O(1) Space · O(n · n!)",
+        "approach": "Sort the char[] ascending and loop with do-while nextPermutation(chars) — pivot scan, successor swap, and suffix reversal.",
+        "timeComplexity": "O(n · n!)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/string_permutations_next_perm_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "Power Programmer"
+      ],
+      "frequency": "Rare",
+      "frequencyCount": 1,
+      "years": [
+        2019
+      ],
+      "sourceCount": 1
+    },
+    "relatedProblems": [
+      {
+        "number": 31,
+        "title": "Next Permutation",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 567,
+        "title": "Permutation in String",
+        "difficulty": "Medium"
+      }
+    ]
   }
 ];
 
