@@ -6668,6 +6668,124 @@ const problems = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/3sum-closest/"
+  },
+  {
+    "id": "minimum-removals-mountain-array",
+    "number": 1671,
+    "title": "Minimum Number of Removals to Make Mountain Array",
+    "slug": "minimum-removals-mountain-array",
+    "difficulty": "Hard",
+    "categories": [
+      "Arrays",
+      "Dynamic Programming",
+      "Binary Search"
+    ],
+    "description": "You may recall that an array arr is a mountain array if and only if:\n- arr.length >= 3\n- There exists some index i (0-indexed) with 0 < i < arr.length - 1 such that:\n  - arr[0] < arr[1] < ... < arr[i - 1] < arr[i]\n  - arr[i] > arr[i + 1] > ... > arr[arr.length - 1]\n\nGiven an integer array nums, return the minimum number of elements to remove to make nums a mountain array.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "nums = [1, 3, 1]",
+        "output": "0",
+        "explanation": "The array itself is already a mountain array so we do not need to remove any elements.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "nums = [2, 1, 1, 5, 6, 2, 3, 1]",
+        "output": "3",
+        "explanation": "One solution is to remove the elements at indices 0, 1, and 5, making the array nums = [1, 5, 6, 3, 1].",
+        "type": "official"
+      }
+    ],
+    "constraints": [
+      "3 <= nums.length <= 1000",
+      "1 <= nums[i] <= 10^9",
+      "It is guaranteed that you can make a mountain array out of nums."
+    ],
+    "approach": "A mountain array has a single peak index i where elements strictly increase up to i and strictly decrease after i. Finding the minimum removals is equivalent to finding the longest bitonic subsequence (mountain) and subtracting its length from n. Compute LIS[i] (longest strictly increasing subsequence ending at i from the left) and LDS[i] (longest strictly decreasing subsequence starting at i, i.e., LIS from the right). For every valid peak i with LIS[i] > 1 and LDS[i] > 1, the mountain length is LIS[i] + LDS[i] - 1. Using patience sorting with binary search computes LIS and LDS in O(n log n) time, whereas nested-loop DP computes them in O(n^2) time.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Compute Left LIS",
+        "description": "Find LIS[i] = length of longest strictly increasing subsequence ending at index i using binary search on tails (or O(n^2) DP)."
+      },
+      {
+        "step": 2,
+        "title": "Compute Right LDS",
+        "description": "Traverse from right to left to find LDS[i] = length of longest strictly decreasing subsequence starting at index i."
+      },
+      {
+        "step": 3,
+        "title": "Evaluate Valid Peaks",
+        "description": "For each index i where LIS[i] > 1 and LDS[i] > 1, track maxMountain = max(maxMountain, LIS[i] + LDS[i] - 1)."
+      },
+      {
+        "step": 4,
+        "title": "Return Minimum Removals",
+        "description": "Return n - maxMountain as the minimum number of elements to remove."
+      }
+    ],
+    "timeComplexity": "O(n log n)",
+    "timeComplexityExplanation": "Computing LIS from the left and LDS from the right using patience sorting with binary search takes O(n log n) time each, followed by an O(n) peak scan.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Arrays for LIS, LDS, and the binary-search tails buffer each use O(n) space.",
+    "visualizerUrl": "/visualizers/mountain_array_binary_search_visualizer.html",
+    "solutions": [
+      {
+        "id": "binary-search-lis",
+        "title": "Binary Search + LIS/LDS (Patience Sorting)",
+        "tag": "Optimal",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/mountain_array_binary_search_visualizer.html",
+        "description": "Uses patience sorting with binary search to compute LIS[i] from left and LDS[i] from right in O(n log n) time, then maximizes LIS[i] + LDS[i] - 1 over valid peaks."
+      },
+      {
+        "id": "dp-lis-lds",
+        "title": "Dynamic Programming (LIS + LDS)",
+        "tag": "DP O(n²)",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/mountain_array_dp_visualizer.html",
+        "description": "Classic bottom-up DP computing LIS[i] and LDS[i] via nested loops in O(n²) time, then finding the longest valid mountain peak."
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "SP"
+      ],
+      "years": [
+        2024,
+        2025,
+        2026
+      ],
+      "frequency": "High",
+      "sourceCount": 3
+    },
+    "addedDate": "2026-11-30",
+    "keyObservations": [
+      "Minimizing removals is equivalent to maximizing the length of a valid mountain subsequence.",
+      "A peak index i is only valid if BOTH LIS[i] > 1 and LDS[i] > 1 (monotonic arrays are not mountains)."
+    ],
+    "importantPattern": "Bidirectional LIS (Bitonic Subsequence): combine prefix LIS and suffix LDS at every candidate peak.",
+    "commonMistakes": [
+      "Allowing peaks where LIS[i] == 1 or LDS[i] == 1, which produces a strictly increasing or strictly decreasing array instead of a mountain.",
+      "Forgetting to subtract 1 from LIS[i] + LDS[i] because the peak element i is counted in both subsequences."
+    ],
+    "optimalApproach": "Compute LIS[i] and LDS[i] with binary-search patience sorting in O(n log n) time and O(n) space, then return n - max(LIS[i] + LDS[i] - 1) over all i with LIS[i] > 1 and LDS[i] > 1.",
+    "relatedProblems": [
+      {
+        "number": 53,
+        "title": "Maximum Subarray",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 189,
+        "title": "Rotate Array",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-removals-to-make-mountain-array/"
   }
 ];
 
