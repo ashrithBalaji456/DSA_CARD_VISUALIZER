@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rotate Matrix by 90° Clockwise (In-Place Transpose + Reverse) — Glassmorphic Java Visualizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23060913%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2322d3ee%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23a855f7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216%22%20fill%3D%22url(%23bg)%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M20%2042%20L32%2018%20L44%2042%22%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2220%22%20y1%3D%2242%22%20x2%3D%2244%22%20y2%3D%2242%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2218%22%20r%3D%225.5%22%20fill%3D%22%2322d3ee%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2242%22%20r%3D%225.5%22%20fill%3D%22%236366f1%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2242%22%20r%3D%225.5%22%20fill%3D%22%23a855f7%22%2F%3E%3C%2Fsvg%3E" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --glass-bg: rgba(15, 23, 42, 0.56);
+            --glass-border: rgba(148, 163, 184, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14), transparent 34%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.15), transparent 36%),
+                radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.14), transparent 40%),
+                linear-gradient(160deg, #050914 0%, #091122 50%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* Liquid transparent dark-glass panels & subcards */
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(15, 23, 42, 0.56) 45%, rgba(7, 13, 28, 0.72) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid rgba(186, 230, 253, 0.18);
+            box-shadow:
+                0 14px 36px rgba(2, 6, 23, 0.52),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.58) 100%);
+            backdrop-filter: blur(14px) saturate(130%);
+            -webkit-backdrop-filter: blur(14px) saturate(130%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 6px 20px rgba(2, 6, 23, 0.32);
+        }
+
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(15, 23, 42, 0.48));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.56));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow:
+                0 6px 16px rgba(2, 6, 23, 0.34),
+                inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.65));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow:
+                0 8px 22px rgba(14, 165, 233, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+
+        .glass-btn:active:not(:disabled) {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        .glass-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.48), rgba(56, 189, 248, 0.46));
+            border-color: rgba(167, 243, 208, 0.72);
+            box-shadow:
+                0 0 20px rgba(16, 185, 129, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.34);
+        }
+
+        .glass-btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.66), rgba(56, 189, 248, 0.62));
+            border-color: rgba(209, 250, 229, 0.92);
+        }
+
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.36), rgba(56, 189, 248, 0.3));
+            border: 1px solid rgba(110, 231, 183, 0.72);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        /* Liquid-transparent Glass 2D Matrix Cell */
+        .matrix-cell {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(18px) saturate(175%);
+            -webkit-backdrop-filter: blur(18px) saturate(175%);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+        }
+
+        .matrix-cell::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 38%, transparent 62%);
+            pointer-events: none;
+        }
+
+        .matrix-cell.is-cell-a {
+            outline: 2.5px solid rgba(56, 189, 248, 0.98);
+            outline-offset: 2px;
+            transform: scale(1.05);
+            z-index: 15;
+        }
+
+        .matrix-cell.is-cell-b {
+            outline: 2.5px solid rgba(251, 113, 133, 0.98);
+            outline-offset: 2px;
+            transform: scale(1.05);
+            z-index: 15;
+        }
+
+        .matrix-cell.is-diag {
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.28), inset 0 0 0 1px rgba(253, 224, 71, 0.5) !important;
+        }
+
+        .matrix-cell.is-row-focus {
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+        }
+
+        .matrix-cell.is-print-active {
+            outline: 2.5px solid rgba(251, 191, 36, 0.98);
+            outline-offset: 2px;
+            transform: scale(1.06);
+            z-index: 15;
+        }
+
+        .matrix-cell.is-unloaded {
+            opacity: 0.22;
+            border-style: dashed;
+        }
+
+        /* Floating Liquid-Glass Ghosts (topmost z-50, full opacity) */
+        .flying-ghost {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform, opacity;
+            overflow: hidden;
+            backdrop-filter: blur(18px) saturate(190%);
+            -webkit-backdrop-filter: blur(18px) saturate(190%);
+        }
+
+        .ghost-temp {
+            border: 2px solid rgba(254, 240, 138, 0.98) !important;
+            box-shadow: 0 16px 34px rgba(245, 158, 11, 0.5), 0 0 26px rgba(251, 191, 36, 0.58) !important;
+        }
+
+        .ghost-glide {
+            border: 2px solid rgba(254, 205, 211, 0.98) !important;
+            box-shadow: 0 16px 34px rgba(244, 63, 94, 0.5), 0 0 26px rgba(251, 113, 133, 0.58) !important;
+        }
+
+        /* Code panel with exact 4-space indentation */
+        .code-scroll {
+            max-height: 520px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(110, 231, 183, 0.4) rgba(15, 23, 42, 0.35);
+        }
+
+        .code-scroll::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        .code-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.35);
+            border-radius: 999px;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb {
+            background: rgba(110, 231, 183, 0.38);
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(110, 231, 183, 0.62);
+        }
+
+        @media (min-width: 1280px) {
+            .code-scroll {
+                max-height: none;
+            }
+        }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 2px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 12.5px;
+            line-height: 1.62;
+        }
+
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.12));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.15);
+        }
+
+        .code-ln {
+            width: 32px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+
+        .code-line.active-line .code-ln {
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+
+        .code-text {
+            white-space: pre;
+            tab-size: 4;
+        }
+
+        /* Syntax highlight tokens */
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        /* Range scrubber */
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.62);
+            cursor: pointer;
+        }
+
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.62);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY FROSTED-GLASS PLAYBACK DECK -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <!-- Row 1: Title | Playback Controls | Speed, Audio & Haptics -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Left: Icon + Title + Subtitle -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-400 to-purple-500 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/20 shrink-0">
+                        ↻
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-sky-200 bg-clip-text text-transparent truncate">
+                            Rotate Matrix by 90° Clockwise (In-Place Optimal)
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>LeetCode 48 • Step 1: Transpose + Step 2: Reverse Each Row • O(n²) Time • O(1) Extra Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Center: Grouped Glass Playback Buttons -->
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap items-center gap-1.5 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5" title="Reset to Step 1">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[88px] justify-center" title="Start / Stop (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <!-- Right: Speed Multipliers + Audio + Vibration Toggle -->
+                <div class="flex items-center gap-2 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2 py-1 flex items-center gap-1 text-xs">
+                        <span class="text-slate-400 text-[11px] mr-1">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Live Status Pills + Full-Width Timeline Scrubber -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeTempTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    temp: —
+                </span>
+                <span id="badgeSwapsTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    Swaps: 0
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. COMPACT TEST CASES & CUSTOM INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[270px]">
+                        <option value="0">1: Dry-Run 3×3 (1..9 → Transpose → [7 4 1 / 8 5 2 / 9 6 3])</option>
+                        <option value="1">2: Small 2×2 ([1 2 / 3 4] → [3 1 / 4 2])</option>
+                        <option value="2">3: Full 4×4 Grid (1..16 in-place rotation)</option>
+                        <option value="3">4: Negatives &amp; Zero 3×3 ([-2 0 5 / 3 -1 8 / 7 4 -6])</option>
+                        <option value="4">5: Identity Matrix 3×3 ([1 0 0 / 0 1 0 / 0 0 1])</option>
+                        <option value="5">6: Single Element 1×1 ([42] → [42])</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-mono-code text-sky-300">n (1–4):</span>
+                    <input id="customNInput" type="number" min="1" max="4" value="3" class="glass-pill rounded-xl px-2 py-1.5 text-xs font-mono-code text-slate-100 w-14 outline-none focus:border-sky-400" />
+                    <span class="text-xs font-mono-code text-emerald-300">n×n vals:</span>
+                    <input id="customMatInput" type="text" placeholder="1 2 3 4 5 6 7 8 9" class="glass-pill rounded-xl px-2.5 py-1.5 text-xs font-mono-code text-slate-100 w-44 sm:w-52 outline-none focus:border-emerald-400" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Rotate In-Place
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200"></div>
+        </section>
+
+        <!-- 3. MAIN WORKSPACE: LEFT (5 KPI CARDS + IN-PLACE 2D MATRIX STAGE) & RIGHT (HEIGHT-MATCHED CODE CARD) -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/30">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>PHASE</span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <div id="kpiPhase" class="font-mono-code text-sm font-bold text-emerald-300 mt-1 truncate">Input</div>
+                        <div id="kpiPhaseSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(1) extra space</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/30">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>CELL A</span>
+                            <span class="text-sky-400 text-xs">📍</span>
+                        </div>
+                        <div id="kpiCellA" class="font-mono-code text-base font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiCellASub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">(i, j) or (i, L)</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-rose-400/30">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>CELL B</span>
+                            <span class="text-rose-400 text-xs">🎯</span>
+                        </div>
+                        <div id="kpiCellB" class="font-mono-code text-base font-bold text-rose-300 mt-1 truncate">—</div>
+                        <div id="kpiCellBSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">(j, i) or (i, R)</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/30">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>TEMP VAR</span>
+                            <span class="text-amber-400 text-xs">📦</span>
+                        </div>
+                        <div id="kpiTemp" class="font-mono-code text-base font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiTempSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Suspended swap</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/25 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>SWAPS / OUT</span>
+                            <span class="text-purple-400 font-mono-code text-[11px]">&gt;_</span>
+                        </div>
+                        <div id="kpiSwaps" class="font-mono-code text-base font-bold text-purple-300 mt-1 truncate">0</div>
+                        <div id="kpiSwapsSub" class="text-[10px] font-mono-code text-emerald-300/80 mt-0.5 truncate">n = 3 (3×3)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN IN-PLACE 2D LIQUID-GLASS MATRIX STAGE -->
+                <div id="stageContainer" class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <!-- Header + Original Row Color Legend -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-400 text-sm">↻</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                In-Place 2D Matrix Stage (Single Matrix — Zero Extra Memory)
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-300">
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-sky-400"></span>Orig R0</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-violet-400"></span>Orig R1</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-400"></span>Orig R2</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-400"></span>Orig R3</span>
+                            <button id="btnGuides" class="glass-btn glass-btn-active px-2 py-0.5 rounded-lg text-[10px] font-mono-code font-semibold flex items-center gap-1 ml-1" title="Toggle 90° Geometric Guide Lines">
+                                <span>📐</span><span>90° Lines</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2-Step Pipeline Tracker Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-code text-[11px]">
+                        <div id="pipeCard1" class="rounded-xl px-3 py-2 border border-white/10 bg-white/5 flex items-center justify-between transition-all">
+                            <div>
+                                <div class="text-sky-300 font-bold">Step 1 · Transpose (j = i + 1 .. n - 1)</div>
+                                <div class="text-[10px] text-slate-400">Swap matrix[i][j] ↔ matrix[j][i] across diagonal</div>
+                            </div>
+                            <span id="pipeStat1" class="text-[10px] text-slate-400 shrink-0 ml-2">Pending</span>
+                        </div>
+                        <div id="pipeCard2" class="rounded-xl px-3 py-2 border border-white/10 bg-white/5 flex items-center justify-between transition-all">
+                            <div>
+                                <div class="text-emerald-300 font-bold">Step 2 · Reverse Each Row (left &lt; right)</div>
+                                <div class="text-[10px] text-slate-400">Swap matrix[i][left] ↔ matrix[i][right]</div>
+                            </div>
+                            <span id="pipeStat2" class="text-[10px] text-slate-400 shrink-0 ml-2">Pending</span>
+                        </div>
+                    </div>
+
+                    <!-- Unified In-Place Matrix Canvas with Overhead Suspended Temp Dock -->
+                    <div id="visualCanvas" class="glass-subcard rounded-xl relative pt-12 pb-4 px-3 select-none overflow-hidden">
+                        <!-- Top Airspace Label + Live Badge -->
+                        <div class="absolute top-2 left-3 right-3 flex items-center justify-between text-[10px] font-mono-code text-slate-400 z-20">
+                            <span id="airspaceHint">▲ Overhead Swap Airspace (Lift temp, Glide partner over-the-top, Lower temp)</span>
+                            <span id="swapAirBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/45 text-amber-200 font-semibold">
+                                Holding temp...
+                            </span>
+                        </div>
+
+                        <!-- Matrix + Suspended Temp Dock Layout -->
+                        <div class="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-5 pt-2">
+                            <!-- Main In-Place Matrix Grid -->
+                            <div class="flex flex-col items-center space-y-2">
+                                <div class="flex items-center justify-between w-full text-[10px] font-mono-code px-1 gap-4">
+                                    <span class="text-emerald-300 font-bold">int[][] matrix (In-Place)</span>
+                                    <span id="matrixSubLabel" class="text-slate-400">O(1) Extra Space</span>
+                                </div>
+                                <div id="matrixWrap" class="p-3 rounded-2xl bg-slate-950/55 border border-emerald-400/25 shadow-inner"></div>
+                            </div>
+
+                            <!-- Dedicated Suspended temp Register Vessel (visible during swaps) -->
+                            <div id="tempDockVessel" class="glass-subcard rounded-2xl p-3 border border-amber-400/30 flex flex-col items-center justify-center min-w-[116px] min-h-[116px] space-y-1.5">
+                                <span class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-amber-300">int temp</span>
+                                <div id="tempDockSlot" class="w-16 h-16 rounded-xl border-2 border-dashed border-amber-400/45 bg-slate-950/50 flex items-center justify-center font-mono-code text-lg font-extrabold text-amber-200">
+                                    —
+                                </div>
+                                <span id="tempDockSub" class="text-[9.5px] font-mono-code text-slate-400">O(1) scalar</span>
+                            </div>
+                        </div>
+
+                        <!-- SVG Overlay for Diagonal Mirror Line & Swap Trajectory Arcs (z-30) -->
+                        <svg id="arcOverlay" class="absolute inset-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                            </defs>
+                            <g id="diagGroup"></g>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Floating Liquid-Glass Ghost Layer (topmost z-50) -->
+                        <div id="ghostLayer" class="absolute inset-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- In-Place Swap History Ledger -->
+                    <div class="glass-subcard rounded-xl px-3 py-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-mono-code">
+                            <span class="text-slate-300 font-semibold uppercase tracking-wider">In-Place Swaps Log (Transpose &amp; Row Reversal)</span>
+                            <span id="ledgerCountBadge" class="text-emerald-300 font-semibold">0 swaps</span>
+                        </div>
+                        <div id="swapLedger" class="flex flex-wrap items-center gap-1.5 font-mono-code text-[10px] max-h-20 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Bottom Row Inside Stage Card: Formatted Matrix Console + Live Narration -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-mono-code">
+                                <span class="text-amber-300 font-semibold flex items-center gap-1.5">
+                                    <span>▤</span><span>System.out Console</span>
+                                </span>
+                                <span id="ioStatus" class="text-emerald-300 text-[10px]">pending</span>
+                            </div>
+                            <pre id="ioStdoutPre" class="text-[10px] font-mono-code text-emerald-200/90 leading-snug bg-slate-950/50 rounded-lg px-2 py-1 border border-white/10 min-h-[26px] whitespace-pre-wrap">—</pre>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-200 leading-relaxed">
+                                Press Start or Next to watch the matrix transpose across its diagonal and reverse each row in-place.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: HEIGHT-LOCKED SCROLLABLE JAVA CODE CARD WITH FOOTER NARRATION -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <!-- Code Header -->
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/45 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-lg font-mono-code text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                            Frame: main()
+                        </span>
+                    </div>
+
+                    <!-- Scrollable Code Body -->
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#070d19]/80"></div>
+
+                    <!-- Code Card Footer Narration -->
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/55 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. BOTTOM DOSSIER: 2-COLUMN COMPLETE PROBLEM STATEMENT & DETAILED ALGORITHM SUMMARY -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 pb-6">
+            <!-- Left: Complete Problem Statement -->
+            <article class="glass-panel rounded-2xl p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-amber-400 text-sm">📄</span>
+                        <h2 class="text-sm font-bold text-amber-300">Problem Statement</h2>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                            Medium / Optimal In-Place
+                        </span>
+                    </div>
+                    <span class="text-[11px] font-mono-code text-slate-400">LeetCode 48 • O(1) Extra Space</span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Given an <code class="font-mono-code text-sky-300">n × n</code> 2D integer matrix, rotate it by <strong>90 degrees clockwise in-place</strong>—meaning you must modify the input <code class="font-mono-code text-emerald-300">matrix</code> directly <strong>without allocating another 2D matrix</strong>.
+                </p>
+
+                <!-- Worked 3x3 Dry Run -->
+                <div class="rounded-xl p-3.5 bg-amber-500/10 border border-amber-400/25 space-y-2">
+                    <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                        <span>📌</span><span>Dry Run: Original → Transpose → Reverse Each Row</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 font-mono-code text-[11px] text-center">
+                        <div class="bg-slate-950/50 rounded-lg p-2 border border-white/10">
+                            <div class="text-sky-300 font-bold mb-1">1. Input</div>
+                            <div class="text-slate-200">1 2 3</div>
+                            <div class="text-slate-200">4 5 6</div>
+                            <div class="text-slate-200">7 8 9</div>
+                        </div>
+                        <div class="bg-slate-950/50 rounded-lg p-2 border border-sky-400/30">
+                            <div class="text-amber-300 font-bold mb-1">2. Transpose</div>
+                            <div class="text-slate-200">1 4 7</div>
+                            <div class="text-slate-200">2 5 8</div>
+                            <div class="text-slate-200">3 6 9</div>
+                        </div>
+                        <div class="bg-slate-950/50 rounded-lg p-2 border border-emerald-400/35">
+                            <div class="text-emerald-300 font-bold mb-1">3. Rev Rows</div>
+                            <div class="text-emerald-200 font-bold">7 4 1</div>
+                            <div class="text-emerald-200 font-bold">8 5 2</div>
+                            <div class="text-emerald-200 font-bold">9 6 3</div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-200">
+                        <strong class="text-amber-300">Remember:</strong> For a <strong>clockwise</strong> 90° rotation, use <em>Transpose + Reverse Rows</em>. For an <strong>anticlockwise</strong> 90° rotation, use <em>Transpose + Reverse Columns</em>!
+                    </p>
+                </div>
+
+                <!-- Input / Output Format -->
+                <div class="glass-subcard rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] font-mono-code text-slate-300">
+                    <div class="space-y-1">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Input Format</div>
+                        <div>Line 1: <span class="text-white">n</span> (dimension)</div>
+                        <div>Next n lines: <span class="text-sky-300">n ints per row</span></div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Output Format</div>
+                        <div>n lines of <span class="text-emerald-300 font-bold">rotated matrix</span></div>
+                        <div class="text-slate-400">Modified strictly in-place</div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Right: Detailed Algorithm Summary & Complexity Analysis -->
+            <article class="glass-panel rounded-2xl p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-cyan-400 text-sm">🧠</span>
+                        <h2 class="text-sm font-bold text-cyan-300">Algorithm Summary &amp; Complexity Analysis</h2>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono-code bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                        O(n²) Time • O(1) Space
+                    </span>
+                </div>
+
+                <!-- 1. Why Transpose + Reverse Rows = 90° Clockwise -->
+                <div class="rounded-xl p-3.5 bg-sky-500/10 border border-sky-400/25 space-y-1.5">
+                    <div class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                        <span>🎯</span><span>1. Why Does Transpose + Reverse Rows Equal 90° Clockwise?</span>
+                    </div>
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        A 90° clockwise rotation must send <code class="font-mono-code text-sky-300">(i, j) → (j, n - 1 - i)</code>. We can split that single jump into two reversible in-place reflections:
+                        <strong>(1) Transpose</strong> reflects across the main diagonal: <code class="font-mono-code text-amber-300">(i, j) → (j, i)</code>.
+                        <strong>(2) Reverse each row</strong> flips column <code class="font-mono-code">i</code> to <code class="font-mono-code">n - 1 - i</code>: <code class="font-mono-code text-emerald-300">(j, i) → (j, n - 1 - i)</code>—the exact 90° clockwise destination with zero extra matrix!
+                    </p>
+                </div>
+
+                <!-- 2. How Both In-Place Steps Work -->
+                <div class="rounded-xl p-3.5 bg-purple-500/10 border border-purple-400/30 space-y-2">
+                    <div class="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+                        <span>⚙️</span><span>2. Crucial Implementation Details:</span>
+                    </div>
+                    <ul class="text-xs text-slate-200 space-y-1.5 leading-relaxed">
+                        <li>
+                            <strong class="text-amber-300">Why <code class="font-mono-code">j = i + 1</code> in Transpose:</strong> Starting <code class="font-mono-code">j</code> at <code class="font-mono-code">i + 1</code> visits only the <strong>upper triangle</strong> above the main diagonal. If <code class="font-mono-code">j</code> started at <code class="font-mono-code">0</code>, every pair would be swapped <em>twice</em>, leaving the matrix unchanged!
+                        </li>
+                        <li>
+                            <strong class="text-emerald-300">Two-Pointer Row Reversal:</strong> For each row <code class="font-mono-code">i</code>, pointers <code class="font-mono-code text-sky-300">left = 0</code> and <code class="font-mono-code text-rose-300">right = n - 1</code> walk inward, swapping <code class="font-mono-code">matrix[i][left] ↔ matrix[i][right]</code> while <code class="font-mono-code">left &lt; right</code>.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Bottom 2 Complexity Subcards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="glass-subcard rounded-xl p-3 border border-emerald-400/25">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">TIME COMPLEXITY</div>
+                        <div class="font-mono-code text-base font-bold text-emerald-400 mt-0.5">O(n²)</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">
+                            Transpose does <code class="font-mono-code text-slate-300">n(n-1)/2</code> swaps; row reversal does <code class="font-mono-code text-slate-300">n × ⌊n/2⌋</code> swaps.
+                        </div>
+                    </div>
+                    <div class="glass-subcard rounded-xl p-3 border border-sky-400/25">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">AUXILIARY SPACE</div>
+                        <div class="font-mono-code text-base font-bold text-sky-400 mt-0.5">O(1)</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">
+                            Strictly in-place using only scalar variables (<code class="font-mono-code text-slate-300">i, j, left, right, temp</code>).
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT JAVA SOURCE CODE (4-Space Indentation, Strict Line Numbers)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '    public static void main(String[] args) {',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        int n = sc.nextInt();',
+            '        int[][] matrix = new int[n][n];',
+            '',
+            '        for (int i = 0; i < n; i++) {',
+            '            for (int j = 0; j < n; j++) {',
+            '                matrix[i][j] = sc.nextInt();',
+            '            }',
+            '        }',
+            '',
+            '        // Step 1: Transpose the matrix',
+            '        for (int i = 0; i < n; i++) {',
+            '            for (int j = i + 1; j < n; j++) {',
+            '                int temp = matrix[i][j];',
+            '                matrix[i][j] = matrix[j][i];',
+            '                matrix[j][i] = temp;',
+            '            }',
+            '        }',
+            '',
+            '        // Step 2: Reverse each row',
+            '        for (int i = 0; i < n; i++) {',
+            '            int left = 0;',
+            '            int right = n - 1;',
+            '',
+            '            while (left < right) {',
+            '                int temp = matrix[i][left];',
+            '                matrix[i][left] = matrix[i][right];',
+            '                matrix[i][right] = temp;',
+            '',
+            '                left++;',
+            '                right--;',
+            '            }',
+            '        }',
+            '',
+            '        for (int[] row : matrix) {',
+            '            for (int value : row) {',
+            '                System.out.print(value + " ");',
+            '            }',
+            '            System.out.println();',
+            '        }',
+            '    }',
+            '}'
+        ];
+
+        /* =========================================================================
+           2. ORIGINAL-ROW LIQUID-GLASS PALETTE (Tracks where each original row lands!)
+           ========================================================================= */
+        const ROW_PALETTE = [
+            { // Orig Row 0: Cyan
+                bg: 'linear-gradient(155deg, rgba(56, 189, 248, 0.34) 0%, rgba(14, 165, 233, 0.14) 55%, rgba(8, 47, 73, 0.38) 100%)',
+                border: 'rgba(125, 211, 252, 0.72)',
+                glow: '0 8px 20px rgba(14, 165, 233, 0.28), inset 0 1px 1px rgba(224, 242, 254, 0.58)'
+            },
+            { // Orig Row 1: Violet
+                bg: 'linear-gradient(155deg, rgba(167, 139, 250, 0.34) 0%, rgba(139, 92, 246, 0.14) 55%, rgba(46, 16, 101, 0.38) 100%)',
+                border: 'rgba(196, 181, 253, 0.72)',
+                glow: '0 8px 20px rgba(139, 92, 246, 0.28), inset 0 1px 1px rgba(237, 233, 254, 0.58)'
+            },
+            { // Orig Row 2: Emerald
+                bg: 'linear-gradient(155deg, rgba(52, 211, 153, 0.34) 0%, rgba(16, 185, 129, 0.14) 55%, rgba(6, 78, 59, 0.38) 100%)',
+                border: 'rgba(110, 231, 183, 0.72)',
+                glow: '0 8px 20px rgba(16, 185, 129, 0.28), inset 0 1px 1px rgba(209, 250, 229, 0.58)'
+            },
+            { // Orig Row 3: Amber
+                bg: 'linear-gradient(155deg, rgba(251, 191, 36, 0.34) 0%, rgba(245, 158, 11, 0.14) 55%, rgba(69, 26, 3, 0.38) 100%)',
+                border: 'rgba(253, 224, 71, 0.72)',
+                glow: '0 8px 20px rgba(245, 158, 11, 0.28), inset 0 1px 1px rgba(254, 243, 199, 0.58)'
+            }
+        ];
+
+        function getRowTheme(rowId) {
+            if (rowId === null || rowId === undefined) return null;
+            return ROW_PALETTE[Math.abs(rowId) % ROW_PALETTE.length];
+        }
+
+        const PRESETS = [
+            { n: 3, vals: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+            { n: 2, vals: [1, 2, 3, 4] },
+            { n: 4, vals: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] },
+            { n: 3, vals: [-2, 0, 5, 3, -1, 8, 7, 4, -6] },
+            { n: 3, vals: [1, 0, 0, 0, 1, 0, 0, 0, 1] },
+            { n: 1, vals: [42] }
+        ];
+
+        /* =========================================================================
+           3. APPLICATION STATE
+           ========================================================================= */
+        let currentN = PRESETS[0].n;
+        let currentVals = [...PRESETS[0].vals];
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let show90Guides = true;
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        /* =========================================================================
+           4. DOM ELEMENT REFERENCES
+           ========================================================================= */
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeTempTop: document.getElementById('badgeTempTop'),
+            badgeSwapsTop: document.getElementById('badgeSwapsTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            btnGuides: document.getElementById('btnGuides'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customNInput: document.getElementById('customNInput'),
+            customMatInput: document.getElementById('customMatInput'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            kpiPhase: document.getElementById('kpiPhase'),
+            kpiPhaseSub: document.getElementById('kpiPhaseSub'),
+            kpiCellA: document.getElementById('kpiCellA'),
+            kpiCellASub: document.getElementById('kpiCellASub'),
+            kpiCellB: document.getElementById('kpiCellB'),
+            kpiCellBSub: document.getElementById('kpiCellBSub'),
+            kpiTemp: document.getElementById('kpiTemp'),
+            kpiTempSub: document.getElementById('kpiTempSub'),
+            kpiSwaps: document.getElementById('kpiSwaps'),
+            kpiSwapsSub: document.getElementById('kpiSwapsSub'),
+            pipeCard1: document.getElementById('pipeCard1'),
+            pipeStat1: document.getElementById('pipeStat1'),
+            pipeCard2: document.getElementById('pipeCard2'),
+            pipeStat2: document.getElementById('pipeStat2'),
+            visualCanvas: document.getElementById('visualCanvas'),
+            swapAirBadge: document.getElementById('swapAirBadge'),
+            matrixSubLabel: document.getElementById('matrixSubLabel'),
+            matrixWrap: document.getElementById('matrixWrap'),
+            tempDockSlot: document.getElementById('tempDockSlot'),
+            tempDockSub: document.getElementById('tempDockSub'),
+            diagGroup: document.getElementById('diagGroup'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+            ledgerCountBadge: document.getElementById('ledgerCountBadge'),
+            swapLedger: document.getElementById('swapLedger'),
+            ioStatus: document.getElementById('ioStatus'),
+            ioStdoutPre: document.getElementById('ioStdoutPre'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer')
+        };
+
+        /* =========================================================================
+           5. WEB AUDIO SYNTHESIZER & HAPTIC VIBRATION ENGINE
+           ========================================================================= */
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    return audioCtx.resume().catch(() => {});
+                }
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function scheduleOsc(freq, duration, type, gainPeak, delayOffset = 0, slideToFreq = null) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime + delayOffset;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideToFreq !== null) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideToFreq), now + duration);
+            }
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        function playTone(freq = 440, duration = 0.1, type = 'sine', gainPeak = 0.17, withThump = true) {
+            if (!audioEnabled) return;
+            try {
+                const startSound = () => {
+                    if (!audioCtx) return;
+                    scheduleOsc(freq, duration, type, gainPeak, 0);
+                    if (withThump) {
+                        scheduleOsc(125, 0.075, 'sine', Math.min(0.24, gainPeak * 1.15), 0, 48);
+                    }
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') {
+                    initAudio().then(startSound);
+                } else {
+                    startSound();
+                }
+            } catch (_) {}
+        }
+
+        function playChord(freqs, duration = 0.16, type = 'triangle', gainPeak = 0.16) {
+            if (!audioEnabled) return;
+            try {
+                const startChord = () => {
+                    if (!audioCtx) return;
+                    scheduleOsc(130, 0.085, 'sine', 0.21, 0, 52);
+                    freqs.forEach((f, idx) => scheduleOsc(f, duration, type, gainPeak, idx * 0.045));
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') {
+                    initAudio().then(startChord);
+                } else {
+                    startChord();
+                }
+            } catch (_) {}
+        }
+
+        function triggerVibration(pattern = 20) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function triggerStepFeedback(step) {
+            if (step.anim?.type === 'liftTemp') {
+                playTone(540, 0.11, 'triangle', 0.17, true);
+                triggerVibration([20, 16, 24]);
+            } else if (step.anim?.type === 'glideCell') {
+                playChord([600, 820], 0.15, 'triangle', 0.17);
+                triggerVibration([26, 20, 34]);
+            } else if (step.anim?.type === 'dropTemp') {
+                playChord([659, 880], 0.16, 'triangle', 0.17);
+                triggerVibration([24, 20, 40]);
+            } else if (step.isDone) {
+                playChord([523, 659, 784, 1046], 0.22, 'sine', 0.18);
+                triggerVibration([45, 35, 70]);
+            } else {
+                playTone(460, 0.085, 'sine', 0.14, true);
+                triggerVibration(16);
+            }
+        }
+
+        /* =========================================================================
+           6. SYNTAX HIGHLIGHTER & CODE PANEL
+           ========================================================================= */
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            if (escaped.trim().startsWith('//')) {
+                return `<span class="tok-cmt">${escaped}</span>`;
+            }
+            const strings = [];
+            let temp = escaped.replace(/"[^"]*"/g, (m) => {
+                const idx = strings.length;
+                strings.push(`<span class="tok-str">${m}</span>`);
+                return `__STR_${idx}__`;
+            });
+            temp = temp.replace(
+                /\b(import|public|class|static|void|int|for|while|new)\b/g,
+                '<span class="tok-kw">$1</span>'
+            );
+            temp = temp.replace(
+                /\b(Main|Scanner|String|System)\b/g,
+                '<span class="tok-type">$1</span>'
+            );
+            temp = temp.replace(
+                /\b(main|nextInt|print|println)\b(?=\()/g,
+                '<span class="tok-fn">$1</span>'
+            );
+            temp = temp.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
+            strings.forEach((s, idx) => {
+                temp = temp.replace(`__STR_${idx}__`, s);
+            });
+            return temp;
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, i) => {
+                const ln = i + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line) || ' '}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            const rows = el.codeContainer.querySelectorAll('.code-line');
+            rows.forEach((row) => row.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            if (activeRow) {
+                activeRow.classList.add('active-line');
+                const container = el.codeContainer;
+                const rowTop = activeRow.offsetTop;
+                const rowBottom = rowTop + activeRow.offsetHeight;
+                const viewTop = container.scrollTop;
+                const viewBottom = viewTop + container.clientHeight;
+                if (rowTop < viewTop + 32 || rowBottom > viewBottom - 32) {
+                    container.scrollTo({
+                        top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                        behavior: 'smooth'
+                    });
+                }
+            }
+        }
+
+        /* =========================================================================
+           7. STEP TRACE GENERATOR (Strictly ONE Java Line per Step, ZERO Skips)
+           ========================================================================= */
+        function clone2D(grid) {
+            return grid.map((r) => [...r]);
+        }
+
+        function generateSteps(n, flatVals) {
+            const trace = [];
+            const inputGrid = Array.from({ length: n }, (_, r) =>
+                Array.from({ length: n }, (_, c) => flatVals[r * n + c])
+            );
+
+            let matrix = Array.from({ length: n }, () => new Array(n).fill(null));
+            let originRow = Array.from({ length: n }, () => new Array(n).fill(null));
+
+            let pipeStates = ['pending', 'pending'];
+            let tempVal = null;
+            let tempThemeId = null;
+            let swapsCount = 0;
+            let swapLog = [];
+            let stdoutLines = [];
+            let currOutRow = '';
+
+            function pushStep({
+                line,
+                phase = 'Input',
+                stageTitle = 'Input',
+                narration,
+                cellA = null,       // [r, c]
+                cellB = null,       // [r, c]
+                focusRow = null,
+                showDiag = false,
+                printCoord = null,  // [r, c]
+                anim = null,        // { type: 'liftTemp'|'glideCell'|'dropTemp', ... }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    stageTitle,
+                    narration,
+                    n,
+                    matrix: clone2D(matrix),
+                    originRow: clone2D(originRow),
+                    pipeStates: [...pipeStates],
+                    cellA: cellA ? [...cellA] : null,
+                    cellB: cellB ? [...cellB] : null,
+                    focusRow,
+                    showDiag,
+                    printCoord: printCoord ? [...printCoord] : null,
+                    tempVal,
+                    tempThemeId,
+                    swapsCount,
+                    swapLog: swapLog.map((x) => ({ ...x })),
+                    stdoutLines: [...stdoutLines],
+                    currOutRow,
+                    anim: anim ? { ...anim } : null,
+                    isDone
+                });
+            }
+
+            // Input Setup
+            pushStep({
+                line: 5,
+                phase: 'Input',
+                stageTitle: 'Input',
+                narration: 'Initialize Scanner sc to read matrix size n and n × n integers.'
+            });
+
+            pushStep({
+                line: 7,
+                phase: 'Input',
+                stageTitle: 'Input',
+                narration: `Read n = ${n} (${n} × ${n} square matrix).`
+            });
+
+            matrix = Array.from({ length: n }, () => new Array(n).fill(0));
+            pushStep({
+                line: 8,
+                phase: 'Allocate',
+                stageTitle: 'Input',
+                narration: `Allocate int[][] matrix = new int[${n}][${n}] — this is the ONLY matrix we allocate (O(1) extra space!).`
+            });
+
+            // Input Nested Loops (zero skipped inner loop increments)
+            for (let i = 0; i < n; i++) {
+                pushStep({
+                    line: 10,
+                    phase: `Read Row ${i}`,
+                    stageTitle: 'Input',
+                    narration: `Outer input loop: i = ${i} < ${n} → read Row ${i}.`,
+                    focusRow: i
+                });
+                for (let j = 0; j < n; j++) {
+                    pushStep({
+                        line: 11,
+                        phase: `Input j = ${j}`,
+                        stageTitle: 'Input',
+                        narration: j === 0
+                            ? `Inner input loop: init j = 0 < ${n} → TRUE.`
+                            : `Inner input loop: j++ → j = ${j} < ${n} → TRUE.`,
+                        cellA: [i, j],
+                        focusRow: i
+                    });
+                    matrix[i][j] = inputGrid[i][j];
+                    originRow[i][j] = i;
+                    pushStep({
+                        line: 12,
+                        phase: `Read [${i}][${j}]`,
+                        stageTitle: 'Input',
+                        narration: `Store matrix[${i}][${j}] = ${inputGrid[i][j]}.`,
+                        cellA: [i, j],
+                        focusRow: i
+                    });
+                }
+                pushStep({
+                    line: 11,
+                    phase: `Row ${i} Loaded`,
+                    stageTitle: 'Input',
+                    narration: `Inner input loop: j++ → j = ${n} < ${n} is FALSE. Exit inner loop for Row ${i}.`,
+                    focusRow: i
+                });
+            }
+
+            pushStep({
+                line: 10,
+                phase: 'Input Done',
+                stageTitle: 'Input',
+                narration: `Outer input loop: i++ → i = ${n} < ${n} is FALSE. Input matrix loaded!`
+            });
+
+            // =================================================================
+            // STEP 1: TRANSPOSE THE MATRIX (Upper triangle j = i + 1 .. n - 1)
+            // =================================================================
+            pipeStates[0] = 'active';
+            for (let i = 0; i < n; i++) {
+                pushStep({
+                    line: 17,
+                    phase: `Transpose i=${i}`,
+                    stageTitle: '1. Transpose',
+                    narration: `Transpose outer loop: i = ${i} < ${n} → swap upper-triangle entries in row ${i} across the main diagonal.`,
+                    showDiag: true
+                });
+
+                for (let j = i + 1; j < n; j++) {
+                    pushStep({
+                        line: 18,
+                        phase: `Transpose (${i},${j})`,
+                        stageTitle: '1. Transpose',
+                        narration: j === i + 1
+                            ? `Inner transpose loop: init j = i + 1 = ${j} < ${n} → TRUE. Pair (${i}, ${j}) ↔ (${j}, ${i}).`
+                            : `Inner transpose loop: j++ → j = ${j} < ${n} → TRUE. Pair (${i}, ${j}) ↔ (${j}, ${i}).`,
+                        cellA: [i, j],
+                        cellB: [j, i],
+                        showDiag: true
+                    });
+
+                    // Line 19: int temp = matrix[i][j];
+                    const valA = matrix[i][j];
+                    const rowA = originRow[i][j];
+                    tempVal = valA;
+                    tempThemeId = rowA;
+                    pushStep({
+                        line: 19,
+                        phase: 'Lift temp',
+                        stageTitle: '1. Transpose',
+                        narration: `int temp = matrix[${i}][${j}] (${valA}) — lift ${valA} into suspended int temp dock.`,
+                        cellA: [i, j],
+                        cellB: [j, i],
+                        showDiag: true,
+                        anim: { type: 'liftTemp', r: i, c: j, val: valA, themeId: rowA }
+                    });
+
+                    // Line 20: matrix[i][j] = matrix[j][i];
+                    const valB = matrix[j][i];
+                    const rowB = originRow[j][i];
+                    matrix[i][j] = valB;
+                    originRow[i][j] = rowB;
+                    pushStep({
+                        line: 20,
+                        phase: `Glide (${j},${i})→(${i},${j})`,
+                        stageTitle: '1. Transpose',
+                        narration: `matrix[${i}][${j}] = matrix[${j}][${i}] (${valB}) — glide ${valB} across the diagonal into (${i}, ${j}) while temp holds ${valA}.`,
+                        cellA: [i, j],
+                        cellB: [j, i],
+                        showDiag: true,
+                        anim: { type: 'glideCell', sr: j, sc: i, dr: i, dc: j, val: valB, themeId: rowB }
+                    });
+
+                    // Line 21: matrix[j][i] = temp;
+                    matrix[j][i] = valA;
+                    originRow[j][i] = rowA;
+                    swapsCount++;
+                    swapLog.push({
+                        kind: 'T',
+                        a: `(${i},${j})`,
+                        b: `(${j},${i})`,
+                        valA,
+                        valB
+                    });
+                    pushStep({
+                        line: 21,
+                        phase: `Place temp → (${j},${i})`,
+                        stageTitle: '1. Transpose',
+                        narration: `matrix[${j}][${i}] = temp (${valA}) — lower ${valA} from temp into (${j}, ${i}). Transpose swap #${swapsCount} done!`,
+                        cellA: [i, j],
+                        cellB: [j, i],
+                        showDiag: true,
+                        anim: { type: 'dropTemp', dr: j, dc: i, val: valA, themeId: rowA }
+                    });
+
+                    tempVal = null;
+                    tempThemeId = null;
+                }
+
+                pushStep({
+                    line: 18,
+                    phase: `Row ${i} Transposed`,
+                    stageTitle: '1. Transpose',
+                    narration: `Inner transpose loop: j = ${Math.max(i + 1, n)} < ${n} is FALSE. Exit inner loop for i = ${i}.`,
+                    showDiag: true
+                });
+            }
+
+            pipeStates[0] = 'done';
+            pushStep({
+                line: 17,
+                phase: 'Transpose Done ✓',
+                stageTitle: '1. Transpose',
+                narration: `Outer transpose loop: i = ${n} < ${n} is FALSE! Matrix is now fully transposed across the diagonal.`,
+                showDiag: true
+            });
+
+            // =================================================================
+            // STEP 2: REVERSE EACH ROW (Two-pointer left = 0, right = n - 1)
+            // =================================================================
+            pipeStates[1] = 'active';
+            for (let i = 0; i < n; i++) {
+                pushStep({
+                    line: 26,
+                    phase: `Reverse Row ${i}`,
+                    stageTitle: '2. Rev Rows',
+                    narration: `Outer row-reversal loop: i = ${i} < ${n} → reverse Row ${i} in-place.`,
+                    focusRow: i
+                });
+
+                let left = 0;
+                pushStep({
+                    line: 27,
+                    phase: `Row ${i}: left=0`,
+                    stageTitle: '2. Rev Rows',
+                    narration: `Initialize left = 0 at the start of Row ${i}.`,
+                    cellA: [i, left],
+                    focusRow: i
+                });
+
+                let right = n - 1;
+                pushStep({
+                    line: 28,
+                    phase: `Row ${i}: right=${right}`,
+                    stageTitle: '2. Rev Rows',
+                    narration: `Initialize right = n - 1 = ${right} at the end of Row ${i}.`,
+                    cellA: [i, left],
+                    cellB: [i, right],
+                    focusRow: i
+                });
+
+                while (left < right) {
+                    pushStep({
+                        line: 30,
+                        phase: `Check ${left} < ${right}`,
+                        stageTitle: '2. Rev Rows',
+                        narration: `while (left < right) → ${left} < ${right} is TRUE! Swap matrix[${i}][${left}] (${matrix[i][left]}) ↔ matrix[${i}][${right}] (${matrix[i][right]}).`,
+                        cellA: [i, left],
+                        cellB: [i, right],
+                        focusRow: i
+                    });
+
+                    // Line 31: int temp = matrix[i][left];
+                    const valL = matrix[i][left];
+                    const rowL = originRow[i][left];
+                    tempVal = valL;
+                    tempThemeId = rowL;
+                    pushStep({
+                        line: 31,
+                        phase: 'Lift temp',
+                        stageTitle: '2. Rev Rows',
+                        narration: `int temp = matrix[${i}][${left}] (${valL}) — lift ${valL} into suspended int temp dock.`,
+                        cellA: [i, left],
+                        cellB: [i, right],
+                        focusRow: i,
+                        anim: { type: 'liftTemp', r: i, c: left, val: valL, themeId: rowL }
+                    });
+
+                    // Line 32: matrix[i][left] = matrix[i][right];
+                    const valR = matrix[i][right];
+                    const rowR = originRow[i][right];
+                    matrix[i][left] = valR;
+                    originRow[i][left] = rowR;
+                    pushStep({
+                        line: 32,
+                        phase: `Glide (${i},${right})→(${i},${left})`,
+                        stageTitle: '2. Rev Rows',
+                        narration: `matrix[${i}][${left}] = matrix[${i}][${right}] (${valR}) — glide ${valR} over intermediate cells into (${i}, ${left}).`,
+                        cellA: [i, left],
+                        cellB: [i, right],
+                        focusRow: i,
+                        anim: { type: 'glideCell', sr: i, sc: right, dr: i, dc: left, val: valR, themeId: rowR }
+                    });
+
+                    // Line 33: matrix[i][right] = temp;
+                    matrix[i][right] = valL;
+                    originRow[i][right] = rowL;
+                    swapsCount++;
+                    swapLog.push({
+                        kind: 'R',
+                        a: `(${i},${left})`,
+                        b: `(${i},${right})`,
+                        valA: valL,
+                        valB: valR
+                    });
+                    pushStep({
+                        line: 33,
+                        phase: `Place temp → (${i},${right})`,
+                        stageTitle: '2. Rev Rows',
+                        narration: `matrix[${i}][${right}] = temp (${valL}) — lower ${valL} from temp into (${i}, ${right}). Swap #${swapsCount} done!`,
+                        cellA: [i, left],
+                        cellB: [i, right],
+                        focusRow: i,
+                        anim: { type: 'dropTemp', dr: i, dc: right, val: valL, themeId: rowL }
+                    });
+
+                    tempVal = null;
+                    tempThemeId = null;
+
+                    left++;
+                    pushStep({
+                        line: 35,
+                        phase: `left++ → ${left}`,
+                        stageTitle: '2. Rev Rows',
+                        narration: `Advance left++ → left = ${left}.`,
+                        cellA: left < n ? [i, left] : null,
+                        cellB: right >= 0 ? [i, right] : null,
+                        focusRow: i
+                    });
+
+                    right--;
+                    pushStep({
+                        line: 36,
+                        phase: `right-- → ${right}`,
+                        stageTitle: '2. Rev Rows',
+                        narration: `Advance right-- → right = ${right}.`,
+                        cellA: left < n ? [i, left] : null,
+                        cellB: right >= 0 ? [i, right] : null,
+                        focusRow: i
+                    });
+                }
+
+                pushStep({
+                    line: 30,
+                    phase: `Row ${i} Reversed ✓`,
+                    stageTitle: '2. Rev Rows',
+                    narration: `while (left < right) → ${left} < ${right} is FALSE. Row ${i} reversal complete!`,
+                    focusRow: i
+                });
+            }
+
+            pipeStates[1] = 'done';
+            pushStep({
+                line: 26,
+                phase: '90° Rotation Done ✓',
+                stageTitle: 'Rotated ✓',
+                narration: `Outer row-reversal loop: i = ${n} < ${n} is FALSE! Matrix is now rotated 90° clockwise in-place (notice each original row color is now a vertical column!).`
+            });
+
+            // =================================================================
+            // OUTPUT LOOP (Zero skipped inner iterations)
+            // =================================================================
+            for (let r = 0; r < n; r++) {
+                currOutRow = '';
+                pushStep({
+                    line: 40,
+                    phase: `Print Row ${r}`,
+                    stageTitle: 'Output',
+                    narration: `Outer print loop: iterate over Row ${r}.`,
+                    focusRow: r
+                });
+
+                for (let c = 0; c < n; c++) {
+                    pushStep({
+                        line: 41,
+                        phase: `Next [${r}][${c}]`,
+                        stageTitle: 'Output',
+                        narration: `Inner print loop: fetch value = matrix[${r}][${c}] (${matrix[r][c]}).`,
+                        printCoord: [r, c],
+                        focusRow: r
+                    });
+
+                    currOutRow += (c > 0 ? ' ' : '') + matrix[r][c];
+                    pushStep({
+                        line: 42,
+                        phase: `Print ${matrix[r][c]}`,
+                        stageTitle: 'Output',
+                        narration: `System.out.print("${matrix[r][c]} ") → row ${r} output: "${currOutRow}".`,
+                        printCoord: [r, c],
+                        focusRow: r
+                    });
+                }
+
+                stdoutLines.push(currOutRow);
+                currOutRow = '';
+                pushStep({
+                    line: 44,
+                    phase: 'println()',
+                    stageTitle: 'Output',
+                    narration: `System.out.println() — completed Row ${r} output.`
+                });
+            }
+
+            pushStep({
+                line: 46,
+                phase: 'Completed',
+                stageTitle: 'Completed ✓',
+                narration: `Done! Rotated ${n}×${n} matrix 90° clockwise in-place using ${swapsCount} swaps in O(n²) time and O(1) extra space.`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =========================================================================
+           8. DIAGONAL MIRROR LINE & PHYSICAL LIFT / GLIDE / DROP ANIMATIONS
+           ========================================================================= */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+            el.diagGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left,
+                top: r.top - cRect.top,
+                right: r.right - cRect.left,
+                bottom: r.bottom - cRect.top,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + r.width / 2,
+                cy: r.top - cRect.top + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function createGhostCell(val, themeId, ghostCls, tagText) {
+            const theme = getRowTheme(themeId);
+            const div = document.createElement('div');
+            div.className = `flying-ghost ${ghostCls} rounded-xl flex flex-col items-center justify-center font-mono-code font-bold text-white`;
+            if (theme) {
+                div.style.background = theme.bg;
+                div.style.borderColor = theme.border;
+            }
+            div.innerHTML = `
+                <span class="text-[8px] uppercase tracking-wider text-amber-200 leading-none mb-0.5">${tagText}</span>
+                <span class="text-sm sm:text-base leading-none drop-shadow">${val}</span>
+            `;
+            el.ghostLayer.appendChild(div);
+            return div;
+        }
+
+        function runStageVisuals(step) {
+            cancelActiveAnimations();
+            el.swapAirBadge.classList.add('hidden');
+
+            const getCell = (r, c) => el.matrixWrap.querySelector(`[data-cell="${r}-${c}"]`);
+            const durScale = 1 / Math.min(speedMultiplier, 2.5);
+
+            // Helper to draw a small frosted 90° badge pill in SVG
+            function draw90Tag(x, y, text, color) {
+                const w = Math.max(28, text.length * 6.4 + 10);
+                el.diagGroup.appendChild(svgEl('rect', {
+                    x: x - w / 2,
+                    y: y - 8,
+                    width: w,
+                    height: 15,
+                    rx: 7,
+                    fill: 'rgba(7, 13, 25, 0.92)',
+                    stroke: color,
+                    'stroke-width': 1
+                }));
+                const lbl = svgEl('text', {
+                    x,
+                    y: y + 2.5,
+                    'text-anchor': 'middle',
+                    fill: color,
+                    'font-family': 'JetBrains Mono, monospace',
+                    'font-size': '9',
+                    'font-weight': '700'
+                });
+                lbl.textContent = text;
+                el.diagGroup.appendChild(lbl);
+            }
+
+            // 1) Precision 90° Geometric Guide Lines across all phases
+            if (show90Guides && step.n >= 2) {
+                const firstDiag = getCell(0, 0);
+                const lastDiag = getCell(step.n - 1, step.n - 1);
+                const r0 = getRelRect(firstDiag, el.visualCanvas);
+                const rN = getRelRect(lastDiag, el.visualCanvas);
+
+                if (r0 && rN) {
+                    const mx = (r0.cx + rN.cx) / 2;
+                    const my = (r0.cy + rN.cy) / 2;
+
+                    // PHASE A: Step 1 (Transpose) — Main Diagonal Mirror + 90° Orthogonal Reflection Line
+                    if (step.showDiag) {
+                        el.diagGroup.appendChild(svgEl('line', {
+                            x1: r0.left - 8,
+                            y1: r0.top - 8,
+                            x2: rN.right + 8,
+                            y2: rN.bottom + 8,
+                            stroke: 'rgba(251, 191, 36, 0.68)',
+                            'stroke-width': 2.2,
+                            'stroke-dasharray': '6 5',
+                            'stroke-linecap': 'round'
+                        }));
+
+                        // Draw exact 90° perpendicular reflection line between active transpose pair (i,j) <-> (j,i)
+                        if (step.cellA && step.cellB) {
+                            const rA = getRelRect(getCell(step.cellA[0], step.cellA[1]), el.visualCanvas);
+                            const rB = getRelRect(getCell(step.cellB[0], step.cellB[1]), el.visualCanvas);
+                            if (rA && rB) {
+                                const ix = (rA.cx + rB.cx) / 2;
+                                const iy = (rA.cy + rB.cy) / 2;
+
+                                // Perpendicular line connecting (i, j) and (j, i) across the diagonal
+                                el.diagGroup.appendChild(svgEl('line', {
+                                    x1: rA.cx,
+                                    y1: rA.cy,
+                                    x2: rB.cx,
+                                    y2: rB.cy,
+                                    stroke: 'rgba(56, 189, 248, 0.72)',
+                                    'stroke-width': 1.8,
+                                    'stroke-dasharray': '4 3',
+                                    'stroke-linecap': 'round'
+                                }));
+
+                                // Exact 90° right-angle square symbol at diagonal intersection (ix, iy)
+                                const dLen = Math.hypot(rN.cx - r0.cx, rN.cy - r0.cy) || 1;
+                                const ux = (rN.cx - r0.cx) / dLen;
+                                const uy = (rN.cy - r0.cy) / dLen;
+                                const pLen = Math.hypot(rA.cx - ix, rA.cy - iy) || 1;
+                                const vx = (rA.cx - ix) / pLen;
+                                const vy = (rA.cy - iy) / pLen;
+                                const sq = 11;
+
+                                const p1x = ix + ux * sq, p1y = iy + uy * sq;
+                                const p2x = ix + (ux + vx) * sq, p2y = iy + (uy + vy) * sq;
+                                const p3x = ix + vx * sq, p3y = iy + vy * sq;
+
+                                el.diagGroup.appendChild(svgEl('polyline', {
+                                    points: `${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}`,
+                                    fill: 'rgba(251, 191, 36, 0.14)',
+                                    stroke: '#fde047',
+                                    'stroke-width': 1.8,
+                                    'stroke-linejoin': 'miter'
+                                }));
+
+                                draw90Tag(ix + (ux + vx) * 23, iy + (uy + vy) * 23, '90°', '#fde047');
+                            }
+                        }
+                    }
+
+                    // PHASE B: Step 2 (Reverse Each Row) — Vertical Center Mirror Axis + 90° Horizontal Row Axis
+                    else if (step.pipeStates[1] === 'active') {
+                        // Vertical center mirror line
+                        el.diagGroup.appendChild(svgEl('line', {
+                            x1: mx,
+                            y1: r0.top - 10,
+                            x2: mx,
+                            y2: rN.bottom + 10,
+                            stroke: 'rgba(52, 211, 153, 0.72)',
+                            'stroke-width': 2.2,
+                            'stroke-dasharray': '6 5',
+                            'stroke-linecap': 'round'
+                        }));
+
+                        if (step.focusRow !== null) {
+                            const rRowL = getRelRect(getCell(step.focusRow, 0), el.visualCanvas);
+                            const rRowR = getRelRect(getCell(step.focusRow, step.n - 1), el.visualCanvas);
+                            if (rRowL && rRowR) {
+                                const ry = rRowL.cy;
+                                // Horizontal row reflection line perpendicular to the vertical center axis
+                                el.diagGroup.appendChild(svgEl('line', {
+                                    x1: rRowL.left - 6,
+                                    y1: ry,
+                                    x2: rRowR.right + 6,
+                                    y2: ry,
+                                    stroke: 'rgba(56, 189, 248, 0.62)',
+                                    'stroke-width': 1.8,
+                                    'stroke-dasharray': '4 3',
+                                    'stroke-linecap': 'round'
+                                }));
+
+                                // Exact 90° right-angle corner square at (mx, ry)
+                                const sq = 11;
+                                el.diagGroup.appendChild(svgEl('polyline', {
+                                    points: `${mx},${ry - sq} ${mx + sq},${ry - sq} ${mx + sq},${ry}`,
+                                    fill: 'rgba(52, 211, 153, 0.16)',
+                                    stroke: '#6ee7b7',
+                                    'stroke-width': 1.8
+                                }));
+
+                                draw90Tag(mx + 22, ry - 18, '90°', '#6ee7b7');
+                            }
+                        }
+                    }
+
+                    // PHASE C: Rotated / Output / Completed — Orthogonal 90° CW Crosshair Axes + 90° Quadrant Arc
+                    else if (step.pipeStates[1] === 'done') {
+                        // Vertical axis
+                        el.diagGroup.appendChild(svgEl('line', {
+                            x1: mx,
+                            y1: r0.top - 10,
+                            x2: mx,
+                            y2: rN.bottom + 10,
+                            stroke: 'rgba(52, 211, 153, 0.52)',
+                            'stroke-width': 1.8,
+                            'stroke-dasharray': '5 4'
+                        }));
+                        // Horizontal axis
+                        el.diagGroup.appendChild(svgEl('line', {
+                            x1: r0.left - 10,
+                            y1: my,
+                            x2: rN.right + 10,
+                            y2: my,
+                            stroke: 'rgba(56, 189, 248, 0.52)',
+                            'stroke-width': 1.8,
+                            'stroke-dasharray': '5 4'
+                        }));
+
+                        // Exact 90° right-angle square at center (mx, my)
+                        const sq = 12;
+                        el.diagGroup.appendChild(svgEl('polyline', {
+                            points: `${mx},${my - sq} ${mx + sq},${my - sq} ${mx + sq},${my}`,
+                            fill: 'rgba(52, 211, 153, 0.18)',
+                            stroke: '#6ee7b7',
+                            'stroke-width': 1.8
+                        }));
+
+                        // Curved 90° Clockwise quadrant arc from North (12 o'clock) to East (3 o'clock)
+                        const arcR = Math.min(46, Math.max(26, (rN.cx - r0.cx) * 0.38));
+                        el.diagGroup.appendChild(svgEl('path', {
+                            d: `M ${mx} ${my - arcR} A ${arcR} ${arcR} 0 0 1 ${mx + arcR} ${my}`,
+                            fill: 'none',
+                            stroke: '#fbbf24',
+                            'stroke-width': 2.4,
+                            'stroke-linecap': 'round',
+                            'marker-end': 'url(#arrowAmber)'
+                        }));
+
+                        draw90Tag(mx + arcR * 0.78, my - arcR * 0.78, '90° CW', '#fde047');
+                    }
+                }
+            }
+
+            if (!step.anim) return;
+
+            const rDock = getRelRect(el.tempDockSlot, el.visualCanvas);
+
+            // 2) Lift cell upward into the suspended int temp dock
+            if (step.anim.type === 'liftTemp') {
+                const { r, c, val, themeId } = step.anim;
+                const srcNode = getCell(r, c);
+                const rSrc = getRelRect(srcNode, el.visualCanvas);
+                if (!rSrc || !rDock) return;
+
+                el.swapAirBadge.textContent = `Lift matrix[${r}][${c}] (${val}) → int temp`;
+                el.swapAirBadge.classList.remove('hidden');
+
+                const ghost = createGhostCell(val, themeId, 'ghost-temp', 'temp');
+                ghost.style.left = `${rSrc.left}px`;
+                ghost.style.top = `${rSrc.top}px`;
+                ghost.style.width = `${rSrc.width}px`;
+                ghost.style.height = `${rSrc.height}px`;
+
+                const midX = (rSrc.cx + rDock.cx) / 2;
+                const arcY = Math.max(16, Math.min(rSrc.top, rDock.top) - 34);
+                el.arcGroup.appendChild(svgEl('path', {
+                    d: `M ${rSrc.cx} ${rSrc.top - 3} Q ${midX} ${arcY} ${rDock.cx} ${rDock.top - 4}`,
+                    fill: 'none',
+                    stroke: '#fbbf24',
+                    'stroke-width': 2.3,
+                    'stroke-dasharray': '5 4',
+                    'marker-end': 'url(#arrowAmber)'
+                }));
+
+                const dx = rDock.left + (rDock.width - rSrc.width) / 2 - rSrc.left;
+                const dy = rDock.top + (rDock.height - rSrc.height) / 2 - rSrc.top;
+                const wa = ghost.animate([
+                    { transform: 'translate(0px, 0px) scale(1)', opacity: 0.96 },
+                    { transform: `translate(${dx * 0.45}px, ${Math.min(dy * 0.5, 0) - 34}px) scale(1.1)`, opacity: 1, offset: 0.48 },
+                    { transform: `translate(${dx}px, ${dy}px) scale(1)`, opacity: 0.2 }
+                ], {
+                    duration: Math.round(620 * durScale),
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'forwards'
+                });
+                activeAnimations.push(wa);
+                return;
+            }
+
+            // 3) Glide partner cell over-the-top into destination cell while temp stays visibly docked
+            if (step.anim.type === 'glideCell') {
+                const { sr, sc, dr, dc, val, themeId } = step.anim;
+                const srcNode = getCell(sr, sc);
+                const dstNode = getCell(dr, dc);
+                const rSrc = getRelRect(srcNode, el.visualCanvas);
+                const rDst = getRelRect(dstNode, el.visualCanvas);
+                if (!rSrc || !rDst) return;
+
+                el.swapAirBadge.textContent = `Glide (${sr},${sc}) [${val}] → (${dr},${dc}) • temp holds ${step.tempVal}`;
+                el.swapAirBadge.classList.remove('hidden');
+
+                dstNode.style.opacity = '0.2';
+
+                const ghost = createGhostCell(val, themeId, 'ghost-glide', `(${sr},${sc})→`);
+                ghost.style.left = `${rSrc.left}px`;
+                ghost.style.top = `${rSrc.top}px`;
+                ghost.style.width = `${rSrc.width}px`;
+                ghost.style.height = `${rSrc.height}px`;
+
+                const dx = rDst.left - rSrc.left;
+                const dy = rDst.top - rSrc.top;
+                const midX = (rSrc.cx + rDst.cx) / 2;
+                const arcY = Math.max(16, Math.min(rSrc.top, rDst.top) - 38);
+
+                el.arcGroup.appendChild(svgEl('path', {
+                    d: `M ${rSrc.cx} ${rSrc.top - 3} Q ${midX} ${arcY} ${rDst.cx} ${rDst.top - 4}`,
+                    fill: 'none',
+                    stroke: '#fb7185',
+                    'stroke-width': 2.5,
+                    'stroke-linecap': 'round',
+                    'marker-end': 'url(#arrowRose)'
+                }));
+
+                const wa = ghost.animate([
+                    { transform: 'translate(0px, 0px) scale(1)', opacity: 0.96 },
+                    { transform: `translate(${dx * 0.48}px, ${Math.min(dy * 0.5, 0) - 36}px) scale(1.12)`, opacity: 1, offset: 0.48 },
+                    { transform: `translate(${dx}px, ${dy}px) scale(1)`, opacity: 1 }
+                ], {
+                    duration: Math.round(680 * durScale),
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'forwards'
+                });
+                activeAnimations.push(wa);
+                wa.onfinish = () => {
+                    dstNode.style.opacity = '1';
+                    ghost.style.opacity = '0';
+                };
+                return;
+            }
+
+            // 4) Lower temp from dock down into destination cell
+            if (step.anim.type === 'dropTemp') {
+                const { dr, dc, val, themeId } = step.anim;
+                const dstNode = getCell(dr, dc);
+                const rDst = getRelRect(dstNode, el.visualCanvas);
+                if (!rDst || !rDock) return;
+
+                el.swapAirBadge.textContent = `Lower temp (${val}) → matrix[${dr}][${dc}]`;
+                el.swapAirBadge.classList.remove('hidden');
+
+                dstNode.style.opacity = '0.2';
+
+                const ghost = createGhostCell(val, themeId, 'ghost-temp', 'temp ↓');
+                ghost.style.left = `${rDock.left + (rDock.width - rDst.width) / 2}px`;
+                ghost.style.top = `${rDock.top + (rDock.height - rDst.height) / 2}px`;
+                ghost.style.width = `${rDst.width}px`;
+                ghost.style.height = `${rDst.height}px`;
+
+                const startLeft = rDock.left + (rDock.width - rDst.width) / 2;
+                const startTop = rDock.top + (rDock.height - rDst.height) / 2;
+                const dx = rDst.left - startLeft;
+                const dy = rDst.top - startTop;
+                const midX = (rDock.cx + rDst.cx) / 2;
+                const arcY = Math.max(16, Math.min(rDock.top, rDst.top) - 36);
+
+                el.arcGroup.appendChild(svgEl('path', {
+                    d: `M ${rDock.cx} ${rDock.top - 3} Q ${midX} ${arcY} ${rDst.cx} ${rDst.top - 5}`,
+                    fill: 'none',
+                    stroke: '#34d399',
+                    'stroke-width': 2.5,
+                    'stroke-dasharray': '5 4',
+                    'marker-end': 'url(#arrowEmerald)'
+                }));
+
+                const wa = ghost.animate([
+                    { transform: 'translate(0px, 0px) scale(1.04)', opacity: 1 },
+                    { transform: `translate(${dx * 0.5}px, ${Math.min(dy * 0.5, 0) - 34}px) scale(1.1)`, opacity: 1, offset: 0.48 },
+                    { transform: `translate(${dx}px, ${dy}px) scale(1)`, opacity: 1 }
+                ], {
+                    duration: Math.round(740 * durScale),
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'forwards'
+                });
+                activeAnimations.push(wa);
+                wa.onfinish = () => {
+                    dstNode.style.opacity = '1';
+                    ghost.style.opacity = '0';
+                };
+            }
+        }
+
+        /* =========================================================================
+           9. MAIN STEP RENDERER
+           ========================================================================= */
+        function renderMatrixGrid(s) {
+            const n = s.n;
+            const cellSize = n <= 2 ? 'w-16 h-16 text-base' : (n === 3 ? 'w-16 h-16 text-base' : 'w-12 h-12 sm:w-14 sm:h-14 text-sm');
+
+            let html = `<div class="inline-grid gap-2" style="grid-template-columns: 22px repeat(${n}, auto);">`;
+            html += '<div></div>';
+            for (let c = 0; c < n; c++) {
+                html += `<div class="text-center font-mono-code text-[10px] text-slate-400">c${c}</div>`;
+            }
+
+            for (let r = 0; r < n; r++) {
+                const isFocusRow = s.focusRow === r;
+                html += `<div class="flex items-center justify-end pr-1 font-mono-code text-[10px] ${isFocusRow ? 'text-emerald-300 font-bold' : 'text-slate-400'}">r${r}</div>`;
+
+                for (let c = 0; c < n; c++) {
+                    const val = s.matrix[r][c];
+                    const theme = getRowTheme(s.originRow[r][c]);
+                    const isA = s.cellA && s.cellA[0] === r && s.cellA[1] === c;
+                    const isB = s.cellB && s.cellB[0] === r && s.cellB[1] === c;
+                    const isPrint = s.printCoord && s.printCoord[0] === r && s.printCoord[1] === c;
+
+                    let cls = '';
+                    if (val === null) cls = 'is-unloaded';
+                    if (isPrint) cls += ' is-print-active';
+                    else if (isA) cls += ' is-cell-a';
+                    else if (isB) cls += ' is-cell-b';
+                    else if (s.showDiag && r === c) cls += ' is-diag';
+                    else if (isFocusRow && val !== null) cls += ' is-row-focus';
+
+                    const styleStr = theme
+                        ? `background: ${theme.bg}; border-color: ${theme.border}; box-shadow: ${theme.glow};`
+                        : '';
+
+                    html += `
+                        <div data-cell="${r}-${c}"
+                             class="matrix-cell ${cellSize} ${cls} rounded-xl flex flex-col items-center justify-center font-mono-code font-bold ${val === null ? 'text-slate-600' : 'text-white'}"
+                             style="${styleStr}">
+                            <span class="relative z-10 drop-shadow leading-none">${val === null ? '·' : val}</span>
+                            <span class="relative z-10 text-[8.5px] font-normal text-white/60 mt-0.5">${r},${c}</span>
+                        </div>
+                    `;
+                }
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        function renderStep(idx, playSound = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            // Top bar badges
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeTempTop.textContent = `temp: ${s.tempVal === null ? '—' : s.tempVal}`;
+            el.badgeSwapsTop.textContent = `Swaps: ${s.swapsCount}`;
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            // Narration & frame
+            el.activeFrameBadge.textContent = 'Frame: main()';
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            // 5-Card KPI Telemetry Row
+            el.kpiPhase.textContent = s.stageTitle;
+            el.kpiPhaseSub.textContent = s.showDiag ? 'Diagonal mirror' : (s.focusRow !== null ? `Row ${s.focusRow}` : 'O(1) extra space');
+
+            el.kpiCellA.textContent = s.cellA ? `(${s.cellA[0]}, ${s.cellA[1]})` : '—';
+            el.kpiCellASub.textContent = s.cellA && s.matrix[s.cellA[0]][s.cellA[1]] !== null
+                ? `val = ${s.matrix[s.cellA[0]][s.cellA[1]]}`
+                : '(i, j) or (i, L)';
+
+            el.kpiCellB.textContent = s.cellB ? `(${s.cellB[0]}, ${s.cellB[1]})` : '—';
+            el.kpiCellBSub.textContent = s.cellB && s.matrix[s.cellB[0]][s.cellB[1]] !== null
+                ? `val = ${s.matrix[s.cellB[0]][s.cellB[1]]}`
+                : '(j, i) or (i, R)';
+
+            el.kpiTemp.textContent = s.tempVal === null ? '—' : `${s.tempVal}`;
+            el.kpiTempSub.textContent = s.tempVal === null ? 'Suspended swap' : 'In temp dock';
+
+            el.kpiSwaps.textContent = `${s.swapsCount}`;
+            el.kpiSwapsSub.textContent = `n = ${s.n} (${s.n}×${s.n})`;
+
+            // 2-Step Pipeline Cards
+            const updatePipe = (card, stat, st) => {
+                card.className = 'rounded-xl px-3 py-2 border flex items-center justify-between transition-all';
+                if (st === 'active') {
+                    card.classList.add('border-emerald-400/70', 'bg-emerald-500/15');
+                    stat.textContent = 'Running';
+                    stat.className = 'text-[10px] text-emerald-300 font-bold shrink-0 ml-2';
+                } else if (st === 'done') {
+                    card.classList.add('border-sky-400/50', 'bg-sky-500/10');
+                    stat.textContent = 'Done ✓';
+                    stat.className = 'text-[10px] text-sky-300 font-semibold shrink-0 ml-2';
+                } else {
+                    card.classList.add('border-white/10', 'bg-white/5');
+                    stat.textContent = 'Pending';
+                    stat.className = 'text-[10px] text-slate-400 shrink-0 ml-2';
+                }
+            };
+            updatePipe(el.pipeCard1, el.pipeStat1, s.pipeStates[0]);
+            updatePipe(el.pipeCard2, el.pipeStat2, s.pipeStates[1]);
+
+            // Render In-Place Matrix
+            el.matrixSubLabel.textContent = s.showDiag
+                ? 'Step 1: Mirror Across Main Diagonal'
+                : (s.pipeStates[1] === 'active' ? `Step 2: Reversing Row ${s.focusRow ?? ''}` : 'O(1) Extra Space');
+            el.matrixWrap.innerHTML = renderMatrixGrid(s);
+
+            // Render Suspended int temp Dock
+            if (s.tempVal !== null) {
+                const tTheme = getRowTheme(s.tempThemeId);
+                el.tempDockSlot.textContent = `${s.tempVal}`;
+                el.tempDockSlot.className = 'w-16 h-16 rounded-xl border-2 border-amber-300 flex items-center justify-center font-mono-code text-lg font-extrabold text-white shadow-lg shadow-amber-500/30';
+                if (tTheme) {
+                    el.tempDockSlot.style.background = tTheme.bg;
+                }
+                el.tempDockSub.textContent = 'Holding value';
+            } else {
+                el.tempDockSlot.textContent = '—';
+                el.tempDockSlot.className = 'w-16 h-16 rounded-xl border-2 border-dashed border-amber-400/45 bg-slate-950/50 flex items-center justify-center font-mono-code text-lg font-extrabold text-slate-500';
+                el.tempDockSlot.style.background = '';
+                el.tempDockSub.textContent = 'O(1) scalar';
+            }
+
+            // Swap History Ledger
+            el.ledgerCountBadge.textContent = `${s.swapLog.length} swap${s.swapLog.length === 1 ? '' : 's'}`;
+            if (!s.swapLog.length) {
+                el.swapLedger.innerHTML = '<span class="text-slate-500">No in-place swaps executed yet...</span>';
+            } else {
+                el.swapLedger.innerHTML = s.swapLog.map((item, idx) => {
+                    const isLatest = idx === s.swapLog.length - 1 && !s.isDone;
+                    const cls = item.kind === 'T'
+                        ? (isLatest ? 'bg-sky-500/25 border-sky-300/80 text-sky-100 font-bold' : 'bg-sky-500/15 border-sky-400/40 text-sky-200')
+                        : (isLatest ? 'bg-emerald-500/25 border-emerald-300/80 text-emerald-100 font-bold' : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200');
+                    const tag = item.kind === 'T' ? 'T' : 'Rev';
+                    return `<span class="px-1.5 py-0.5 rounded-md border ${cls}">${tag}: ${item.a}(${item.valA})↔${item.b}(${item.valB})</span>`;
+                }).join('<span class="text-slate-600">→</span>');
+                el.swapLedger.scrollTop = el.swapLedger.scrollHeight;
+            }
+
+            // Formatted Matrix Console
+            const outLines = [...s.stdoutLines];
+            if (s.currOutRow) outLines.push(s.currOutRow);
+            el.ioStatus.textContent = s.isDone ? 'printed ✓' : (outLines.length ? 'printing...' : 'pending');
+            el.ioStdoutPre.textContent = outLines.length ? outLines.join('\n') : '—';
+
+            // Strictly single-line Java highlight
+            highlightSingleLine(s.line);
+
+            // Diagonal mirror line & physical lift/glide/drop animations
+            requestAnimationFrame(() => runStageVisuals(s));
+
+            // Tactile sound & vibration feedback
+            if (playSound) {
+                triggerStepFeedback(s);
+            }
+        }
+
+        /* =========================================================================
+           10. PLAYBACK ENGINE
+           ========================================================================= */
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const currStep = steps[stepIndex];
+            const baseDelay = currStep?.anim ? 860 : 440;
+            const delay = Math.max(95, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) {
+                    renderStep(0, true);
+                } else {
+                    triggerStepFeedback(steps[stepIndex]);
+                }
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Stop';
+                scheduleNextTick();
+            }
+        }
+
+        /* =========================================================================
+           11. DATASET LOADER & VALIDATION
+           ========================================================================= */
+        function showError(msg) {
+            el.errorBanner.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+            setTimeout(() => el.errorBanner.classList.add('hidden'), 4400);
+        }
+
+        function loadDataset(n, vals) {
+            stopPlayback();
+            cancelActiveAnimations();
+            currentN = n;
+            currentVals = [...vals];
+            el.customNInput.value = currentN;
+            el.customMatInput.value = currentVals.join(' ');
+            steps = generateSteps(currentN, currentVals);
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            renderStep(0, false);
+        }
+
+        /* =========================================================================
+           12. EVENT LISTENERS
+           ========================================================================= */
+        el.btnReset.addEventListener('click', () => {
+            stopPlayback();
+            renderStep(0, true);
+        });
+
+        el.btnPrev.addEventListener('click', () => {
+            stopPlayback();
+            if (stepIndex > 0) renderStep(stepIndex - 1, true);
+        });
+
+        el.btnNext.addEventListener('click', () => {
+            stopPlayback();
+            if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true);
+        });
+
+        el.btnPlayPause.addEventListener('click', togglePlayback);
+
+        el.stepSlider.addEventListener('input', (e) => {
+            stopPlayback();
+            const now = Date.now();
+            const shouldCue = now - lastScrubCueAt > 70;
+            if (shouldCue) lastScrubCueAt = now;
+            renderStep(parseInt(e.target.value, 10), shouldCue);
+        });
+
+        document.querySelectorAll('.speed-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                speedMultiplier = parseFloat(btn.dataset.speed);
+                document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                btn.classList.add('glass-btn-active');
+            });
+        });
+
+        el.btnAudio.addEventListener('click', () => {
+            audioEnabled = !audioEnabled;
+            el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+            if (audioEnabled) {
+                initAudio();
+                playTone(580, 0.09, 'sine', 0.16, true);
+            }
+        });
+
+        el.btnHaptics.addEventListener('click', () => {
+            hapticsEnabled = !hapticsEnabled;
+            el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+            el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+            if (hapticsEnabled) {
+                triggerVibration([25, 25, 35]);
+            }
+        });
+
+        el.btnGuides.addEventListener('click', () => {
+            show90Guides = !show90Guides;
+            el.btnGuides.classList.toggle('glass-btn-active', show90Guides);
+            renderStep(stepIndex, false);
+        });
+
+        ['pointerdown', 'keydown'].forEach((evt) => {
+            window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+        });
+
+        el.presetSelect.addEventListener('change', (e) => {
+            const p = PRESETS[parseInt(e.target.value, 10)];
+            if (p) loadDataset(p.n, p.vals);
+        });
+
+        el.btnLoadCustom.addEventListener('click', () => {
+            const n = parseInt(el.customNInput.value, 10);
+            if (!Number.isInteger(n) || n < 1 || n > 4) {
+                showError('Please choose matrix size n between 1 and 4 so the in-place 2D liquid-glass grid stays crisp.');
+                return;
+            }
+            const raw = el.customMatInput.value.trim();
+            const tokens = raw ? raw.split(/[\s,]+/).filter(Boolean) : [];
+            if (tokens.length !== n * n) {
+                showError(`For n = ${n}, please enter exactly ${n * n} integers (you entered ${tokens.length}).`);
+                return;
+            }
+            const parsed = [];
+            for (const t of tokens) {
+                const num = Number(t);
+                if (!Number.isInteger(num) || num < -99 || num > 999) {
+                    showError(`Invalid integer "${t}". Use integers between -99 and 999.`);
+                    return;
+                }
+                parsed.push(num);
+            }
+            loadDataset(n, parsed);
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                return;
+            }
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayback();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true);
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, true);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (steps.length) renderStep(stepIndex, false);
+        });
+
+        /* =========================================================================
+           13. BOOTSTRAP
+           ========================================================================= */
+        buildCodePanel();
+        loadDataset(PRESETS[0].n, PRESETS[0].vals);
+    </script>
+</body>
+</html>

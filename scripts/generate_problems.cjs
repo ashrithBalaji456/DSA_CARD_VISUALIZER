@@ -6417,6 +6417,132 @@ const problems = [
       }
     ],
     "leetcodeUrl": ""
+  },
+  {
+    "id": "rotate-image",
+    "number": 48,
+    "title": "Rotate Image",
+    "slug": "rotate-image",
+    "difficulty": "Medium",
+    "categories": [
+      "Arrays",
+      "Matrix",
+      "Two Pointers"
+    ],
+    "description": "You are given an n x n 2D matrix representing an image. Rotate the image by 90 degrees clockwise.\n\nYou have to rotate the image in-place, which means you have to modify the input 2D matrix directly without allocating another 2D matrix (though an O(n²) extra-matrix approach is also shown for comparison).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+        "output": "[[7,4,1],[8,5,2],[9,6,3]]",
+        "explanation": "Row 0 [1,2,3] becomes the rightmost column, row 1 becomes the middle column, and row 2 becomes the leftmost column.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "matrix = [[5,1,9,11],[2,4,8,10],[13,3,6,7],[15,14,12,16]]",
+        "output": "[[15,13,2,5],[14,3,4,1],[12,6,8,9],[16,7,10,11]]",
+        "explanation": "Rotating 90 degrees clockwise maps every (i, j) to (j, n - 1 - i).",
+        "type": "official"
+      }
+    ],
+    "constraints": [
+      "n == matrix.length == matrix[i].length",
+      "1 <= n <= 20",
+      "-1000 <= matrix[i][j] <= 1000"
+    ],
+    "approach": "In-Place Optimal (Transpose + Reverse Rows): First transpose the matrix across its main diagonal by swapping matrix[i][j] with matrix[j][i] for all j > i. Then reverse each row in-place with two pointers (left = 0, right = n - 1).",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Transpose Across Main Diagonal",
+        "description": "For i = 0..n-1 and j = i+1..n-1, swap matrix[i][j] with matrix[j][i] so (i, j) moves to (j, i).",
+        "stateSnapshot": "swap(matrix[i][j], matrix[j][i])",
+        "highlight": "Transpose"
+      },
+      {
+        "step": 2,
+        "title": "Initialize Row Two-Pointers",
+        "description": "For each row i, set left = 0 and right = n - 1.",
+        "stateSnapshot": "left = 0, right = n - 1",
+        "highlight": "Init"
+      },
+      {
+        "step": 3,
+        "title": "Reverse Each Row In-Place",
+        "description": "While left < right, swap matrix[i][left] with matrix[i][right] and move inward, mapping (j, i) to (j, n - 1 - i).",
+        "stateSnapshot": "swap(matrix[i][left++], matrix[i][right--])",
+        "highlight": "Reverse"
+      },
+      {
+        "step": 4,
+        "title": "90° Clockwise Complete",
+        "description": "All n x n elements now sit at their 90° clockwise rotated positions with O(1) extra space.",
+        "stateSnapshot": "matrix rotated 90° CW",
+        "highlight": "Result"
+      }
+    ],
+    "timeComplexity": "O(n²)",
+    "timeComplexityExplanation": "Transpose performs n(n - 1) / 2 swaps and row reversal performs n * floor(n / 2) swaps, visiting each cell O(1) times.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "In-place Transpose + Reverse uses only scalar loop variables and temp; the extra-matrix approach uses O(n²) auxiliary space.",
+    "visualizerUrl": "/visualizers/rotate_matrix_in_place_visualizer.html",
+    "addedDate": "2026-11-29",
+    "keyObservations": [
+      "A 90° clockwise rotation maps (i, j) -> (j, n - 1 - i), which decomposes cleanly into Transpose (i, j) -> (j, i) followed by Row Reversal (j, i) -> (j, n - 1 - i).",
+      "In the transpose loop, j must start at i + 1 (upper triangle only); starting at j = 0 would swap every pair twice and leave the matrix unchanged."
+    ],
+    "importantPattern": "Matrix Transpose + Row Reversal (In-Place 2D Rotation)",
+    "commonMistakes": [
+      "Looping j from 0 to n - 1 during transpose, which swaps elements twice and undoes the transpose.",
+      "Reversing columns instead of rows after transpose (which produces a 90° counter-clockwise rotation instead of clockwise)."
+    ],
+    "optimalApproach": "In-Place Transpose + Reverse Each Row (O(n²) Time, O(1) Space)",
+    "solutions": [
+      {
+        "id": "in-place-transpose-reverse",
+        "label": "In-Place (Transpose + Reverse Rows)",
+        "badge": "Optimal · O(n²) / O(1)",
+        "approach": "Reflect across the main diagonal (j = i + 1..n - 1) and then reverse each row using left/right two pointers.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/rotate_matrix_in_place_visualizer.html"
+      },
+      {
+        "id": "extra-matrix",
+        "label": "Extra Matrix Coordinate Mapping",
+        "badge": "Brute Force · O(n²) / O(n²)",
+        "approach": "Allocate a separate rotated[n][n] matrix and copy each cell directly via rotated[j][n - 1 - i] = matrix[i][j].",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n²)",
+        "visualizerUrl": "/visualizers/rotate_matrix_extra_matrix_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "DSE"
+      ],
+      "frequency": "High",
+      "frequencyCount": 6,
+      "years": [
+        2024,
+        2025
+      ],
+      "sourceCount": 5
+    },
+    "relatedProblems": [
+      {
+        "number": 189,
+        "title": "Rotate Array",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 31,
+        "title": "Next Permutation",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/rotate-image/"
   }
 ];
 
