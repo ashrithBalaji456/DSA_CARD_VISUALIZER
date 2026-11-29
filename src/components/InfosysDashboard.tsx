@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Briefcase,
   Search,
@@ -273,6 +273,8 @@ export const InfosysDashboard: React.FC<Props> = ({
     bookmarkedIds,
   ]);
 
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   const handleResetFilters = () => {
     setSearchQuery('');
     setSelectedTopic('all');
@@ -288,6 +290,16 @@ export const InfosysDashboard: React.FC<Props> = ({
     setOnlyMultiSource(false);
     setOnlyDated(false);
     setSortBy('frequency-desc');
+  };
+
+  const handlePlanProblemClick = (name: string) => {
+    handleResetFilters();
+    setSearchQuery(name);
+    setSubTab('bank');
+    setTimeout(() => {
+      searchInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      searchInputRef.current?.focus();
+    }, 60);
   };
 
   const progressPct = totalQuestions > 0 ? Math.round((solvedCount / totalQuestions) * 100) : 0;
@@ -458,6 +470,7 @@ export const InfosysDashboard: React.FC<Props> = ({
               <div className="relative sm:col-span-2">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -886,7 +899,8 @@ export const InfosysDashboard: React.FC<Props> = ({
                           return (
                             <div
                               key={q.slug}
-                              onClick={() => setSelectedItem(item)}
+                              onClick={() => handlePlanProblemClick(q.name)}
+                              title="Search this problem in Question Bank"
                               className="py-2 flex items-center justify-between gap-2 hover:bg-white/[0.03] px-1.5 rounded-lg cursor-pointer"
                             >
                               <div className="flex items-center gap-2 min-w-0">
