@@ -6170,8 +6170,8 @@ const problems = [
     "id": "remove-duplicates-from-sorted-array",
     "number": 26,
     "title": "Remove Duplicates from Sorted Array",
+    "slug": "remove-duplicates-from-sorted-array",
     "difficulty": "Easy",
-    "category": "Arrays",
     "categories": [
       "Arrays",
       "Two Pointers"
@@ -6179,14 +6179,18 @@ const problems = [
     "description": "Given an integer array nums sorted in non-decreasing order, remove the duplicates in-place such that each unique element appears only once. The relative order of the elements should be kept the same.\n\nReturn k, the number of unique elements in nums, after modifying the first k elements of nums in-place.",
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "nums = [1, 1, 2]",
         "output": "2, nums = [1, 2, _]",
-        "explanation": "Your function should return k = 2, with the first two elements of nums being 1 and 2 respectively."
+        "explanation": "Your function should return k = 2, with the first two elements of nums being 1 and 2 respectively.",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "nums = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
         "output": "5, nums = [0, 1, 2, 3, 4, _, _, _, _, _]",
-        "explanation": "The 5 unique elements are shifted to the front in sorted order."
+        "explanation": "The 5 unique elements are shifted to the front in sorted order.",
+        "type": "official"
       }
     ],
     "constraints": [
@@ -6293,8 +6297,8 @@ const problems = [
     "id": "string-permutations",
     "number": 2352,
     "title": "String Permutations",
+    "slug": "string-permutations",
     "difficulty": "Medium",
-    "category": "Backtracking",
     "categories": [
       "Backtracking",
       "Strings",
@@ -6303,14 +6307,18 @@ const problems = [
     "description": "Given a string s (which may contain duplicate characters), generate and print all unique permutations of its characters in lexicographical order.\n\nImplement both a recursive backtracking solution with duplicate pruning and an iterative nextPermutation(char[]) approach.",
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "s = \"ABC\"",
         "output": "[\"ABC\", \"ACB\", \"BAC\", \"BCA\", \"CAB\", \"CBA\"]",
-        "explanation": "All 3! = 6 permutations in lexicographical order."
+        "explanation": "All 3! = 6 permutations in lexicographical order.",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "s = \"AAB\"",
         "output": "[\"AAB\", \"ABA\", \"BAA\"]",
-        "explanation": "Duplicate permutations are pruned, yielding 3! / 2! = 3 unique permutations."
+        "explanation": "Duplicate permutations are pruned, yielding 3! / 2! = 3 unique permutations.",
+        "type": "illustrative"
       }
     ],
     "constraints": [
@@ -6389,7 +6397,7 @@ const problems = [
       "roles": [
         "Power Programmer"
       ],
-      "frequency": "Rare",
+      "frequency": "Low",
       "frequencyCount": 1,
       "years": [
         2019
@@ -6407,7 +6415,8 @@ const problems = [
         "title": "Permutation in String",
         "difficulty": "Medium"
       }
-    ]
+    ],
+    "leetcodeUrl": ""
   }
 ];
 
