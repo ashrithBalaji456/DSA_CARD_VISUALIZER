@@ -6739,21 +6739,21 @@ export const PROBLEMS: DSAProblem[] = [
     "solutions": [
       {
         "id": "binary-search-lis",
-        "title": "Binary Search + LIS/LDS (Patience Sorting)",
-        "tag": "Optimal",
+        "label": "Binary Search + LIS/LDS (Patience Sorting)",
+        "badge": "Optimal",
         "timeComplexity": "O(n log n)",
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/mountain_array_binary_search_visualizer.html",
-        "description": "Uses patience sorting with binary search to compute LIS[i] from left and LDS[i] from right in O(n log n) time, then maximizes LIS[i] + LDS[i] - 1 over valid peaks."
+        "approach": "Uses patience sorting with binary search to compute LIS[i] from left and LDS[i] from right in O(n log n) time, then maximizes LIS[i] + LDS[i] - 1 over valid peaks."
       },
       {
         "id": "dp-lis-lds",
-        "title": "Dynamic Programming (LIS + LDS)",
-        "tag": "DP O(n²)",
+        "label": "Dynamic Programming (LIS + LDS)",
+        "badge": "DP O(n²)",
         "timeComplexity": "O(n²)",
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/mountain_array_dp_visualizer.html",
-        "description": "Classic bottom-up DP computing LIS[i] and LDS[i] via nested loops in O(n²) time, then finding the longest valid mountain peak."
+        "approach": "Classic bottom-up DP computing LIS[i] and LDS[i] via nested loops in O(n²) time, then finding the longest valid mountain peak."
       }
     ],
     "infosys": {
