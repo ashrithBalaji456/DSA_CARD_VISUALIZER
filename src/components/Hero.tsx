@@ -38,21 +38,58 @@ export const Hero: React.FC<Props> = ({
   onBrowseProblems,
   onTryVisualizer,
 }) => {
-  // Interactive Tree search simulation inside laptop screen
+  // Interactive multi-DSA visualizer simulation inside monitor screen (loops BST -> Linked List -> Stack -> Array -> HashMap -> 2D Matrix -> BST)
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlayingTree, setIsPlayingTree] = useState(true);
 
-  const searchSteps = [
-    { activeNode: 8, path: [8], line: 2, label: 'Search 6: 6 < 8 (Go Left)' },
-    { activeNode: 3, path: [8, 3], line: 5, label: 'Search 6: 6 > 3 (Go Right)' },
-    { activeNode: 6, path: [8, 3, 6], line: 3, label: 'Match Found: node 6!' },
+  type DemoMode = 'bst' | 'linkedlist' | 'stack' | 'array' | 'hashmap' | 'matrix';
+  interface DemoStep {
+    mode: DemoMode;
+    title: string;
+    badge: string;
+    line: number;
+    label: string;
+    activeNode?: number;
+    path?: number[];
+    llActive?: number;
+    stackItems?: number[];
+    stackHighlight?: 'push' | 'pop';
+    arrL?: number;
+    arrR?: number;
+    arrFound?: boolean;
+    hashActive?: number;
+    matrixActive?: [number, number][];
+  }
+
+  const searchSteps: DemoStep[] = [
+    // 1. BST Search
+    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 8, path: [8], line: 2, label: 'Search 6: 6 < 8 (Go Left)' },
+    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 3, path: [8, 3], line: 5, label: 'Search 6: 6 > 3 (Go Right)' },
+    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 6, path: [8, 3, 6], line: 3, label: 'Match Found: node 6!' },
+    // 2. Linked List
+    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Target = 7', llActive: 0, line: 2, label: 'List: head(2) != 7 → move next' },
+    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Target = 7', llActive: 1, line: 5, label: 'List: node(5) != 7 → move next' },
+    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Target = 7', llActive: 2, line: 3, label: 'List: Match Found at node 7!' },
+    // 3. Stack
+    { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [10, 24], stackHighlight: 'push', line: 2, label: 'Stack: push(24) → top = 24' },
+    { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [10, 24, 42], stackHighlight: 'push', line: 3, label: 'Stack: push(42) → top = 42' },
+    { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [10, 24], stackHighlight: 'pop', line: 5, label: 'Stack: pop() → 42 (top = 24)' },
+    // 4. Array (Two Pointers)
+    { mode: 'array', title: 'Array Two-Pointer Visualizer', badge: 'Sum = 9', arrL: 0, arrR: 4, arrFound: false, line: 2, label: 'Array: 2 + 11 = 13 > 9 → R--' },
+    { mode: 'array', title: 'Array Two-Pointer Visualizer', badge: 'Sum = 9', arrL: 0, arrR: 3, arrFound: true, line: 3, label: 'Array: 2 + 7 = 9 → Pair Found!' },
+    // 5. HashMap
+    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashActive: 1, line: 2, label: 'HashMap: hash("b") → bucket[1] = 7' },
+    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashActive: 2, line: 3, label: 'HashMap: get("c") → O(1) Hit (12)' },
+    // 6. 2D Matrix -> loops back to BST
+    { mode: 'matrix', title: '2D Matrix Visualizer', badge: '3×3 Grid', matrixActive: [[0, 0], [0, 1], [0, 2]], line: 2, label: '2D Grid: Scan Row 0 → [1, 2, 3]' },
+    { mode: 'matrix', title: '2D Matrix Visualizer', badge: '3×3 Grid', matrixActive: [[0, 2], [1, 2], [2, 2], [1, 1]], line: 3, label: '2D Grid: Center (1,1)=5 → Loop BST ↺' },
   ];
 
   useEffect(() => {
     if (!isPlayingTree) return;
     const timer = setInterval(() => {
       setCurrentStep((prev) => (prev + 1) % searchSteps.length);
-    }, 1800);
+    }, 1700);
     return () => clearInterval(timer);
   }, [isPlayingTree, searchSteps.length]);
 
@@ -126,14 +163,14 @@ export const Hero: React.FC<Props> = ({
                 
                 {/* Top Window Navigation Bar */}
                 <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08] text-[10px]">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
-                    <span className="text-slate-400 font-mono text-[11px] ml-2 font-medium">BST Search Visualizer</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block shrink-0" />
+                    <span className="text-slate-300 font-mono text-[11px] ml-2 font-medium truncate">{stepInfo.title}</span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
-                    Target = 6
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 shrink-0">
+                    {stepInfo.badge}
                   </span>
                 </div>
 
@@ -164,145 +201,186 @@ export const Hero: React.FC<Props> = ({
                     <div className="h-2 w-10 bg-slate-700/60 rounded" />
                   </div>
 
-                  {/* Right sub-panel: The Glowing Binary Search Tree Graph matching image */}
-                  <div className="col-span-7 flex justify-center relative">
-                    <svg className="w-full h-36 max-w-[210px] overflow-visible" viewBox="0 0 210 140">
-                      <defs>
-                        {/* Glow Filter for Active Edges */}
-                        <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
-                          <feGaussianBlur stdDeviation="2.5" result="blur" />
-                          <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                          </feMerge>
-                        </filter>
-                      </defs>
+                  {/* Right sub-panel: Multi-DSA Live Visualizer (BST -> Linked List -> Stack -> Array -> HashMap -> 2D Matrix -> BST) */}
+                  <div className="col-span-7 flex justify-center items-center relative min-h-[144px]">
+                    {stepInfo.mode === 'bst' && (
+                      <svg className="w-full h-36 max-w-[210px] overflow-visible" viewBox="0 0 210 140">
+                        <defs>
+                          <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="2.5" result="blur" />
+                            <feMerge>
+                              <feMergeNode in="blur" />
+                              <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                          </filter>
+                        </defs>
+                        <line x1="105" y1="20" x2="55" y2="65" stroke={stepInfo.path?.includes(3) ? '#38bdf8' : '#334155'} strokeWidth={stepInfo.path?.includes(3) ? '2.5' : '1.5'} filter={stepInfo.path?.includes(3) ? 'url(#neonGlow)' : undefined} className="transition-all duration-300" />
+                        <line x1="105" y1="20" x2="155" y2="65" stroke="#334155" strokeWidth="1.5" />
+                        <line x1="55" y1="65" x2="25" y2="115" stroke="#334155" strokeWidth="1.5" />
+                        <line x1="55" y1="65" x2="85" y2="115" stroke={stepInfo.path?.includes(6) ? '#34d399' : '#334155'} strokeWidth={stepInfo.path?.includes(6) ? '2.5' : '1.5'} filter={stepInfo.path?.includes(6) ? 'url(#neonGlow)' : undefined} className="transition-all duration-300" />
+                        <line x1="155" y1="65" x2="185" y2="115" stroke="#334155" strokeWidth="1.5" />
 
-                      {/* Edge: 8 -> 3 */}
-                      <line
-                        x1="105" y1="20" x2="55" y2="65"
-                        stroke={stepInfo.path.includes(3) ? '#38bdf8' : '#334155'}
-                        strokeWidth={stepInfo.path.includes(3) ? '2.5' : '1.5'}
-                        filter={stepInfo.path.includes(3) ? 'url(#neonGlow)' : undefined}
-                        className="transition-all duration-300"
-                      />
-                      {/* Edge: 8 -> 10 */}
-                      <line
-                        x1="105" y1="20" x2="155" y2="65"
-                        stroke="#334155"
-                        strokeWidth="1.5"
-                        className="transition-all duration-300"
-                      />
-                      {/* Edge: 3 -> 1 */}
-                      <line
-                        x1="55" y1="65" x2="25" y2="115"
-                        stroke="#334155"
-                        strokeWidth="1.5"
-                        className="transition-all duration-300"
-                      />
-                      {/* Edge: 3 -> 6 */}
-                      <line
-                        x1="55" y1="65" x2="85" y2="115"
-                        stroke={stepInfo.path.includes(6) ? '#34d399' : '#334155'}
-                        strokeWidth={stepInfo.path.includes(6) ? '2.5' : '1.5'}
-                        filter={stepInfo.path.includes(6) ? 'url(#neonGlow)' : undefined}
-                        className="transition-all duration-300"
-                      />
-                      {/* Edge: 10 -> 14 */}
-                      <line
-                        x1="155" y1="65" x2="185" y2="115"
-                        stroke="#334155"
-                        strokeWidth="1.5"
-                        className="transition-all duration-300"
-                      />
+                        <g className="cursor-pointer" onClick={() => setCurrentStep(0)}>
+                          <circle cx="105" cy="20" r="14" className={`transition-all duration-300 ${stepInfo.activeNode === 8 ? 'fill-indigo-600 stroke-cyan-300' : 'fill-indigo-900/80 stroke-indigo-400/50'}`} strokeWidth="2" />
+                          <text x="105" y="24" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="bold" fontFamily="monospace">8</text>
+                        </g>
+                        <g className="cursor-pointer" onClick={() => setCurrentStep(1)}>
+                          <circle cx="55" cy="65" r="13" className={`transition-all duration-300 ${stepInfo.activeNode === 3 ? 'fill-purple-600 stroke-cyan-300' : 'fill-purple-900/80 stroke-purple-400/50'}`} strokeWidth="2" />
+                          <text x="55" y="69" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold" fontFamily="monospace">3</text>
+                        </g>
+                        <g>
+                          <circle cx="155" cy="65" r="13" fill="rgba(30, 58, 138, 0.7)" stroke="rgba(56, 189, 248, 0.4)" strokeWidth="2" />
+                          <text x="155" y="69" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="bold" fontFamily="monospace">10</text>
+                        </g>
+                        <g>
+                          <circle cx="25" cy="115" r="11" fill="rgba(88, 28, 135, 0.7)" stroke="rgba(192, 132, 252, 0.4)" strokeWidth="1.5" />
+                          <text x="25" y="119" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontWeight="bold" fontFamily="monospace">1</text>
+                        </g>
+                        <g className="cursor-pointer" onClick={() => setCurrentStep(2)}>
+                          <circle cx="85" cy="115" r="12" className={`transition-all duration-300 ${stepInfo.activeNode === 6 ? 'fill-emerald-600 stroke-emerald-300' : 'fill-blue-900/70 stroke-blue-400/40'}`} strokeWidth="2" />
+                          <text x="85" y="119" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold" fontFamily="monospace">6</text>
+                        </g>
+                        <g>
+                          <circle cx="185" cy="115" r="11" fill="rgba(14, 116, 144, 0.7)" stroke="rgba(34, 211, 238, 0.4)" strokeWidth="1.5" />
+                          <text x="185" y="119" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontWeight="bold" fontFamily="monospace">14</text>
+                        </g>
+                      </svg>
+                    )}
 
-                      {/* NODE 8 (Root) */}
-                      <g className="cursor-pointer transition-transform hover:scale-110" onClick={() => setCurrentStep(0)}>
-                        <circle
-                          cx="105" cy="20" r="14"
-                          className={`transition-all duration-300 ${
-                            stepInfo.activeNode === 8
-                              ? 'fill-indigo-600 stroke-cyan-300 shadow-lg'
-                              : 'fill-indigo-900/80 stroke-indigo-400/50'
-                          }`}
-                          strokeWidth="2"
-                        />
-                        <text x="105" y="24" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="bold" fontFamily="monospace">
-                          8
-                        </text>
-                      </g>
+                    {stepInfo.mode === 'linkedlist' && (
+                      <div className="flex items-center justify-center gap-1.5 w-full px-1">
+                        {[2, 5, 7, 9].map((val, idx) => {
+                          const active = stepInfo.llActive === idx;
+                          const found = active && val === 7;
+                          return (
+                            <React.Fragment key={val}>
+                              <div className={`flex flex-col items-center transition-all duration-300 ${active ? 'scale-110' : 'opacity-75'}`}>
+                                <div className={`w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold ${
+                                  found
+                                    ? 'bg-emerald-600/80 border-emerald-300 text-white shadow-[0_0_14px_rgba(52,211,153,0.6)]'
+                                    : active
+                                      ? 'bg-cyan-600/70 border-cyan-300 text-white shadow-[0_0_12px_rgba(56,189,248,0.5)]'
+                                      : 'bg-indigo-950/80 border-indigo-400/40 text-slate-200'
+                                }`}>
+                                  {val}
+                                </div>
+                                <span className="text-[8px] font-mono text-slate-400 mt-1">{idx === 0 ? 'head' : `n${idx}`}</span>
+                              </div>
+                              {idx < 3 && (
+                                <span className={`font-mono text-xs mb-3 ${active ? 'text-cyan-300' : 'text-slate-600'}`}>→</span>
+                              )}
+                            </React.Fragment>
+                          );
+                        })}
+                        <span className="font-mono text-[9px] text-slate-500 mb-3 ml-0.5">→∅</span>
+                      </div>
+                    )}
 
-                      {/* NODE 3 (Left Child) */}
-                      <g className="cursor-pointer transition-transform hover:scale-110" onClick={() => setCurrentStep(1)}>
-                        <circle
-                          cx="55" cy="65" r="13"
-                          className={`transition-all duration-300 ${
-                            stepInfo.activeNode === 3
-                              ? 'fill-purple-600 stroke-cyan-300 shadow-lg'
-                              : 'fill-purple-900/80 stroke-purple-400/50'
-                          }`}
-                          strokeWidth="2"
-                        />
-                        <text x="55" y="69" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold" fontFamily="monospace">
-                          3
-                        </text>
-                      </g>
+                    {stepInfo.mode === 'stack' && (
+                      <div className="flex flex-col items-center justify-end w-full h-32">
+                        <div className="w-24 border-x-2 border-b-2 border-indigo-400/50 rounded-b-xl px-2 pb-2 pt-3 flex flex-col-reverse gap-1.5 bg-indigo-950/20 min-h-[104px]">
+                          {(stepInfo.stackItems || []).map((val, idx, arr) => {
+                            const isTop = idx === arr.length - 1;
+                            return (
+                              <div
+                                key={`${val}-${idx}`}
+                                className={`h-6 rounded-md border flex items-center justify-between px-2 font-mono text-[11px] font-bold transition-all duration-300 ${
+                                  isTop
+                                    ? stepInfo.stackHighlight === 'pop'
+                                      ? 'bg-amber-500/30 border-amber-300 text-amber-100 shadow-[0_0_10px_rgba(251,191,36,0.4)]'
+                                      : 'bg-emerald-500/35 border-emerald-300 text-white shadow-[0_0_12px_rgba(52,211,153,0.45)]'
+                                    : 'bg-slate-800/80 border-slate-600/60 text-slate-300'
+                                }`}
+                              >
+                                <span>{val}</span>
+                                {isTop && <span className="text-[8px] uppercase tracking-wider text-cyan-200">top</span>}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
-                      {/* NODE 10 (Right Child) */}
-                      <g className="cursor-pointer transition-transform hover:scale-110">
-                        <circle
-                          cx="155" cy="65" r="13"
-                          fill="rgba(30, 58, 138, 0.7)"
-                          stroke="rgba(56, 189, 248, 0.4)"
-                          strokeWidth="2"
-                        />
-                        <text x="155" y="69" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="bold" fontFamily="monospace">
-                          10
-                        </text>
-                      </g>
+                    {stepInfo.mode === 'array' && (
+                      <div className="flex items-center justify-center gap-1.5 w-full">
+                        {[2, 4, 5, 7, 11].map((val, idx) => {
+                          const isL = stepInfo.arrL === idx;
+                          const isR = stepInfo.arrR === idx;
+                          const hit = stepInfo.arrFound && (isL || isR);
+                          return (
+                            <div key={val} className="flex flex-col items-center gap-1">
+                              <div className={`w-8 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold transition-all duration-300 ${
+                                hit
+                                  ? 'bg-emerald-600/80 border-emerald-300 text-white scale-105 shadow-[0_0_12px_rgba(52,211,153,0.55)]'
+                                  : isL || isR
+                                    ? 'bg-cyan-600/70 border-cyan-300 text-white scale-105'
+                                    : 'bg-slate-800/80 border-slate-600/60 text-slate-300'
+                              }`}>
+                                {val}
+                              </div>
+                              <span className={`text-[9px] font-mono font-bold h-3 ${
+                                isL ? 'text-cyan-300' : isR ? 'text-purple-300' : 'text-slate-600'
+                              }`}>
+                                {isL ? 'L' : isR ? 'R' : idx}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
 
-                      {/* NODE 1 (Leaf under 3) */}
-                      <g className="cursor-pointer transition-transform hover:scale-110">
-                        <circle
-                          cx="25" cy="115" r="11"
-                          fill="rgba(88, 28, 135, 0.7)"
-                          stroke="rgba(192, 132, 252, 0.4)"
-                          strokeWidth="1.5"
-                        />
-                        <text x="25" y="119" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontWeight="bold" fontFamily="monospace">
-                          1
-                        </text>
-                      </g>
+                    {stepInfo.mode === 'hashmap' && (
+                      <div className="flex flex-col gap-1.5 w-full max-w-[190px] font-mono text-[10px]">
+                        {[
+                          { idx: 0, key: '"a"', val: 3 },
+                          { idx: 1, key: '"b"', val: 7 },
+                          { idx: 2, key: '"c"', val: 12 },
+                        ].map((row) => {
+                          const active = stepInfo.hashActive === row.idx;
+                          return (
+                            <div
+                              key={row.idx}
+                              className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border transition-all duration-300 ${
+                                active
+                                  ? 'bg-emerald-500/25 border-emerald-300 text-white shadow-[0_0_12px_rgba(52,211,153,0.4)]'
+                                  : 'bg-slate-900/80 border-white/10 text-slate-300'
+                              }`}
+                            >
+                              <span className="text-slate-400">[{row.idx}]</span>
+                              <span className="text-cyan-300">{row.key}</span>
+                              <span className="text-slate-500">→</span>
+                              <span className="font-bold text-amber-300">{row.val}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
 
-                      {/* NODE 6 (Target Leaf under 3) */}
-                      <g className="cursor-pointer transition-transform hover:scale-110" onClick={() => setCurrentStep(2)}>
-                        <circle
-                          cx="85" cy="115" r="12"
-                          className={`transition-all duration-300 ${
-                            stepInfo.activeNode === 6
-                              ? 'fill-emerald-600 stroke-emerald-300 shadow-lg shadow-emerald-500/50'
-                              : 'fill-blue-900/70 stroke-blue-400/40'
-                          }`}
-                          strokeWidth="2"
-                        />
-                        <text x="85" y="119" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold" fontFamily="monospace">
-                          6
-                        </text>
-                      </g>
-
-                      {/* NODE 14 (Leaf under 10) */}
-                      <g className="cursor-pointer transition-transform hover:scale-110">
-                        <circle
-                          cx="185" cy="115" r="11"
-                          fill="rgba(14, 116, 144, 0.7)"
-                          stroke="rgba(34, 211, 238, 0.4)"
-                          strokeWidth="1.5"
-                        />
-                        <text x="185" y="119" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontWeight="bold" fontFamily="monospace">
-                          14
-                        </text>
-                      </g>
-                    </svg>
+                    {stepInfo.mode === 'matrix' && (
+                      <div className="grid grid-cols-3 gap-1.5 p-2 rounded-xl bg-slate-900/70 border border-white/10">
+                        {[
+                          [1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9],
+                        ].map((row, r) =>
+                          row.map((val, c) => {
+                            const isActive = stepInfo.matrixActive?.some(([mr, mc]) => mr === r && mc === c);
+                            return (
+                              <div
+                                key={`${r}-${c}`}
+                                className={`w-8 h-8 rounded-lg border flex items-center justify-center font-mono text-xs font-bold transition-all duration-300 ${
+                                  isActive
+                                    ? 'bg-cyan-500/35 border-cyan-300 text-white shadow-[0_0_10px_rgba(56,189,248,0.45)] scale-105'
+                                    : 'bg-slate-800/70 border-slate-700/80 text-slate-400'
+                                }`}
+                              >
+                                {val}
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -341,15 +419,18 @@ export const Hero: React.FC<Props> = ({
               </div>
             </div>
 
-            {/* Laptop Base (Keyboard Deck) with perspective depth */}
-            <div className="relative mx-auto -mt-1 h-3.5 w-[96%] bg-gradient-to-r from-[#12182b] via-[#212b45] to-[#12182b] rounded-b-xl border-t border-white/20 shadow-2xl">
-              {/* Laptop Trackpad Lip */}
-              <div className="w-14 h-1 bg-slate-500/60 mx-auto rounded-b-md" />
+            {/* Monitor Small Centered Stand */}
+            <div className="relative flex flex-col items-center -mt-0.5 pointer-events-none">
+              {/* Stand Neck */}
+              <div className="w-12 h-5 bg-gradient-to-b from-[#0b1020] via-[#19233c] to-[#11182c] border-x border-indigo-400/25 shadow-inner" />
+              {/* Stand Base */}
+              <div className="w-28 h-2.5 bg-gradient-to-r from-[#0e1526] via-[#263354] to-[#0e1526] rounded-full border-t border-white/25 border-b border-indigo-400/20 shadow-[0_6px_18px_rgba(2,6,23,0.75)]" />
             </div>
 
-            {/* Laptop Underglow Reflection matching the image */}
-            <div className="absolute -bottom-4 left-6 w-32 h-6 bg-cyan-400/20 blur-xl rounded-full pointer-events-none" />
-            <div className="absolute -bottom-4 right-6 w-32 h-6 bg-purple-500/25 blur-xl rounded-full pointer-events-none" />
+            {/* Monitor Underglow Reflection */}
+            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-40 h-4 bg-indigo-500/25 blur-xl rounded-full pointer-events-none" />
+            <div className="absolute -bottom-4 left-10 w-28 h-5 bg-cyan-400/15 blur-xl rounded-full pointer-events-none" />
+            <div className="absolute -bottom-4 right-10 w-28 h-5 bg-purple-500/20 blur-xl rounded-full pointer-events-none" />
           </div>
         </div>
 
