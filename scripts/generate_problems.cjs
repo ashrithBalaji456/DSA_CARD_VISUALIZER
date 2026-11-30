@@ -7901,13 +7901,22 @@ const problems = [
         "highlight": "Complete"
       }
     ],
-    "timeComplexity": "O(n²)",
-    "timeComplexityExplanation": "Java Strings are immutable; each += inside the loop copies 1 + 2 + ... + n = n(n+1)/2 characters.",
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Two Pointers swaps ⌊n/2⌋ pairs in-place on char[] in O(n) time (vs. O(n²) for immutable String +=).",
     "spaceComplexity": "O(n)",
-    "spaceComplexityExplanation": "The final reversed String holds n characters on the Heap (previous intermediate Strings become GC-eligible).",
-    "visualizerUrl": "/visualizers/reverse_string_bruteforce_visualizer.html",
+    "spaceComplexityExplanation": "char[] buffer uses O(n) space because Java Strings are immutable; the reversal loop itself uses O(1) extra space.",
+    "visualizerUrl": "/visualizers/reverse_string_two_pointers_visualizer.html",
     "addedDate": "2026-12-01",
     "solutions": [
+      {
+        "id": "two-pointers",
+        "label": "Two Pointers In-Place (Optimal)",
+        "badge": "Optimal · O(n) Time",
+        "approach": "Convert to char[] chars, place left=0 and right=n-1, and swap chars[left] <-> chars[right] while converging inward (O(n) time, O(1) reversal space).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/reverse_string_two_pointers_visualizer.html"
+      },
       {
         "id": "brute-force-concat",
         "label": "Brute Force (String +=)",
