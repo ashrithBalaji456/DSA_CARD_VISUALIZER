@@ -7090,13 +7090,22 @@ export const PROBLEMS: DSAProblem[] = [
         "highlight": "Evaluate"
       }
     ],
-    "timeComplexity": "O(n²)",
-    "timeComplexityExplanation": "Nested loops inspect all n(n + 1) / 2 contiguous subarrays with O(1) average HashMap operations.",
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Amortized O(n): right and left each advance at most n times, and each prefix index enters and leaves the monotonic deque at most once.",
     "spaceComplexity": "O(n)",
-    "spaceComplexityExplanation": "HashMap<Integer, Integer> freq stores up to n distinct keys per outer iteration.",
-    "visualizerUrl": "/visualizers/maximum_sum_subarray_at_most_k_distinct_bruteforce_visualizer.html",
+    "spaceComplexityExplanation": "Stores prefixSum[n + 1], minPrefixIndices deque, and HashMap<Integer, Integer> freq.",
+    "visualizerUrl": "/visualizers/maximum_sum_subarray_at_most_k_distinct_sliding_window_deque_visualizer.html",
     "addedDate": "2026-11-30",
     "solutions": [
+      {
+        "id": "sliding-window-prefix-deque",
+        "label": "Sliding Window + Prefix-Sum Deque",
+        "badge": "Optimal · O(n)",
+        "approach": "Maintain a sliding window [left..right] with freq.size() <= k and a monotonic increasing deque of valid prefixSum start indices so P[right+1] - P[peekFirst()] finds the best subarray ending at right in O(1) amortized time.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/maximum_sum_subarray_at_most_k_distinct_sliding_window_deque_visualizer.html"
+      },
       {
         "id": "brute-force-hashmap",
         "label": "Brute Force + HashMap (Handles Negatives)",

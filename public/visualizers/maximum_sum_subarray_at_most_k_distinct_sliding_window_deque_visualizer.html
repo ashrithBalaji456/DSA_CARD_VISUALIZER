@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maximum Sum Subarray with At Most K Distinct Elements (Sliding Window + Prefix-Sum Deque O(n)) — Glassmorphic Java Visualizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23060913%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2322d3ee%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23a855f7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216%22%20fill%3D%22url(%23bg)%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M20%2042%20L32%2018%20L44%2042%22%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2220%22%20y1%3D%2242%22%20x2%3D%2244%22%20y2%3D%2242%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2218%22%20r%3D%225.5%22%20fill%3D%22%2322d3ee%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2242%22%20r%3D%225.5%22%20fill%3D%22%236366f1%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2242%22%20r%3D%225.5%22%20fill%3D%22%23a855f7%22%2F%3E%3C%2Fsvg%3E" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --glass-bg: rgba(15, 23, 42, 0.56);
+            --glass-border: rgba(148, 163, 184, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 34%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.14), transparent 40%),
+                linear-gradient(160deg, #050914 0%, #091122 50%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* Liquid transparent dark-glass panels & subcards */
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(15, 23, 42, 0.56) 45%, rgba(7, 13, 28, 0.72) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid rgba(186, 230, 253, 0.18);
+            box-shadow:
+                0 14px 36px rgba(2, 6, 23, 0.52),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.58) 100%);
+            backdrop-filter: blur(14px) saturate(130%);
+            -webkit-backdrop-filter: blur(14px) saturate(130%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 6px 20px rgba(2, 6, 23, 0.32);
+        }
+
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(15, 23, 42, 0.48));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.56));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow:
+                0 6px 16px rgba(2, 6, 23, 0.34),
+                inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.65));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow:
+                0 8px 22px rgba(14, 165, 233, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+
+        .glass-btn:active:not(:disabled) {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        .glass-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.76);
+            box-shadow:
+                0 0 20px rgba(16, 185, 129, 0.32),
+                inset 0 1px 0 rgba(255, 255, 255, 0.34);
+        }
+
+        .glass-btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.70), rgba(56, 189, 248, 0.64));
+            border-color: rgba(209, 250, 229, 0.94);
+        }
+
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.36), rgba(56, 189, 248, 0.30));
+            border: 1px solid rgba(110, 231, 183, 0.74);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        /* Liquid-Transparent Glass Value Tile */
+        .val-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(18px) saturate(175%);
+            -webkit-backdrop-filter: blur(18px) saturate(175%);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
+        }
+
+        .val-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 38%, transparent 62%);
+            pointer-events: none;
+        }
+
+        .val-tile.is-left {
+            outline: 2.5px solid rgba(56, 189, 248, 0.98);
+            outline-offset: 2px;
+        }
+
+        .val-tile.is-right {
+            outline: 2.5px solid rgba(251, 191, 36, 0.98);
+            outline-offset: 2px;
+            transform: translateY(-3px) scale(1.04);
+        }
+
+        .val-tile.is-over-k {
+            outline: 2.5px solid rgba(251, 113, 133, 0.98) !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.52) !important;
+        }
+
+        .val-tile.is-best-win {
+            outline: 2.5px solid rgba(52, 211, 153, 0.98);
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.48), inset 0 1px 2px rgba(255, 255, 255, 0.7) !important;
+            transform: translateY(-3px);
+        }
+
+        .val-tile.is-outside {
+            opacity: 0.34;
+            filter: saturate(0.48);
+        }
+
+        .val-tile.is-unloaded {
+            opacity: 0.2;
+            border-style: dashed;
+        }
+
+        /* Prefix Sum Tile */
+        .prefix-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .prefix-tile.is-min-prefix {
+            outline: 2.5px solid rgba(52, 211, 153, 0.98);
+            outline-offset: 2px;
+            transform: translateY(-2px);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+        }
+
+        .prefix-tile.is-curr-prefix {
+            outline: 2.5px solid rgba(56, 189, 248, 0.98);
+            outline-offset: 2px;
+            transform: translateY(-2px);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+        }
+
+        .prefix-tile.is-cand-prefix {
+            outline: 2.5px solid rgba(251, 191, 36, 0.98);
+            outline-offset: 2px;
+        }
+
+        .prefix-tile.is-expired {
+            opacity: 0.34;
+        }
+
+        /* Frequency Map & Monotonic Deque Chambers */
+        .freq-chamber {
+            background: linear-gradient(155deg, rgba(139, 92, 246, 0.16) 0%, rgba(56, 189, 248, 0.08) 55%, rgba(15, 23, 42, 0.48) 100%);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            border: 1px solid rgba(196, 181, 253, 0.36);
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .freq-chamber.is-over-limit {
+            border-color: rgba(251, 113, 133, 0.94) !important;
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.32) !important;
+        }
+
+        .deque-chamber {
+            background: linear-gradient(155deg, rgba(16, 185, 129, 0.16) 0%, rgba(56, 189, 248, 0.08) 55%, rgba(15, 23, 42, 0.48) 100%);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            border: 1px solid rgba(110, 231, 183, 0.36);
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .freq-chip, .deque-chip {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(14px) saturate(170%);
+            -webkit-backdrop-filter: blur(14px) saturate(170%);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .freq-chip.is-updated-now, .deque-chip.is-updated-now {
+            outline: 2.5px solid rgba(52, 211, 153, 0.98);
+            outline-offset: 2px;
+            transform: scale(1.06);
+        }
+
+        .deque-chip.is-front-min {
+            outline: 2px solid rgba(52, 211, 153, 0.95);
+            outline-offset: 1px;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.38);
+        }
+
+        /* Floating Full-Opacity Liquid-Glass Ghosts (topmost z-50) */
+        .flying-ghost {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform, opacity;
+            overflow: hidden;
+            backdrop-filter: blur(18px) saturate(190%);
+            -webkit-backdrop-filter: blur(18px) saturate(190%);
+        }
+
+        @keyframes vaultFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.035); }
+            100% { transform: scale(1); }
+        }
+
+        .vault-flash {
+            animation: vaultFlash 0.55s ease-out;
+        }
+
+        /* Code panel with exact 4-space indentation */
+        .code-scroll {
+            max-height: 520px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(110, 231, 183, 0.4) rgba(15, 23, 42, 0.35);
+        }
+
+        .code-scroll::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        .code-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.35);
+            border-radius: 999px;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb {
+            background: rgba(110, 231, 183, 0.38);
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(110, 231, 183, 0.62);
+        }
+
+        @media (min-width: 1280px) {
+            .code-scroll {
+                max-height: none;
+            }
+        }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 2px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 12px;
+            line-height: 1.56;
+        }
+
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.12));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.15);
+        }
+
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 10px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+
+        .code-line.active-line .code-ln {
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+
+        .code-text {
+            white-space: pre;
+            tab-size: 4;
+        }
+
+        /* Syntax highlight tokens */
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        /* Range scrubber */
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.62);
+            cursor: pointer;
+        }
+
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.62);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY FROSTED-GLASS PLAYBACK DECK -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <!-- Row 1: Title | Playback Controls | Speed, Audio & Haptics -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Left: Icon + Title + Subtitle -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-400 to-purple-500 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/20 shrink-0">
+                        ⚡
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-sky-200 bg-clip-text text-transparent truncate">
+                            Maximum Sum Subarray with At Most K Distinct (Prefix-Sum Deque)
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>Approach 2 • Sliding Window + Prefix Sums + Monotonic Deque • O(n) Amortized Time • O(n) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Center: Grouped Glass Playback Buttons -->
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap items-center gap-1.5 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5" title="Reset to Step 1">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[88px] justify-center" title="Start / Stop (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <!-- Right: Speed Multipliers + Audio + Vibration Toggle -->
+                <div class="flex items-center gap-2 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2 py-1 flex items-center gap-1 text-xs">
+                        <span class="text-slate-400 text-[11px] mr-1">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Live Status Pills + Full-Width Timeline Scrubber -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeDistTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    Distinct: 0 / 2
+                </span>
+                <span id="badgeBestTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 shrink-0">
+                    best: 0
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. COMPACT TEST CASES & CUSTOM INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[270px]">
+                        <option value="0">1: Prompt Example ([1, 2, -5, 4, 3], k = 2 → 7: [4, 3])</option>
+                        <option value="1">2: Negative Bridge ([4, -1, 4, 2, -3, 2], k = 2 → 7)</option>
+                        <option value="2">3: Skip Leading Negative ([-2, 5, -1, 5], k = 2 → 9)</option>
+                        <option value="3">4: All Negatives ([-3, -1, -4, -2], k = 2 → 0)</option>
+                        <option value="4">5: Single Distinct (k = 1: [2, 2, -1, 5, 5, 5] → 15)</option>
+                        <option value="5">6: Zero Distinct Guard (k = 0: [3, 5, 2] → 0)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-mono-code text-sky-300">nums (1–8):</span>
+                    <input id="customArrInput" type="text" placeholder="1, 2, -5, 4, 3" class="glass-pill rounded-xl px-2.5 py-1.5 text-xs font-mono-code text-slate-100 w-40 sm:w-48 outline-none focus:border-sky-400" />
+                    <span class="text-xs font-mono-code text-amber-300">k:</span>
+                    <input id="customKInput" type="number" min="0" max="8" value="2" class="glass-pill rounded-xl px-2 py-1.5 text-xs font-mono-code text-slate-100 w-14 outline-none focus:border-amber-400" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Run O(n) Deque
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200"></div>
+        </section>
+
+        <!-- 3. MAIN WORKSPACE: LEFT (5 KPI CARDS + SLIDING WINDOW, PREFIX SUMS, FREQ MAP & DEQUE STAGE) & RIGHT (HEIGHT-MATCHED CODE CARD) -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/30">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>LEFT / RIGHT</span>
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                        </div>
+                        <div id="kpiPtrs" class="font-mono-code text-base font-bold text-sky-300 mt-1 truncate">0 / —</div>
+                        <div id="kpiPtrsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Valid starts [L..R]</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/30">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>DISTINCT</span>
+                            <span class="text-purple-400 text-xs">{ }</span>
+                        </div>
+                        <div id="kpiDistinct" class="font-mono-code text-base font-bold text-purple-300 mt-1 truncate">0 / 2</div>
+                        <div id="kpiDistinctSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">freq.size() &le; k</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/30">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>MIN PREFIX</span>
+                            <span class="text-amber-400 text-xs">⬇</span>
+                        </div>
+                        <div id="kpiMinPrefix" class="font-mono-code text-base font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiMinPrefixSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">P[peekFirst()]</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-cyan-400/30">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>CURR SUM</span>
+                            <span class="text-cyan-400 text-xs">Σ</span>
+                        </div>
+                        <div id="kpiCurrSum" class="font-mono-code text-base font-bold text-cyan-300 mt-1 truncate">—</div>
+                        <div id="kpiCurrSumSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">P[r+1] - P[min]</div>
+                    </div>
+
+                    <div id="kpiBestCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/35 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>BEST SUM</span>
+                            <span class="text-emerald-400 text-xs">★</span>
+                        </div>
+                        <div id="kpiBest" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0</div>
+                        <div id="kpiBestSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">empty allowed (&ge;0)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN DOMAIN-RELEVANT SLIDING WINDOW + PREFIX SUMS + FREQ MAP + MONOTONIC DEQUE STAGE -->
+                <div id="stageContainer" class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <!-- Header + Legend -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-400 text-sm">⚡</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Sliding Window, Prefix Sums &amp; Monotonic Deque Stage
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5 text-[10px] text-slate-300">
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-sky-400"></span>left</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-400"></span>right</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-400"></span>best [start..right]</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-rose-400"></span>shrink/evict</span>
+                        </div>
+                    </div>
+
+                    <!-- Prefix Subtraction Formula Strip & Best Vault -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-7 glass-subcard rounded-xl px-3 py-2 flex items-center justify-between gap-2 font-mono-code text-[11px]">
+                            <span class="text-slate-400">Formula:</span>
+                            <span id="formulaRibbon" class="text-sky-200 font-semibold truncate">sum = prefixSum[r + 1] - prefixSum[minIdx]</span>
+                        </div>
+                        <div id="bestVaultBox" class="sm:col-span-5 glass-subcard rounded-xl px-3 py-2 flex items-center justify-between gap-2 font-mono-code text-[11px] border border-emerald-400/35">
+                            <span class="text-emerald-300 font-bold flex items-center gap-1">
+                                <span>★</span><span>best Vault</span>
+                            </span>
+                            <span id="vaultValueBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-bold">
+                                0 (empty)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Unified Interactive Stage Canvas -->
+                    <div id="visualCanvas" class="glass-subcard rounded-xl relative pt-3.5 pb-3.5 px-3 select-none overflow-hidden space-y-4">
+
+                        <!-- PART A: LIQUID-GLASS int[] nums ARRAY -->
+                        <div class="relative z-10 space-y-1">
+                            <div class="flex items-center justify-between text-[10px] font-mono-code px-1">
+                                <span class="text-sky-300 font-bold uppercase tracking-wider">int[] nums (Identical Values Share Same Liquid-Glass Color)</span>
+                                <span id="tapeStatusBadge" class="text-amber-300 font-semibold">Ready</span>
+                            </div>
+                            <div id="arrayTape" class="relative flex items-center justify-center gap-1.5 sm:gap-2 px-2 pt-7 pb-5 rounded-xl bg-slate-950/45 border border-white/10 min-h-[126px]"></div>
+                        </div>
+
+                        <!-- PART B: long[] prefixSum[0 .. n] TAPE -->
+                        <div class="relative z-10 space-y-1">
+                            <div class="flex items-center justify-between text-[10px] font-mono-code px-1">
+                                <span class="text-cyan-300 font-bold uppercase tracking-wider">long[] prefixSum[0 .. n] (P[i] = sum before index i)</span>
+                                <span id="prefixStatusBadge" class="text-slate-400">P[0] = 0 (empty prefix)</span>
+                            </div>
+                            <div id="prefixTape" class="flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2.5 rounded-xl bg-slate-950/50 border border-cyan-400/20 min-h-[68px]"></div>
+                        </div>
+
+                        <!-- PART C: DUAL CHAMBERS — freq HashMap (left) & minPrefixIndices Monotonic Deque (right) -->
+                        <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <!-- Freq Map Chamber -->
+                            <div id="freqBox" class="freq-chamber rounded-2xl p-3 space-y-2">
+                                <div class="flex items-center justify-between gap-2 font-mono-code">
+                                    <span class="text-[11px] font-bold text-purple-200">Map&lt;Int, Int&gt; freq</span>
+                                    <span id="freqStatusText" class="text-[10px] text-slate-200">0 / 2 distinct</span>
+                                </div>
+                                <div id="freqItemsRow" class="flex flex-wrap items-center gap-1.5 min-h-[44px] px-2 py-1.5 rounded-xl bg-slate-950/50 border border-white/10"></div>
+                            </div>
+
+                            <!-- Monotonic Prefix Deque Chamber -->
+                            <div id="dequeBox" class="deque-chamber rounded-2xl p-3 space-y-2">
+                                <div class="flex items-center justify-between gap-2 font-mono-code">
+                                    <span class="text-[11px] font-bold text-emerald-200">Deque minPrefixIndices</span>
+                                    <span id="dequeStatusText" class="text-[10px] text-emerald-300/90">Front = Min P[start]</span>
+                                </div>
+                                <div id="dequeItemsRow" class="flex flex-wrap items-center gap-1.5 min-h-[44px] px-2 py-1.5 rounded-xl bg-slate-950/50 border border-white/10"></div>
+                            </div>
+                        </div>
+
+                        <!-- SVG Overlay for Aligned Window Frame & Lift-and-Glide Arcs (z-30, !mt-0!) -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                            </defs>
+                            <g id="windowFrameGroup"></g>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Floating Full-Opacity Lift-and-Glide Ghost Layer (topmost z-50, !mt-0!) -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Evaluated Right-End Candidate Sums Ledger -->
+                    <div class="glass-subcard rounded-xl px-3 py-2 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-mono-code">
+                            <span class="text-slate-300 font-semibold uppercase tracking-wider">Best Valid Subarray Ending At Each right (P[right+1] - P[minIdx])</span>
+                            <span id="ledgerSummary" class="text-emerald-300 font-semibold">best = 0</span>
+                        </div>
+                        <div id="subarrayLedger" class="flex flex-wrap items-center gap-1.5 font-mono-code text-[10px] max-h-16 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Bottom Row Inside Stage Card: Console + Live Narration -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-mono-code">
+                                <span class="text-amber-300 font-semibold flex items-center gap-1.5">
+                                    <span>▤</span><span>Standard I/O Console</span>
+                                </span>
+                                <span id="ioStdout" class="text-emerald-300 truncate max-w-[120px]">stdout: —</span>
+                            </div>
+                            <div id="ioStdin" class="text-[10px] font-mono-code text-slate-400 truncate">stdin: 5 2 | 1 2 -5 4 3</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-200 leading-relaxed">
+                                Press Start or Next to trace the O(n) sliding window + prefix-sum monotonic deque.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: HEIGHT-LOCKED SCROLLABLE JAVA CODE CARD WITH FOOTER NARRATION -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <!-- Code Header -->
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/45 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-lg font-mono-code text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                            Frame: main()
+                        </span>
+                    </div>
+
+                    <!-- Scrollable Code Body -->
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#070d19]/80"></div>
+
+                    <!-- Code Card Footer Narration -->
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/55 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. BOTTOM DOSSIER: 2-COLUMN COMPLETE PROBLEM STATEMENT & DETAILED ALGORITHM SUMMARY -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 pb-6">
+            <!-- Left: Complete Problem Statement -->
+            <article class="glass-panel rounded-2xl p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-amber-400 text-sm">📄</span>
+                        <h2 class="text-sm font-bold text-amber-300">Problem Statement</h2>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                            Optimal O(n) • Sliding Window + Deque
+                        </span>
+                    </div>
+                    <span class="text-[11px] font-mono-code text-slate-400">Approach 2 • Amortized O(n)</span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Given an integer array <code class="font-mono-code text-sky-300">nums</code> of length <code class="font-mono-code text-sky-300">n</code> (which may include <strong>negative numbers</strong>) and an integer <code class="font-mono-code text-amber-300">k</code>, find the <strong>maximum sum of a contiguous subarray</strong> with <strong>at most k distinct values</strong>. The empty subarray is allowed, so the answer is at least <code class="font-mono-code text-emerald-300 font-bold">0</code>.
+                </p>
+
+                <!-- Worked Example -->
+                <div class="rounded-xl p-3.5 bg-amber-500/10 border border-amber-400/25 space-y-1.5">
+                    <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                        <span>📌</span><span>Worked Example: 5 2 / 1 2 -5 4 3</span>
+                    </div>
+                    <ul class="text-xs text-slate-200 space-y-1.5 leading-relaxed font-mono-code">
+                        <li>• <span class="text-cyan-300">Prefix Sums:</span> <span class="text-white">P = [0, 1, 3, -2, 2, 5]</span></li>
+                        <li>• <span class="text-emerald-300">At right = 4 (val 3):</span> Valid window is <span class="text-sky-300">[3..4] = [4, 3]</span> (2 distinct). Smallest valid prefix is <span class="text-amber-300">P[3] = -2</span>.</li>
+                        <li>• <span class="text-emerald-300">Best Sum:</span> <span class="text-white">P[5] - P[3] = 5 - (-2) = </span><span class="text-emerald-300 font-bold">7</span> (subarray <span class="text-emerald-200">[4, 3]</span>).</li>
+                    </ul>
+                </div>
+
+                <!-- Input / Output Format -->
+                <div class="glass-subcard rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] font-mono-code text-slate-300">
+                    <div class="space-y-1">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Input Format</div>
+                        <div>Line 1: <span class="text-white">n k</span></div>
+                        <div>Line 2: <span class="text-sky-300">n space-separated ints</span></div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Output Format</div>
+                        <div>Single <span class="text-sky-300">long</span>: <span class="text-emerald-300 font-bold">best</span> (&ge; 0)</div>
+                        <div class="text-slate-400">Guard: prints <span class="text-amber-300">0</span> if <span class="text-white">k &le; 0 || n == 0</span></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Right: Detailed Algorithm Summary & Complexity Analysis -->
+            <article class="glass-panel rounded-2xl p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-cyan-400 text-sm">🧠</span>
+                        <h2 class="text-sm font-bold text-cyan-300">Algorithm Summary &amp; Complexity Analysis</h2>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono-code bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                        O(n) Amortized • O(n) Space
+                    </span>
+                </div>
+
+                <!-- 1. Why We Need a Prefix-Sum Monotonic Deque -->
+                <div class="rounded-xl p-3.5 bg-sky-500/10 border border-sky-400/25 space-y-1.5">
+                    <div class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                        <span>🎯</span><span>1. Why Negative Numbers Require a Prefix-Sum Monotonic Deque</span>
+                    </div>
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        The sliding window <code class="font-mono-code text-sky-300">[left .. right]</code> gives the <strong>range of all valid starting indices</strong> (<code class="font-mono-code">start ∈ [left .. right]</code>) that have &le; <code class="font-mono-code">k</code> distinct elements. With negative numbers, starting at <code class="font-mono-code">left</code> might include a negative prefix—the best subarray ending at <code class="font-mono-code">right</code> starts at whichever valid <code class="font-mono-code">start</code> minimizes <code class="font-mono-code text-emerald-300">prefixSum[start]</code>, because <code class="font-mono-code text-cyan-300">sum(start..right) = prefixSum[right + 1] - prefixSum[start]</code>!
+                    </p>
+                </div>
+
+                <!-- 2. How the 3 Structures Cooperate in O(n) -->
+                <div class="rounded-xl p-3.5 bg-purple-500/10 border border-purple-400/30 space-y-2">
+                    <div class="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+                        <span>⚙️</span><span>2. How the Three Structures Cooperate in O(n) Amortized Time:</span>
+                    </div>
+                    <ul class="text-xs text-slate-200 space-y-1.5 leading-relaxed">
+                        <li>
+                            <strong class="text-purple-300">1. Frequency Map (<code class="font-mono-code">freq</code>):</strong> Shrinks <code class="font-mono-code">left++</code> while <code class="font-mono-code">freq.size() &gt; k</code>, guaranteeing every <code class="font-mono-code">start ∈ [left..right]</code> has &le; <code class="font-mono-code">k</code> distinct values.
+                        </li>
+                        <li>
+                            <strong class="text-rose-300">2. Front Eviction (<code class="font-mono-code">pollFirst</code>):</strong> Drops expired prefix indices <code class="font-mono-code">&lt; left</code> from the front of <code class="font-mono-code">minPrefixIndices</code>.
+                        </li>
+                        <li>
+                            <strong class="text-emerald-300">3. Monotonic Back Eviction (<code class="font-mono-code">pollLast</code>):</strong> Before pushing <code class="font-mono-code">candidateIndex = right</code>, pops any back index whose <code class="font-mono-code">prefixSum &ge; prefixSum[right]</code>—keeping the smallest valid <code class="font-mono-code">prefixSum[start]</code> always at <code class="font-mono-code text-emerald-300">peekFirst()</code> in O(1)!
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Bottom 2 Complexity Subcards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="glass-subcard rounded-xl p-3 border border-emerald-400/25">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">TIME COMPLEXITY</div>
+                        <div class="font-mono-code text-base font-bold text-emerald-400 mt-0.5">O(n) amortized</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">
+                            Each index enters and leaves <code class="font-mono-code text-slate-300">minPrefixIndices</code> at most once, and <code class="font-mono-code text-slate-300">left</code> / <code class="font-mono-code text-slate-300">right</code> each advance at most <code class="font-mono-code text-slate-300">n</code> times.
+                        </div>
+                    </div>
+                    <div class="glass-subcard rounded-xl p-3 border border-sky-400/25">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">AUXILIARY SPACE</div>
+                        <div class="font-mono-code text-base font-bold text-sky-400 mt-0.5">O(n)</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">
+                            Stores <code class="font-mono-code text-slate-300">prefixSum[n + 1]</code>, <code class="font-mono-code text-slate-300">minPrefixIndices</code> deque, and <code class="font-mono-code text-slate-300">freq</code> map.
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT JAVA SOURCE CODE (4-Space Indentation, Strict Line Numbers)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '    public static void main(String[] args) {',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        int n = sc.nextInt();',
+            '        int k = sc.nextInt();',
+            '',
+            '        int[] nums = new int[n];',
+            '        for (int i = 0; i < n; i++) {',
+            '            nums[i] = sc.nextInt();',
+            '        }',
+            '',
+            '        if (k <= 0 || n == 0) {',
+            '            System.out.println(0);',
+            '            return;',
+            '        }',
+            '',
+            '        Map<Integer, Integer> freq = new HashMap<>();',
+            '        Deque<Integer> minPrefixIndices = new ArrayDeque<>();',
+            '',
+            '        long prefix = 0;',
+            '        long best = 0;',
+            '        int left = 0;',
+            '',
+            '        // Prefix index 0 represents the empty prefix.',
+            '        long[] prefixSum = new long[n + 1];',
+            '        minPrefixIndices.offerLast(0);',
+            '',
+            '        for (int right = 0; right < n; right++) {',
+            '            int value = nums[right];',
+            '            prefix += value;',
+            '            prefixSum[right + 1] = prefix;',
+            '',
+            '            freq.put(value, freq.getOrDefault(value, 0) + 1);',
+            '',
+            '            // Shrink until the window has at most k distinct values.',
+            '            while (freq.size() > k) {',
+            '                int removed = nums[left];',
+            '                int count = freq.get(removed);',
+            '',
+            '                if (count == 1) {',
+            '                    freq.remove(removed);',
+            '                } else {',
+            '                    freq.put(removed, count - 1);',
+            '                }',
+            '',
+            '                left++;',
+            '            }',
+            '',
+            '            // Valid start indices are from left through right.',
+            '            // Remove prefix indices that are no longer valid.',
+            '            while (!minPrefixIndices.isEmpty()',
+            '                    && minPrefixIndices.peekFirst() < left) {',
+            '                minPrefixIndices.pollFirst();',
+            '            }',
+            '',
+            '            // Add prefix[right], a possible start of this subarray.',
+            '            int candidateIndex = right;',
+            '',
+            '            while (!minPrefixIndices.isEmpty()',
+            '                    && prefixSum[minPrefixIndices.peekLast()]',
+            '                            >= prefixSum[candidateIndex]) {',
+            '                minPrefixIndices.pollLast();',
+            '            }',
+            '',
+            '            minPrefixIndices.offerLast(candidateIndex);',
+            '',
+            '            long currentSum =',
+            '                    prefixSum[right + 1]',
+            '                            - prefixSum[minPrefixIndices.peekFirst()];',
+            '',
+            '            best = Math.max(best, currentSum);',
+            '        }',
+            '',
+            '        System.out.println(best);',
+            '    }',
+            '}'
+        ];
+
+        /* =========================================================================
+           2. VALUE-IDENTITY LIQUID-GLASS PALETTE (Same Integer = Same Color!)
+           ========================================================================= */
+        const VAL_PALETTE = [
+            { // 0: Cyan
+                bg: 'linear-gradient(155deg, rgba(56, 189, 248, 0.34) 0%, rgba(14, 165, 233, 0.14) 55%, rgba(8, 47, 73, 0.38) 100%)',
+                border: 'rgba(125, 211, 252, 0.72)',
+                glow: '0 8px 20px rgba(14, 165, 233, 0.28), inset 0 1px 1px rgba(224, 242, 254, 0.58)'
+            },
+            { // 1: Fuchsia
+                bg: 'linear-gradient(155deg, rgba(232, 121, 249, 0.34) 0%, rgba(217, 70, 239, 0.14) 55%, rgba(74, 4, 78, 0.38) 100%)',
+                border: 'rgba(240, 171, 252, 0.72)',
+                glow: '0 8px 20px rgba(217, 70, 239, 0.28), inset 0 1px 1px rgba(250, 232, 255, 0.58)'
+            },
+            { // 2: Emerald
+                bg: 'linear-gradient(155deg, rgba(52, 211, 153, 0.34) 0%, rgba(16, 185, 129, 0.14) 55%, rgba(6, 78, 59, 0.38) 100%)',
+                border: 'rgba(110, 231, 183, 0.72)',
+                glow: '0 8px 20px rgba(16, 185, 129, 0.28), inset 0 1px 1px rgba(209, 250, 229, 0.58)'
+            },
+            { // 3: Amber
+                bg: 'linear-gradient(155deg, rgba(251, 191, 36, 0.34) 0%, rgba(245, 158, 11, 0.14) 55%, rgba(69, 26, 3, 0.38) 100%)',
+                border: 'rgba(253, 224, 71, 0.72)',
+                glow: '0 8px 20px rgba(245, 158, 11, 0.28), inset 0 1px 1px rgba(254, 243, 199, 0.58)'
+            },
+            { // 4: Violet
+                bg: 'linear-gradient(155deg, rgba(167, 139, 250, 0.34) 0%, rgba(139, 92, 246, 0.14) 55%, rgba(46, 16, 101, 0.38) 100%)',
+                border: 'rgba(196, 181, 253, 0.72)',
+                glow: '0 8px 20px rgba(139, 92, 246, 0.28), inset 0 1px 1px rgba(237, 233, 254, 0.58)'
+            },
+            { // 5: Rose
+                bg: 'linear-gradient(155deg, rgba(251, 113, 133, 0.34) 0%, rgba(244, 63, 94, 0.14) 55%, rgba(76, 5, 25, 0.38) 100%)',
+                border: 'rgba(253, 164, 175, 0.72)',
+                glow: '0 8px 20px rgba(244, 63, 94, 0.28), inset 0 1px 1px rgba(255, 228, 230, 0.58)'
+            },
+            { // 6: Teal
+                bg: 'linear-gradient(155deg, rgba(45, 212, 191, 0.34) 0%, rgba(20, 184, 166, 0.14) 55%, rgba(4, 47, 46, 0.38) 100%)',
+                border: 'rgba(94, 234, 212, 0.72)',
+                glow: '0 8px 20px rgba(20, 184, 166, 0.28), inset 0 1px 1px rgba(204, 251, 241, 0.58)'
+            },
+            { // 7: Orange
+                bg: 'linear-gradient(155deg, rgba(251, 146, 60, 0.34) 0%, rgba(249, 115, 22, 0.14) 55%, rgba(67, 20, 7, 0.38) 100%)',
+                border: 'rgba(253, 186, 116, 0.72)',
+                glow: '0 8px 20px rgba(249, 115, 22, 0.28), inset 0 1px 1px rgba(255, 237, 213, 0.58)'
+            }
+        ];
+
+        let valColorMap = {};
+        function buildValColorMap(arr) {
+            valColorMap = {};
+            let nextIdx = 0;
+            for (const v of arr) {
+                const key = String(v);
+                if (valColorMap[key] === undefined) valColorMap[key] = nextIdx++;
+            }
+        }
+
+        function getValTheme(val) {
+            if (val === null || val === undefined) return null;
+            const id = valColorMap[String(val)] ?? 0;
+            return VAL_PALETTE[id % VAL_PALETTE.length];
+        }
+
+        const PRESETS = [
+            { nums: [1, 2, -5, 4, 3], k: 2 },
+            { nums: [4, -1, 4, 2, -3, 2], k: 2 },
+            { nums: [-2, 5, -1, 5], k: 2 },
+            { nums: [-3, -1, -4, -2], k: 2 },
+            { nums: [2, 2, -1, 5, 5, 5], k: 1 },
+            { nums: [3, 5, 2], k: 0 }
+        ];
+
+        /* =========================================================================
+           3. APPLICATION STATE
+           ========================================================================= */
+        let currentNums = [...PRESETS[0].nums];
+        let currentK = PRESETS[0].k;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        /* =========================================================================
+           4. DOM ELEMENT REFERENCES
+           ========================================================================= */
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeDistTop: document.getElementById('badgeDistTop'),
+            badgeBestTop: document.getElementById('badgeBestTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customArrInput: document.getElementById('customArrInput'),
+            customKInput: document.getElementById('customKInput'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            kpiPtrs: document.getElementById('kpiPtrs'),
+            kpiPtrsSub: document.getElementById('kpiPtrsSub'),
+            kpiDistinct: document.getElementById('kpiDistinct'),
+            kpiDistinctSub: document.getElementById('kpiDistinctSub'),
+            kpiMinPrefix: document.getElementById('kpiMinPrefix'),
+            kpiMinPrefixSub: document.getElementById('kpiMinPrefixSub'),
+            kpiCurrSum: document.getElementById('kpiCurrSum'),
+            kpiCurrSumSub: document.getElementById('kpiCurrSumSub'),
+            kpiBestCard: document.getElementById('kpiBestCard'),
+            kpiBest: document.getElementById('kpiBest'),
+            kpiBestSub: document.getElementById('kpiBestSub'),
+            formulaRibbon: document.getElementById('formulaRibbon'),
+            bestVaultBox: document.getElementById('bestVaultBox'),
+            vaultValueBadge: document.getElementById('vaultValueBadge'),
+            visualCanvas: document.getElementById('visualCanvas'),
+            tapeStatusBadge: document.getElementById('tapeStatusBadge'),
+            arrayTape: document.getElementById('arrayTape'),
+            prefixStatusBadge: document.getElementById('prefixStatusBadge'),
+            prefixTape: document.getElementById('prefixTape'),
+            freqBox: document.getElementById('freqBox'),
+            freqStatusText: document.getElementById('freqStatusText'),
+            freqItemsRow: document.getElementById('freqItemsRow'),
+            dequeBox: document.getElementById('dequeBox'),
+            dequeStatusText: document.getElementById('dequeStatusText'),
+            dequeItemsRow: document.getElementById('dequeItemsRow'),
+            windowFrameGroup: document.getElementById('windowFrameGroup'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+            ledgerSummary: document.getElementById('ledgerSummary'),
+            subarrayLedger: document.getElementById('subarrayLedger'),
+            ioStdin: document.getElementById('ioStdin'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer')
+        };
+
+        /* =========================================================================
+           5. WEB AUDIO SYNTHESIZER & HAPTIC VIBRATION ENGINE
+           ========================================================================= */
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    return audioCtx.resume().catch(() => {});
+                }
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function scheduleOsc(freq, duration, type, gainPeak, delayOffset = 0, slideToFreq = null) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime + delayOffset;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideToFreq !== null) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideToFreq), now + duration);
+            }
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        function playTone(freq = 440, duration = 0.1, type = 'sine', gainPeak = 0.17, withThump = true) {
+            if (!audioEnabled) return;
+            try {
+                const startSound = () => {
+                    if (!audioCtx) return;
+                    scheduleOsc(freq, duration, type, gainPeak, 0);
+                    if (withThump) {
+                        scheduleOsc(125, 0.075, 'sine', Math.min(0.24, gainPeak * 1.15), 0, 48);
+                    }
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') {
+                    initAudio().then(startSound);
+                } else {
+                    startSound();
+                }
+            } catch (_) {}
+        }
+
+        function playChord(freqs, duration = 0.16, type = 'triangle', gainPeak = 0.16) {
+            if (!audioEnabled) return;
+            try {
+                const startChord = () => {
+                    if (!audioCtx) return;
+                    scheduleOsc(130, 0.085, 'sine', 0.21, 0, 52);
+                    freqs.forEach((f, idx) => scheduleOsc(f, duration, type, gainPeak, idx * 0.045));
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') {
+                    initAudio().then(startChord);
+                } else {
+                    startChord();
+                }
+            } catch (_) {}
+        }
+
+        function triggerVibration(pattern = 20) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function triggerStepFeedback(step) {
+            if (step.newBestNow) {
+                playChord([587, 880], 0.16, 'triangle', 0.17);
+                triggerVibration([28, 22, 38]);
+            } else if (step.dequeAnim?.type === 'offer') {
+                playTone(620, 0.1, 'triangle', 0.16, true);
+                triggerVibration([18, 16, 22]);
+            } else if (step.dequeAnim?.type === 'poll') {
+                playTone(310, 0.1, 'sine', 0.14, true);
+                triggerVibration(16);
+            } else if (step.putAnim) {
+                playTone(540, 0.1, 'triangle', 0.15, true);
+                triggerVibration(18);
+            } else if (step.isDone) {
+                playChord([523, 659, 784, 1046], 0.22, 'sine', 0.18);
+                triggerVibration([45, 35, 70]);
+            } else {
+                playTone(460, 0.08, 'sine', 0.13, true);
+                triggerVibration(16);
+            }
+        }
+
+        /* =========================================================================
+           6. SYNTAX HIGHLIGHTER & CODE PANEL (Multi-Line Aware)
+           ========================================================================= */
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            if (escaped.trim().startsWith('//')) {
+                return `<span class="tok-cmt">${escaped}</span>`;
+            }
+            const commentIdx = escaped.indexOf('//');
+            let codePart = commentIdx >= 0 ? escaped.slice(0, commentIdx) : escaped;
+            const cmtPart = commentIdx >= 0 ? `<span class="tok-cmt">${escaped.slice(commentIdx)}</span>` : '';
+
+            codePart = codePart.replace(
+                /\b(import|public|class|static|void|int|long|for|while|if|else|return|new)\b/g,
+                '<span class="tok-kw">$1</span>'
+            );
+            codePart = codePart.replace(
+                /\b(Main|Scanner|String|System|Map|HashMap|Deque|ArrayDeque|Integer|Math)\b/g,
+                '<span class="tok-type">$1</span>'
+            );
+            codePart = codePart.replace(
+                /\b(main|nextInt|put|get|getOrDefault|remove|size|offerLast|peekFirst|pollFirst|peekLast|pollLast|isEmpty|max|println)\b(?=\()/g,
+                '<span class="tok-fn">$1</span>'
+            );
+            codePart = codePart.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
+            return codePart + cmtPart;
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, i) => {
+                const ln = i + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line) || ' '}</span></div>`;
+            }).join('');
+        }
+
+        function highlightLines(lineSpec) {
+            const rows = el.codeContainer.querySelectorAll('.code-line');
+            rows.forEach((row) => row.classList.remove('active-line'));
+            const lineNumbers = Array.isArray(lineSpec) ? lineSpec : [lineSpec];
+            let firstRow = null;
+            lineNumbers.forEach((ln) => {
+                const row = el.codeContainer.querySelector(`.code-line[data-line="${ln}"]`);
+                if (row) {
+                    row.classList.add('active-line');
+                    if (!firstRow) firstRow = row;
+                }
+            });
+            if (firstRow) {
+                const container = el.codeContainer;
+                const rowTop = firstRow.offsetTop;
+                const rowBottom = rowTop + firstRow.offsetHeight * lineNumbers.length;
+                const viewTop = container.scrollTop;
+                const viewBottom = viewTop + container.clientHeight;
+                if (rowTop < viewTop + 32 || rowBottom > viewBottom - 32) {
+                    container.scrollTo({
+                        top: Math.max(0, rowTop - container.clientHeight / 2 + firstRow.offsetHeight / 2),
+                        behavior: 'smooth'
+                    });
+                }
+            }
+        }
+
+        /* =========================================================================
+           7. STEP TRACE GENERATOR (Complete O(n) Sliding Window + Prefix Deque)
+           ========================================================================= */
+        function generateSteps(inputNums, k) {
+            const trace = [];
+            const n = inputNums.length;
+
+            let nums = new Array(n).fill(null);
+            let prefixSum = new Array(n + 1).fill(null);
+            let deque = []; // indices into prefixSum
+            let freq = {};
+            let keyOrder = [];
+            let prefix = 0;
+            let best = 0;
+            let bestRange = null;
+            let left = null;
+            let subarrayLog = [];
+            let stdoutVal = null;
+
+            function pushStep({
+                line,
+                phase = 'Setup',
+                narration,
+                tapeStatus = 'Ready',
+                formulaText = 'sum = prefixSum[r + 1] - prefixSum[minIdx]',
+                rightIdx = null,
+                windowEnd = null,
+                chosenStart = null, // peekFirst() when computing currentSum
+                currSum = null,
+                candIdx = null,
+                putAnim = null,     // { fromIdx, val, newCount }
+                dequeAnim = null,   // { type: 'offer'|'poll', idx, val }
+                newBestNow = false,
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    tapeStatus,
+                    formulaText,
+                    n,
+                    k,
+                    nums: [...nums],
+                    prefixSum: [...prefixSum],
+                    deque: [...deque],
+                    freq: { ...freq },
+                    keyOrder: [...keyOrder],
+                    distinctCount: keyOrder.length,
+                    left,
+                    rightIdx,
+                    windowEnd,
+                    chosenStart,
+                    currSum,
+                    candIdx,
+                    best,
+                    bestRange: bestRange ? [...bestRange] : null,
+                    putAnim: putAnim ? { ...putAnim } : null,
+                    dequeAnim: dequeAnim ? { ...dequeAnim } : null,
+                    newBestNow,
+                    subarrayLog: subarrayLog.map((x) => ({ ...x })),
+                    stdoutVal,
+                    isDone
+                });
+            }
+
+            // Input Setup
+            pushStep({
+                line: 5,
+                phase: 'Input',
+                narration: 'Initialize Scanner sc to read n, distinct limit k, and nums[].'
+            });
+
+            pushStep({
+                line: 7,
+                phase: 'Input',
+                narration: `Read n = ${n} elements.`
+            });
+
+            pushStep({
+                line: 8,
+                phase: 'Input',
+                narration: `Read k = ${k} (at most ${k} distinct value${k === 1 ? '' : 's'} allowed).`
+            });
+
+            nums = new Array(n).fill(0);
+            pushStep({
+                line: 10,
+                phase: 'Allocate',
+                narration: `Allocate int[] nums = new int[${n}].`
+            });
+
+            for (let i = 0; i < n; i++) {
+                pushStep({
+                    line: 11,
+                    phase: `Input i=${i}`,
+                    narration: i === 0 ? `Input loop: init i = 0 < ${n} → TRUE.` : `Input loop: i++ → i = ${i} < ${n} → TRUE.`,
+                    rightIdx: i
+                });
+                nums[i] = inputNums[i];
+                pushStep({
+                    line: 12,
+                    phase: `Read [${i}]`,
+                    narration: `Store nums[${i}] = ${inputNums[i]}.`,
+                    tapeStatus: `Loaded nums[${i}] = ${inputNums[i]}`,
+                    rightIdx: i
+                });
+            }
+
+            pushStep({
+                line: 11,
+                phase: 'Input Done',
+                narration: `Input loop: i++ → i = ${n} < ${n} is FALSE. Loaded nums = [${nums.join(', ')}].`,
+                tapeStatus: `Array ready (k = ${k})`
+            });
+
+            // Guard: if (k <= 0 || n == 0)
+            const guardHit = k <= 0 || n === 0;
+            pushStep({
+                line: 15,
+                phase: guardHit ? 'Guard Triggered' : 'Guard Pass ✓',
+                narration: guardHit
+                    ? `if (k <= 0 || n == 0) → (${k} <= 0 || ${n} == 0) is TRUE! Print 0 and return.`
+                    : `if (k <= 0 || n == 0) → FALSE. Proceed to initialize freq, deque, and prefixSum[].`
+            });
+
+            if (guardHit) {
+                stdoutVal = 0;
+                pushStep({
+                    line: 16,
+                    phase: 'Print 0',
+                    narration: 'System.out.println(0) — Empty subarray gives sum 0.'
+                });
+                pushStep({
+                    line: 17,
+                    phase: 'Completed',
+                    narration: 'return; — Exited main() cleanly.',
+                    isDone: true
+                });
+                return trace;
+            }
+
+            // Structure Initializations — strictly ONE statement per step!
+            pushStep({
+                line: 20,
+                phase: 'Init freq Map',
+                narration: 'Create Map<Integer, Integer> freq = new HashMap<>() to track distinct value counts in the window.',
+                tapeStatus: 'freq = { }'
+            });
+
+            pushStep({
+                line: 21,
+                phase: 'Init Deque',
+                narration: 'Create Deque<Integer> minPrefixIndices = new ArrayDeque<>() to track candidate start indices in increasing prefixSum order.',
+                tapeStatus: 'minPrefixIndices = [ ]'
+            });
+
+            pushStep({
+                line: 23,
+                phase: 'prefix = 0',
+                narration: 'Initialize long prefix = 0 (running sum from index 0).'
+            });
+
+            pushStep({
+                line: 24,
+                phase: 'best = 0',
+                narration: 'Initialize long best = 0 (empty subarray is allowed, so best >= 0).'
+            });
+
+            left = 0;
+            pushStep({
+                line: 25,
+                phase: 'left = 0',
+                narration: 'Initialize left = 0 (leftmost valid start index of the sliding window).'
+            });
+
+            prefixSum[0] = 0;
+            pushStep({
+                line: 28,
+                phase: 'Init prefixSum[]',
+                narration: `Allocate long[] prefixSum = new long[${n} + 1] with prefixSum[0] = 0 representing the empty prefix.`,
+                tapeStatus: 'P[0] = 0 ready'
+            });
+
+            deque.push(0);
+            pushStep({
+                line: 29,
+                phase: 'Seed Deque [0]',
+                narration: 'minPrefixIndices.offerLast(0) — seed deque with empty prefix index 0 (P[0] = 0).',
+                tapeStatus: 'Deque seeded with idx 0 (P[0]=0)',
+                dequeAnim: { type: 'offer', idx: 0, val: 0 }
+            });
+
+            // Main O(n) Sliding Window + Monotonic Prefix Deque Loop
+            for (let right = 0; right < n; right++) {
+                pushStep({
+                    line: 31,
+                    phase: `right = ${right}`,
+                    narration: right === 0
+                        ? `Loop: init right = 0 < ${n} → TRUE.`
+                        : `Loop: right++ → right = ${right} < ${n} → TRUE.`,
+                    tapeStatus: `Expanding right = ${right}`,
+                    rightIdx: right,
+                    windowEnd: right > 0 ? right - 1 : null
+                });
+
+                const val = nums[right];
+                pushStep({
+                    line: 32,
+                    phase: `value = ${val}`,
+                    narration: `Read int value = nums[${right}] → ${val}.`,
+                    tapeStatus: `value = nums[${right}] (${val})`,
+                    rightIdx: right,
+                    windowEnd: right
+                });
+
+                const prevPrefix = prefix;
+                prefix += val;
+                pushStep({
+                    line: 33,
+                    phase: `prefix = ${prefix}`,
+                    narration: `Update running prefix: ${prevPrefix} + (${val}) = ${prefix}.`,
+                    tapeStatus: `prefix = ${prefix}`,
+                    formulaText: `prefix = ${prevPrefix} + (${val}) = ${prefix}`,
+                    rightIdx: right,
+                    windowEnd: right
+                });
+
+                prefixSum[right + 1] = prefix;
+                pushStep({
+                    line: 34,
+                    phase: `P[${right + 1}] = ${prefix}`,
+                    narration: `Store prefixSum[${right + 1}] = ${prefix}.`,
+                    tapeStatus: `P[${right + 1}] = ${prefix}`,
+                    formulaText: `prefixSum[${right + 1}] = ${prefix}`,
+                    rightIdx: right,
+                    windowEnd: right
+                });
+
+                // Line 36: freq.put(value, freq.getOrDefault(value, 0) + 1);
+                const key = String(val);
+                const prevCnt = freq[key] || 0;
+                if (prevCnt === 0) keyOrder.push(val);
+                freq[key] = prevCnt + 1;
+
+                pushStep({
+                    line: 36,
+                    phase: `freq[${val}] = ${freq[key]}`,
+                    narration: `freq.put(${val}, ${prevCnt} + 1) → distinct count is ${keyOrder.length} / ${k}.`,
+                    tapeStatus: keyOrder.length <= k ? `Distinct: ${keyOrder.length}/${k} ✓` : `OVER LIMIT: ${keyOrder.length} > ${k} → shrink!`,
+                    rightIdx: right,
+                    windowEnd: right,
+                    putAnim: { fromIdx: right, val, newCount: freq[key] }
+                });
+
+                // Shrink while (freq.size() > k)
+                while (keyOrder.length > k) {
+                    pushStep({
+                        line: 39,
+                        phase: `Shrink (${keyOrder.length} > ${k})`,
+                        narration: `while (freq.size() > k) → ${keyOrder.length} > ${k} is TRUE! Must shrink from left = ${left}.`,
+                        tapeStatus: `Shrinking left = ${left}`,
+                        rightIdx: right,
+                        windowEnd: right
+                    });
+
+                    const rem = nums[left];
+                    pushStep({
+                        line: 40,
+                        phase: `removed = ${rem}`,
+                        narration: `Read int removed = nums[${left}] → ${rem}.`,
+                        tapeStatus: `Removing nums[${left}] (${rem})`,
+                        rightIdx: right,
+                        windowEnd: right
+                    });
+
+                    const rKey = String(rem);
+                    const cnt = freq[rKey];
+                    pushStep({
+                        line: 41,
+                        phase: `count = ${cnt}`,
+                        narration: `Fetch int count = freq.get(${rem}) → ${cnt}.`,
+                        tapeStatus: `freq[${rem}] = ${cnt}`,
+                        rightIdx: right,
+                        windowEnd: right
+                    });
+
+                    pushStep({
+                        line: 43,
+                        phase: cnt === 1 ? 'count == 1 ✓' : 'count > 1',
+                        narration: cnt === 1
+                            ? `if (count == 1) → TRUE! Last copy of ${rem} in window — remove key from freq.`
+                            : `if (count == 1) → FALSE (count = ${cnt}). Go to else branch to decrement frequency.`,
+                        tapeStatus: cnt === 1 ? `Last copy of ${rem}` : `Decrement ${rem} (${cnt} → ${cnt - 1})`,
+                        rightIdx: right,
+                        windowEnd: right
+                    });
+
+                    if (cnt === 1) {
+                        delete freq[rKey];
+                        keyOrder = keyOrder.filter((x) => x !== rem);
+                        pushStep({
+                            line: 44,
+                            phase: `Remove ${rem}`,
+                            narration: `freq.remove(${rem}) — distinct keys drops to ${keyOrder.length} / ${k}.`,
+                            tapeStatus: `Removed key ${rem}`,
+                            rightIdx: right,
+                            windowEnd: right
+                        });
+                    } else {
+                        freq[rKey] = cnt - 1;
+                        pushStep({
+                            line: 46,
+                            phase: `Dec freq[${rem}]`,
+                            narration: `freq.put(${rem}, ${cnt - 1}) — distinct keys stays ${keyOrder.length}.`,
+                            tapeStatus: `freq[${rem}] → ${cnt - 1}`,
+                            rightIdx: right,
+                            windowEnd: right
+                        });
+                    }
+
+                    left++;
+                    pushStep({
+                        line: 49,
+                        phase: `left++ → ${left}`,
+                        narration: `Increment left++ → left = ${left}. Valid starting indices are now [${left} .. ${right}].`,
+                        tapeStatus: `Window [${left}..${right}]`,
+                        rightIdx: right,
+                        windowEnd: right
+                    });
+                }
+
+                // Exit check for while (freq.size() > k)
+                pushStep({
+                    line: 39,
+                    phase: `Distinct OK ✓`,
+                    narration: `while (freq.size() > k) → ${keyOrder.length} > ${k} is FALSE! Window [${left}..${right}] has at most ${k} distinct values.`,
+                    tapeStatus: `Valid window [${left}..${right}]`,
+                    rightIdx: right,
+                    windowEnd: right
+                });
+
+                // Evict expired prefix indices from front of deque (< left)
+                while (deque.length > 0 && deque[0] < left) {
+                    const expiredIdx = deque[0];
+                    pushStep({
+                        line: [54, 55],
+                        phase: `Expired idx ${expiredIdx}`,
+                        narration: `Deque front index ${expiredIdx} < left (${left}) → no longer a valid start! Evict from front.`,
+                        tapeStatus: `Front idx ${expiredIdx} < left(${left})`,
+                        rightIdx: right,
+                        windowEnd: right
+                    });
+
+                    deque.shift();
+                    pushStep({
+                        line: 56,
+                        phase: `pollFirst() → ${expiredIdx}`,
+                        narration: `minPrefixIndices.pollFirst() removed expired index ${expiredIdx}.`,
+                        tapeStatus: `Evicted expired idx ${expiredIdx}`,
+                        rightIdx: right,
+                        windowEnd: right,
+                        dequeAnim: { type: 'poll', idx: expiredIdx, val: prefixSum[expiredIdx] }
+                    });
+                }
+
+                // Candidate index = right; pop worse/equal prefix sums from back
+                const cand = right;
+                pushStep({
+                    line: 60,
+                    phase: `cand = ${cand}`,
+                    narration: `Set candidateIndex = right = ${cand} (P[${cand}] = ${prefixSum[cand]}) — a new valid start for subarrays ending at >= ${right}.`,
+                    tapeStatus: `Candidate P[${cand}] = ${prefixSum[cand]}`,
+                    rightIdx: right,
+                    windowEnd: right,
+                    candIdx: cand
+                });
+
+                while (deque.length > 0 && prefixSum[deque[deque.length - 1]] >= prefixSum[cand]) {
+                    const backIdx = deque[deque.length - 1];
+                    pushStep({
+                        line: [62, 63, 64],
+                        phase: `Pop Worse P[${backIdx}]`,
+                        narration: `P[back=${backIdx}] (${prefixSum[backIdx]}) >= P[cand=${cand}] (${prefixSum[cand]}) → idx ${backIdx} can never beat idx ${cand} (worse sum & expires sooner)!`,
+                        tapeStatus: `Popping worse back idx ${backIdx}`,
+                        rightIdx: right,
+                        windowEnd: right,
+                        candIdx: cand
+                    });
+
+                    deque.pop();
+                    pushStep({
+                        line: 65,
+                        phase: `pollLast() → ${backIdx}`,
+                        narration: `minPrefixIndices.pollLast() evicted worse prefix index ${backIdx} (P=${prefixSum[backIdx]}).`,
+                        tapeStatus: `Popped back idx ${backIdx}`,
+                        rightIdx: right,
+                        windowEnd: right,
+                        candIdx: cand,
+                        dequeAnim: { type: 'poll', idx: backIdx, val: prefixSum[backIdx] }
+                    });
+                }
+
+                // Offer candidateIndex to back of deque
+                deque.push(cand);
+                pushStep({
+                    line: 68,
+                    phase: `offerLast(${cand})`,
+                    narration: `minPrefixIndices.offerLast(${cand}) — pushed idx ${cand} (P[${cand}] = ${prefixSum[cand]}). Front min is now idx ${deque[0]} (P=${prefixSum[deque[0]]}).`,
+                    tapeStatus: `Min valid prefix: P[${deque[0]}] = ${prefixSum[deque[0]]}`,
+                    rightIdx: right,
+                    windowEnd: right,
+                    candIdx: cand,
+                    dequeAnim: { type: 'offer', idx: cand, val: prefixSum[cand] }
+                });
+
+                // Compute currentSum = prefixSum[right + 1] - prefixSum[minPrefixIndices.peekFirst()]
+                const minStart = deque[0];
+                const currentSum = prefixSum[right + 1] - prefixSum[minStart];
+                const subFormula = `P[${right + 1}](${prefixSum[right + 1]}) - P[${minStart}](${prefixSum[minStart]}) = ${currentSum}`;
+
+                pushStep({
+                    line: [70, 71, 72],
+                    phase: `currSum = ${currentSum}`,
+                    narration: `currentSum = prefixSum[${right + 1}] (${prefixSum[right + 1]}) - prefixSum[${minStart}] (${prefixSum[minStart]}) = ${currentSum} for subarray [${minStart}..${right}]!`,
+                    tapeStatus: `Best ending at ${right}: [${minStart}..${right}] = ${currentSum}`,
+                    formulaText: subFormula,
+                    rightIdx: right,
+                    windowEnd: right,
+                    chosenStart: minStart,
+                    currSum: currentSum
+                });
+
+                // Line 74: best = Math.max(best, currentSum);
+                const prevBest = best;
+                const improved = currentSum > best;
+                if (improved) {
+                    best = currentSum;
+                    bestRange = [minStart, right];
+                }
+                subarrayLog.push({
+                    start: minStart,
+                    end: right,
+                    sum: currentSum,
+                    improved
+                });
+
+                pushStep({
+                    line: 74,
+                    phase: improved ? `best = ${best} ★` : `Keep best (${best})`,
+                    narration: improved
+                        ? `best = Math.max(${prevBest}, ${currentSum}) → NEW BEST SUM = ${best} from [${minStart}..${right}] = [${nums.slice(minStart, right + 1).join(', ')}]!`
+                        : `best = Math.max(${prevBest}, ${currentSum}) = ${best} (unchanged).`,
+                    tapeStatus: improved ? `NEW BEST = ${best} ★` : `best stays ${best}`,
+                    formulaText: `best = max(${prevBest}, ${currentSum}) = ${best}`,
+                    rightIdx: right,
+                    windowEnd: right,
+                    chosenStart: minStart,
+                    currSum: currentSum,
+                    newBestNow: improved
+                });
+            }
+
+            // Print best
+            stdoutVal = best;
+            pushStep({
+                line: 77,
+                phase: 'Completed',
+                narration: bestRange
+                    ? `System.out.println(${best}) — Maximum sum with at most ${k} distinct values is ${best} from subarray [${bestRange[0]}..${bestRange[1]}] = [${nums.slice(bestRange[0], bestRange[1] + 1).join(', ')}] in O(n) time!`
+                    : `System.out.println(0) — Empty subarray gives maximum sum 0!`,
+                tapeStatus: bestRange ? `Winner: [${bestRange[0]}..${bestRange[1]}] = ${best}` : 'Winner: Empty Subarray = 0',
+                formulaText: `Output: ${best}`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =========================================================================
+           8. ALIGNED WINDOW FRAME, CHOSEN SUBARRAY & LIFT-TO-FREQ/DEQUE ANIMATIONS
+           ========================================================================= */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+            el.windowFrameGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left,
+                top: r.top - cRect.top,
+                right: r.right - cRect.left,
+                bottom: r.bottom - cRect.top,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + r.width / 2,
+                cy: r.top - cRect.top + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function runStageVisuals(step) {
+            cancelActiveAnimations();
+            const getTile = (idx) => el.arrayTape.querySelector(`[data-idx="${idx}"]`);
+            const getPrefixTile = (idx) => el.prefixTape.querySelector(`[data-pidx="${idx}"]`);
+            const durScale = 1 / Math.min(speedMultiplier, 2.5);
+
+            // 1) Aligned Dashed Frame around [left .. windowEnd] (or chosenStart..right / bestRange!)
+            let bStart = null, bEnd = null, bColor = '#38bdf8', bLabel = '';
+            const overK = step.distinctCount > step.k;
+            if (step.isDone && step.bestRange) {
+                bStart = step.bestRange[0];
+                bEnd = step.bestRange[1];
+                bColor = '#34d399';
+                bLabel = `Best [${bStart}..${bEnd}] → sum = ${step.best}`;
+            } else if (step.chosenStart !== null && step.rightIdx !== null && step.rightIdx >= step.chosenStart) {
+                bStart = step.chosenStart;
+                bEnd = step.rightIdx;
+                bColor = '#34d399';
+                bLabel = `Optimal [${bStart}..${bEnd}] = P[${bEnd + 1}] - P[${bStart}] = ${step.currSum}`;
+            } else if (step.left !== null && step.windowEnd !== null && step.windowEnd >= step.left) {
+                bStart = step.left;
+                bEnd = step.windowEnd;
+                bColor = overK ? '#fb7185' : '#38bdf8';
+                bLabel = overK
+                    ? `SHRINK [${bStart}..${bEnd}] (${step.distinctCount} > ${step.k} dist)`
+                    : `Valid Window [${bStart}..${bEnd}] (${step.distinctCount}/${step.k} dist)`;
+            }
+
+            if (bStart !== null && bEnd !== null) {
+                let minLeft = Infinity, maxRight = -Infinity, minTop = Infinity, maxBottom = -Infinity;
+                for (let idx = bStart; idx <= bEnd; idx++) {
+                    const rk = getRelRect(getTile(idx), el.visualCanvas);
+                    if (rk) {
+                        minLeft = Math.min(minLeft, rk.left);
+                        maxRight = Math.max(maxRight, rk.right);
+                        minTop = Math.min(minTop, rk.top);
+                        maxBottom = Math.max(maxBottom, rk.bottom);
+                    }
+                }
+                if (minLeft < Infinity) {
+                    const bx = minLeft - 6;
+                    const by = minTop - 6;
+                    const bw = (maxRight - minLeft) + 12;
+                    const bh = (maxBottom - minTop) + 12;
+
+                    el.windowFrameGroup.appendChild(svgEl('rect', {
+                        x: bx,
+                        y: by,
+                        width: bw,
+                        height: bh,
+                        rx: 14,
+                        fill: bColor === '#34d399' ? 'rgba(16, 185, 129, 0.12)' : (overK ? 'rgba(244, 63, 94, 0.10)' : 'rgba(56, 189, 248, 0.09)'),
+                        stroke: bColor,
+                        'stroke-width': 2.2,
+                        'stroke-dasharray': step.isDone ? '' : '6 4'
+                    }));
+
+                    const pillW = Math.max(116, bLabel.length * 6.0 + 16);
+                    const pillX = bx + bw / 2;
+                    const pillY = by - 11;
+                    el.windowFrameGroup.appendChild(svgEl('rect', {
+                        x: pillX - pillW / 2,
+                        y: pillY - 8,
+                        width: pillW,
+                        height: 16,
+                        rx: 8,
+                        fill: 'rgba(7, 13, 25, 0.95)',
+                        stroke: bColor,
+                        'stroke-width': 1.2
+                    }));
+                    const txt = svgEl('text', {
+                        x: pillX,
+                        y: pillY + 3,
+                        'text-anchor': 'middle',
+                        fill: bColor,
+                        'font-family': 'JetBrains Mono, monospace',
+                        'font-size': '9.5',
+                        'font-weight': '700'
+                    });
+                    txt.textContent = bLabel;
+                    el.windowFrameGroup.appendChild(txt);
+                }
+            }
+
+            // 2) Physical Lift-and-Glide into freq HashMap (Line 36)
+            if (step.putAnim) {
+                const { fromIdx, val, newCount } = step.putAnim;
+                const srcNode = getTile(fromIdx);
+                const dstChip = el.freqItemsRow.querySelector(`[data-freq-key="${val}"]`);
+                const rSrc = getRelRect(srcNode, el.visualCanvas);
+                const rDst = getRelRect(dstChip, el.visualCanvas);
+                if (rSrc && rDst) {
+                    dstChip.style.opacity = '0.2';
+                    const color = step.distinctCount > step.k ? '#fb7185' : '#34d399';
+                    const marker = step.distinctCount > step.k ? 'arrowRose' : 'arrowEmerald';
+                    const midX = (rSrc.cx + rDst.cx) / 2;
+                    const midY = (rSrc.bottom + rDst.top) / 2 - 10;
+
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rSrc.cx} ${rSrc.bottom + 3} Q ${midX} ${midY} ${rDst.cx} ${rDst.top - 4}`,
+                        fill: 'none',
+                        stroke: color,
+                        'stroke-width': 2.4,
+                        'stroke-dasharray': '5 4',
+                        'marker-end': `url(#${marker})`
+                    }));
+
+                    const theme = getValTheme(val);
+                    const ghost = document.createElement('div');
+                    ghost.className = 'flying-ghost rounded-xl flex items-center justify-center font-mono-code text-xs font-extrabold text-white shadow-xl';
+                    ghost.style.background = theme.bg;
+                    ghost.style.border = `2px solid ${step.distinctCount > step.k ? '#fda4af' : '#a7f3d0'}`;
+                    const startLeft = rSrc.cx - rDst.width / 2;
+                    const startTop = rSrc.top;
+                    ghost.style.left = `${startLeft}px`;
+                    ghost.style.top = `${startTop}px`;
+                    ghost.style.width = `${rDst.width}px`;
+                    ghost.style.height = `${rDst.height}px`;
+                    ghost.textContent = `${val}→×${newCount}`;
+                    el.ghostLayer.appendChild(ghost);
+
+                    const dx = rDst.left - startLeft;
+                    const dy = rDst.top - startTop;
+                    const wa = ghost.animate([
+                        { transform: 'translate(0px, 0px) scale(1.06)', opacity: 0.96 },
+                        { transform: `translate(${dx * 0.48}px, ${dy * 0.45 - 24}px) scale(1.14)`, opacity: 1, offset: 0.48 },
+                        { transform: `translate(${dx}px, ${dy}px) scale(1)`, opacity: 1 }
+                    ], {
+                        duration: Math.round(560 * durScale),
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        fill: 'forwards'
+                    });
+                    activeAnimations.push(wa);
+                    wa.onfinish = () => {
+                        dstChip.style.opacity = '1';
+                        ghost.style.opacity = '0';
+                    };
+                }
+            }
+
+            // 3) Physical Lift-and-Glide from prefixSum[idx] into Monotonic Deque (Line 29 / Line 68)
+            if (step.dequeAnim && step.dequeAnim.type === 'offer') {
+                const { idx, val } = step.dequeAnim;
+                const srcNode = getPrefixTile(idx);
+                const dstChip = el.dequeItemsRow.querySelector(`[data-dq-idx="${idx}"]`);
+                const rSrc = getRelRect(srcNode, el.visualCanvas);
+                const rDst = getRelRect(dstChip, el.visualCanvas);
+                if (rSrc && rDst) {
+                    dstChip.style.opacity = '0.2';
+                    const midX = (rSrc.cx + rDst.cx) / 2;
+                    const midY = (rSrc.bottom + rDst.top) / 2 - 10;
+
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rSrc.cx} ${rSrc.bottom + 3} Q ${midX} ${midY} ${rDst.cx} ${rDst.top - 4}`,
+                        fill: 'none',
+                        stroke: '#34d399',
+                        'stroke-width': 2.4,
+                        'stroke-dasharray': '5 4',
+                        'marker-end': 'url(#arrowEmerald)'
+                    }));
+
+                    const ghost = document.createElement('div');
+                    ghost.className = 'flying-ghost rounded-xl flex items-center justify-center font-mono-code text-[11px] font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 to-cyan-200 border-2 border-white shadow-xl';
+                    const startLeft = rSrc.cx - rDst.width / 2;
+                    const startTop = rSrc.top;
+                    ghost.style.left = `${startLeft}px`;
+                    ghost.style.top = `${startTop}px`;
+                    ghost.style.width = `${rDst.width}px`;
+                    ghost.style.height = `${rDst.height}px`;
+                    ghost.textContent = `[${idx}]:${val}`;
+                    el.ghostLayer.appendChild(ghost);
+
+                    const dx = rDst.left - startLeft;
+                    const dy = rDst.top - startTop;
+                    const wa = ghost.animate([
+                        { transform: 'translate(0px, 0px) scale(1.06)', opacity: 0.96 },
+                        { transform: `translate(${dx * 0.48}px, ${dy * 0.45 - 20}px) scale(1.14)`, opacity: 1, offset: 0.48 },
+                        { transform: `translate(${dx}px, ${dy}px) scale(1)`, opacity: 1 }
+                    ], {
+                        duration: Math.round(540 * durScale),
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        fill: 'forwards'
+                    });
+                    activeAnimations.push(wa);
+                    wa.onfinish = () => {
+                        dstChip.style.opacity = '1';
+                        ghost.style.opacity = '0';
+                    };
+                }
+            }
+
+            // 4) New Best Sum Vault Flash
+            if (step.newBestNow) {
+                el.bestVaultBox.classList.remove('vault-flash');
+                void el.bestVaultBox.offsetWidth;
+                el.bestVaultBox.classList.add('vault-flash');
+
+                el.kpiBestCard.classList.remove('vault-flash');
+                void el.kpiBestCard.offsetWidth;
+                el.kpiBestCard.classList.add('vault-flash');
+            }
+        }
+
+        /* =========================================================================
+           9. MAIN STEP RENDERER
+           ========================================================================= */
+        function renderStep(idx, playSound = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            // Top bar badges
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeDistTop.textContent = `Distinct: ${s.distinctCount} / ${s.k}`;
+            el.badgeBestTop.textContent = `best: ${s.best}`;
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            // Narration & ribbon
+            el.activeFrameBadge.textContent = 'Frame: main()';
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+            el.tapeStatusBadge.textContent = s.tapeStatus;
+            el.formulaRibbon.textContent = s.formulaText;
+
+            // 5-Card KPI Telemetry Row
+            el.kpiPtrs.textContent = `${s.left ?? '—'} / ${s.rightIdx ?? '—'}`;
+            el.kpiPtrsSub.textContent = (s.left !== null && s.rightIdx !== null && s.rightIdx >= s.left)
+                ? `Valid starts [${s.left}..${s.rightIdx}]`
+                : 'Valid starts [L..R]';
+
+            el.kpiDistinct.textContent = `${s.distinctCount} / ${s.k}`;
+            el.kpiDistinctSub.textContent = s.distinctCount > s.k ? 'SHRINK LEFT!' : 'freq.size() <= k';
+
+            if (s.deque.length > 0 && s.prefixSum[s.deque[0]] !== null) {
+                el.kpiMinPrefix.textContent = `${s.prefixSum[s.deque[0]]}`;
+                el.kpiMinPrefixSub.textContent = `at P[${s.deque[0]}]`;
+            } else {
+                el.kpiMinPrefix.textContent = '—';
+                el.kpiMinPrefixSub.textContent = 'P[peekFirst()]';
+            }
+
+            el.kpiCurrSum.textContent = s.currSum === null ? '—' : `${s.currSum}`;
+            el.kpiCurrSumSub.textContent = s.chosenStart !== null && s.rightIdx !== null
+                ? `subarray [${s.chosenStart}..${s.rightIdx}]`
+                : 'P[r+1] - P[min]';
+
+            el.kpiBest.textContent = `${s.best}`;
+            el.kpiBestSub.textContent = s.bestRange ? `[${s.bestRange[0]}..${s.bestRange[1]}]` : 'empty allowed (>=0)';
+
+            el.vaultValueBadge.textContent = s.bestRange
+                ? `${s.best} ([${s.bestRange[0]}..${s.bestRange[1]}])`
+                : `${s.best} (empty)`;
+
+            // Render Liquid-Glass int[] nums Tape
+            const tileSize = s.n <= 6 ? 'w-14 h-14' : 'w-12 h-14';
+            const overK = s.distinctCount > s.k;
+            el.arrayTape.innerHTML = s.nums.map((val, i) => {
+                const theme = getValTheme(val);
+                const isLeft = s.left === i && !s.isDone;
+                const isRight = s.rightIdx === i && !s.isDone;
+                const inBest = s.isDone && s.bestRange && i >= s.bestRange[0] && i <= s.bestRange[1];
+
+                let cls = '';
+                if (val === null) cls = 'is-unloaded';
+                else if (s.isDone) cls = inBest ? 'is-best-win' : 'is-outside';
+                else if (isRight && overK) cls = 'is-over-k';
+                else if (isRight) cls = 'is-right';
+                else if (isLeft) cls = 'is-left';
+                else if (s.left !== null && i < s.left) cls = 'is-outside';
+
+                const styleStr = theme
+                    ? `background: ${theme.bg}; border-color: ${theme.border}; box-shadow: ${theme.glow};`
+                    : '';
+
+                const signTag = val === null ? '' : (val < 0
+                    ? '<span class="text-[7.5px] font-bold text-rose-200/95">NEG</span>'
+                    : '<span class="text-[7.5px] font-bold text-emerald-200/90">POS</span>');
+
+                const ptrs = [];
+                if (isLeft) ptrs.push('<span class="px-1 py-0.5 rounded bg-sky-500/25 border border-sky-300/65 text-[8px] font-bold text-sky-200">left</span>');
+                if (isRight) ptrs.push('<span class="px-1 py-0.5 rounded bg-amber-500/25 border border-amber-300/65 text-[8px] font-bold text-amber-200">right</span>');
+                if (inBest) ptrs.push('<span class="px-1 py-0.5 rounded bg-emerald-500/25 border border-emerald-300/65 text-[8px] font-bold text-emerald-200">★</span>');
+
+                return `
+                    <div class="flex flex-col items-center">
+                        <div data-idx="${i}"
+                             class="val-tile ${tileSize} ${cls} rounded-2xl flex flex-col items-center justify-center font-mono-code text-white"
+                             style="${styleStr}">
+                            <span class="relative z-10 text-base font-extrabold drop-shadow leading-tight">${val === null ? '·' : val}</span>
+                            <span class="relative z-10 leading-none">${signTag}</span>
+                        </div>
+                        <span class="text-[9.5px] font-mono-code text-slate-400 mt-1">[${i}]</span>
+                        <div class="h-4 flex items-center justify-center gap-0.5 mt-0.5">${ptrs.join('')}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render long[] prefixSum[0 .. n] Tape
+            el.prefixStatusBadge.textContent = s.rightIdx !== null && s.prefixSum[s.rightIdx + 1] !== null
+                ? `P[${s.rightIdx + 1}] = ${s.prefixSum[s.rightIdx + 1]}`
+                : 'P[0] = 0 (empty prefix)';
+
+            const pSize = s.n <= 6 ? 'w-12 h-11' : 'w-10 h-11';
+            const frontMinIdx = s.deque.length > 0 ? s.deque[0] : null;
+            el.prefixTape.innerHTML = s.prefixSum.map((pv, pIdx) => {
+                const isMinP = frontMinIdx === pIdx && !s.isDone;
+                const isCurrP = s.rightIdx !== null && pIdx === s.rightIdx + 1 && !s.isDone;
+                const isCandP = s.candIdx === pIdx && !s.isDone;
+                const isExpired = s.left !== null && pIdx < s.left && !s.isDone;
+
+                let pCls = pv === null
+                    ? 'bg-slate-900/45 border-white/10 border-dashed text-slate-600'
+                    : 'bg-cyan-500/15 border-cyan-400/35 text-cyan-100';
+                if (isMinP) pCls = 'bg-emerald-500/25 border-emerald-300/85 text-white font-extrabold is-min-prefix';
+                else if (isCurrP) pCls = 'bg-sky-500/25 border-sky-300/85 text-white font-extrabold is-curr-prefix';
+                else if (isCandP) pCls = 'bg-amber-500/25 border-amber-300/85 text-amber-100 font-bold is-cand-prefix';
+                else if (isExpired) pCls += ' is-expired';
+
+                return `
+                    <div class="flex flex-col items-center">
+                        <div data-pidx="${pIdx}" class="prefix-tile ${pSize} rounded-xl border flex flex-col items-center justify-center font-mono-code text-xs font-bold ${pCls}">
+                            <span class="leading-none">${pv === null ? '·' : pv}</span>
+                            <span class="text-[8px] text-white/55 mt-0.5">P[${pIdx}]</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render freq HashMap Chamber
+            el.freqBox.classList.toggle('is-over-limit', overK);
+            el.freqStatusText.textContent = overK
+                ? `${s.distinctCount} > ${s.k} (shrink!)`
+                : `${s.distinctCount} / ${s.k} distinct ✓`;
+            el.freqStatusText.className = overK
+                ? 'text-[10px] text-rose-300 font-bold'
+                : 'text-[10px] text-slate-200';
+
+            if (!s.keyOrder.length) {
+                el.freqItemsRow.innerHTML = '<span class="text-[10.5px] font-mono-code text-slate-500 px-1">{ } empty</span>';
+            } else {
+                el.freqItemsRow.innerHTML = s.keyOrder.map((val) => {
+                    const cnt = s.freq[String(val)];
+                    const theme = getValTheme(val);
+                    const isUpdated = s.putAnim && s.putAnim.val === val;
+                    return `
+                        <div data-freq-key="${val}"
+                             class="freq-chip ${isUpdated ? 'is-updated-now' : ''} px-2 py-1 rounded-xl border font-mono-code text-[11px] font-extrabold text-white flex items-center gap-1"
+                             style="background: ${theme.bg}; border-color: ${theme.border}; box-shadow: ${theme.glow};">
+                            <span>${val}</span>
+                            <span class="text-white/60">→</span>
+                            <span class="px-1 py-0.5 rounded bg-slate-950/55 text-emerald-200">×${cnt}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render Monotonic Deque Chamber (minPrefixIndices)
+            el.dequeStatusText.textContent = s.deque.length
+                ? `Min: P[${s.deque[0]}] = ${s.prefixSum[s.deque[0]]}`
+                : 'Empty [ ]';
+
+            if (!s.deque.length) {
+                el.dequeItemsRow.innerHTML = '<span class="text-[10.5px] font-mono-code text-slate-500 px-1">[ ] empty deque</span>';
+            } else {
+                el.dequeItemsRow.innerHTML = s.deque.map((pIdx, pos) => {
+                    const isFront = pos === 0;
+                    const isNew = s.dequeAnim && s.dequeAnim.type === 'offer' && s.dequeAnim.idx === pIdx;
+                    const cls = isFront
+                        ? 'bg-emerald-500/25 border-emerald-300/85 text-white is-front-min'
+                        : 'bg-sky-500/18 border-sky-300/55 text-sky-100';
+                    return `
+                        <div data-dq-idx="${pIdx}" class="deque-chip ${isNew ? 'is-updated-now' : ''} px-2 py-1 rounded-xl border font-mono-code text-[11px] font-bold flex items-center gap-1 ${cls}">
+                            ${isFront ? '<span class="text-[8px] px-1 rounded bg-emerald-400/30 text-emerald-100">MIN</span>' : ''}
+                            <span>idx ${pIdx}</span>
+                            <span class="text-white/60">(P=${s.prefixSum[pIdx]})</span>
+                        </div>
+                    `;
+                }).join('<span class="text-slate-600 text-[10px]">→</span>');
+            }
+
+            // Render Subarray Candidate Ledger
+            el.ledgerSummary.textContent = s.bestRange
+                ? `best = ${s.best} ([${s.bestRange[0]}..${s.bestRange[1]}])`
+                : `best = ${s.best} (empty)`;
+
+            if (!s.subarrayLog.length) {
+                el.subarrayLedger.innerHTML = '<span class="text-slate-500">Best valid subarray ending at each right will appear here...</span>';
+            } else {
+                el.subarrayLedger.innerHTML = s.subarrayLog.map((item, idx) => {
+                    const isLatest = idx === s.subarrayLog.length - 1 && !s.isDone;
+                    const isBest = s.bestRange && item.start === s.bestRange[0] && item.end === s.bestRange[1];
+                    const cls = isBest
+                        ? 'bg-emerald-500/20 border-emerald-400/75 text-emerald-100 font-bold'
+                        : (isLatest ? 'bg-sky-500/20 border-sky-400/65 text-sky-100 font-semibold' : 'bg-slate-900/65 border-white/15 text-slate-300');
+                    return `<span class="px-2 py-0.5 rounded-md border ${cls}">r=${item.end}: [${item.start}..${item.end}] sum=${item.sum}${isBest ? ' ★' : ''}</span>`;
+                }).join('<span class="text-slate-600">→</span>');
+                el.subarrayLedger.scrollTop = el.subarrayLedger.scrollHeight;
+            }
+
+            // Standard I/O Console
+            el.ioStdin.textContent = `stdin: ${s.n} ${s.k} | ${currentNums.join(' ')}`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal !== null ? s.stdoutVal : '—'}`;
+
+            // Multi-line aware Java highlight
+            highlightLines(s.line);
+
+            // Aligned window frame & lift-to-HashMap / lift-to-Deque animations
+            requestAnimationFrame(() => runStageVisuals(s));
+
+            // Tactile sound & vibration feedback
+            if (playSound) {
+                triggerStepFeedback(s);
+            }
+        }
+
+        /* =========================================================================
+           10. PLAYBACK ENGINE
+           ========================================================================= */
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const currStep = steps[stepIndex];
+            const baseDelay = (currStep?.putAnim || currStep?.dequeAnim || currStep?.newBestNow) ? 760 : 420;
+            const delay = Math.max(85, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) {
+                    renderStep(0, true);
+                } else {
+                    triggerStepFeedback(steps[stepIndex]);
+                }
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Stop';
+                scheduleNextTick();
+            }
+        }
+
+        /* =========================================================================
+           11. DATASET LOADER & VALIDATION
+           ========================================================================= */
+        function showError(msg) {
+            el.errorBanner.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+            setTimeout(() => el.errorBanner.classList.add('hidden'), 4400);
+        }
+
+        function loadDataset(numsArr, kVal) {
+            stopPlayback();
+            cancelActiveAnimations();
+            currentNums = [...numsArr];
+            currentK = kVal;
+            buildValColorMap(currentNums);
+            el.customArrInput.value = currentNums.join(', ');
+            el.customKInput.value = currentK;
+            steps = generateSteps(currentNums, currentK);
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            renderStep(0, false);
+        }
+
+        /* =========================================================================
+           12. EVENT LISTENERS
+           ========================================================================= */
+        el.btnReset.addEventListener('click', () => {
+            stopPlayback();
+            renderStep(0, true);
+        });
+
+        el.btnPrev.addEventListener('click', () => {
+            stopPlayback();
+            if (stepIndex > 0) renderStep(stepIndex - 1, true);
+        });
+
+        el.btnNext.addEventListener('click', () => {
+            stopPlayback();
+            if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true);
+        });
+
+        el.btnPlayPause.addEventListener('click', togglePlayback);
+
+        el.stepSlider.addEventListener('input', (e) => {
+            stopPlayback();
+            const now = Date.now();
+            const shouldCue = now - lastScrubCueAt > 70;
+            if (shouldCue) lastScrubCueAt = now;
+            renderStep(parseInt(e.target.value, 10), shouldCue);
+        });
+
+        document.querySelectorAll('.speed-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                speedMultiplier = parseFloat(btn.dataset.speed);
+                document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                btn.classList.add('glass-btn-active');
+            });
+        });
+
+        el.btnAudio.addEventListener('click', () => {
+            audioEnabled = !audioEnabled;
+            el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+            if (audioEnabled) {
+                initAudio();
+                playTone(580, 0.09, 'sine', 0.16, true);
+            }
+        });
+
+        el.btnHaptics.addEventListener('click', () => {
+            hapticsEnabled = !hapticsEnabled;
+            el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+            el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+            if (hapticsEnabled) {
+                triggerVibration([25, 25, 35]);
+            }
+        });
+
+        ['pointerdown', 'keydown'].forEach((evt) => {
+            window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+        });
+
+        el.presetSelect.addEventListener('change', (e) => {
+            const p = PRESETS[parseInt(e.target.value, 10)];
+            if (p) loadDataset(p.nums, p.k);
+        });
+
+        el.btnLoadCustom.addEventListener('click', () => {
+            const raw = el.customArrInput.value.trim();
+            const kVal = parseInt(el.customKInput.value, 10);
+            if (Number.isNaN(kVal) || kVal < 0 || kVal > 8) {
+                showError('Please enter a valid non-negative integer for k (0 to 8).');
+                return;
+            }
+            const tokens = raw ? raw.split(/[\s,]+/).filter(Boolean) : [];
+            if (tokens.length < 1 || tokens.length > 8) {
+                showError('Please enter between 1 and 8 integers so the prefix tape and deque stay crisp.');
+                return;
+            }
+            const parsed = [];
+            for (const t of tokens) {
+                const num = Number(t);
+                if (!Number.isInteger(num) || num < -99 || num > 999) {
+                    showError(`Invalid integer "${t}". Use integers between -99 and 999.`);
+                    return;
+                }
+                parsed.push(num);
+            }
+            loadDataset(parsed, kVal);
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                return;
+            }
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayback();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true);
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, true);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (steps.length) renderStep(stepIndex, false);
+        });
+
+        /* =========================================================================
+           13. BOOTSTRAP
+           ========================================================================= */
+        buildCodePanel();
+        loadDataset(PRESETS[0].nums, PRESETS[0].k);
+    </script>
+</body>
+</html>
