@@ -45,6 +45,7 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'string permutations': 'string-permutations',
   'minimum adjacent swaps separate evens and odds': 'minimum-adjacent-swaps-separate-evens-odds',
   'segregate even and odd values minimum adjacent swaps': 'minimum-adjacent-swaps-separate-evens-odds',
+  'maximum consecutive vacation days': 'max-consecutive-ones-iii',
 };
 
 export interface InfosysResolvedItem {

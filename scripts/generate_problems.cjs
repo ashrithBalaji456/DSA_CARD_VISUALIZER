@@ -1520,8 +1520,37 @@ const problems = [
     "timeComplexityExplanation": "Each character is visited by right once and left at most once, and added/removed from the HashSet at most once.",
     "spaceComplexity": "O(min(n, |Σ|))",
     "spaceComplexityExplanation": "The HashSet stores at most min(n, |Σ|) distinct characters where Σ is the character alphabet.",
-    "visualizerUrl": "/visualizers/longest_substring_without_repeating_characters_visualizer.html",
-    "addedDate": "2026-11-20",
+    "visualizerUrl": "/visualizers/longest_substring_without_repeating_sliding_window_visualizer.html",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "sliding-window-hashmap",
+        "label": "Sliding Window + HashMap (Last Seen)",
+        "badge": "Optimal · O(n)",
+        "approach": "Track each character's last seen index in a HashMap; when a duplicate appears inside [left..right], jump left directly to lastSeen[ch] + 1 in O(1).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(min(n, |Σ|))",
+        "visualizerUrl": "/visualizers/longest_substring_without_repeating_sliding_window_visualizer.html"
+      },
+      {
+        "id": "sliding-window-hashset",
+        "label": "Sliding Window + HashSet Eviction",
+        "badge": "HashSet · O(n)",
+        "approach": "Maintain a HashSet of active window characters and evict s[left++] while the incoming character is already in the set.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(min(n, |Σ|))",
+        "visualizerUrl": "/visualizers/longest_substring_without_repeating_characters_visualizer.html"
+      },
+      {
+        "id": "brute-force-hashset",
+        "label": "Brute Force (All Substrings + HashSet)",
+        "badge": "Brute Force · O(n²)",
+        "approach": "Try every starting index i and extend j while characters remain unique in a fresh HashSet, breaking immediately on the first duplicate.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(min(n, |Σ|))",
+        "visualizerUrl": "/visualizers/longest_substring_without_repeating_bruteforce_visualizer.html"
+      }
+    ],
     "keyObservations": [
       "Contiguous substring constraint makes this ideal for a two-pointer sliding window where right expands and left contracts.",
       "Using a HashSet guarantees O(1) membership checks to immediately catch duplicate characters.",
@@ -4770,7 +4799,42 @@ const problems = [
     "spaceComplexity": "O(k)",
     "spaceComplexityExplanation": "The deque holds at most k indices representing candidate maximums within any single sliding window.",
     "visualizerUrl": "/visualizers/sliding_window_maximum_visualizer.html",
-    "addedDate": "2026-11-20",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "monotonic-deque",
+        "label": "Monotonic Decreasing Deque",
+        "badge": "Optimal · O(n)",
+        "approach": "Maintain an ArrayDeque of candidate indices in strictly decreasing value order, expiring out-of-window indices from the front and pruning smaller elements from the back.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(k)",
+        "visualizerUrl": "/visualizers/sliding_window_maximum_visualizer.html"
+      },
+      {
+        "id": "brute-force-window-scan",
+        "label": "Brute Force (Scan Every Window)",
+        "badge": "Brute Force · O(nk)",
+        "approach": "For each of the n - k + 1 windows [i .. i + k - 1], scan all k elements linearly to find the window maximum.",
+        "timeComplexity": "O(nk)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/sliding_window_maximum_bruteforce_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "Power Programmer",
+        "SP"
+      ],
+      "frequency": "High",
+      "frequencyCount": 6,
+      "years": [
+        2021,
+        2022,
+        2025,
+        2026
+      ],
+      "sourceCount": 3
+    },
     "keyObservations": [
       "An element nums[j] where j < i and nums[j] <= nums[i] is permanently obsolete because nums[i] is greater or equal and will outlive nums[j] in future windows.",
       "Storing indices rather than values in the deque allows instant O(1) verification of whether the maximum element has slid out of bounds.",
@@ -5016,7 +5080,40 @@ const problems = [
     "spaceComplexity": "O(1)",
     "spaceComplexityExplanation": "Only scalar counter and pointer variables (left, right, zeroCount, maxLength) are maintained in-place.",
     "visualizerUrl": "/visualizers/max_consecutive_ones_iii_visualizer.html",
-    "addedDate": "2026-11-22",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "sliding-window-zero-budget",
+        "label": "Sliding Window (At Most K Zeros)",
+        "badge": "Optimal · O(n)",
+        "approach": "Maintain a variable sliding window [left..right] tracking zeroCount; shrink left whenever zeroCount > k to find the longest valid window in O(n) time.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_consecutive_ones_iii_visualizer.html"
+      },
+      {
+        "id": "vacation-days-brute-force",
+        "label": "Maximum Consecutive Vacation Days (Brute Force)",
+        "badge": "Infosys SP · O(n²)",
+        "approach": "For each starting day i, scan forward j = i..n-1 counting obligation days (0s) and stop once cancellations exceed K, tracking the longest vacation streak.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/maximum_consecutive_vacation_days_bruteforce_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "SP"
+      ],
+      "frequency": "High",
+      "frequencyCount": 5,
+      "years": [
+        2021,
+        2024,
+        2025
+      ],
+      "sourceCount": 3
+    },
     "keyObservations": [
       "Flipping at most k zeros to ones is mathematically identical to finding the longest contiguous subarray that contains at most k zeros.",
       "The sliding window condition is monotonic: expanding right increases or keeps zeroCount equal, while advancing left decreases or keeps zeroCount equal.",
