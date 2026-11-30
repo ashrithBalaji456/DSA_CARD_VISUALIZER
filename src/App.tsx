@@ -353,10 +353,7 @@ export function App() {
               bookmarkedCount={bookmarkedCount}
               completionPercentage={completionPercentage}
               searchQuery={searchQuery}
-              onSearchChange={(q) => {
-                setSearchQuery(q);
-                if (q) setActiveTab('problems');
-              }}
+              onSearchChange={setSearchQuery}
               onSelectFilter={handleHeroFilterClick}
               onBrowseProblems={() => setActiveTab('problems')}
               onTryVisualizer={(url) => {
@@ -368,8 +365,43 @@ export function App() {
               }}
             />
 
-            {/* Notification Section: Latest 3 Added Problem Cards */}
-            <LatestAdditionsNotification
+            {searchQuery.trim().length > 0 ? (
+              <section className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pb-12">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                      Search Results ({filteredProblems.length})
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+                      Showing matches for "{searchQuery.trim()}"
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="text-xs font-semibold px-4 py-2 rounded-xl bg-white/[0.06] border border-white/15 text-slate-200 hover:bg-white/[0.1] transition-all self-start sm:self-auto"
+                  >
+                    Clear Search
+                  </button>
+                </div>
+
+                <ProblemGrid
+                  problems={filteredProblems}
+                  solvedIds={solvedIds}
+                  bookmarkedIds={bookmarkedIds}
+                  onToggleSolved={toggleSolved}
+                  onToggleBookmark={toggleBookmark}
+                  onExplore={setSelectedProblem}
+                  onSelectCategory={(cat) => {
+                    setSelectedCategory(cat.toLowerCase().replace(/ /g, '-'));
+                    setActiveTab('problems');
+                  }}
+                  onSelectRelatedProblem={handleSelectRelatedProblem}
+                />
+              </section>
+            ) : (
+              <>
+                {/* Notification Section: Latest 3 Added Problem Cards */}
+                <LatestAdditionsNotification
               latestProblems={latestThreeProblems}
               solvedIds={solvedIds}
               bookmarkedIds={bookmarkedIds}
@@ -431,6 +463,8 @@ export function App() {
                 onSelectRelatedProblem={handleSelectRelatedProblem}
               />
             </section>
+              </>
+            )}
           </div>
         )}
 
