@@ -7639,5 +7639,117 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/subarray-sum-equals-k/"
+  },
+  {
+    "id": "swap-two-arrays",
+    "number": 9007,
+    "title": "Swap Contents / References of Two Arrays",
+    "slug": "swap-two-arrays",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Fundamentals"
+    ],
+    "description": "Swap two integer arrays either by exchanging their Stack references in O(1) time (supporting unequal lengths n != m without copying elements) or by swapping their Heap contents element-by-element in O(n) time and O(1) auxiliary space.",
+    "inputFormat": "a = [int], b = [int]",
+    "outputFormat": "Printed swapped arrays a and b",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "a = [1, 2, 3], b = [4, 5]",
+        "output": "Array A: [4, 5], Array B: [1, 2, 3]",
+        "explanation": "Reference swap re-binds a and b in O(1) time even when lengths differ.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "a = [1, 2, 3], b = [4, 5, 6]",
+        "output": "[4, 5, 6], [1, 2, 3]",
+        "explanation": "Element-by-element swap exchanges each a[i] and b[i] in-place via int temp.",
+        "type": "illustrative"
+      }
+    ],
+    "constraints": [
+      "0 <= n, m <= 10^5",
+      "-10^9 <= a[i], b[i] <= 10^9"
+    ],
+    "approach": "Use O(1) reference re-binding (int[] temp = a; a = b; b = temp;) when only local references need swapping (works for n != m), or an O(n) in-place loop (int temp = a[i]; a[i] = b[i]; b[i] = temp;) when the underlying Heap array contents must be exchanged.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Save First Reference / Element",
+        "description": "Store a (or a[i]) in temp so the original value/address is not overwritten.",
+        "stateSnapshot": "int[] temp = a; // or int temp = a[i];",
+        "highlight": "Save"
+      },
+      {
+        "step": 2,
+        "title": "Re-bind / Overwrite A",
+        "description": "Assign b (or b[i]) into a (or a[i]).",
+        "stateSnapshot": "a = b; // or a[i] = b[i];",
+        "highlight": "Assign"
+      },
+      {
+        "step": 3,
+        "title": "Restore from Temp into B",
+        "description": "Assign temp into b (or b[i]) to complete the swap.",
+        "stateSnapshot": "b = temp; // or b[i] = temp;",
+        "highlight": "Complete"
+      }
+    ],
+    "timeComplexity": "O(1) / O(n)",
+    "timeComplexityExplanation": "O(1) for reference re-binding (0 elements copied); O(n) for element-by-element content swap.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses a single temporary variable (temp) beyond the input arrays.",
+    "visualizerUrl": "/visualizers/swap_two_array_references_visualizer.html",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "swap-references",
+        "label": "Swap Array References (O(1))",
+        "badge": "Optimal · O(1)",
+        "approach": "Re-bind Stack references int[] temp = a; a = b; b = temp; in O(1) time with 0 elements copied (supports unequal lengths n != m).",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/swap_two_array_references_visualizer.html"
+      },
+      {
+        "id": "swap-contents",
+        "label": "Swap Array Contents In-Place (O(n))",
+        "badge": "In-Place · O(n)",
+        "approach": "Loop i = 0..n-1 and exchange each pair a[i] <-> b[i] via int temp so the underlying Heap arrays themselves are updated.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/swap_two_arrays_contents_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "In Java, array variables hold references to Heap objects; swapping references takes O(1) and works for different lengths, while swapping contents mutates Heap memory in O(n).",
+      "Because Java passes references by value, swapping references inside a helper method will not affect the caller's variables."
+    ],
+    "importantPattern": "Reference Re-Binding vs. In-Place Element Swap",
+    "commonMistakes": [
+      "Expecting a helper method swap(int[] a, int[] b) to swap the caller's references in Java.",
+      "Overwriting a[i] = b[i] before saving a[i] in temp."
+    ],
+    "optimalApproach": "O(1) Reference Swap for local re-binding, or O(n) In-Place Swap when Heap contents must change",
+    "relatedProblems": [
+      {
+        "number": 189,
+        "title": "Rotate Array",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 31,
+        "title": "Next Permutation",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 88,
+        "title": "Merge Sorted Array",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-string/"
   }
 ];
