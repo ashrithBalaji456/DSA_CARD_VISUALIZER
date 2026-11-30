@@ -7101,6 +7101,15 @@ const problems = [
         "visualizerUrl": "/visualizers/maximum_sum_subarray_at_most_k_distinct_sliding_window_deque_visualizer.html"
       },
       {
+        "id": "sliding-window-non-negative",
+        "label": "Sliding Window (Non-Negative Arrays)",
+        "badge": "O(n) / O(k) Space",
+        "approach": "When all elements are >= 0, maintain a running windowSum and HashMap freq, shrinking left while freq.size() > k and updating best = Math.max(best, windowSum).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(k)",
+        "visualizerUrl": "/visualizers/maximum_sum_subarray_at_most_k_distinct_non_negative_visualizer.html"
+      },
+      {
         "id": "brute-force-hashmap",
         "label": "Brute Force + HashMap (Handles Negatives)",
         "badge": "Brute Force · O(n²)",
