@@ -454,12 +454,37 @@ export const Hero: React.FC<Props> = ({
               </div>
             </div>
 
-            {/* Monitor Small Centered Stand */}
-            <div className="relative flex flex-col items-center -mt-0.5 pointer-events-none">
-              {/* Stand Neck */}
-              <div className="w-12 h-5 bg-gradient-to-b from-[#0b1020] via-[#19233c] to-[#11182c] border-x border-indigo-400/25 shadow-inner" />
-              {/* Stand Base */}
-              <div className="w-28 h-2.5 bg-gradient-to-r from-[#0e1526] via-[#263354] to-[#0e1526] rounded-full border-t border-white/25 border-b border-indigo-400/20 shadow-[0_6px_18px_rgba(2,6,23,0.75)]" />
+            {/* Monitor Proper Curved-Edge Stand */}
+            <div className="relative flex justify-center -mt-px pointer-events-none">
+              <svg className="w-40 h-9 overflow-visible drop-shadow-[0_10px_18px_rgba(2,6,23,0.85)]" viewBox="0 0 180 40" fill="none">
+                <defs>
+                  <linearGradient id="standBodyGrad" x1="90" y1="0" x2="90" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#0f172a" />
+                    <stop offset="48%" stopColor="#1e293b" />
+                    <stop offset="82%" stopColor="#2b395c" />
+                    <stop offset="100%" stopColor="#121a2f" />
+                  </linearGradient>
+                  <linearGradient id="standRimGrad" x1="18" y1="30" x2="162" y2="30" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="rgba(148,163,184,0.12)" />
+                    <stop offset="50%" stopColor="rgba(199,210,254,0.45)" />
+                    <stop offset="100%" stopColor="rgba(148,163,184,0.12)" />
+                  </linearGradient>
+                </defs>
+                {/* Continuous curved-edge neck flaring smoothly into rounded base */}
+                <path
+                  d="M 68 0 L 112 0 C 112 17, 120 23, 148 26 C 157 27, 162 30, 162 33.5 C 162 36.8, 156 38.5, 144 38.5 L 36 38.5 C 24 38.5, 18 36.8, 18 33.5 C 18 30, 23 27, 32 26 C 60 23, 68 17, 68 0 Z"
+                  fill="url(#standBodyGrad)"
+                  stroke="url(#standRimGrad)"
+                  strokeWidth="1.2"
+                />
+                {/* Subtle specular edge highlight along base */}
+                <path
+                  d="M 28 33.5 Q 90 35.5 152 33.5"
+                  stroke="rgba(255,255,255,0.22)"
+                  strokeWidth="1"
+                  strokeLinecap="round"
+                />
+              </svg>
             </div>
 
             {/* Monitor Underglow Reflection */}
