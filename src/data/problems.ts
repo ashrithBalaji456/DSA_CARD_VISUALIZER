@@ -7162,5 +7162,131 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://github.com/srohan-0912/InfosysDSE-SP-Coding/blob/main/maxGoodSubarray.java"
+  },
+  {
+    "id": "max-length-subarray-equal-zeros-ones-k-flips",
+    "number": 9003,
+    "title": "Max Length Subarray with Equal Zeros and Ones after K Flips",
+    "slug": "max-length-subarray-equal-zeros-ones-k-flips",
+    "difficulty": "Medium",
+    "categories": [
+      "Sliding Window",
+      "Prefix Sum",
+      "Segment Tree",
+      "Arrays"
+    ],
+    "description": "Given a binary array nums of length n and an integer k, find the maximum length of a contiguous subarray that can be made to contain equal numbers of 0s and 1s after performing at most k flips (where a single flip changes 0 -> 1 or 1 -> 0).",
+    "inputFormat": "nums = int[] (binary), k = int",
+    "outputFormat": "int (maximum balanced subarray length)",
+    "constraints": [
+      "1 <= nums.length <= 10^5",
+      "nums[i] is either 0 or 1",
+      "0 <= k <= nums.length"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "nums = [0, 0, 1, 1, 1, 0], k = 1",
+        "output": "6",
+        "explanation": "The entire array already has three 0s and three 1s (balance = 0), so length 6 is achieved with 0 flips.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "nums = [1, 1, 1, 0, 1], k = 1",
+        "output": "4",
+        "explanation": "Subarray [1, 1, 0, 1] (indices 1..4) has 3 ones and 1 zero (balance = +2). Flipping one 1 -> 0 yields 2 ones and 2 zeros.",
+        "type": "illustrative"
+      }
+    ],
+    "approach": "Convert 1 -> +1 and 0 -> -1 to form prefix[0..n]. A subarray [j..i-1] can be equalized in <= k flips iff its length (i - j) is even (same parity for i and j) and |prefix[i] - prefix[j]| <= 2k. Maintain two SegmentTrees (evenTree and oddTree) storing the earliest index j for each compressed prefix value (prefix[j] + n) and query [prefix[i] - 2k + n, prefix[i] + 2k + n] in O(log n) per step.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Build Prefix Balance Array",
+        "description": "Map 1 -> +1 and 0 -> -1 into prefix[0..n] with offset = n.",
+        "stateSnapshot": "prefix[i + 1] = prefix[i] + (nums[i] == 1 ? 1 : -1);",
+        "highlight": "Prefix"
+      },
+      {
+        "step": 2,
+        "title": "Query Same-Parity Segment Tree",
+        "description": "Select evenTree or oddTree matching i % 2 and query compressed range [prefix[i] - 2k + offset, prefix[i] + 2k + offset] for earliest index j.",
+        "stateSnapshot": "int earliest = tree.query(left, right);",
+        "highlight": "Query"
+      },
+      {
+        "step": 3,
+        "title": "Update Longest & Insert Index",
+        "description": "If earliest != INF, update longest = Math.max(longest, i - earliest), then update tree with (prefix[i] + offset, i).",
+        "stateSnapshot": "tree.update(prefix[i] + offset, i);",
+        "highlight": "Update"
+      }
+    ],
+    "timeComplexity": "O(n log n)",
+    "timeComplexityExplanation": "Builds prefix sums in O(n) and runs n iterations, each doing one O(log n) SegmentTree range query and one O(log n) point update.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Stores prefix[n + 1] and two SegmentTrees over 2n + 1 compressed prefix values.",
+    "visualizerUrl": "/visualizers/equal_0s_1s_subarray_segment_tree_visualizer.html",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "prefix-parity-segment-tree",
+        "label": "Prefix Sums + Parity Segment Trees",
+        "badge": "Optimal · O(n log n)",
+        "approach": "Use evenTree and oddTree segment trees over compressed prefix sums to find the earliest same-parity index j with |prefix[i] - prefix[j]| <= 2k in O(log n) time.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/equal_0s_1s_subarray_segment_tree_visualizer.html"
+      },
+      {
+        "id": "brute-force-balance",
+        "label": "Brute Force Balance Search",
+        "badge": "Brute Force · O(n²)",
+        "approach": "For each start, scan end = start..n-1 tracking balance = ones - zeros; whenever length % 2 == 0 and |balance| <= 2k, update longest.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/equal_0s_1s_subarray_bruteforce_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "SP"
+      ],
+      "frequency": "Low",
+      "frequencyCount": 1,
+      "years": [
+        2026
+      ],
+      "sourceCount": 1
+    },
+    "keyObservations": [
+      "Flipping one 0 <-> 1 changes balance = ones - zeros by ±2, so at most k flips can equalize a subarray iff length is even and |balance| <= 2k.",
+      "Splitting into evenTree and oddTree guarantees i and j have the same parity so (i - j) is always even."
+    ],
+    "importantPattern": "Parity-Split Segment Tree over Prefix Sums",
+    "commonMistakes": [
+      "Forgetting the even-length requirement (odd-length subarrays can never have equal 0s and 1s).",
+      "Forgetting to clamp [prefix[i] - 2k, prefix[i] + 2k] to [-n, n] before offsetting into the segment tree."
+    ],
+    "optimalApproach": "Parity Segment Trees (evenTree / oddTree) over Prefix Sums in O(n log n)",
+    "relatedProblems": [
+      {
+        "number": 1004,
+        "title": "Max Consecutive Ones III",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 930,
+        "title": "Binary Subarrays With Sum",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 560,
+        "title": "Subarray Sum Equals K",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/max-consecutive-ones-iii/"
   }
 ];

@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equal 0s & 1s Subarray (Prefix Sums + Segment Trees) - Glassmorphic Visualizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23060913%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2322d3ee%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23a855f7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216%22%20fill%3D%22url(%23bg)%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M20%2042%20L32%2018%20L44%2042%22%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2220%22%20y1%3D%2242%22%20x2%3D%2244%22%20y2%3D%2242%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2218%22%20r%3D%225.5%22%20fill%3D%22%2322d3ee%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2242%22%20r%3D%225.5%22%20fill%3D%22%236366f1%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2242%22%20r%3D%225.5%22%20fill%3D%22%23a855f7%22%2F%3E%3C%2Fsvg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 14% 16%, #0c192c 0%, #030712 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    .code-font {
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Frosted Glass Surface & Controls */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.68), inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .glass-button {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .glass-button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .glass-button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Strict Single-Line Code Execution Highlight with Exact Preserved Indentation */
+    .code-line {
+      white-space: pre;
+      transition: all 0.18s ease;
+      border-left: 3px solid transparent;
+      padding: 2px 10px;
+    }
+    .code-line.active-line {
+      background: rgba(56, 189, 248, 0.2);
+      border-left: 3px solid #38bdf8;
+      color: #ffffff;
+      box-shadow: inset 0 0 16px rgba(56, 189, 248, 0.16);
+    }
+
+    /* Liquid Glass Element Capsules (Box + Inner Glossy Bar) */
+    .glass-element-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.45) 0%, rgba(15, 23, 42, 0.72) 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.24),
+        inset 0 -10px 22px rgba(0, 0, 0, 0.45),
+        0 8px 20px -6px rgba(0, 0, 0, 0.55);
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .glass-element-card.card-cyan-tint {
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.36) 0%, rgba(8, 47, 73, 0.65) 100%);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: inset 0 1px 1px rgba(186, 230, 253, 0.45), 0 8px 20px -6px rgba(14, 165, 233, 0.32);
+    }
+    .glass-element-card.card-purple-tint {
+      background: linear-gradient(180deg, rgba(107, 33, 168, 0.36) 0%, rgba(59, 7, 100, 0.65) 100%);
+      border-color: rgba(192, 132, 252, 0.65);
+      box-shadow: inset 0 1px 1px rgba(243, 232, 255, 0.45), 0 8px 20px -6px rgba(168, 85, 247, 0.32);
+    }
+    .glass-element-card.card-emerald-tint {
+      background: linear-gradient(180deg, rgba(6, 95, 70, 0.46) 0%, rgba(2, 44, 34, 0.72) 100%) !important;
+      border-color: rgba(52, 211, 153, 0.92) !important;
+      box-shadow: inset 0 1px 1px rgba(167, 243, 208, 0.55), 0 10px 24px -4px rgba(16, 185, 129, 0.45) !important;
+    }
+    .glass-element-card.card-active-amber {
+      transform: translateY(-5px) scale(1.04);
+      border-color: rgba(251, 191, 36, 0.95) !important;
+      box-shadow: inset 0 1px 1px rgba(254, 240, 138, 0.7), 0 14px 28px -4px rgba(251, 191, 36, 0.48) !important;
+      z-index: 20;
+    }
+
+    /* Inner Liquid Glass Bar with Top Rim & Left Specular Streak */
+    .liquid-inner-bar {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: height 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.28s ease;
+    }
+    .liquid-inner-bar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3));
+    }
+    .liquid-inner-bar::after {
+      content: '';
+      position: absolute;
+      top: 3px; bottom: 3px; left: 3px;
+      width: 24%;
+      min-width: 4px; max-width: 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.14) 100%);
+      pointer-events: none;
+    }
+    .liquid-bar-cyan {
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.85) 0%, rgba(14, 165, 233, 0.72) 52%, rgba(3, 105, 161, 0.88) 100%);
+      border: 1px solid rgba(186, 230, 253, 0.7);
+    }
+    .liquid-bar-purple {
+      background: linear-gradient(180deg, rgba(232, 121, 249, 0.85) 0%, rgba(168, 85, 247, 0.72) 52%, rgba(107, 33, 168, 0.88) 100%);
+      border: 1px solid rgba(245, 208, 254, 0.7);
+    }
+    .liquid-bar-emerald {
+      background: linear-gradient(180deg, rgba(110, 231, 183, 0.88) 0%, rgba(16, 185, 129, 0.75) 52%, rgba(4, 120, 87, 0.9) 100%);
+      border: 1px solid rgba(167, 243, 208, 0.8);
+    }
+    .liquid-bar-empty {
+      background: rgba(51, 65, 85, 0.45);
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+    }
+
+    /* Segment Tree Binary Node Pills */
+    .seg-node {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(12px);
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .seg-node.node-populated {
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.38) 0%, rgba(8, 47, 73, 0.68) 100%);
+      border-color: rgba(56, 189, 248, 0.72);
+      box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.35);
+    }
+    .seg-node.node-in-range {
+      background: linear-gradient(180deg, rgba(107, 33, 168, 0.38) 0%, rgba(59, 7, 100, 0.68) 100%);
+      border-color: rgba(192, 132, 252, 0.8);
+    }
+    .seg-node.node-query-hit {
+      background: linear-gradient(180deg, rgba(6, 95, 70, 0.55) 0%, rgba(2, 44, 34, 0.82) 100%) !important;
+      border-color: rgba(52, 211, 153, 0.98) !important;
+      transform: translate(-50%, -50%) scale(1.12);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.65) !important;
+      z-index: 30;
+    }
+    .seg-node.node-update-path {
+      background: linear-gradient(180deg, rgba(180, 83, 9, 0.52) 0%, rgba(120, 53, 15, 0.78) 100%) !important;
+      border-color: rgba(251, 191, 36, 0.98) !important;
+      transform: translate(-50%, -50%) scale(1.1);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.6) !important;
+      z-index: 30;
+    }
+
+    @keyframes arcDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .transfer-arc-path {
+      stroke-dasharray: 6 6;
+      animation: arcDash 0.8s linear infinite;
+    }
+
+    @keyframes recordPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.45)); }
+      50% { transform: scale(1.04); filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.95)); }
+    }
+    .record-badge-anim {
+      animation: recordPulse 0.65s ease-in-out;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
+  </style>
+</head>
+<body class="p-2.5 sm:p-4 lg:px-5 lg:py-4 flex flex-col items-center justify-start min-h-screen">
+
+  <!-- Ambient Glass Glow Orbs -->
+  <div class="fixed top-6 left-1/6 w-96 h-96 bg-cyan-500/14 rounded-full blur-3xl pointer-events-none -z-10"></div>
+  <div class="fixed top-1/3 right-1/6 w-96 h-96 bg-purple-500/14 rounded-full blur-3xl pointer-events-none -z-10"></div>
+  <div class="fixed bottom-12 left-1/2 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+
+  <!-- MAIN WRAPPER -->
+  <div class="w-full max-w-[1580px] flex flex-col gap-5">
+
+    <!-- TOP FROSTED-GLASS CONTROLS DECK -->
+    <header class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4 sticky top-3 z-50">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+
+        <!-- Title & Algorithm Metadata -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-purple-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/25 text-slate-950 font-bold text-lg">
+            <i class="fa-solid fa-diagram-project"></i>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-100 to-emerald-300">
+              Equal 0s &amp; 1s Subarray (Prefix Sums + Segment Trees)
+            </h1>
+            <p class="text-xs text-slate-400 flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              Optimized Parity Segment Trees • Range [prefix[i] &minus; 2k, prefix[i] + 2k] • &Omicron;(n log n) Time • &Omicron;(n) Space
+            </p>
+          </div>
+        </div>
+
+        <!-- Center Playback Controls: Reset, Previous, Start/Stop, Next -->
+        <div class="flex items-center gap-2 sm:gap-3 bg-white/5 p-1.5 rounded-xl border border-white/10 backdrop-blur-md">
+          <button id="btnReset" class="glass-button text-slate-200 hover:text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5" title="Reset to Initial State">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+          <button id="btnPrev" class="glass-button text-slate-200 hover:text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5" title="Previous Step (Left Arrow)">
+            <i class="fa-solid fa-backward-step"></i>
+            <span class="hidden sm:inline">Previous</span>
+          </button>
+          <button id="btnPlay" class="glass-button bg-cyan-500/25 text-cyan-200 hover:bg-cyan-500/35 border-cyan-400/50 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-lg shadow-cyan-500/15" title="Start / Stop (Spacebar)">
+            <i class="fa-solid fa-play" id="playIcon"></i>
+            <span id="playText">Start</span>
+          </button>
+          <button id="btnNext" class="glass-button text-slate-200 hover:text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5" title="Next Step (Right Arrow)">
+            <span class="hidden sm:inline">Next</span>
+            <i class="fa-solid fa-forward-step"></i>
+          </button>
+        </div>
+
+        <!-- Speed & Audio Controls -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-white/5 rounded-xl p-1 border border-white/10 text-xs text-slate-300 backdrop-blur-md">
+            <span class="px-2 py-1 text-slate-400"><i class="fa-solid fa-gauge-high mr-1"></i>Speed</span>
+            <button class="speed-btn px-2 py-1 rounded-lg hover:text-white transition" data-speed="1300">0.5x</button>
+            <button class="speed-btn px-2 py-1 rounded-lg bg-cyan-500/30 text-cyan-200 font-semibold transition" data-speed="650">1x</button>
+            <button class="speed-btn px-2 py-1 rounded-lg hover:text-white transition" data-speed="280">2x</button>
+            <button class="speed-btn px-2 py-1 rounded-lg hover:text-white transition" data-speed="100">4x</button>
+          </div>
+          <button id="btnAudio" class="glass-button p-2.5 rounded-xl text-slate-300 hover:text-cyan-300" title="Toggle Sound Effects">
+            <i class="fa-solid fa-volume-high" id="audioIcon"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Scrubber Slider & Status Badges -->
+      <div class="flex flex-col sm:flex-row items-center gap-3 pt-2 border-t border-white/10">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300 w-full sm:w-auto shrink-0">
+          <span id="stepCounterBadge" class="code-font px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-cyan-300">
+            Step: 0 / 0
+          </span>
+          <span id="phaseBadge" class="px-2.5 py-1 rounded-md bg-sky-500/20 border border-sky-400/30 text-sky-200 font-semibold">
+            Ready
+          </span>
+          <span id="parityTreeBadge" class="px-2.5 py-1 rounded-md bg-purple-500/20 border border-purple-400/30 text-purple-200 font-bold">
+            Active Tree: None
+          </span>
+          <span id="longestHeaderBadge" class="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-bold">
+            Longest: 0
+          </span>
+        </div>
+        <div class="w-full flex items-center gap-3">
+          <input type="range" id="stepScrubber" min="0" max="0" value="0" class="w-full h-1.5 bg-slate-800/80 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+        </div>
+      </div>
+    </header>
+
+    <!-- TEST CASES & CUSTOM (NUMS, K) BAR -->
+    <section class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="presetSelect" class="text-xs uppercase font-semibold text-slate-300 tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-flask text-cyan-400"></i> Test Cases:
+        </label>
+        <select id="presetSelect" class="bg-slate-900/75 border border-white/15 text-xs sm:text-sm text-slate-200 rounded-xl px-3 py-2 outline-none focus:border-cyan-400 backdrop-blur-md">
+          <option value="0">1: Sample Input (n = 6, k = 1, nums = [0, 0, 1, 1, 1, 0] &rarr; 6)</option>
+          <option value="1">2: Classic 1-Flip Imbalance (n = 5, k = 1, nums = [1, 1, 1, 0, 1] &rarr; 4)</option>
+          <option value="2">3: Zero Flips Exact Equal (n = 6, k = 0, nums = [1, 0, 1, 0, 1, 0] &rarr; 6)</option>
+          <option value="3">4: All Ones With k = 2 (n = 5, k = 2, nums = [1, 1, 1, 1, 1] &rarr; 4)</option>
+          <option value="4">5: All Zeros With k = 1 (n = 4, k = 1, nums = [0, 0, 0, 0] &rarr; 2)</option>
+          <option value="5">6: Odd Length Constraint (n = 3, k = 1, nums = [1, 0, 1] &rarr; 2)</option>
+          <option value="6">7: Two Flips Bridge (n = 6, k = 2, nums = [1, 1, 0, 1, 1, 1] &rarr; 6)</option>
+          <option value="7">8: Single Element Edge Case (n = 1, k = 1, nums = [1] &rarr; 0)</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 flex-grow max-w-lg">
+        <input type="text" id="customArrInput" placeholder="Binary array (len 1..7): 0, 0, 1, 1, 1, 0" class="flex-1 min-w-[140px] bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-slate-200 code-font outline-none focus:border-cyan-400 backdrop-blur-md" title="Comma-separated 0s and 1s (max 7 for clean tree view)">
+        <input type="number" id="customKInput" min="0" max="10" value="1" placeholder="k" class="w-16 bg-white/5 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-slate-200 code-font outline-none focus:border-purple-400 backdrop-blur-md" title="Max flips k (>= 0)">
+        <button id="btnApplyCustom" class="glass-button text-xs px-4 py-2 rounded-xl text-cyan-300 font-semibold shrink-0">
+          Load (nums, k)
+        </button>
+      </div>
+    </section>
+
+    <!-- MAIN VISUALIZATION & CODE SECTION -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- LEFT: BINARY ARRAY, PREFIX SUMS, PARITY SEGMENT TREES & CONSOLE -->
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-5">
+
+        <!-- Live Variable Telemetry Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+
+          <!-- Active Prefix Index i & Parity -->
+          <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border-amber-400/35">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+              Prefix Index i
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            </span>
+            <div class="flex items-baseline gap-1.5 mt-1.5">
+              <span id="varPrefixI" class="code-font text-lg sm:text-xl font-bold text-amber-300">-</span>
+              <span id="varParityPill" class="text-[10px] code-font text-slate-400"></span>
+            </div>
+            <span id="varPrefixValSub" class="text-[10px] text-amber-200/75 mt-1 code-font">prefix[i] = -</span>
+          </div>
+
+          <!-- Clamped Value Range [lowValue, highValue] -->
+          <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border-purple-400/35">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+              Value Range
+              <i class="fa-solid fa-arrows-left-right text-purple-400 text-[10px]"></i>
+            </span>
+            <div class="flex items-baseline gap-1 mt-1.5">
+              <span id="varValRange" class="code-font text-base sm:text-lg font-bold text-purple-300">-</span>
+            </div>
+            <span id="varOffsetRange" class="text-[10px] text-purple-200/75 mt-1 code-font">compressed [L, R]</span>
+          </div>
+
+          <!-- Earliest Valid Index j -->
+          <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border-cyan-400/35">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+              int earliest (j)
+              <i class="fa-solid fa-magnifying-glass text-cyan-400 text-[10px]"></i>
+            </span>
+            <div class="flex items-baseline gap-1.5 mt-1.5">
+              <span id="varEarliestJ" class="code-font text-xl font-bold text-cyan-300">-</span>
+            </div>
+            <span id="varSubSpanSub" class="text-[10px] text-cyan-200/75 mt-1 code-font">tree.query(L, R)</span>
+          </div>
+
+          <!-- Candidate Length i - earliest -->
+          <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border-sky-400/35">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+              Candidate Len
+              <i class="fa-solid fa-ruler-horizontal text-sky-400 text-[10px]"></i>
+            </span>
+            <div class="flex items-baseline gap-1.5 mt-1.5">
+              <span id="varCandLen" class="code-font text-xl font-bold text-sky-300">-</span>
+            </div>
+            <span class="text-[10px] text-slate-400 mt-1 code-font">i &minus; earliest</span>
+          </div>
+
+          <!-- Best longest Record -->
+          <div id="longestResultCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border-emerald-400/35 col-span-2 sm:col-span-1">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+              int longest
+              <i class="fa-solid fa-trophy text-emerald-400 text-[10px]"></i>
+            </span>
+            <div class="flex items-baseline gap-1.5 mt-1.5">
+              <span id="varLongest" class="code-font text-2xl font-black text-emerald-400">0</span>
+            </div>
+            <span id="varBestSpan" class="text-[10px] text-emerald-300/85 mt-1 code-font">Best: none</span>
+          </div>
+
+        </div>
+
+        <!-- UNIFIED STAGE: NUMS[], PREFIX[] (BOXES + BARS) & DUAL PARITY SEGMENT TREES -->
+        <div id="stageWrapper" class="glass-panel relative rounded-2xl p-4 sm:p-5 flex flex-col gap-5">
+          <!-- SVG Trajectory Arc Overlay Connecting Prefix Values & Segment Tree Nodes -->
+          <svg id="transferArcSvg" class="absolute inset-0 w-full h-full pointer-events-none z-30 overflow-visible"></svg>
+
+          <!-- Floating Lift-and-Place Token Layer -->
+          <div id="flyingCloneLayer" class="absolute inset-0 pointer-events-none z-40"></div>
+
+          <!-- 1. INPUT BINARY ARRAY nums[] & PREFIX SUM ARRAY prefix[] (LIQUID GLASS BOXES + BARS) -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+
+            <!-- Input Array nums[0..n-1] (5 Cols) -->
+            <div class="md:col-span-5 flex flex-col gap-2">
+              <div class="flex items-center justify-between text-xs pb-1.5 border-b border-white/10">
+                <span class="font-semibold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <i class="fa-solid fa-microchip text-cyan-400"></i>
+                  <span class="code-font text-white">nums[]</span> (1 &rarr; +1, 0 &rarr; &minus;1)
+                </span>
+                <span id="numsMetaTag" class="code-font text-[10px] text-slate-400">n = 6, k = 1</span>
+              </div>
+
+              <div class="flex-1 p-3 rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-center overflow-x-auto">
+                <div id="numsArena" class="w-full flex items-center justify-center gap-1.5 min-h-[112px]">
+                  <!-- Populated dynamically with Liquid Glass Boxes + Bars -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Prefix Balance Array prefix[0..n] (7 Cols) -->
+            <div class="md:col-span-7 flex flex-col gap-2">
+              <div class="flex items-center justify-between text-xs pb-1.5 border-b border-white/10">
+                <span class="font-semibold text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <i class="fa-solid fa-chart-simple text-purple-400"></i>
+                  <span class="code-font text-white">prefix[0..n]</span> (offset = <span id="offsetTag" class="code-font text-cyan-300">6</span>)
+                </span>
+                <span class="code-font text-[10px] text-slate-400">pos = prefix[i] + offset</span>
+              </div>
+
+              <div class="flex-1 p-3 rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-center overflow-x-auto">
+                <div id="prefixArena" class="w-full flex items-center justify-center gap-1.5 min-h-[112px]">
+                  <!-- Populated dynamically with Liquid Glass Boxes + Bars -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 2. DUAL PARITY SEGMENT TREES: evenTree (Even i) & oddTree (Odd i) -->
+          <div class="flex flex-col gap-2.5 pt-1">
+            <div class="flex flex-wrap items-center justify-between text-xs pb-2 border-b border-white/10 gap-2">
+              <span class="font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-sitemap text-emerald-400"></i>
+                Parity Segment Trees (<span class="code-font text-cyan-300">evenTree</span> vs <span class="code-font text-purple-300">oddTree</span>) — Stores Earliest Index <span class="code-font text-white">j</span>
+              </span>
+
+              <div class="flex flex-wrap items-center gap-3 text-[11px]">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span> Query Hit [L..R]
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> Update Path
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-cyan-400 inline-block"></span> Stored Min Index
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+
+              <!-- EVEN INDEX SEGMENT TREE (evenTree) -->
+              <div id="evenTreePanel" class="p-3 rounded-xl bg-white/[0.02] border border-white/10 flex flex-col gap-2 transition-all duration-300">
+                <div class="flex items-center justify-between text-[11px] code-font">
+                  <span class="font-bold text-cyan-300"><i class="fa-solid fa-tree mr-1"></i>evenTree (i % 2 == 0)</span>
+                  <span id="evenTreeMeta" class="text-[10px] text-slate-400">size = 16</span>
+                </div>
+                <div class="w-full overflow-x-auto">
+                  <div id="evenTreeCanvas" class="relative w-full min-w-[360px] h-[205px] select-none">
+                    <svg id="evenTreeEdges" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+                    <div id="evenTreeNodes" class="absolute inset-0 z-20"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ODD INDEX SEGMENT TREE (oddTree) -->
+              <div id="oddTreePanel" class="p-3 rounded-xl bg-white/[0.02] border border-white/10 flex flex-col gap-2 transition-all duration-300">
+                <div class="flex items-center justify-between text-[11px] code-font">
+                  <span class="font-bold text-purple-300"><i class="fa-solid fa-tree mr-1"></i>oddTree (i % 2 != 0)</span>
+                  <span id="oddTreeMeta" class="text-[10px] text-slate-400">size = 16</span>
+                </div>
+                <div class="w-full overflow-x-auto">
+                  <div id="oddTreeCanvas" class="relative w-full min-w-[360px] h-[205px] select-none">
+                    <svg id="oddTreeEdges" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+                    <div id="oddTreeNodes" class="absolute inset-0 z-20"></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 3. STANDARD I/O CONSOLE & LIVE DECISION BANNER -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+            <div class="md:col-span-4 p-3 rounded-xl bg-slate-950/75 border border-white/10 code-font text-[11px] flex flex-col justify-between gap-1">
+              <div class="flex items-center justify-between text-[10px] text-slate-400 border-b border-white/10 pb-1">
+                <span><i class="fa-solid fa-terminal text-emerald-400 mr-1"></i>Standard I/O</span>
+                <span>System.out</span>
+              </div>
+              <div id="consoleLinesBox" class="flex flex-col gap-0.5 text-slate-300">
+                <span class="text-slate-500 italic">Waiting for Scanner...</span>
+              </div>
+            </div>
+
+            <div id="decisionBanner" class="md:col-span-8 p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs flex flex-col sm:flex-row items-center justify-between gap-3 backdrop-blur-md">
+              <div class="flex items-center gap-2.5">
+                <i id="decisionIcon" class="fa-solid fa-circle-info text-cyan-400 text-base"></i>
+                <span id="decisionText" class="text-slate-200">Ready to build prefix[] and query same-parity SegmentTrees over [prefix[i] - 2k, prefix[i] + 2k].</span>
+              </div>
+              <div id="actionPill" class="hidden text-xs code-font px-3 py-1.5 rounded-lg bg-slate-950/70 border border-white/15 text-emerald-200 font-semibold shrink-0">
+                <!-- e.g. tree.query(4, 8) -> 0 -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- RIGHT: SYNCHRONIZED & PROPERLY INDENTED JAVA CODE CONTAINER -->
+      <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+        <div class="glass-panel rounded-2xl p-4 flex flex-col h-full">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10 text-xs">
+            <div class="flex items-center gap-2">
+              <div class="flex gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+              </div>
+              <span class="code-font text-slate-200 font-semibold ml-2">Main.java</span>
+            </div>
+            <span id="codeScopeBadge" class="text-[11px] text-cyan-300 bg-cyan-500/15 px-2.5 py-0.5 rounded border border-cyan-400/25 code-font">
+              Scope: main()
+            </span>
+          </div>
+
+          <!-- Properly Indented Java Code Lines with Strict Single-Line Highlighting & Container-Only Auto-Scroll -->
+          <div id="codeContainer" class="code-font text-xs sm:text-[13px] leading-relaxed text-slate-300 py-3 overflow-x-auto overflow-y-auto max-h-[670px] flex-grow select-none">
+            <div class="code-line" id="line1"><span class="text-slate-500 mr-2">  1</span><span class="text-indigo-400 font-semibold">import</span> java.util.*;</div>
+            <div class="code-line" id="line2"><span class="text-slate-500 mr-2">  2</span></div>
+            <div class="code-line" id="line3"><span class="text-slate-500 mr-2">  3</span><span class="text-indigo-400 font-semibold">public class</span> <span class="text-amber-300">Main</span> {</div>
+            <div class="code-line" id="line4"><span class="text-slate-500 mr-2">  4</span>    <span class="text-indigo-400 font-semibold">static class</span> <span class="text-amber-300">SegmentTree</span> {</div>
+            <div class="code-line" id="line5"><span class="text-slate-500 mr-2">  5</span>        <span class="text-indigo-400 font-semibold">int</span> size;</div>
+            <div class="code-line" id="line6"><span class="text-slate-500 mr-2">  6</span>        <span class="text-indigo-400 font-semibold">int</span>[] tree;</div>
+            <div class="code-line" id="line7"><span class="text-slate-500 mr-2">  7</span></div>
+            <div class="code-line" id="line8"><span class="text-slate-500 mr-2">  8</span>        <span class="text-cyan-300">SegmentTree</span>(<span class="text-indigo-400">int</span> n) {</div>
+            <div class="code-line" id="line9"><span class="text-slate-500 mr-2">  9</span>            size = <span class="text-rose-400">1</span>;</div>
+            <div class="code-line" id="line10"><span class="text-slate-500 mr-2"> 10</span>            <span class="text-indigo-400 font-semibold">while</span> (size &lt; n) {</div>
+            <div class="code-line" id="line11"><span class="text-slate-500 mr-2"> 11</span>                size *= <span class="text-rose-400">2</span>;</div>
+            <div class="code-line" id="line12"><span class="text-slate-500 mr-2"> 12</span>            }</div>
+            <div class="code-line" id="line13"><span class="text-slate-500 mr-2"> 13</span></div>
+            <div class="code-line" id="line14"><span class="text-slate-500 mr-2"> 14</span>            tree = <span class="text-indigo-400 font-semibold">new int</span>[<span class="text-rose-400">2</span> * size];</div>
+            <div class="code-line" id="line15"><span class="text-slate-500 mr-2"> 15</span>            Arrays.fill(tree, Integer.MAX_VALUE);</div>
+            <div class="code-line" id="line16"><span class="text-slate-500 mr-2"> 16</span>        }</div>
+            <div class="code-line" id="line17"><span class="text-slate-500 mr-2"> 17</span></div>
+            <div class="code-line" id="line18"><span class="text-slate-500 mr-2"> 18</span>        <span class="text-slate-500 italic">// Store the earliest index seen for this compressed prefix value.</span></div>
+            <div class="code-line" id="line19"><span class="text-slate-500 mr-2"> 19</span>        <span class="text-indigo-400 font-semibold">void</span> <span class="text-cyan-300">update</span>(<span class="text-indigo-400">int</span> position, <span class="text-indigo-400">int</span> index) {</div>
+            <div class="code-line" id="line20"><span class="text-slate-500 mr-2"> 20</span>            <span class="text-indigo-400 font-semibold">int</span> node = position + size;</div>
+            <div class="code-line" id="line21"><span class="text-slate-500 mr-2"> 21</span></div>
+            <div class="code-line" id="line22"><span class="text-slate-500 mr-2"> 22</span>            tree[node] = Math.min(tree[node], index);</div>
+            <div class="code-line" id="line23"><span class="text-slate-500 mr-2"> 23</span>            node /= <span class="text-rose-400">2</span>;</div>
+            <div class="code-line" id="line24"><span class="text-slate-500 mr-2"> 24</span></div>
+            <div class="code-line" id="line25"><span class="text-slate-500 mr-2"> 25</span>            <span class="text-indigo-400 font-semibold">while</span> (node &gt; <span class="text-rose-400">0</span>) {</div>
+            <div class="code-line" id="line26"><span class="text-slate-500 mr-2"> 26</span>                tree[node] = Math.min(tree[node * <span class="text-rose-400">2</span>], tree[node * <span class="text-rose-400">2</span> + <span class="text-rose-400">1</span>]);</div>
+            <div class="code-line" id="line27"><span class="text-slate-500 mr-2"> 27</span>                node /= <span class="text-rose-400">2</span>;</div>
+            <div class="code-line" id="line28"><span class="text-slate-500 mr-2"> 28</span>            }</div>
+            <div class="code-line" id="line29"><span class="text-slate-500 mr-2"> 29</span>        }</div>
+            <div class="code-line" id="line30"><span class="text-slate-500 mr-2"> 30</span></div>
+            <div class="code-line" id="line31"><span class="text-slate-500 mr-2"> 31</span>        <span class="text-slate-500 italic">// Minimum stored index in the inclusive compressed range [left, right].</span></div>
+            <div class="code-line" id="line32"><span class="text-slate-500 mr-2"> 32</span>        <span class="text-indigo-400 font-semibold">int</span> <span class="text-cyan-300">query</span>(<span class="text-indigo-400">int</span> left, <span class="text-indigo-400">int</span> right) {</div>
+            <div class="code-line" id="line33"><span class="text-slate-500 mr-2"> 33</span>            <span class="text-indigo-400 font-semibold">if</span> (left &gt; right) {</div>
+            <div class="code-line" id="line34"><span class="text-slate-500 mr-2"> 34</span>                <span class="text-indigo-400 font-semibold">return</span> Integer.MAX_VALUE;</div>
+            <div class="code-line" id="line35"><span class="text-slate-500 mr-2"> 35</span>            }</div>
+            <div class="code-line" id="line36"><span class="text-slate-500 mr-2"> 36</span></div>
+            <div class="code-line" id="line37"><span class="text-slate-500 mr-2"> 37</span>            left += size;</div>
+            <div class="code-line" id="line38"><span class="text-slate-500 mr-2"> 38</span>            right += size;</div>
+            <div class="code-line" id="line39"><span class="text-slate-500 mr-2"> 39</span></div>
+            <div class="code-line" id="line40"><span class="text-slate-500 mr-2"> 40</span>            <span class="text-indigo-400 font-semibold">int</span> result = Integer.MAX_VALUE;</div>
+            <div class="code-line" id="line41"><span class="text-slate-500 mr-2"> 41</span></div>
+            <div class="code-line" id="line42"><span class="text-slate-500 mr-2"> 42</span>            <span class="text-indigo-400 font-semibold">while</span> (left &lt;= right) {</div>
+            <div class="code-line" id="line43"><span class="text-slate-500 mr-2"> 43</span>                <span class="text-indigo-400 font-semibold">if</span> ((left &amp; <span class="text-rose-400">1</span>) == <span class="text-rose-400">1</span>) {</div>
+            <div class="code-line" id="line44"><span class="text-slate-500 mr-2"> 44</span>                    result = Math.min(result, tree[left]);</div>
+            <div class="code-line" id="line45"><span class="text-slate-500 mr-2"> 45</span>                    left++;</div>
+            <div class="code-line" id="line46"><span class="text-slate-500 mr-2"> 46</span>                }</div>
+            <div class="code-line" id="line47"><span class="text-slate-500 mr-2"> 47</span></div>
+            <div class="code-line" id="line48"><span class="text-slate-500 mr-2"> 48</span>                <span class="text-indigo-400 font-semibold">if</span> ((right &amp; <span class="text-rose-400">1</span>) == <span class="text-rose-400">0</span>) {</div>
+            <div class="code-line" id="line49"><span class="text-slate-500 mr-2"> 49</span>                    result = Math.min(result, tree[right]);</div>
+            <div class="code-line" id="line50"><span class="text-slate-500 mr-2"> 50</span>                    right--;</div>
+            <div class="code-line" id="line51"><span class="text-slate-500 mr-2"> 51</span>                }</div>
+            <div class="code-line" id="line52"><span class="text-slate-500 mr-2"> 52</span></div>
+            <div class="code-line" id="line53"><span class="text-slate-500 mr-2"> 53</span>                left /= <span class="text-rose-400">2</span>;</div>
+            <div class="code-line" id="line54"><span class="text-slate-500 mr-2"> 54</span>                right /= <span class="text-rose-400">2</span>;</div>
+            <div class="code-line" id="line55"><span class="text-slate-500 mr-2"> 55</span>            }</div>
+            <div class="code-line" id="line56"><span class="text-slate-500 mr-2"> 56</span></div>
+            <div class="code-line" id="line57"><span class="text-slate-500 mr-2"> 57</span>            <span class="text-indigo-400 font-semibold">return</span> result;</div>
+            <div class="code-line" id="line58"><span class="text-slate-500 mr-2"> 58</span>        }</div>
+            <div class="code-line" id="line59"><span class="text-slate-500 mr-2"> 59</span>    }</div>
+            <div class="code-line" id="line60"><span class="text-slate-500 mr-2"> 60</span></div>
+            <div class="code-line" id="line61"><span class="text-slate-500 mr-2"> 61</span>    <span class="text-indigo-400 font-semibold">public static void</span> <span class="text-cyan-300">main</span>(String[] args) {</div>
+            <div class="code-line" id="line62"><span class="text-slate-500 mr-2"> 62</span>        Scanner sc = <span class="text-indigo-400 font-semibold">new</span> Scanner(System.in);</div>
+            <div class="code-line" id="line63"><span class="text-slate-500 mr-2"> 63</span></div>
+            <div class="code-line" id="line64"><span class="text-slate-500 mr-2"> 64</span>        <span class="text-indigo-400 font-semibold">int</span> n = sc.nextInt();</div>
+            <div class="code-line" id="line65"><span class="text-slate-500 mr-2"> 65</span>        <span class="text-indigo-400 font-semibold">int</span> k = sc.nextInt();</div>
+            <div class="code-line" id="line66"><span class="text-slate-500 mr-2"> 66</span></div>
+            <div class="code-line" id="line67"><span class="text-slate-500 mr-2"> 67</span>        <span class="text-indigo-400 font-semibold">int</span>[] nums = <span class="text-indigo-400 font-semibold">new int</span>[n];</div>
+            <div class="code-line" id="line68"><span class="text-slate-500 mr-2"> 68</span>        <span class="text-indigo-400 font-semibold">for</span> (<span class="text-indigo-400">int</span> i = <span class="text-rose-400">0</span>; i &lt; n; i++) {</div>
+            <div class="code-line" id="line69"><span class="text-slate-500 mr-2"> 69</span>            nums[i] = sc.nextInt();</div>
+            <div class="code-line" id="line70"><span class="text-slate-500 mr-2"> 70</span>        }</div>
+            <div class="code-line" id="line71"><span class="text-slate-500 mr-2"> 71</span></div>
+            <div class="code-line" id="line72"><span class="text-slate-500 mr-2"> 72</span>        <span class="text-indigo-400 font-semibold">int</span>[] prefix = <span class="text-indigo-400 font-semibold">new int</span>[n + <span class="text-rose-400">1</span>];</div>
+            <div class="code-line" id="line73"><span class="text-slate-500 mr-2"> 73</span></div>
+            <div class="code-line" id="line74"><span class="text-slate-500 mr-2"> 74</span>        <span class="text-indigo-400 font-semibold">for</span> (<span class="text-indigo-400">int</span> i = <span class="text-rose-400">0</span>; i &lt; n; i++) {</div>
+            <div class="code-line" id="line75"><span class="text-slate-500 mr-2"> 75</span>            prefix[i + <span class="text-rose-400">1</span>] = prefix[i] + (nums[i] == <span class="text-rose-400">1</span> ? <span class="text-rose-400">1</span> : <span class="text-rose-400">-1</span>);</div>
+            <div class="code-line" id="line76"><span class="text-slate-500 mr-2"> 76</span>        }</div>
+            <div class="code-line" id="line77"><span class="text-slate-500 mr-2"> 77</span></div>
+            <div class="code-line" id="line78"><span class="text-slate-500 mr-2"> 78</span>        <span class="text-slate-500 italic">// Prefix sums lie between -n and n.</span></div>
+            <div class="code-line" id="line79"><span class="text-slate-500 mr-2"> 79</span>        <span class="text-indigo-400 font-semibold">int</span> offset = n;</div>
+            <div class="code-line" id="line80"><span class="text-slate-500 mr-2"> 80</span>        <span class="text-indigo-400 font-semibold">int</span> valueCount = <span class="text-rose-400">2</span> * n + <span class="text-rose-400">1</span>;</div>
+            <div class="code-line" id="line81"><span class="text-slate-500 mr-2"> 81</span></div>
+            <div class="code-line" id="line82"><span class="text-slate-500 mr-2"> 82</span>        SegmentTree evenTree = <span class="text-indigo-400 font-semibold">new</span> SegmentTree(valueCount);</div>
+            <div class="code-line" id="line83"><span class="text-slate-500 mr-2"> 83</span>        SegmentTree oddTree = <span class="text-indigo-400 font-semibold">new</span> SegmentTree(valueCount);</div>
+            <div class="code-line" id="line84"><span class="text-slate-500 mr-2"> 84</span></div>
+            <div class="code-line" id="line85"><span class="text-slate-500 mr-2"> 85</span>        <span class="text-indigo-400 font-semibold">int</span> longest = <span class="text-rose-400">0</span>;</div>
+            <div class="code-line" id="line86"><span class="text-slate-500 mr-2"> 86</span></div>
+            <div class="code-line" id="line87"><span class="text-slate-500 mr-2"> 87</span>        <span class="text-slate-500 italic">// Prefix index 0 is available as a starting point.</span></div>
+            <div class="code-line" id="line88"><span class="text-slate-500 mr-2"> 88</span>        evenTree.update(prefix[<span class="text-rose-400">0</span>] + offset, <span class="text-rose-400">0</span>);</div>
+            <div class="code-line" id="line89"><span class="text-slate-500 mr-2"> 89</span></div>
+            <div class="code-line" id="line90"><span class="text-slate-500 mr-2"> 90</span>        <span class="text-indigo-400 font-semibold">for</span> (<span class="text-indigo-400">int</span> i = <span class="text-rose-400">1</span>; i &lt;= n; i++) {</div>
+            <div class="code-line" id="line91"><span class="text-slate-500 mr-2"> 91</span>            <span class="text-indigo-400 font-semibold">int</span> lowValue = prefix[i] - <span class="text-rose-400">2</span> * k;</div>
+            <div class="code-line" id="line92"><span class="text-slate-500 mr-2"> 92</span>            <span class="text-indigo-400 font-semibold">int</span> highValue = prefix[i] + <span class="text-rose-400">2</span> * k;</div>
+            <div class="code-line" id="line93"><span class="text-slate-500 mr-2"> 93</span></div>
+            <div class="code-line" id="line94"><span class="text-slate-500 italic">// Clamp prefix values to the possible range [-n, n].</span></div>
+            <div class="code-line" id="line95"><span class="text-slate-500 mr-2"> 95</span>            lowValue = Math.max(lowValue, -n);</div>
+            <div class="code-line" id="line96"><span class="text-slate-500 mr-2"> 96</span>            highValue = Math.min(highValue, n);</div>
+            <div class="code-line" id="line97"><span class="text-slate-500 mr-2"> 97</span></div>
+            <div class="code-line" id="line98"><span class="text-slate-500 mr-2"> 98</span>            <span class="text-indigo-400 font-semibold">int</span> left = lowValue + offset;</div>
+            <div class="code-line" id="line99"><span class="text-slate-500 mr-2"> 99</span>            <span class="text-indigo-400 font-semibold">int</span> right = highValue + offset;</div>
+            <div class="code-line" id="line100"><span class="text-slate-500 mr-2">100</span></div>
+            <div class="code-line" id="line101"><span class="text-slate-500 mr-2">101</span>            SegmentTree tree = (i % <span class="text-rose-400">2</span> == <span class="text-rose-400">0</span>) ? evenTree : oddTree;</div>
+            <div class="code-line" id="line102"><span class="text-slate-500 mr-2">102</span></div>
+            <div class="code-line" id="line103"><span class="text-slate-500 mr-2">103</span>            <span class="text-indigo-400 font-semibold">int</span> earliest = tree.query(left, right);</div>
+            <div class="code-line" id="line104"><span class="text-slate-500 mr-2">104</span></div>
+            <div class="code-line" id="line105"><span class="text-slate-500 mr-2">105</span>            <span class="text-indigo-400 font-semibold">if</span> (earliest != Integer.MAX_VALUE) {</div>
+            <div class="code-line" id="line106"><span class="text-slate-500 mr-2">106</span>                longest = Math.max(longest, i - earliest);</div>
+            <div class="code-line" id="line107"><span class="text-slate-500 mr-2">107</span>            }</div>
+            <div class="code-line" id="line108"><span class="text-slate-500 mr-2">108</span></div>
+            <div class="code-line" id="line109"><span class="text-slate-500 mr-2">109</span>            <span class="text-slate-500 italic">// Add this prefix index for future subarrays.</span></div>
+            <div class="code-line" id="line110"><span class="text-slate-500 mr-2">110</span>            tree.update(prefix[i] + offset, i);</div>
+            <div class="code-line" id="line111"><span class="text-slate-500 mr-2">111</span>        }</div>
+            <div class="code-line" id="line112"><span class="text-slate-500 mr-2">112</span></div>
+            <div class="code-line" id="line113"><span class="text-slate-500 mr-2">113</span>        System.out.println(longest);</div>
+            <div class="code-line" id="line114"><span class="text-slate-500 mr-2">114</span>    }</div>
+            <div class="code-line" id="line115"><span class="text-slate-500 mr-2">115</span>}</div>
+          </div>
+
+          <!-- Live Step Narrative Box -->
+          <div class="mt-3 p-3 bg-white/[0.04] border border-white/10 rounded-xl flex items-start gap-2.5 backdrop-blur-md">
+            <i class="fa-solid fa-circle-info text-cyan-400 mt-0.5 text-xs"></i>
+            <div class="text-xs text-slate-200 leading-relaxed" id="stepDescription">
+              Ready to run Prefix Sums + Segment Trees. Click <b>Start</b> or <b>Next</b> to step through.
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- BOTTOM SECTION: PROBLEM STATEMENT & ARCHITECTURAL SUMMARY -->
+    <footer class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
+
+      <!-- Problem Statement Card -->
+      <div class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-amber-400 font-bold"><i class="fa-solid fa-file-lines mr-1.5"></i>Problem Statement</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Medium / Hard</span>
+          </div>
+          <span class="text-xs text-slate-400 font-mono">Equal 0s &amp; 1s With &le; K Flips</span>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Given a binary array <code class="font-mono text-cyan-300">nums</code> of length <code class="font-mono">n</code> and an integer <code class="font-mono text-purple-300">k</code>, find the <b>maximum length of a contiguous subarray</b> that can be made to contain <b>equal numbers of 0s and 1s</b> after performing <b>at most <code class="font-mono">k</code> flips</b> (<code class="font-mono">0 &rarr; 1</code> or <code class="font-mono">1 &rarr; 0</code>).
+        </p>
+
+        <div class="space-y-2 pt-2 border-t border-white/10 text-xs text-slate-300">
+          <div class="bg-white/[0.03] p-2.5 rounded-lg border border-white/10 font-mono">
+            <span class="text-slate-400">Sample Input:</span><br>
+            6 1<br>
+            0 0 1 1 1 0 &rarr; <b>Output:</b> <span class="text-emerald-400 font-bold">6</span>
+            <div class="text-[11px] text-slate-400 font-sans mt-0.5">The entire array has three zeros and three ones (<code class="font-mono">prefix[6] - prefix[0] = 0</code>), so no flips are needed.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Algorithm Summary & Segment Tree Reduction Card -->
+      <div class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-cyan-400 font-bold"><i class="fa-solid fa-brain mr-1.5"></i>Algorithm Summary &amp; Segment Tree Reduction</span>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">O(N log N) Time • O(N) Space</span>
+        </div>
+
+        <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+          <div class="p-3 bg-purple-950/30 border border-purple-400/25 rounded-xl">
+            <b class="text-purple-300 flex items-center gap-1.5 mb-1">
+              <i class="fa-solid fa-sitemap"></i> Why Two Parity Segment Trees (<code class="font-mono">evenTree</code> &amp; <code class="font-mono">oddTree</code>)?
+            </b>
+            Converting <code class="font-mono">1 &rarr; +1</code> and <code class="font-mono">0 &rarr; -1</code> means subarray <code class="font-mono">[j .. i - 1]</code> has balance <code class="font-mono">prefix[i] - prefix[j]</code> and length <code class="font-mono">i - j</code>:
+            <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-300">
+              <li><b>Even Length (<code class="font-mono">(i - j) % 2 == 0</code>):</b> <code class="font-mono">i</code> and <code class="font-mono">j</code> must have the <b>same parity</b>, handled by querying <code class="font-mono">evenTree</code> for even <code class="font-mono">i</code> and <code class="font-mono">oddTree</code> for odd <code class="font-mono">i</code>.</li>
+              <li><b>At Most K Flips (<code class="font-mono">|prefix[i] - prefix[j]| &le; 2k</code>):</b> <code class="font-mono">prefix[j]</code> must lie in <code class="font-mono">[prefix[i] - 2k, prefix[i] + 2k]</code>. The segment tree answers the minimum <code class="font-mono">j</code> in <code class="font-mono">&Omicron;(log n)</code>.</li>
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="p-2.5 bg-white/[0.03] rounded-lg border border-white/10">
+              <span class="text-[11px] text-slate-400 uppercase font-semibold">Time Complexity</span>
+              <div class="text-sm font-bold text-emerald-400 font-mono mt-0.5">&Omicron;(N log N)</div>
+              <p class="text-[10px] text-slate-400 mt-0.5"><code class="font-mono">N</code> iterations, each executing one <code class="font-mono">&Omicron;(log N)</code> range query and one <code class="font-mono">&Omicron;(log N)</code> point update.</p>
+            </div>
+            <div class="p-2.5 bg-white/[0.03] rounded-lg border border-white/10">
+              <span class="text-[11px] text-slate-400 uppercase font-semibold">Space Complexity</span>
+              <div class="text-sm font-bold text-cyan-400 font-mono mt-0.5">&Omicron;(N)</div>
+              <p class="text-[10px] text-slate-400 mt-0.5"><code class="font-mono">prefix[n + 1]</code> plus two segment trees over the <code class="font-mono">2n + 1</code> compressed prefix values.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </footer>
+
+  </div>
+
+  <!-- JAVASCRIPT SIMULATION ENGINE WITH STRICT SINGLE-LINE HIGHLIGHTING, CONTAINER-ONLY SCROLL & SEGMENT TREES -->
+  <script>
+    // 8 CURATED PRESETS (Capped at n <= 7 so binary segment trees stay crystal clear)
+    const PRESETS = [
+      { name: "1: Sample Input (n = 6, k = 1, nums = [0, 0, 1, 1, 1, 0] -> 6)", nums: [0, 0, 1, 1, 1, 0], k: 1 },
+      { name: "2: Classic 1-Flip Imbalance (n = 5, k = 1, nums = [1, 1, 1, 0, 1] -> 4)", nums: [1, 1, 1, 0, 1], k: 1 },
+      { name: "3: Zero Flips Exact Equal (n = 6, k = 0, nums = [1, 0, 1, 0, 1, 0] -> 6)", nums: [1, 0, 1, 0, 1, 0], k: 0 },
+      { name: "4: All Ones With k = 2 (n = 5, k = 2, nums = [1, 1, 1, 1, 1] -> 4)", nums: [1, 1, 1, 1, 1], k: 2 },
+      { name: "5: All Zeros With k = 1 (n = 4, k = 1, nums = [0, 0, 0, 0] -> 2)", nums: [0, 0, 0, 0], k: 1 },
+      { name: "6: Odd Length Constraint (n = 3, k = 1, nums = [1, 0, 1] -> 2)", nums: [1, 0, 1], k: 1 },
+      { name: "7: Two Flips Bridge (n = 6, k = 2, nums = [1, 1, 0, 1, 1, 1] -> 6)", nums: [1, 1, 0, 1, 1, 1], k: 2 },
+      { name: "8: Single Element Edge Case (n = 1, k = 1, nums = [1] -> 0)", nums: [1], k: 1 }
+    ];
+
+    const INF = Number.MAX_SAFE_INTEGER;
+
+    // APPLICATION STATE
+    let currentNums = [...PRESETS[0].nums];
+    let currentK = PRESETS[0].k;
+    let steps = [];
+    let currentStepIdx = 0;
+    let isPlaying = false;
+    let playInterval = null;
+    let playSpeed = 650;
+    let audioEnabled = true;
+
+    // WEB AUDIO SYNTHESIZER
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+    function playTone(freq = 440, type = 'sine', duration = 0.08, vol = 0.035) {
+      if (!audioEnabled) return;
+      try {
+        initAudio();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // DOM REFERENCES
+    const btnPlay = document.getElementById('btnPlay');
+    const playIcon = document.getElementById('playIcon');
+    const playText = document.getElementById('playText');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnReset = document.getElementById('btnReset');
+    const btnAudio = document.getElementById('btnAudio');
+    const audioIcon = document.getElementById('audioIcon');
+    const presetSelect = document.getElementById('presetSelect');
+    const customArrInput = document.getElementById('customArrInput');
+    const customKInput = document.getElementById('customKInput');
+    const btnApplyCustom = document.getElementById('btnApplyCustom');
+    const stepScrubber = document.getElementById('stepScrubber');
+    const stepCounterBadge = document.getElementById('stepCounterBadge');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const parityTreeBadge = document.getElementById('parityTreeBadge');
+    const longestHeaderBadge = document.getElementById('longestHeaderBadge');
+
+    const varPrefixI = document.getElementById('varPrefixI');
+    const varParityPill = document.getElementById('varParityPill');
+    const varPrefixValSub = document.getElementById('varPrefixValSub');
+    const varValRange = document.getElementById('varValRange');
+    const varOffsetRange = document.getElementById('varOffsetRange');
+    const varEarliestJ = document.getElementById('varEarliestJ');
+    const varSubSpanSub = document.getElementById('varSubSpanSub');
+    const varCandLen = document.getElementById('varCandLen');
+    const longestResultCard = document.getElementById('longestResultCard');
+    const varLongest = document.getElementById('varLongest');
+    const varBestSpan = document.getElementById('varBestSpan');
+
+    const stageWrapper = document.getElementById('stageWrapper');
+    const transferArcSvg = document.getElementById('transferArcSvg');
+    const flyingCloneLayer = document.getElementById('flyingCloneLayer');
+    const numsMetaTag = document.getElementById('numsMetaTag');
+    const numsArena = document.getElementById('numsArena');
+    const offsetTag = document.getElementById('offsetTag');
+    const prefixArena = document.getElementById('prefixArena');
+
+    const evenTreePanel = document.getElementById('evenTreePanel');
+    const evenTreeMeta = document.getElementById('evenTreeMeta');
+    const evenTreeCanvas = document.getElementById('evenTreeCanvas');
+    const evenTreeEdges = document.getElementById('evenTreeEdges');
+    const evenTreeNodes = document.getElementById('evenTreeNodes');
+
+    const oddTreePanel = document.getElementById('oddTreePanel');
+    const oddTreeMeta = document.getElementById('oddTreeMeta');
+    const oddTreeCanvas = document.getElementById('oddTreeCanvas');
+    const oddTreeEdges = document.getElementById('oddTreeEdges');
+    const oddTreeNodes = document.getElementById('oddTreeNodes');
+
+    const consoleLinesBox = document.getElementById('consoleLinesBox');
+    const decisionBanner = document.getElementById('decisionBanner');
+    const decisionIcon = document.getElementById('decisionIcon');
+    const decisionText = document.getElementById('decisionText');
+    const actionPill = document.getElementById('actionPill');
+    const codeScopeBadge = document.getElementById('codeScopeBadge');
+    const codeContainer = document.getElementById('codeContainer');
+    const stepDescription = document.getElementById('stepDescription');
+
+    // STRICT SINGLE-LINE EXECUTION TRACE GENERATOR (NEVER HIGHLIGHTS MULTIPLE LINES AT ONCE)
+    function generateSteps(numsInput, kVal) {
+      const trace = [];
+      const n = numsInput.length;
+      const offset = n;
+      const valueCount = 2 * n + 1;
+      let segSize = 1;
+      while (segSize < valueCount) segSize *= 2;
+
+      const nums = new Array(n).fill(null);
+      const prefix = new Array(n + 1).fill(null);
+      const evenTree = new Array(2 * segSize).fill(INF);
+      const oddTree = new Array(2 * segSize).fill(INF);
+
+      const snapNums = () => [...nums];
+      const snapPrefix = () => [...prefix];
+      const snapEven = () => [...evenTree];
+      const snapOdd = () => [...oddTree];
+
+      let longest = 0;
+      let bestLeft = -1;
+      let bestRight = -1;
+      let stdoutOut = null;
+
+      function pushStep(overrides) {
+        trace.push({
+          n,
+          k: kVal,
+          offset,
+          valueCount,
+          segSize,
+          nums: snapNums(),
+          prefix: snapPrefix(),
+          evenTree: snapEven(),
+          oddTree: snapOdd(),
+          longest,
+          bestLeft,
+          bestRight,
+          stdoutOut,
+          activeParity: null,
+          activePrefixI: -1,
+          prefixVal: null,
+          lowValue: null,
+          highValue: null,
+          compLeft: null,
+          compRight: null,
+          earliestJ: null,
+          candLen: null,
+          highlightNodes: [],
+          highlightType: null,
+          ...overrides
+        });
+      }
+
+      // Line 61: public static void main(String[] args)
+      pushStep({
+        line: 61,
+        scope: "main()",
+        phase: "main() Start",
+        desc: `Entered <span class="code-font text-cyan-300 font-bold">public static void main(String[] args)</span>.`
+      });
+
+      // Line 64 & 65: Read n and k
+      pushStep({
+        line: 64,
+        scope: "main()",
+        phase: `Read n = ${n}`,
+        readN: true,
+        desc: `Read array length <span class="code-font text-cyan-300 font-bold">int n = ${n}</span>.`
+      });
+
+      pushStep({
+        line: 65,
+        scope: "main()",
+        phase: `Read k = ${kVal}`,
+        readN: true,
+        readK: true,
+        desc: `Read max flips <span class="code-font text-purple-300 font-bold">int k = ${kVal}</span>.`
+      });
+
+      // Lines 67-69: Read nums[]
+      pushStep({
+        line: 67,
+        scope: "main()",
+        phase: `Alloc nums[${n}]`,
+        readN: true,
+        readK: true,
+        desc: `Allocated <span class="code-font text-cyan-300 font-bold">int[] nums = new int[${n}]</span>.`
+      });
+
+      for (let i = 0; i < n; i++) {
+        nums[i] = numsInput[i];
+        pushStep({
+          line: 69,
+          scope: "main()",
+          phase: `nums[${i}] = ${nums[i]}`,
+          readN: true,
+          readK: true,
+          readIdx: i,
+          desc: `Read <span class="code-font text-cyan-300 font-bold">nums[${i}] = ${nums[i]}</span>.`
+        });
+      }
+
+      // Lines 72-75: Compute prefix[0..n]
+      prefix[0] = 0;
+      pushStep({
+        line: 72,
+        scope: "main()",
+        phase: `Alloc prefix[${n + 1}]`,
+        readN: true,
+        readK: true,
+        desc: `Allocated <span class="code-font text-purple-300 font-bold">int[] prefix = new int[${n + 1}]</span> with <span class="code-font">prefix[0] = 0</span>.`
+      });
+
+      for (let i = 0; i < n; i++) {
+        const delta = nums[i] === 1 ? 1 : -1;
+        prefix[i + 1] = prefix[i] + delta;
+        pushStep({
+          line: 75,
+          scope: "main()",
+          phase: `prefix[${i + 1}] = ${prefix[i + 1]}`,
+          readN: true,
+          readK: true,
+          readIdx: i,
+          activePrefixI: i + 1,
+          prefixVal: prefix[i + 1],
+          actionText: `prefix[${i + 1}] = ${prefix[i]} + (${delta > 0 ? '+1' : '-1'}) = ${prefix[i + 1]}`,
+          desc: `Converted <span class="code-font">nums[${i}] (${nums[i]}) &rarr; ${delta > 0 ? '+1' : '-1'}</span>: <span class="code-font text-purple-300 font-bold">prefix[${i + 1}] = ${prefix[i + 1]}</span>.`
+        });
+      }
+
+      // Lines 79-85: offset, valueCount, SegmentTree constructors, longest = 0
+      pushStep({
+        line: 79,
+        scope: "main()",
+        phase: `offset = ${offset}`,
+        readN: true,
+        readK: true,
+        desc: `Set <span class="code-font text-cyan-300 font-bold">offset = ${offset}</span> so prefix values in <span class="code-font">[${-n}, ${n}]</span> map to non-negative indices <span class="code-font">[0, ${2 * n}]</span>.`
+      });
+
+      pushStep({
+        line: 82,
+        scope: "SegmentTree()",
+        phase: `Init evenTree (size=${segSize})`,
+        readN: true,
+        readK: true,
+        treesAllocated: true,
+        activeParity: 'even',
+        desc: `Constructed <span class="code-font text-cyan-300 font-bold">evenTree</span> with <span class="code-font">size = ${segSize}</span> and <span class="code-font">2 * size = ${2 * segSize}</span> nodes filled with <span class="code-font">&infin;</span>.`
+      });
+
+      pushStep({
+        line: 83,
+        scope: "SegmentTree()",
+        phase: `Init oddTree (size=${segSize})`,
+        readN: true,
+        readK: true,
+        treesAllocated: true,
+        activeParity: 'odd',
+        desc: `Constructed <span class="code-font text-purple-300 font-bold">oddTree</span> with <span class="code-font">size = ${segSize}</span> and <span class="code-font">2 * size = ${2 * segSize}</span> nodes filled with <span class="code-font">&infin;</span>.`
+      });
+
+      pushStep({
+        line: 85,
+        scope: "main()",
+        phase: "longest = 0",
+        readN: true,
+        readK: true,
+        treesAllocated: true,
+        desc: `Initialized <span class="code-font text-emerald-300 font-bold">int longest = 0</span>.`
+      });
+
+      // Helper to record SegmentTree.update(position, index)
+      function recordTreeUpdate(parity, position, index, callLine) {
+        const treeArr = parity === 'even' ? evenTree : oddTree;
+        const treeName = parity === 'even' ? 'evenTree' : 'oddTree';
+
+        pushStep({
+          line: callLine,
+          scope: "main()",
+          phase: `${treeName}.update(${position}, ${index})`,
+          readN: true,
+          readK: true,
+          treesAllocated: true,
+          activeParity: parity,
+          activePrefixI: index,
+          prefixVal: prefix[index],
+          transfer: { type: 'prefixToLeaf', parity, prefixIdx: index, leafPos: position, val: index },
+          desc: `Calling <span class="code-font text-amber-300 font-bold">${treeName}.update(pos = ${position}, index = ${index})</span> to store earliest prefix index <span class="code-font">${index}</span>.`
+        });
+
+        let node = position + segSize;
+        treeArr[node] = Math.min(treeArr[node], index);
+        const pathNodes = [node];
+
+        pushStep({
+          line: 22,
+          scope: `${treeName}.update()`,
+          phase: `Leaf tree[${node}] = ${treeArr[node]}`,
+          readN: true,
+          readK: true,
+          treesAllocated: true,
+          activeParity: parity,
+          activePrefixI: index,
+          prefixVal: prefix[index],
+          highlightNodes: [...pathNodes],
+          highlightType: 'update',
+          actionText: `tree[${node}] = min(..., ${index}) = ${treeArr[node]}`,
+          desc: `Updated leaf <span class="code-font text-amber-300 font-bold">tree[${node}] = ${treeArr[node]}</span> (compressed value <span class="code-font">${position}</span>).`
+        });
+
+        node = Math.floor(node / 2);
+        while (node > 0) {
+          treeArr[node] = Math.min(treeArr[node * 2], treeArr[node * 2 + 1]);
+          pathNodes.push(node);
+          node = Math.floor(node / 2);
+        }
+
+        if (pathNodes.length > 1) {
+          pushStep({
+            line: 26,
+            scope: `${treeName}.update()`,
+            phase: `Propagate Up Root`,
+            readN: true,
+            readK: true,
+            treesAllocated: true,
+            activeParity: parity,
+            activePrefixI: index,
+            prefixVal: prefix[index],
+            highlightNodes: [...pathNodes],
+            highlightType: 'update',
+            desc: `Propagated minimum index <span class="code-font text-amber-300 font-bold">${index}</span> upward along ancestors <span class="code-font">[${pathNodes.join(' → ')}]</span>.`
+          });
+        }
+      }
+
+      // Helper to record SegmentTree.query(left, right)
+      function recordTreeQuery(parity, left, right, i, lowVal, highVal) {
+        const treeArr = parity === 'even' ? evenTree : oddTree;
+        const treeName = parity === 'even' ? 'evenTree' : 'oddTree';
+
+        pushStep({
+          line: 103,
+          scope: "main()",
+          phase: `${treeName}.query(${left}, ${right})`,
+          readN: true,
+          readK: true,
+          treesAllocated: true,
+          activeParity: parity,
+          activePrefixI: i,
+          prefixVal: prefix[i],
+          lowValue: lowVal,
+          highValue: highVal,
+          compLeft: left,
+          compRight: right,
+          desc: `Querying <span class="code-font text-cyan-300 font-bold">${treeName}.query(left = ${left}, right = ${right})</span> for earliest same-parity index <span class="code-font">j</span>.`
+        });
+
+        let l = left + segSize;
+        let r = right + segSize;
+        let res = INF;
+        const hitNodes = [];
+
+        while (l <= r) {
+          if ((l & 1) === 1) {
+            hitNodes.push(l);
+            res = Math.min(res, treeArr[l]);
+            l++;
+          }
+          if ((r & 1) === 0) {
+            hitNodes.push(r);
+            res = Math.min(res, treeArr[r]);
+            r--;
+          }
+          l = Math.floor(l / 2);
+          r = Math.floor(r / 2);
+        }
+
+        const resDisp = res === INF ? '∞' : res;
+        pushStep({
+          line: 57,
+          scope: `${treeName}.query()`,
+          phase: `Query Result = ${resDisp}`,
+          readN: true,
+          readK: true,
+          treesAllocated: true,
+          activeParity: parity,
+          activePrefixI: i,
+          prefixVal: prefix[i],
+          lowValue: lowVal,
+          highValue: highVal,
+          compLeft: left,
+          compRight: right,
+          earliestJ: res,
+          highlightNodes: hitNodes,
+          highlightType: 'query',
+          actionText: `earliest = ${resDisp}`,
+          desc: res === INF
+            ? `Canonical nodes <span class="code-font">[${hitNodes.join(', ')}]</span> hold <span class="code-font">&infin;</span> &rarr; no earlier valid index <span class="code-font">j</span> found yet.`
+            : `<span class="text-emerald-400 font-bold">Range Query Hit!</span> Canonical nodes <span class="code-font">[${hitNodes.join(', ')}]</span> returned earliest index <span class="code-font text-emerald-300 font-bold">earliest = ${res}</span>.`
+        });
+
+        return res;
+      }
+
+      // Line 88: evenTree.update(prefix[0] + offset, 0);
+      recordTreeUpdate('even', prefix[0] + offset, 0, 88);
+
+      // Main loop: for (int i = 1; i <= n; i++)
+      for (let i = 1; i <= n; i++) {
+        const parity = (i % 2 === 0) ? 'even' : 'odd';
+
+        // Line 90
+        pushStep({
+          line: 90,
+          scope: "main()",
+          phase: `Prefix i = ${i} (${parity})`,
+          readN: true,
+          readK: true,
+          treesAllocated: true,
+          activeParity: parity,
+          activePrefixI: i,
+          prefixVal: prefix[i],
+          desc: `Loop <span class="code-font text-amber-300 font-bold">i = ${i}</span> (<span class="code-font">${parity}</span> parity, <span class="code-font">prefix[${i}] = ${prefix[i]}</span>).`
+        });
+
+        // Lines 91-96: Compute and clamp [lowValue, highValue]
+        const rawLow = prefix[i] - 2 * kVal;
+        const rawHigh = prefix[i] + 2 * kVal;
+        const lowValue = Math.max(rawLow, -n);
+        const highValue = Math.min(rawHigh, n);
+        const left = lowValue + offset;
+        const right = highValue + offset;
+
+        pushStep({
+          line: 95,
+          scope: "main()",
+          phase: `Range [${lowValue}, ${highValue}]`,
+          readN: true,
+          readK: true,
+          treesAllocated: true,
+          activeParity: parity,
+          activePrefixI: i,
+          prefixVal: prefix[i],
+          lowValue,
+          highValue,
+          compLeft: left,
+          compRight: right,
+          actionText: `[${lowValue}, ${highValue}] → [${left}, ${right}]`,
+          desc: `Allowed target prefix range <span class="code-font text-purple-300 font-bold">[${lowValue}, ${highValue}]</span> &rarr; compressed indices <span class="code-font text-cyan-300 font-bold">[left=${left}, right=${right}]</span>.`
+        });
+
+        // Line 101: Select tree by parity
+        pushStep({
+          line: 101,
+          scope: "main()",
+          phase: `Select ${parity}Tree`,
+          readN: true,
+          readK: true,
+          treesAllocated: true,
+          activeParity: parity,
+          activePrefixI: i,
+          prefixVal: prefix[i],
+          lowValue,
+          highValue,
+          compLeft: left,
+          compRight: right,
+          desc: `Since <span class="code-font">${i} % 2 ${i % 2 === 0 ? '== 0' : '!= 0'}</span>, selected <span class="code-font font-bold ${parity === 'even' ? 'text-cyan-300' : 'text-purple-300'}">${parity}Tree</span> so subarray length <span class="code-font">i - j</span> is guaranteed even.`
+        });
+
+        // Line 103: int earliest = tree.query(left, right);
+        const earliest = recordTreeQuery(parity, left, right, i, lowValue, highValue);
+
+        // Line 105: if (earliest != Integer.MAX_VALUE)
+        const hasMatch = earliest !== INF;
+        const candLen = hasMatch ? (i - earliest) : null;
+        pushStep({
+          line: 105,
+          scope: "main()",
+          phase: hasMatch ? `Valid Subarray [${earliest}..${i - 1}]` : "earliest == MAX_VALUE",
+          readN: true,
+          readK: true,
+          treesAllocated: true,
+          activeParity: parity,
+          activePrefixI: i,
+          prefixVal: prefix[i],
+          lowValue,
+          highValue,
+          compLeft: left,
+          compRight: right,
+          earliestJ: earliest,
+          candLen,
+          candSpan: hasMatch ? [earliest, i - 1] : null,
+          desc: hasMatch
+            ? `Condition <span class="code-font text-emerald-300 font-bold">earliest (${earliest}) != MAX_VALUE</span> is <b>true</b>! Subarray <span class="code-font">[${earliest}..${i - 1}]</span> has length <span class="code-font text-sky-300 font-bold">${i} - ${earliest} = ${candLen}</span>.`
+            : `Condition <span class="code-font text-slate-300">earliest != MAX_VALUE</span> is <b>false</b>.`
+        });
+
+        if (hasMatch) {
+          const isNewRecord = candLen > longest;
+          const prevLongest = longest;
+          if (isNewRecord) {
+            longest = candLen;
+            bestLeft = earliest;
+            bestRight = i - 1;
+          }
+          pushStep({
+            line: 106,
+            scope: "main()",
+            phase: isNewRecord ? `New Longest = ${longest}!` : `longest = ${longest}`,
+            readN: true,
+            readK: true,
+            treesAllocated: true,
+            activeParity: parity,
+            activePrefixI: i,
+            prefixVal: prefix[i],
+            lowValue,
+            highValue,
+            compLeft: left,
+            compRight: right,
+            earliestJ: earliest,
+            candLen,
+            candSpan: [earliest, i - 1],
+            isNewRecord,
+            actionText: `Math.max(${prevLongest}, ${candLen}) = ${longest}`,
+            desc: isNewRecord
+              ? `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-trophy mr-1"></i>New Record!</span> <span class="code-font text-emerald-300 font-bold">longest = ${longest}</span> across <span class="code-font">nums[${bestLeft}..${bestRight}]</span>.`
+              : `<span class="code-font text-sky-300">longest = Math.max(${prevLongest}, ${candLen}) = ${longest}</span>.`
+          });
+        }
+
+        // Line 110: tree.update(prefix[i] + offset, i);
+        recordTreeUpdate(parity, prefix[i] + offset, i, 110);
+      }
+
+      // Line 113: System.out.println(longest);
+      stdoutOut = longest;
+      pushStep({
+        line: 113,
+        scope: "main()",
+        phase: `Complete (Output: ${longest})`,
+        readN: true,
+        readK: true,
+        treesAllocated: true,
+        isComplete: true,
+        actionText: `System.out.println(${longest})`,
+        desc: `<span class="text-emerald-400 font-bold text-sm"><i class="fa-solid fa-trophy mr-1.5"></i>Complete!</span> Printed maximum balanced subarray length <span class="code-font text-emerald-300 font-bold text-sm">${longest}</span>.`
+      });
+
+      return trace;
+    }
+
+    // STRICT SINGLE-LINE HIGHLIGHTER WITH CONTAINER-ONLY SCROLL (ZERO PAGE JUMP)
+    function highlightCodeLine(lineNum) {
+      document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active-line'));
+      const activeEl = document.getElementById(`line${lineNum}`);
+      if (activeEl) {
+        activeEl.classList.add('active-line');
+        const containerTop = codeContainer.scrollTop;
+        const containerBottom = containerTop + codeContainer.clientHeight;
+        const elTop = activeEl.offsetTop - codeContainer.offsetTop;
+        const elBottom = elTop + activeEl.clientHeight;
+
+        if (elTop < containerTop + 28) {
+          codeContainer.scrollTo({ top: Math.max(0, elTop - 28), behavior: 'smooth' });
+        } else if (elBottom > containerBottom - 28) {
+          codeContainer.scrollTo({ top: elBottom - codeContainer.clientHeight + 28, behavior: 'smooth' });
+        }
+      }
+    }
+
+    // RENDER BINARY SEGMENT TREE VISUALIZATION (evenTree or oddTree)
+    function renderSegmentTree(canvasEl, edgesSvg, nodesLayer, treeArr, segSize, offset, valueCount, isActiveTree, highlightNodes, highlightType, compLeft, compRight) {
+      edgesSvg.innerHTML = '';
+      nodesLayer.innerHTML = '';
+      if (!treeArr) return;
+
+      const levels = Math.log2(segSize) + 1;
+      const heightPx = Math.max(195, levels * 46 + 16);
+      const minWidthPx = Math.max(360, segSize * 46);
+      canvasEl.style.height = `${heightPx}px`;
+      canvasEl.style.minWidth = `${minWidthPx}px`;
+
+      const hitSet = new Set(isActiveTree ? highlightNodes : []);
+
+      // Compute node positions for node indices 1 .. 2*segSize - 1
+      const coords = new Map();
+      for (let idx = 1; idx < 2 * segSize; idx++) {
+        const level = Math.floor(Math.log2(idx));
+        const nodesInLevel = 1 << level;
+        const posInLevel = idx - nodesInLevel;
+        const xPct = ((posInLevel + 0.5) / nodesInLevel) * 100;
+        const yPx = 22 + level * 46;
+        coords.set(idx, { xPct, yPx, level });
+      }
+
+      // Draw edges
+      let edgesHtml = '';
+      for (let idx = 2; idx < 2 * segSize; idx++) {
+        const pIdx = Math.floor(idx / 2);
+        const p = coords.get(pIdx);
+        const c = coords.get(idx);
+        const isPathEdge = isActiveTree && hitSet.has(idx) && hitSet.has(pIdx);
+        const stroke = isPathEdge
+          ? (highlightType === 'update' ? 'rgba(251, 191, 36, 0.9)' : 'rgba(52, 211, 153, 0.9)')
+          : 'rgba(148, 163, 184, 0.25)';
+        edgesHtml += `<line x1="${p.xPct}%" y1="${p.yPx}" x2="${c.xPct}%" y2="${c.yPx}" stroke="${stroke}" stroke-width="${isPathEdge ? 2.2 : 1.3}" />`;
+      }
+      edgesSvg.innerHTML = edgesHtml;
+
+      // Render nodes
+      for (let idx = 1; idx < 2 * segSize; idx++) {
+        const pos = coords.get(idx);
+        const val = treeArr[idx];
+        const isLeaf = idx >= segSize;
+        const leafCompPos = idx - segSize;
+        const isValidDomainLeaf = isLeaf && leafCompPos < valueCount;
+        const isInQueryRange = isActiveTree && isValidDomainLeaf && compLeft !== null && compRight !== null && leafCompPos >= compLeft && leafCompPos <= compRight;
+        const isHit = hitSet.has(idx);
+
+        const nodeEl = document.createElement('div');
+        nodeEl.dataset.segNode = idx;
+        nodeEl.style.left = `${pos.xPct}%`;
+        nodeEl.style.top = `${pos.yPx}px`;
+
+        let nClass = 'seg-node absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-lg flex flex-col items-center justify-center select-none ';
+        if (isHit) {
+          nClass += highlightType === 'update' ? 'node-update-path ' : 'node-query-hit ';
+        } else if (val !== INF) {
+          nClass += 'node-populated ';
+        } else if (isInQueryRange) {
+          nClass += 'node-in-range ';
+        } else if (isLeaf && !isValidDomainLeaf) {
+          nClass += 'opacity-30 ';
+        }
+        nodeEl.className = nClass;
+
+        const valDisp = val === INF ? '∞' : val;
+        const subLabel = isLeaf
+          ? (isValidDomainLeaf ? `p=${leafCompPos - offset >= 0 ? '+' + (leafCompPos - offset) : leafCompPos - offset}` : `pad`)
+          : `[${idx}]`;
+
+        nodeEl.innerHTML = `
+          <span class="code-font text-[10px] font-black ${val !== INF ? 'text-white' : 'text-slate-500'} leading-none">${valDisp}</span>
+          <span class="code-font text-[7.5px] ${isInQueryRange ? 'text-purple-200 font-bold' : 'text-slate-400'} leading-tight">${subLabel}</span>
+        `;
+        nodesLayer.appendChild(nodeEl);
+      }
+    }
+
+    // RENDER CURRENT STEP
+    function renderStep(idx) {
+      if (idx < 0 || idx >= steps.length) return;
+      const step = steps[idx];
+      const n = step.n;
+
+      // Header badges & scrubber
+      stepCounterBadge.textContent = `Step: ${idx + 1} / ${steps.length}`;
+      phaseBadge.textContent = step.phase;
+      longestHeaderBadge.textContent = `Longest: ${step.longest}`;
+      stepScrubber.max = steps.length - 1;
+      stepScrubber.value = idx;
+      codeScopeBadge.textContent = `Scope: ${step.scope}`;
+
+      if (step.activeParity === 'even') {
+        parityTreeBadge.textContent = "Active Tree: evenTree";
+        parityTreeBadge.className = "px-2.5 py-1 rounded-md bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 font-bold";
+      } else if (step.activeParity === 'odd') {
+        parityTreeBadge.textContent = "Active Tree: oddTree";
+        parityTreeBadge.className = "px-2.5 py-1 rounded-md bg-purple-500/25 border border-purple-400/45 text-purple-200 font-bold";
+      } else {
+        parityTreeBadge.textContent = "Active Tree: None";
+        parityTreeBadge.className = "px-2.5 py-1 rounded-md bg-white/5 border border-white/15 text-slate-300 font-bold";
+      }
+
+      // Telemetry HUD
+      if (step.activePrefixI >= 0) {
+        varPrefixI.textContent = step.activePrefixI;
+        varParityPill.textContent = `(${step.activePrefixI % 2 === 0 ? 'even' : 'odd'})`;
+        varPrefixValSub.textContent = `prefix[${step.activePrefixI}] = ${step.prefixVal}`;
+      } else {
+        varPrefixI.textContent = '-';
+        varParityPill.textContent = '';
+        varPrefixValSub.textContent = 'prefix[i] = -';
+      }
+
+      if (step.lowValue !== null && step.highValue !== null) {
+        varValRange.textContent = `[${step.lowValue}, ${step.highValue}]`;
+        varOffsetRange.textContent = `pos [${step.compLeft}, ${step.compRight}]`;
+      } else {
+        varValRange.textContent = '-';
+        varOffsetRange.textContent = 'compressed [L, R]';
+      }
+
+      if (step.earliestJ !== null) {
+        varEarliestJ.textContent = step.earliestJ === INF ? '∞' : step.earliestJ;
+        varSubSpanSub.textContent = step.earliestJ !== INF ? `subarray [${step.earliestJ}..${step.activePrefixI - 1}]` : 'no match';
+      } else {
+        varEarliestJ.textContent = '-';
+        varSubSpanSub.textContent = 'tree.query(L, R)';
+      }
+
+      varCandLen.textContent = step.candLen !== null ? step.candLen : '-';
+      varLongest.textContent = step.longest;
+      if (step.isNewRecord) {
+        longestResultCard.classList.add('record-badge-anim');
+        setTimeout(() => longestResultCard.classList.remove('record-badge-anim'), 650);
+      }
+      varBestSpan.textContent = step.bestLeft >= 0 ? `Best: [${step.bestLeft}..${step.bestRight}]` : 'Best: none';
+
+      numsMetaTag.textContent = `n = ${n}, k = ${step.k}`;
+      offsetTag.textContent = step.offset;
+
+      // 1. Render nums[] Liquid Glass Boxes + Bars
+      numsArena.innerHTML = '';
+      step.nums.forEach((bit, index) => {
+        const isNull = bit === null;
+        const isBest = (step.isComplete && step.bestLeft >= 0 && index >= step.bestLeft && index <= step.bestRight) ||
+                       (step.candSpan && index >= step.candSpan[0] && index <= step.candSpan[1]);
+        const isActive = step.readIdx === index;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex-1 min-w-[34px] max-w-[54px] flex flex-col items-center gap-1 select-none';
+
+        let cardClass = 'glass-element-card w-full h-24 rounded-2xl p-1.5 flex flex-col items-center justify-between ';
+        if (isBest) cardClass += 'card-emerald-tint ';
+        else if (!isNull && bit === 1) cardClass += 'card-cyan-tint ';
+        else if (!isNull && bit === 0) cardClass += 'card-purple-tint ';
+        if (isActive) cardClass += 'card-active-amber ';
+
+        const barPct = isNull ? 14 : bit === 1 ? 88 : 34;
+        const barClass = isNull ? 'liquid-bar-empty' : isBest ? 'liquid-bar-emerald' : bit === 1 ? 'liquid-bar-cyan' : 'liquid-bar-purple';
+
+        wrap.innerHTML = `
+          <div class="${cardClass}">
+            <span class="code-font text-sm font-black ${isNull ? 'text-slate-600' : 'text-white'}">${isNull ? '?' : bit}</span>
+            <div class="w-full flex-1 flex items-end pt-1">
+              <div class="liquid-inner-bar w-full ${barClass}" style="height: ${barPct}%;"></div>
+            </div>
+          </div>
+          <span class="code-font text-[10px] text-slate-400">[${index}]</span>
+        `;
+        numsArena.appendChild(wrap);
+      });
+
+      // 2. Render prefix[0..n] Liquid Glass Boxes + Bars
+      prefixArena.innerHTML = '';
+      const maxAbsPref = Math.max(1, n);
+      step.prefix.forEach((val, pIdx) => {
+        const isNull = val === null;
+        const isActive = step.activePrefixI === pIdx;
+        const isEarliestMatch = step.earliestJ !== null && step.earliestJ !== INF && pIdx === step.earliestJ;
+        const isEvenIdx = pIdx % 2 === 0;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex-1 min-w-[36px] max-w-[56px] flex flex-col items-center gap-1 select-none';
+
+        let cardClass = 'glass-element-card w-full h-24 rounded-2xl p-1.5 flex flex-col items-center justify-between ';
+        if (isEarliestMatch) cardClass += 'card-emerald-tint ';
+        else if (!isNull && isEvenIdx) cardClass += 'card-cyan-tint ';
+        else if (!isNull && !isEvenIdx) cardClass += 'card-purple-tint ';
+        if (isActive) cardClass += 'card-active-amber ';
+
+        const barPct = isNull ? 14 : Math.max(20, ((val + maxAbsPref) / (2 * maxAbsPref)) * 88);
+        const barClass = isNull ? 'liquid-bar-empty' : isEarliestMatch ? 'liquid-bar-emerald' : isEvenIdx ? 'liquid-bar-cyan' : 'liquid-bar-purple';
+        const valStr = isNull ? '?' : (val > 0 ? `+${val}` : `${val}`);
+
+        wrap.innerHTML = `
+          <div class="${cardClass}">
+            <span class="code-font text-xs sm:text-sm font-black ${isNull ? 'text-slate-600' : 'text-white'}">${valStr}</span>
+            <div class="w-full flex-1 flex items-end pt-1">
+              <div class="liquid-inner-bar w-full ${barClass}" style="height: ${barPct}%;"></div>
+            </div>
+          </div>
+          <span class="code-font text-[10px] ${isActive ? 'text-amber-300 font-bold' : isEarliestMatch ? 'text-emerald-300 font-bold' : 'text-slate-400'}">p[${pIdx}]</span>
+        `;
+        prefixArena.appendChild(wrap);
+      });
+
+      // 3. Render Dual Parity Segment Trees (evenTree & oddTree)
+      evenTreeMeta.textContent = `size = ${step.segSize}`;
+      oddTreeMeta.textContent = `size = ${step.segSize}`;
+      evenTreePanel.className = step.activeParity === 'even'
+        ? "p-3 rounded-xl bg-cyan-500/[0.06] border-2 border-cyan-400/75 flex flex-col gap-2 transition-all duration-300"
+        : "p-3 rounded-xl bg-white/[0.02] border border-white/10 flex flex-col gap-2 transition-all duration-300";
+      oddTreePanel.className = step.activeParity === 'odd'
+        ? "p-3 rounded-xl bg-purple-500/[0.06] border-2 border-purple-400/75 flex flex-col gap-2 transition-all duration-300"
+        : "p-3 rounded-xl bg-white/[0.02] border border-white/10 flex flex-col gap-2 transition-all duration-300";
+
+      if (step.treesAllocated) {
+        renderSegmentTree(
+          evenTreeCanvas, evenTreeEdges, evenTreeNodes,
+          step.evenTree, step.segSize, step.offset, step.valueCount,
+          step.activeParity === 'even', step.highlightNodes, step.highlightType, step.compLeft, step.compRight
+        );
+        renderSegmentTree(
+          oddTreeCanvas, oddTreeEdges, oddTreeNodes,
+          step.oddTree, step.segSize, step.offset, step.valueCount,
+          step.activeParity === 'odd', step.highlightNodes, step.highlightType, step.compLeft, step.compRight
+        );
+      } else {
+        evenTreeEdges.innerHTML = '';
+        evenTreeNodes.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-slate-500 italic code-font">Waiting for new SegmentTree(${step.valueCount})...</div>`;
+        oddTreeEdges.innerHTML = '';
+        oddTreeNodes.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-slate-500 italic code-font">Waiting for new SegmentTree(${step.valueCount})...</div>`;
+      }
+
+      // 4. Console & Decision Banner
+      consoleLinesBox.innerHTML = '';
+      if (!step.readN) {
+        consoleLinesBox.innerHTML = `<span class="text-slate-500 italic">Waiting for Scanner...</span>`;
+      } else {
+        let html = `<div><span class="text-slate-500">&gt; n, k:</span> <span class="text-cyan-200">${n}</span>, <span class="text-purple-200">${step.k}</span></div>`;
+        html += `<div><span class="text-slate-500">&gt; nums:</span> <span class="text-slate-200">[${step.nums.map(v => v === null ? '?' : v).join(' ')}]</span></div>`;
+        if (step.stdoutOut !== null) {
+          html += `<div class="mt-0.5 pt-0.5 border-t border-white/10"><span class="text-slate-400">stdout:</span> <span class="text-emerald-400 font-black">${step.stdoutOut}</span></div>`;
+        }
+        consoleLinesBox.innerHTML = html;
+      }
+
+      if (step.actionText) {
+        actionPill.classList.remove('hidden');
+        actionPill.textContent = step.actionText;
+      } else {
+        actionPill.classList.add('hidden');
+      }
+
+      if (step.isComplete || step.isNewRecord || step.highlightType === 'query') {
+        decisionIcon.className = "fa-solid fa-trophy text-emerald-400 text-base";
+        decisionBanner.className = "md:col-span-8 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs flex flex-col sm:flex-row items-center justify-between gap-3 backdrop-blur-md";
+      } else {
+        decisionIcon.className = "fa-solid fa-circle-info text-cyan-400 text-base";
+        decisionBanner.className = "md:col-span-8 p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs flex flex-col sm:flex-row items-center justify-between gap-3 backdrop-blur-md";
+      }
+      decisionText.innerHTML = step.desc;
+      stepDescription.innerHTML = step.desc;
+
+      // 5. Strict Single-Line Highlight & Audio Feedback
+      highlightCodeLine(step.line);
+      playTone(step.isComplete ? 920 : 480, 'sine', 0.07, 0.03);
+    }
+
+    // PLAYBACK CONTROLLER
+    function setPlaying(playing) {
+      isPlaying = playing;
+      if (isPlaying) {
+        playIcon.className = "fa-solid fa-pause";
+        playText.textContent = "Stop";
+        btnPlay.classList.add('bg-rose-500/25', 'text-rose-200', 'border-rose-400/50');
+        btnPlay.classList.remove('bg-cyan-500/25', 'text-cyan-200', 'border-cyan-400/50');
+
+        playInterval = setInterval(() => {
+          if (currentStepIdx < steps.length - 1) {
+            currentStepIdx++;
+            renderStep(currentStepIdx);
+          } else {
+            setPlaying(false);
+          }
+        }, playSpeed);
+      } else {
+        playIcon.className = "fa-solid fa-play";
+        playText.textContent = "Start";
+        btnPlay.classList.remove('bg-rose-500/25', 'text-rose-200', 'border-rose-400/50');
+        btnPlay.classList.add('bg-cyan-500/25', 'text-cyan-200', 'border-cyan-400/50');
+        if (playInterval) {
+          clearInterval(playInterval);
+          playInterval = null;
+        }
+      }
+    }
+
+    function initSimulation(numsArr, kVal) {
+      setPlaying(false);
+      currentNums = [...numsArr];
+      currentK = Math.max(0, kVal);
+      steps = generateSteps(currentNums, currentK);
+      currentStepIdx = 0;
+      stepScrubber.max = steps.length - 1;
+      stepScrubber.value = 0;
+      renderStep(0);
+    }
+
+    // EVENT LISTENERS
+    btnPlay.addEventListener('click', () => {
+      if (currentStepIdx >= steps.length - 1) {
+        currentStepIdx = 0;
+        renderStep(0);
+      }
+      setPlaying(!isPlaying);
+    });
+
+    btnNext.addEventListener('click', () => {
+      setPlaying(false);
+      if (currentStepIdx < steps.length - 1) {
+        currentStepIdx++;
+        renderStep(currentStepIdx);
+      }
+    });
+
+    btnPrev.addEventListener('click', () => {
+      setPlaying(false);
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderStep(currentStepIdx);
+      }
+    });
+
+    btnReset.addEventListener('click', () => {
+      setPlaying(false);
+      currentStepIdx = 0;
+      renderStep(0);
+    });
+
+    stepScrubber.addEventListener('input', (e) => {
+      setPlaying(false);
+      currentStepIdx = parseInt(e.target.value, 10);
+      renderStep(currentStepIdx);
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.classList.remove('bg-cyan-500/30', 'text-cyan-200', 'font-semibold');
+        });
+        btn.classList.add('bg-cyan-500/30', 'text-cyan-200', 'font-semibold');
+        playSpeed = parseInt(btn.dataset.speed, 10);
+        if (isPlaying) {
+          setPlaying(false);
+          setPlaying(true);
+        }
+      });
+    });
+
+    btnAudio.addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      if (audioEnabled) {
+        audioIcon.className = "fa-solid fa-volume-high";
+        btnAudio.classList.remove('text-slate-600');
+        btnAudio.classList.add('text-slate-300');
+      } else {
+        audioIcon.className = "fa-solid fa-volume-xmark";
+        btnAudio.classList.add('text-slate-600');
+        btnAudio.classList.remove('text-slate-300');
+      }
+    });
+
+    presetSelect.addEventListener('change', (e) => {
+      const idx = parseInt(e.target.value, 10);
+      customArrInput.value = PRESETS[idx].nums.join(', ');
+      customKInput.value = PRESETS[idx].k;
+      initSimulation(PRESETS[idx].nums, PRESETS[idx].k);
+    });
+
+    btnApplyCustom.addEventListener('click', () => {
+      const text = customArrInput.value.trim();
+      const parsedK = parseInt(customKInput.value, 10);
+      if (!text || isNaN(parsedK) || parsedK < 0) return;
+
+      const parsedNums = text.split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => n === 0 || n === 1)
+        .slice(0, 7);
+
+      if (parsedNums.length >= 1) {
+        customArrInput.value = parsedNums.join(', ');
+        customKInput.value = parsedK;
+        initSimulation(parsedNums, parsedK);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        btnPlay.click();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        btnNext.click();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        btnPrev.click();
+      }
+    });
+
+    window.onload = function() {
+      customArrInput.value = PRESETS[0].nums.join(', ');
+      customKInput.value = PRESETS[0].k;
+      initSimulation(PRESETS[0].nums, PRESETS[0].k);
+    };
+  </script>
+</body>
+</html>
