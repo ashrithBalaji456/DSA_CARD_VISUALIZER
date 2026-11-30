@@ -7760,14 +7760,14 @@ const problems = [
     "examples": [
       {
         "exampleNumber": 1,
-        "type": "standard",
+        "type": "official",
         "input": "nums = [0,1,0,3,12]",
         "output": "[1,3,12,0,0]",
         "explanation": "Non-zero elements 1, 3, 12 stay in their original relative order, and all 0s are placed at the end."
       },
       {
         "exampleNumber": 2,
-        "type": "edge",
+        "type": "illustrative",
         "input": "nums = [0]",
         "output": "[0]",
         "explanation": "Single zero element remains [0]."
