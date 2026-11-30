@@ -7803,12 +7803,21 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "timeComplexity": "O(n)",
-    "timeComplexityExplanation": "Single linear scan over arr[] copying each non-zero element once in O(1) time.",
-    "spaceComplexity": "O(n)",
-    "spaceComplexityExplanation": "Brute force extra-array approach allocates int[] result of size n on the Heap.",
-    "visualizerUrl": "/visualizers/move_zeroes_extra_array_visualizer.html",
+    "timeComplexityExplanation": "Single linear pass over the array performing O(1) swap/copy work per element.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Optimal Two Pointers modifies arr[] in-place using O(1) extra space; Brute Force uses O(n) extra space for result[].",
+    "visualizerUrl": "/visualizers/move_zeroes_two_pointers_visualizer.html",
     "addedDate": "2026-11-30",
     "solutions": [
+      {
+        "id": "two-pointers",
+        "label": "Two Pointers In-Place (Optimal)",
+        "badge": "Optimal · O(1) Space",
+        "approach": "Keep slow pointer position at the next non-zero slot and scan with i; whenever arr[i] != 0, swap arr[position] and arr[i] in-place and increment position.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/move_zeroes_two_pointers_visualizer.html"
+      },
       {
         "id": "extra-array",
         "label": "Brute Force (Extra Array)",
@@ -7820,15 +7829,15 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "keyObservations": [
-      "In Java, new int[n] automatically initializes every slot to 0, so only non-zero elements need to be copied into result[index++].",
-      "Check value != 0 rather than value > 0 so negative integers are preserved as non-zero elements."
+      "In-place two-pointer partitioning keeps [0..position-1] as confirmed non-zeroes and [position..i-1] as zeroes, preserving relative order.",
+      "Check arr[i] != 0 rather than arr[i] > 0 so negative integers are preserved as non-zero elements."
     ],
-    "importantPattern": "Order-Preserving Array Compaction",
+    "importantPattern": "Two-Pointer In-Place Array Partitioning",
     "commonMistakes": [
-      "Checking value > 0 instead of value != 0, which incorrectly treats negative numbers as zeroes.",
-      "Forgetting to maintain a separate write pointer index and writing to the loop index instead."
+      "Checking arr[i] > 0 instead of arr[i] != 0, which incorrectly treats negative numbers as zeroes.",
+      "Forgetting to increment position after swapping a non-zero element into arr[position]."
     ],
-    "optimalApproach": "Extra Array O(n) Time / O(n) Space (or Two Pointers In-Place for O(1) Space)",
+    "optimalApproach": "Two Pointers In-Place Swap (O(n) Time, O(1) Space)",
     "relatedProblems": [
       {
         "number": 88,
