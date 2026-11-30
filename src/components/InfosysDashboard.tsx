@@ -231,19 +231,23 @@ export const InfosysDashboard: React.FC<Props> = ({
 
   // Filtered & sorted questions
   const filteredItems = useMemo(() => {
-    const qLower = searchQuery.trim().toLowerCase();
+    const tokens = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return resolvedItems
       .filter((item) => {
         const { question: q, linkedProblem, storageId } = item;
-        if (qLower) {
-          const hit =
-            q.name.toLowerCase().includes(qLower) ||
-            q.statement.toLowerCase().includes(qLower) ||
-            q.topic.toLowerCase().includes(qLower) ||
-            q.leetcode.toLowerCase().includes(qLower) ||
-            q.gfg.toLowerCase().includes(qLower) ||
-            q.altTitles.some((a) => a.toLowerCase().includes(qLower)) ||
-            q.subtopics.some((s) => s.toLowerCase().includes(qLower));
+        if (tokens.length > 0) {
+          const haystack = [
+            q.name,
+            q.statement,
+            q.topic,
+            q.leetcode,
+            q.gfg,
+            ...q.altTitles,
+            ...q.subtopics,
+          ]
+            .join(' ')
+            .toLowerCase();
+          const hit = tokens.every((t) => haystack.includes(t));
           if (!hit) return false;
         }
         if (selectedTopic !== 'all' && q.topic !== selectedTopic) return false;
