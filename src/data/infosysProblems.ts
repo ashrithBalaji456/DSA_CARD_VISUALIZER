@@ -47,6 +47,8 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'segregate even and odd values minimum adjacent swaps': 'minimum-adjacent-swaps-separate-evens-odds',
   'maximum consecutive vacation days': 'max-consecutive-ones-iii',
   'maximum sum subarray at most k distinct elements': 'maximum-sum-subarray-at-most-k-distinct-elements',
+  'move zeroes end': 'move-zeroes',
+  'swap contents two arrays': 'swap-two-arrays',
 };
 
 export interface InfosysResolvedItem {
