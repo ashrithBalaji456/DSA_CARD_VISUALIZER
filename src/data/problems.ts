@@ -7751,5 +7751,101 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/reverse-string/"
+  },
+  {
+    "id": "move-zeroes",
+    "number": 283,
+    "title": "Move Zeroes",
+    "slug": "move-zeroes",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Two Pointers"
+    ],
+    "description": "Given an integer array nums, move all 0's to the end of it while maintaining the relative order of the non-zero elements.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "standard",
+        "input": "nums = [0,1,0,3,12]",
+        "output": "[1,3,12,0,0]",
+        "explanation": "Non-zero elements 1, 3, 12 stay in their original relative order, and all 0s are placed at the end."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "edge",
+        "input": "nums = [0]",
+        "output": "[0]",
+        "explanation": "Single zero element remains [0]."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Allocate result[n] & Write Pointer",
+        "description": "Create an extra array result of length n (auto-filled with 0s in Java) and set index = 0.",
+        "stateSnapshot": "int[] result = new int[n]; int index = 0;",
+        "highlight": "Initialize"
+      },
+      {
+        "step": 2,
+        "title": "Copy Non-Zero Elements",
+        "description": "Scan arr[] left-to-right; whenever value != 0, write result[index++] = value.",
+        "stateSnapshot": "if (value != 0) result[index++] = value;",
+        "highlight": "Copy != 0"
+      },
+      {
+        "step": 3,
+        "title": "Trailing Zeroes Preserved",
+        "description": "All remaining slots [index..n-1] already hold Java default 0s; print Arrays.toString(result).",
+        "stateSnapshot": "result = [1, 3, 12, 0, 0]",
+        "highlight": "Complete"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Single linear scan over arr[] copying each non-zero element once in O(1) time.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Brute force extra-array approach allocates int[] result of size n on the Heap.",
+    "visualizerUrl": "/visualizers/move_zeroes_extra_array_visualizer.html",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "extra-array",
+        "label": "Brute Force (Extra Array)",
+        "badge": "Extra Array · O(n) Space",
+        "approach": "Allocate int[] result = new int[n] (Java pre-fills with 0s) and copy every value != 0 into result[index++] in a single pass.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/move_zeroes_extra_array_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "In Java, new int[n] automatically initializes every slot to 0, so only non-zero elements need to be copied into result[index++].",
+      "Check value != 0 rather than value > 0 so negative integers are preserved as non-zero elements."
+    ],
+    "importantPattern": "Order-Preserving Array Compaction",
+    "commonMistakes": [
+      "Checking value > 0 instead of value != 0, which incorrectly treats negative numbers as zeroes.",
+      "Forgetting to maintain a separate write pointer index and writing to the loop index instead."
+    ],
+    "optimalApproach": "Extra Array O(n) Time / O(n) Space (or Two Pointers In-Place for O(1) Space)",
+    "relatedProblems": [
+      {
+        "number": 88,
+        "title": "Merge Sorted Array",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 189,
+        "title": "Rotate Array",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 31,
+        "title": "Next Permutation",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/move-zeroes/"
   }
 ];
