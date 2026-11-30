@@ -7856,5 +7856,101 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/move-zeroes/"
+  },
+  {
+    "id": "reverse-string",
+    "number": 344,
+    "title": "Reverse String",
+    "slug": "reverse-string",
+    "difficulty": "Easy",
+    "categories": [
+      "Strings",
+      "Two Pointers"
+    ],
+    "description": "Write a function that reverses a string. Given a string s, reverse its characters and return/print the reversed string.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "official",
+        "input": "s = \"hello\"",
+        "output": "\"olleh\"",
+        "explanation": "Reading \"hello\" right-to-left yields \"olleh\"."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "s = \"madam\"",
+        "output": "\"madam\"",
+        "explanation": "A palindrome reads the same backward and forward."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Empty String",
+        "description": "Start with reversed = \"\" and loop i from s.length() - 1 down to 0.",
+        "stateSnapshot": "String reversed = \"\";",
+        "highlight": "Initialize"
+      },
+      {
+        "step": 2,
+        "title": "Append Right-to-Left (+=)",
+        "description": "On each step, reversed += s.charAt(i) allocates a new immutable String and copies all previous chars + 1.",
+        "stateSnapshot": "reversed += s.charAt(i);",
+        "highlight": "Concatenate"
+      },
+      {
+        "step": 3,
+        "title": "Print Reversed String",
+        "description": "When i < 0, print the final reversed String.",
+        "stateSnapshot": "reversed = \"olleh\"",
+        "highlight": "Complete"
+      }
+    ],
+    "timeComplexity": "O(n²)",
+    "timeComplexityExplanation": "Java Strings are immutable; each += inside the loop copies 1 + 2 + ... + n = n(n+1)/2 characters.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "The final reversed String holds n characters on the Heap (previous intermediate Strings become GC-eligible).",
+    "visualizerUrl": "/visualizers/reverse_string_bruteforce_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "brute-force-concat",
+        "label": "Brute Force (String +=)",
+        "badge": "Brute Force · O(n²)",
+        "approach": "Scan s from right to left (i = n-1 down to 0) and append s.charAt(i) with +=, demonstrating Java String immutability and O(n²) copy churn.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/reverse_string_bruteforce_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Because Java String objects are immutable, reversed += ch allocates a brand-new String on every iteration and leaves the old String for Garbage Collection.",
+      "Using StringBuilder or an in-place char[] two-pointer swap improves time complexity from O(n²) to O(n)."
+    ],
+    "importantPattern": "Right-to-Left Scan & String Immutability",
+    "commonMistakes": [
+      "Assuming String += inside a loop is O(n) in Java—it actually copies O(n²) characters total.",
+      "Starting the loop at s.length() instead of s.length() - 1, causing StringIndexOutOfBoundsException."
+    ],
+    "optimalApproach": "StringBuilder or Two-Pointer char[] Swap (O(n) Time)",
+    "relatedProblems": [
+      {
+        "number": 125,
+        "title": "Valid Palindrome",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 242,
+        "title": "Valid Anagram",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 283,
+        "title": "Move Zeroes",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-string/"
   }
 ];

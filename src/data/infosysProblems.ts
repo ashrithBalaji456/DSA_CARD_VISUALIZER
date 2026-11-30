@@ -49,6 +49,7 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'maximum sum subarray at most k distinct elements': 'maximum-sum-subarray-at-most-k-distinct-elements',
   'move zeroes end': 'move-zeroes',
   'swap contents two arrays': 'swap-two-arrays',
+  'reverse string': 'reverse-string',
 };
 
 export interface InfosysResolvedItem {
