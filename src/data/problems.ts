@@ -5098,6 +5098,15 @@ export const PROBLEMS: DSAProblem[] = [
         "visualizerUrl": "/visualizers/max_consecutive_ones_iii_visualizer.html"
       },
       {
+        "id": "vacation-days-sliding-window",
+        "label": "Maximum Consecutive Vacation Days (Sliding Window)",
+        "badge": "Infosys SP · O(n)",
+        "approach": "Expand right across calendar days[] and shrink left whenever canceled obligations exceed k, refunding passes when dropped left days are obligations.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/maximum_consecutive_vacation_days_sliding_window_visualizer.html"
+      },
+      {
         "id": "vacation-days-brute-force",
         "label": "Maximum Consecutive Vacation Days (Brute Force)",
         "badge": "Infosys SP · O(n²)",
@@ -7021,5 +7030,119 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://github.com/srohan-0912/InfosysDSE-SP-Coding/blob/main/adjacentSwap.java"
+  },
+  {
+    "id": "maximum-sum-subarray-at-most-k-distinct-elements",
+    "number": 9002,
+    "title": "Maximum Sum Subarray with At Most K Distinct Elements",
+    "slug": "maximum-sum-subarray-at-most-k-distinct-elements",
+    "difficulty": "Medium",
+    "categories": [
+      "Sliding Window",
+      "Hashing",
+      "Arrays"
+    ],
+    "description": "Given an integer array nums of length n (which may include negative values) and an integer k, find the maximum sum of a contiguous subarray containing at most k distinct values. The empty subarray is allowed, so the answer can never be less than 0.",
+    "inputFormat": "nums = int[], k = int",
+    "outputFormat": "long (maximum valid subarray sum >= 0)",
+    "constraints": [
+      "1 <= nums.length <= 10^5",
+      "0 <= k <= nums.length",
+      "nums[i] may be negative, zero, or positive"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "nums = [4, -1, 4, 2, -3, 2], k = 2",
+        "output": "7",
+        "explanation": "Subarray [4, -1, 4] has 2 distinct values ({4, -1}) and sum 7.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "nums = [-3, -1, -4, -2], k = 2",
+        "output": "0",
+        "explanation": "All elements are negative and empty subarray is allowed, so maximum sum is 0.",
+        "type": "illustrative"
+      }
+    ],
+    "approach": "Brute Force + HashMap Frequency Tracking: Initialize long best = 0 (representing the empty subarray). For each starting index start from 0 to n - 1, create a fresh HashMap<Integer, Integer> freq and set long sum = 0. Expand end from start to n - 1: increment freq[nums[end]], add nums[end] to sum, and whenever freq.size() <= k, update best = Math.max(best, sum).",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Empty-Subarray Floor",
+        "description": "Set long best = 0 so arrays with all negative values cleanly return 0.",
+        "stateSnapshot": "long best = 0;",
+        "highlight": "Init"
+      },
+      {
+        "step": 2,
+        "title": "Fix Start & Reset Map/Sum",
+        "description": "For each start in 0..n-1, allocate a fresh HashMap freq and reset running sum = 0.",
+        "stateSnapshot": "freq = new HashMap<>(); sum = 0;",
+        "highlight": "Reset"
+      },
+      {
+        "step": 3,
+        "title": "Expand End & Track Distincts",
+        "description": "For end in start..n-1, update freq[nums[end]] and sum += nums[end]; if freq.size() <= k, update best = Math.max(best, sum).",
+        "stateSnapshot": "if (freq.size() <= k) best = Math.max(best, sum);",
+        "highlight": "Evaluate"
+      }
+    ],
+    "timeComplexity": "O(n²)",
+    "timeComplexityExplanation": "Nested loops inspect all n(n + 1) / 2 contiguous subarrays with O(1) average HashMap operations.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "HashMap<Integer, Integer> freq stores up to n distinct keys per outer iteration.",
+    "visualizerUrl": "/visualizers/maximum_sum_subarray_at_most_k_distinct_bruteforce_visualizer.html",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "brute-force-hashmap",
+        "label": "Brute Force + HashMap (Handles Negatives)",
+        "badge": "Brute Force · O(n²)",
+        "approach": "Fix every start index, scan end = start..n-1 with a HashMap<Integer, Integer> freq and running sum, and update best = Math.max(best, sum) whenever freq.size() <= k.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/maximum_sum_subarray_at_most_k_distinct_bruteforce_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "frequency": "High",
+      "frequencyCount": 5,
+      "years": [
+        2025,
+        2026
+      ],
+      "sourceCount": 4
+    },
+    "keyObservations": [
+      "Because negative values can appear inside a valid subarray (e.g. [4, -1, 4] = 7), a naive sliding window that only checks positive sums cannot be applied without prefix-minimum tracking.",
+      "Initializing best = 0 handles the empty-subarray rule automatically."
+    ],
+    "importantPattern": "Distinct-Constrained Subarray Sum with Negative Values",
+    "commonMistakes": [
+      "Using int instead of long for running sum and best, risking 32-bit overflow.",
+      "Returning negative sums when the empty subarray (sum = 0) is allowed."
+    ],
+    "optimalApproach": "Sliding Window + Prefix Minimum / Monotonic Deque (O(n)) or Brute Force + HashMap (O(n²))",
+    "relatedProblems": [
+      {
+        "number": 3,
+        "title": "Longest Substring Without Repeating Characters",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 340,
+        "title": "Longest Substring with At Most K Distinct Characters",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 53,
+        "title": "Maximum Subarray (Max Inventory Increase)",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://github.com/srohan-0912/InfosysDSE-SP-Coding/blob/main/maxGoodSubarray.java"
   }
 ];
