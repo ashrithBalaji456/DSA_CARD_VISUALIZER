@@ -3167,6 +3167,26 @@ const problems = [
     "spaceComplexityExplanation": "The hash map stores at most n + 1 distinct prefix sum values.",
     "visualizerUrl": "/visualizers/subarray_sum_equals_k.html",
     "addedDate": "2026-11-10",
+    "solutions": [
+      {
+        "id": "prefix-sum-hashmap",
+        "label": "Prefix Sum + Frequency Hash Map",
+        "badge": "Optimal · O(n)",
+        "approach": "Maintain running prefixSum and a frequency map initialized with {0: 1}. At each element, add prefixCount[prefixSum - k] to count and increment prefixCount[prefixSum].",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/subarray_sum_equals_k.html"
+      },
+      {
+        "id": "brute-force-scan",
+        "label": "Brute Force Subarray Scan",
+        "badge": "Brute Force · O(n²)",
+        "approach": "For each start index, extend end from start to n - 1 while accumulating sum += arr[end]; whenever sum == k, increment count.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/subarray_sum_equals_k_bruteforce_visualizer.html"
+      }
+    ],
     "keyObservations": [
       "Subarray sum between indices (j, i] equals prefixSum[i] - prefixSum[j]. Setting this to k yields prefixSum[j] = prefixSum[i] - k.",
       "Always initialize the map with { 0: 1 } to capture subarrays whose sum equals k starting from index 0.",
@@ -7385,6 +7405,127 @@ const problems = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/maximize-the-confusion-of-an-exam/"
+  },
+  {
+    "id": "maximum-sum-subarray-of-size-k",
+    "number": 9005,
+    "title": "Maximum Sum Subarray of Size K",
+    "difficulty": "Easy",
+    "category": "Sliding Window",
+    "tags": [
+      "Sliding Window",
+      "Arrays",
+      "Fixed Window"
+    ],
+    "companies": [
+      "Infosys",
+      "Amazon",
+      "Microsoft"
+    ],
+    "description": "Given an integer array nums of length n and an integer k, find the maximum sum of any contiguous subarray of exact size k.",
+    "examples": [
+      {
+        "input": "nums = [2, 1, 5, 1, 3, 2], k = 3",
+        "output": "9",
+        "explanation": "Subarray [5, 1, 3] has the maximum sum of 9."
+      },
+      {
+        "input": "nums = [-5, -2, -8, -1, -4], k = 2",
+        "output": "-5",
+        "explanation": "Subarray [-1, -4] has the maximum sum of -5."
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 10^5",
+      "-10^9 <= nums[i] <= 10^9",
+      "1 <= k <= nums.length"
+    ],
+    "algorithmSteps": [
+      {
+        "step": 1,
+        "title": "Compute First Window Sum",
+        "description": "Sum the first k elements [0..k-1] into windowSum and initialize maxSum = windowSum.",
+        "stateSnapshot": "for (int i = 0; i < k; i++) windowSum += nums[i];",
+        "highlight": "Init"
+      },
+      {
+        "step": 2,
+        "title": "Slide Window in O(1)",
+        "description": "For right = k..n-1, add entering element nums[right] and subtract leaving element nums[right - k].",
+        "stateSnapshot": "windowSum += nums[right]; windowSum -= nums[right - k];",
+        "highlight": "Slide"
+      },
+      {
+        "step": 3,
+        "title": "Track Maximum Window Sum",
+        "description": "Update maxSum = Math.max(maxSum, windowSum) at each window position.",
+        "stateSnapshot": "maxSum = Math.max(maxSum, windowSum);",
+        "highlight": "Max"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Builds the initial window in O(k) and slides across the remaining n - k elements in O(1) per step.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only constant scalar variables (windowSum, maxSum, right).",
+    "visualizerUrl": "/visualizers/max_sum_subarray_size_k_sliding_window_visualizer.html",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "fixed-sliding-window",
+        "label": "Fixed-Size Sliding Window",
+        "badge": "Optimal · O(n)",
+        "approach": "Compute the sum of the first k elements, then slide right from k to n-1 updating windowSum += nums[right] - nums[right - k] in O(1) time.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_sum_subarray_size_k_sliding_window_visualizer.html"
+      },
+      {
+        "id": "brute-force-window",
+        "label": "Brute Force Window Scan",
+        "badge": "Brute Force · O(nk)",
+        "approach": "For each start from 0 to n - k, sum all k elements from start to start + k - 1 and update maxSum.",
+        "timeComplexity": "O(nk)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_sum_subarray_size_k_bruteforce_visualizer.html"
+      }
+    ],
+    "infosys": {
+      "roles": [
+        "DSE"
+      ],
+      "frequency": "Low",
+      "frequencyCount": 1,
+      "years": [],
+      "sourceCount": 1
+    },
+    "keyObservations": [
+      "Adjacent windows of size k share k - 1 elements, so only the entering and leaving elements change the sum.",
+      "Use 64-bit long for windowSum and maxSum (and Long.MIN_VALUE in brute force) to handle large values and all-negative arrays."
+    ],
+    "importantPattern": "Fixed-Size Sliding Window",
+    "commonMistakes": [
+      "Initializing maxSum to 0 instead of the first windowSum or Long.MIN_VALUE, which fails when all elements are negative.",
+      "Forgetting to guard against invalid k <= 0 or k > n."
+    ],
+    "optimalApproach": "Fixed-Size Sliding Window (+nums[right] - nums[right - k]) in O(n) time and O(1) space",
+    "relatedProblems": [
+      {
+        "number": 239,
+        "title": "Sliding Window Maximum",
+        "difficulty": "Hard"
+      },
+      {
+        "number": 9002,
+        "title": "Maximum Sum Subarray with At Most K Distinct Elements",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 560,
+        "title": "Subarray Sum Equals K",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-average-subarray-i/"
   }
 ];
 
