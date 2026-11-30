@@ -7313,30 +7313,30 @@ export const PROBLEMS: DSAProblem[] = [
     "id": "longest-uniform-subarray-k-flips",
     "number": 9004,
     "title": "Longest Uniform Subarray (All 0s or All 1s With ≤ K Flips)",
+    "slug": "longest-uniform-subarray-k-flips",
     "difficulty": "Medium",
-    "category": "Sliding Window",
-    "tags": [
+    "categories": [
       "Sliding Window",
       "Two Pointers",
-      "Array",
-      "Binary Array"
-    ],
-    "companies": [
-      "Infosys",
-      "Amazon",
-      "Microsoft"
+      "Arrays"
     ],
     "description": "Given a binary array nums of length n and an integer k, you may flip at most k bits (0 -> 1 or 1 -> 0). Return the length of the longest contiguous subarray that can be made uniform (either all 1s or all 0s).",
+    "inputFormat": "nums = [int], k = int",
+    "outputFormat": "int (maximum uniform subarray length)",
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "nums = [0, 0, 1, 1, 1, 0], k = 1",
         "output": "4",
-        "explanation": "Make all 1s: [0, 1, 1, 1] has length 4 by flipping one 0. Make all 0s: [0, 0, 1] has length 3. Max = 4."
+        "explanation": "Make all 1s: [0, 1, 1, 1] has length 4 by flipping one 0. Make all 0s: [0, 0, 1] has length 3. Max = 4.",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "nums = [0, 0, 1, 0, 0, 1, 1], k = 1",
         "output": "5",
-        "explanation": "Make all 0s: [0, 0, 1, 0, 0] has length 5 by flipping the 1 at index 2."
+        "explanation": "Make all 0s: [0, 0, 1, 0, 0] has length 5 by flipping the 1 at index 2.",
+        "type": "illustrative"
       }
     ],
     "constraints": [
@@ -7344,7 +7344,8 @@ export const PROBLEMS: DSAProblem[] = [
       "nums[i] is either 0 or 1",
       "0 <= k <= nums.length"
     ],
-    "algorithmSteps": [
+    "approach": "Run a reusable longestWithAtMostK(nums, k, valueToCount) sliding window twice—once counting 0s to make all 1s, once counting 1s to make all 0s—and return Math.max(makeAllOnes, makeAllZeros).",
+    "flowSteps": [
       {
         "step": 1,
         "title": "Run Pass 1 (Make All 1s)",
@@ -7416,29 +7417,29 @@ export const PROBLEMS: DSAProblem[] = [
     "id": "maximum-sum-subarray-of-size-k",
     "number": 9005,
     "title": "Maximum Sum Subarray of Size K",
+    "slug": "maximum-sum-subarray-of-size-k",
     "difficulty": "Easy",
-    "category": "Sliding Window",
-    "tags": [
+    "categories": [
       "Sliding Window",
-      "Arrays",
-      "Fixed Window"
-    ],
-    "companies": [
-      "Infosys",
-      "Amazon",
-      "Microsoft"
+      "Arrays"
     ],
     "description": "Given an integer array nums of length n and an integer k, find the maximum sum of any contiguous subarray of exact size k.",
+    "inputFormat": "nums = [int], k = int",
+    "outputFormat": "long (maximum sum of a k-sized subarray)",
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "nums = [2, 1, 5, 1, 3, 2], k = 3",
         "output": "9",
-        "explanation": "Subarray [5, 1, 3] has the maximum sum of 9."
+        "explanation": "Subarray [5, 1, 3] has the maximum sum of 9.",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "nums = [-5, -2, -8, -1, -4], k = 2",
         "output": "-5",
-        "explanation": "Subarray [-1, -4] has the maximum sum of -5."
+        "explanation": "Subarray [-1, -4] has the maximum sum of -5.",
+        "type": "illustrative"
       }
     ],
     "constraints": [
@@ -7446,7 +7447,8 @@ export const PROBLEMS: DSAProblem[] = [
       "-10^9 <= nums[i] <= 10^9",
       "1 <= k <= nums.length"
     ],
-    "algorithmSteps": [
+    "approach": "Compute the sum of the first k elements [0..k-1], then slide the window right from k to n - 1, adding nums[right] and subtracting nums[right - k] in O(1) time per step.",
+    "flowSteps": [
       {
         "step": 1,
         "title": "Compute First Window Sum",
