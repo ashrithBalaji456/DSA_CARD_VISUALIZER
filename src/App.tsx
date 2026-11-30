@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { PROBLEMS } from './data/problems';
 import { CATEGORIES } from './data/categories';
 import type { DSAProblem, Difficulty, SortOption, StatusFilter } from './types/problem';
@@ -25,21 +25,134 @@ import {
   Compass,
 } from 'lucide-react';
 
+type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys';
+
+interface NavState {
+  tab: TabId;
+  cat: string;
+  problemId: string | null;
+  isub: 'bank' | 'plan';
+  iq: string;
+  iitem: string | null;
+}
+
+const VALID_TABS = new Set<TabId>([
+  'dashboard',
+  'problems',
+  'categories',
+  'bookmarks',
+  'progress',
+  'infosys',
+]);
+
+function parseHashState(): NavState {
+  const raw = typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '';
+  const params = new URLSearchParams(raw);
+  const rawTab = params.get('tab') as TabId | null;
+  const tab: TabId = rawTab && VALID_TABS.has(rawTab) ? rawTab : 'dashboard';
+  const cat = params.get('cat') || 'all';
+  const problemId = params.get('problem') || null;
+  const isub = params.get('isub') === 'plan' ? 'plan' : 'bank';
+  const iq = params.get('iq') || '';
+  const iitem = params.get('iitem') || null;
+  return { tab, cat, problemId, isub, iq, iitem };
+}
+
+function buildHash(state: NavState): string {
+  const params = new URLSearchParams();
+  if (state.tab !== 'dashboard') params.set('tab', state.tab);
+  if (state.cat && state.cat !== 'all') params.set('cat', state.cat);
+  if (state.problemId) params.set('problem', state.problemId);
+  if (state.tab === 'infosys') {
+    if (state.isub === 'plan') params.set('isub', 'plan');
+    if (state.iq) params.set('iq', state.iq);
+    if (state.iitem) params.set('iitem', state.iitem);
+  }
+  const str = params.toString();
+  return str ? `#${str}` : '';
+}
+
 export function App() {
+  const initialNav = useMemo(() => parseHashState(), []);
+
   // Navigation tab state
-  const [activeTab, setActiveTab] = useState<
-    'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys'
-  >('dashboard');
+  const [activeTab, setActiveTabState] = useState<TabId>(initialNav.tab);
 
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategoryState] = useState<string>(initialNav.cat);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | 'All'>('All');
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('number-asc');
 
   // Selected problem for detailed view modal
-  const [selectedProblem, setSelectedProblem] = useState<DSAProblem | null>(null);
+  const [selectedProblem, setSelectedProblemState] = useState<DSAProblem | null>(() =>
+    initialNav.problemId ? PROBLEMS.find((p) => p.id === initialNav.problemId) || null : null
+  );
+
+  // Infosys Prep navigation state (synced to URL hash for Back button support)
+  const [infosysSubTab, setInfosysSubTabState] = useState<'bank' | 'plan'>(initialNav.isub);
+  const [infosysSearchQuery, setInfosysSearchQueryState] = useState<string>(initialNav.iq);
+  const [infosysSelectedSlug, setInfosysSelectedSlugState] = useState<string | null>(initialNav.iitem);
+
+  const navRef = useRef<NavState>(initialNav);
+  navRef.current = {
+    tab: activeTab,
+    cat: selectedCategory,
+    problemId: selectedProblem?.id || null,
+    isub: infosysSubTab,
+    iq: infosysSearchQuery,
+    iitem: infosysSelectedSlug,
+  };
+
+  const navigate = useCallback((patch: Partial<NavState>, replace = false) => {
+    const next: NavState = { ...navRef.current, ...patch };
+    navRef.current = next;
+
+    setActiveTabState(next.tab);
+    setSelectedCategoryState(next.cat);
+    setSelectedProblemState(
+      next.problemId ? PROBLEMS.find((p) => p.id === next.problemId) || null : null
+    );
+    setInfosysSubTabState(next.isub);
+    setInfosysSearchQueryState(next.iq);
+    setInfosysSelectedSlugState(next.iitem);
+
+    const nextHash = buildHash(next);
+    const currentHash = window.location.hash === '#' ? '' : window.location.hash;
+    if (nextHash !== currentHash) {
+      const nextUrl = nextHash || window.location.pathname + window.location.search;
+      if (replace) {
+        window.history.replaceState(null, '', nextUrl);
+      } else {
+        window.history.pushState(null, '', nextUrl);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseHashState();
+      navRef.current = next;
+      setActiveTabState(next.tab);
+      setSelectedCategoryState(next.cat);
+      setSelectedProblemState(
+        next.problemId ? PROBLEMS.find((p) => p.id === next.problemId) || null : null
+      );
+      setInfosysSubTabState(next.isub);
+      setInfosysSearchQueryState(next.iq);
+      setInfosysSelectedSlugState(next.iitem);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const setActiveTab = useCallback((tab: TabId) => navigate({ tab, problemId: null, iitem: null }), [navigate]);
+  const setSelectedCategory = useCallback((cat: string) => navigate({ cat }), [navigate]);
+  const setSelectedProblem = useCallback(
+    (problem: DSAProblem | null) => navigate({ problemId: problem ? problem.id : null }),
+    [navigate]
+  );
 
   // Search Command Palette Modal state
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
@@ -146,16 +259,15 @@ export function App() {
   };
 
   const handleCategoryClick = (catId: string) => {
-    setSelectedCategory(catId);
-    setActiveTab('problems');
+    navigate({ cat: catId, tab: 'problems', problemId: null });
   };
 
   const handleHeroFilterClick = (status: 'all' | 'solved' | 'unsolved' | 'bookmarked') => {
     if (status === 'bookmarked') {
-      setActiveTab('bookmarks');
+      navigate({ tab: 'bookmarks', problemId: null });
     } else {
       setSelectedStatus(status);
-      setActiveTab('problems');
+      navigate({ tab: 'problems', problemId: null });
     }
   };
 
@@ -444,6 +556,13 @@ export function App() {
             onToggleSolved={toggleSolved}
             onToggleBookmark={toggleBookmark}
             onExplore={setSelectedProblem}
+            subTab={infosysSubTab}
+            onSubTabChange={(isub) => navigate({ isub, iitem: null })}
+            searchQuery={infosysSearchQuery}
+            onSearchQueryChange={(iq, push = false) => navigate({ iq }, !push)}
+            selectedSlug={infosysSelectedSlug}
+            onSelectSlug={(iitem) => navigate({ iitem })}
+            onOpenPlanProblemInBank={(iq) => navigate({ isub: 'bank', iq, iitem: null })}
           />
         )}
 

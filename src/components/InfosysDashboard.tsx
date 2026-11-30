@@ -31,6 +31,13 @@ interface Props {
   onToggleSolved: (id: string) => void;
   onToggleBookmark: (id: string) => void;
   onExplore: (problem: DSAProblem) => void;
+  subTab?: 'bank' | 'plan';
+  onSubTabChange?: (tab: 'bank' | 'plan') => void;
+  searchQuery?: string;
+  onSearchQueryChange?: (q: string, push?: boolean) => void;
+  selectedSlug?: string | null;
+  onSelectSlug?: (slug: string | null) => void;
+  onOpenPlanProblemInBank?: (name: string) => void;
 }
 
 type SortKey = 'frequency-desc' | 'sources-desc' | 'difficulty' | 'name-asc' | 'playcard-first';
@@ -68,10 +75,43 @@ export const InfosysDashboard: React.FC<Props> = ({
   onToggleSolved,
   onToggleBookmark,
   onExplore,
+  subTab: controlledSubTab,
+  onSubTabChange,
+  searchQuery: controlledSearchQuery,
+  onSearchQueryChange,
+  selectedSlug: controlledSelectedSlug,
+  onSelectSlug,
+  onOpenPlanProblemInBank,
 }) => {
-  const [subTab, setSubTab] = useState<'bank' | 'plan'>('bank');
+  const [localSubTab, setLocalSubTab] = useState<'bank' | 'plan'>('bank');
+  const subTab = controlledSubTab ?? localSubTab;
+  const setSubTab = (t: 'bank' | 'plan') => {
+    if (onSubTabChange) onSubTabChange(t);
+    else setLocalSubTab(t);
+  };
+
   const [showTopics, setShowTopics] = useState(true);
-  const [selectedItem, setSelectedItem] = useState<InfosysResolvedItem | null>(null);
+  const [localSelectedSlug, setLocalSelectedSlug] = useState<string | null>(null);
+  const activeSlug = controlledSelectedSlug !== undefined ? controlledSelectedSlug : localSelectedSlug;
+
+  // Resolve all 649 Infosys questions against our DSAProblem library
+  const resolvedItems = useMemo(() => resolveInfosysItems(problems), [problems]);
+
+  const itemBySlug = useMemo(() => {
+    const m = new Map<string, InfosysResolvedItem>();
+    for (const item of resolvedItems) {
+      m.set(item.question.slug, item);
+    }
+    return m;
+  }, [resolvedItems]);
+
+  const selectedItem = activeSlug ? itemBySlug.get(activeSlug) || null : null;
+  const setSelectedItem = (item: InfosysResolvedItem | null) => {
+    const slug = item ? item.question.slug : null;
+    if (onSelectSlug) onSelectSlug(slug);
+    else setLocalSelectedSlug(slug);
+  };
+
   const [visibleCount, setVisibleCount] = useState(50);
 
   useEffect(() => {
@@ -89,7 +129,12 @@ export const InfosysDashboard: React.FC<Props> = ({
   }, [selectedItem]);
 
   // Filters
-  const [searchQuery, setSearchQuery] = useState('');
+  const [localSearchQuery, setLocalSearchQuery] = useState('');
+  const searchQuery = controlledSearchQuery !== undefined ? controlledSearchQuery : localSearchQuery;
+  const setSearchQuery = (q: string) => {
+    if (onSearchQueryChange) onSearchQueryChange(q, false);
+    else setLocalSearchQuery(q);
+  };
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | 'All'>('All');
   const [selectedFrequency, setSelectedFrequency] = useState<string>('All');
@@ -105,17 +150,6 @@ export const InfosysDashboard: React.FC<Props> = ({
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [onlyMultiSource, setOnlyMultiSource] = useState(false);
   const [onlyDated, setOnlyDated] = useState(false);
-
-  // Resolve all 649 Infosys questions against our DSAProblem library
-  const resolvedItems = useMemo(() => resolveInfosysItems(problems), [problems]);
-
-  const itemBySlug = useMemo(() => {
-    const m = new Map<string, InfosysResolvedItem>();
-    for (const item of resolvedItems) {
-      m.set(item.question.slug, item);
-    }
-    return m;
-  }, [resolvedItems]);
 
   // Topic breakdown
   const topicStats = useMemo(() => {
@@ -294,8 +328,12 @@ export const InfosysDashboard: React.FC<Props> = ({
 
   const handlePlanProblemClick = (name: string) => {
     handleResetFilters();
-    setSearchQuery(name);
-    setSubTab('bank');
+    if (onOpenPlanProblemInBank) {
+      onOpenPlanProblemInBank(name);
+    } else {
+      setSearchQuery(name);
+      setSubTab('bank');
+    }
     setTimeout(() => {
       searchInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       searchInputRef.current?.focus();
