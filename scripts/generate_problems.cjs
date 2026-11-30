@@ -7528,6 +7528,111 @@ const problems = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/maximum-average-subarray-i/"
+  },
+  {
+    "id": "find-one-subarray-sum-equals-k",
+    "number": 9006,
+    "title": "Find One Subarray with Given Sum (Nonnegative)",
+    "slug": "find-one-subarray-sum-equals-k",
+    "difficulty": "Medium",
+    "categories": [
+      "Sliding Window",
+      "Two Pointers",
+      "Arrays"
+    ],
+    "description": "Given an integer array arr of size n where every element is nonnegative (arr[i] >= 0) and a target sum K, find one contiguous subarray arr[left..right] whose sum equals K. Print the 0-based indices of the first match encountered or 'No subarray found'.",
+    "inputFormat": "arr = [int] (arr[i] >= 0), k = long",
+    "outputFormat": "String ('Found from index left to right' or 'No subarray found')",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "arr = [1, 4, 20, 3, 10, 5], k = 33",
+        "output": "Found from index 2 to 4",
+        "explanation": "Subarray [20, 3, 10] sums to 33.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "arr = [2, 6, 3, 8], k = 10",
+        "output": "No subarray found",
+        "explanation": "No contiguous subarray has sum equal to 10.",
+        "type": "illustrative"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^6",
+      "0 <= arr[i] <= 10^9",
+      "0 <= k <= 10^15"
+    ],
+    "approach": "Maintain a variable-size two-pointer sliding window [left..right]. Expand right adding arr[right] to sum; while left <= right and sum > k, subtract arr[left] and advance left. If sum == k, print the indices and break.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Expand Right Pointer",
+        "description": "Add arr[right] to running window sum.",
+        "stateSnapshot": "sum += arr[right];",
+        "highlight": "Expand"
+      },
+      {
+        "step": 2,
+        "title": "Shrink While Sum Exceeds K",
+        "description": "While left <= right and sum > k, subtract arr[left] and increment left.",
+        "stateSnapshot": "while (left <= right && sum > k) { sum -= arr[left]; left++; }",
+        "highlight": "Shrink"
+      },
+      {
+        "step": 3,
+        "title": "Check Exact Target Match",
+        "description": "If sum == k, print indices [left..right] and terminate early.",
+        "stateSnapshot": "if (sum == k) { found = true; break; }",
+        "highlight": "Match"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Both left and right pointers move monotonically from 0 to n - 1, visiting each element at most twice.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only constant scalar variables (left, right, sum, found).",
+    "visualizerUrl": "/visualizers/find_one_subarray_sum_k_sliding_window_visualizer.html",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "two-pointer-sliding-window",
+        "label": "Sliding Window (Nonnegative Only)",
+        "badge": "Optimal · O(n)",
+        "approach": "Expand right to add arr[right] and shrink left while sum > k. Monotonicity holds because arr[i] >= 0.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/find_one_subarray_sum_k_sliding_window_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Because all elements are nonnegative, expanding right never decreases sum and advancing left never increases sum.",
+      "This sliding window breaks if negative numbers are allowed; use Prefix Sum + HashMap for general integer arrays."
+    ],
+    "importantPattern": "Variable-Size Sliding Window (Monotonic Nonnegative Sum)",
+    "commonMistakes": [
+      "Applying this two-pointer sliding window to arrays with negative numbers.",
+      "Forgetting to guard against empty-window matches when K = 0."
+    ],
+    "optimalApproach": "Variable-Size Two-Pointer Sliding Window in O(n) time and O(1) space",
+    "relatedProblems": [
+      {
+        "number": 560,
+        "title": "Subarray Sum Equals K",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 325,
+        "title": "Maximum Size Subarray Sum Equals K",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 9005,
+        "title": "Maximum Sum Subarray of Size K",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/subarray-sum-equals-k/"
   }
 ];
 
