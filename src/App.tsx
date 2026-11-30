@@ -45,8 +45,26 @@ const VALID_TABS = new Set<TabId>([
   'infosys',
 ]);
 
+const LAST_HASH_STORAGE_KEY = 'dsa_atlas_last_hash';
+
 function parseHashState(): NavState {
-  const raw = typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '';
+  let raw = typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '';
+  if (
+    !raw &&
+    typeof window !== 'undefined' &&
+    typeof document !== 'undefined' &&
+    document.referrer.includes('/visualizers/')
+  ) {
+    try {
+      const saved = sessionStorage.getItem(LAST_HASH_STORAGE_KEY) || '';
+      if (saved) {
+        raw = saved.replace(/^#\/?/, '');
+        window.history.replaceState(null, '', `#${raw}`);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
   const params = new URLSearchParams(raw);
   const rawTab = params.get('tab') as TabId | null;
   const tab: TabId = rawTab && VALID_TABS.has(rawTab) ? rawTab : 'dashboard';
@@ -119,6 +137,11 @@ export function App() {
     setInfosysSelectedSlugState(next.iitem);
 
     const nextHash = buildHash(next);
+    try {
+      sessionStorage.setItem(LAST_HASH_STORAGE_KEY, nextHash);
+    } catch {
+      // Ignore storage access errors
+    }
     const currentHash = window.location.hash === '#' ? '' : window.location.hash;
     if (nextHash !== currentHash) {
       const nextUrl = nextHash || window.location.pathname + window.location.search;

@@ -128,28 +128,90 @@ export const InfosysDashboard: React.FC<Props> = ({
     };
   }, [selectedItem]);
 
-  // Filters
+  // Filters (persisted in sessionStorage so returning from a visualizer keeps all filters)
+  const [savedFilters] = useState<Record<string, unknown>>(() => {
+    try {
+      const raw = sessionStorage.getItem('dsa_atlas_infosys_filters');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
   const [localSearchQuery, setLocalSearchQuery] = useState('');
   const searchQuery = controlledSearchQuery !== undefined ? controlledSearchQuery : localSearchQuery;
   const setSearchQuery = (q: string) => {
     if (onSearchQueryChange) onSearchQueryChange(q, false);
     else setLocalSearchQuery(q);
   };
-  const [selectedTopic, setSelectedTopic] = useState<string>('all');
-  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | 'All'>('All');
-  const [selectedFrequency, setSelectedFrequency] = useState<string>('All');
-  const [selectedRole, setSelectedRole] = useState<string>('All');
-  const [selectedYear, setSelectedYear] = useState<string>('All');
-  const [selectedCompany, setSelectedCompany] = useState<string>('All');
-  const [sortBy, setSortBy] = useState<SortKey>('frequency-desc');
+  const [selectedTopic, setSelectedTopic] = useState<string>(
+    typeof savedFilters.selectedTopic === 'string' ? savedFilters.selectedTopic : 'all'
+  );
+  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | 'All'>(
+    (savedFilters.selectedDifficulty as Difficulty | 'All') || 'All'
+  );
+  const [selectedFrequency, setSelectedFrequency] = useState<string>(
+    typeof savedFilters.selectedFrequency === 'string' ? savedFilters.selectedFrequency : 'All'
+  );
+  const [selectedRole, setSelectedRole] = useState<string>(
+    typeof savedFilters.selectedRole === 'string' ? savedFilters.selectedRole : 'All'
+  );
+  const [selectedYear, setSelectedYear] = useState<string>(
+    typeof savedFilters.selectedYear === 'string' ? savedFilters.selectedYear : 'All'
+  );
+  const [selectedCompany, setSelectedCompany] = useState<string>(
+    typeof savedFilters.selectedCompany === 'string' ? savedFilters.selectedCompany : 'All'
+  );
+  const [sortBy, setSortBy] = useState<SortKey>(
+    (savedFilters.sortBy as SortKey) || 'frequency-desc'
+  );
 
   // Toggle pills
-  const [onlyHasPlayCard, setOnlyHasPlayCard] = useState(false);
-  const [onlyHasLeetCode, setOnlyHasLeetCode] = useState(false);
-  const [onlyUnsolved, setOnlyUnsolved] = useState(false);
-  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
-  const [onlyMultiSource, setOnlyMultiSource] = useState(false);
-  const [onlyDated, setOnlyDated] = useState(false);
+  const [onlyHasPlayCard, setOnlyHasPlayCard] = useState<boolean>(Boolean(savedFilters.onlyHasPlayCard));
+  const [onlyHasLeetCode, setOnlyHasLeetCode] = useState<boolean>(Boolean(savedFilters.onlyHasLeetCode));
+  const [onlyUnsolved, setOnlyUnsolved] = useState<boolean>(Boolean(savedFilters.onlyUnsolved));
+  const [onlyBookmarked, setOnlyBookmarked] = useState<boolean>(Boolean(savedFilters.onlyBookmarked));
+  const [onlyMultiSource, setOnlyMultiSource] = useState<boolean>(Boolean(savedFilters.onlyMultiSource));
+  const [onlyDated, setOnlyDated] = useState<boolean>(Boolean(savedFilters.onlyDated));
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        'dsa_atlas_infosys_filters',
+        JSON.stringify({
+          selectedTopic,
+          selectedDifficulty,
+          selectedFrequency,
+          selectedRole,
+          selectedYear,
+          selectedCompany,
+          sortBy,
+          onlyHasPlayCard,
+          onlyHasLeetCode,
+          onlyUnsolved,
+          onlyBookmarked,
+          onlyMultiSource,
+          onlyDated,
+        })
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [
+    selectedTopic,
+    selectedDifficulty,
+    selectedFrequency,
+    selectedRole,
+    selectedYear,
+    selectedCompany,
+    sortBy,
+    onlyHasPlayCard,
+    onlyHasLeetCode,
+    onlyUnsolved,
+    onlyBookmarked,
+    onlyMultiSource,
+    onlyDated,
+  ]);
 
   // Topic breakdown
   const topicStats = useMemo(() => {
