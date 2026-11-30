@@ -7288,5 +7288,108 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/max-consecutive-ones-iii/"
+  },
+  {
+    "id": "longest-uniform-subarray-k-flips",
+    "number": 9004,
+    "title": "Longest Uniform Subarray (All 0s or All 1s With ≤ K Flips)",
+    "difficulty": "Medium",
+    "category": "Sliding Window",
+    "tags": [
+      "Sliding Window",
+      "Two Pointers",
+      "Array",
+      "Binary Array"
+    ],
+    "companies": [
+      "Infosys",
+      "Amazon",
+      "Microsoft"
+    ],
+    "description": "Given a binary array nums of length n and an integer k, you may flip at most k bits (0 -> 1 or 1 -> 0). Return the length of the longest contiguous subarray that can be made uniform (either all 1s or all 0s).",
+    "examples": [
+      {
+        "input": "nums = [0, 0, 1, 1, 1, 0], k = 1",
+        "output": "4",
+        "explanation": "Make all 1s: [0, 1, 1, 1] has length 4 by flipping one 0. Make all 0s: [0, 0, 1] has length 3. Max = 4."
+      },
+      {
+        "input": "nums = [0, 0, 1, 0, 0, 1, 1], k = 1",
+        "output": "5",
+        "explanation": "Make all 0s: [0, 0, 1, 0, 0] has length 5 by flipping the 1 at index 2."
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 10^5",
+      "nums[i] is either 0 or 1",
+      "0 <= k <= nums.length"
+    ],
+    "algorithmSteps": [
+      {
+        "step": 1,
+        "title": "Run Pass 1 (Make All 1s)",
+        "description": "Call longestWithAtMostK(nums, k, 0) to find the longest window with at most k zeros.",
+        "stateSnapshot": "int makeAllOnes = longestWithAtMostK(nums, k, 0);",
+        "highlight": "Pass 1"
+      },
+      {
+        "step": 2,
+        "title": "Run Pass 2 (Make All 0s)",
+        "description": "Call longestWithAtMostK(nums, k, 1) to find the longest window with at most k ones.",
+        "stateSnapshot": "int makeAllZeros = longestWithAtMostK(nums, k, 1);",
+        "highlight": "Pass 2"
+      },
+      {
+        "step": 3,
+        "title": "Return Maximum Uniform Length",
+        "description": "Take Math.max(makeAllOnes, makeAllZeros) across both sliding window passes.",
+        "stateSnapshot": "return Math.max(makeAllOnes, makeAllZeros);",
+        "highlight": "Max"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Two linear sliding-window passes; left and right each advance at most n steps per pass.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only constant scalar variables (left, right, count, longest).",
+    "visualizerUrl": "/visualizers/longest_uniform_subarray_k_flips_visualizer.html",
+    "addedDate": "2026-11-30",
+    "solutions": [
+      {
+        "id": "dual-pass-sliding-window",
+        "label": "Dual-Pass Sliding Window (0s & 1s)",
+        "badge": "Optimal · O(n)",
+        "approach": "Run a reusable longestWithAtMostK(nums, k, valueToCount) sliding window twice—once counting 0s to make all 1s, once counting 1s to make all 0s—and return the maximum.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/longest_uniform_subarray_k_flips_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "A uniform subarray is either all 1s (at most k zeros) or all 0s (at most k ones).",
+      "Parameterizing valueToCount lets one O(n) sliding window helper solve both cases cleanly."
+    ],
+    "importantPattern": "Dual-Pass Sliding Window",
+    "commonMistakes": [
+      "Only checking all 1s (like standard Max Consecutive Ones III) and missing cases where flipping 1s to 0s yields a longer uniform subarray."
+    ],
+    "optimalApproach": "Dual-Pass Sliding Window over valueToCount in {0, 1} in O(n) time and O(1) space",
+    "relatedProblems": [
+      {
+        "number": 1004,
+        "title": "Max Consecutive Ones III",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 9003,
+        "title": "Max Length Subarray with Equal Zeros and Ones after K Flips",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 424,
+        "title": "Longest Repeating Character Replacement",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/maximize-the-confusion-of-an-exam/"
   }
 ];
