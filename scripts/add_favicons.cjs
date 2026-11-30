@@ -8,7 +8,31 @@ const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><d
 const DATA_URI = `data:image/svg+xml,${encodeURIComponent(ICON_SVG)}`;
 const FAVICON_TAG = `<link rel="icon" type="image/svg+xml" href="${DATA_URI}" />`;
 
-function upsertFavicon(filePath) {
+const BACK_BUTTON_HTML = `<a href="/" class="glass-button px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 border border-white/15 hover:border-cyan-400/50 bg-white/5 shrink-0 transition-all" title="Return to DSA Atlas Library"><i class="fa-solid fa-arrow-left text-cyan-400"></i><span>Back</span></a>`;
+
+function ensureBackButton(content) {
+  if (/href=["']\/["']/i.test(content)) {
+    return { content, added: false };
+  }
+
+  if (/<button\s+[^>]*id=["'](?:btnAudio|soundToggleBtn)["']/i.test(content)) {
+    content = content.replace(
+      /(<button\s+[^>]*id=["'](?:btnAudio|soundToggleBtn)["'])/i,
+      `${BACK_BUTTON_HTML}\n          $1`
+    );
+    return { content, added: true };
+  }
+
+  if (/<body[^>]*>/i.test(content)) {
+    const floatingBtn = `<a href="/" style="position:fixed;top:14px;right:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:600;text-decoration:none;backdrop-filter:blur(12px);" title="Return to DSA Atlas Library"><i class="fa-solid fa-arrow-left" style="color:#22d3ee;"></i><span>Back</span></a>`;
+    content = content.replace(/(<body[^>]*>)/i, `$1\n  ${floatingBtn}`);
+    return { content, added: true };
+  }
+
+  return { content, added: false };
+}
+
+function upsertFavicon(filePath, isVisualizer = false) {
   let content = fs.readFileSync(filePath, 'utf8');
   const existingIconRegex = /<link\s+[^>]*rel=["'](?:shortcut\s+)?icon["'][^>]*>\s*/gi;
 
@@ -21,11 +45,18 @@ function upsertFavicon(filePath) {
   } else if (/<\/head>/i.test(content)) {
     content = content.replace(/<\/head>/i, `  ${FAVICON_TAG}\n</head>`);
   } else {
-    return false;
+    return { ok: false, backAdded: false };
+  }
+
+  let backAdded = false;
+  if (isVisualizer) {
+    const res = ensureBackButton(content);
+    content = res.content;
+    backAdded = res.added;
   }
 
   fs.writeFileSync(filePath, content, 'utf8');
-  return true;
+  return { ok: true, backAdded };
 }
 
 const rootDir = path.join(__dirname, '..');
@@ -33,11 +64,12 @@ const visualizersDir = path.join(rootDir, 'public', 'visualizers');
 const files = fs.readdirSync(visualizersDir).filter((f) => f.endsWith('.html'));
 
 let updated = 0;
+let backAddedCount = 0;
 for (const file of files) {
-  if (upsertFavicon(path.join(visualizersDir, file))) {
-    updated++;
-  }
+  const res = upsertFavicon(path.join(visualizersDir, file), true);
+  if (res.ok) updated++;
+  if (res.backAdded) backAddedCount++;
 }
 
-const indexUpdated = upsertFavicon(path.join(rootDir, 'index.html'));
-console.log(`Updated favicons: ${updated}/${files.length} visualizers, index.html=${indexUpdated}`);
+const indexRes = upsertFavicon(path.join(rootDir, 'index.html'), false);
+console.log(`Updated favicons: ${updated}/${files.length} visualizers (added Back button to ${backAddedCount}), index.html=${indexRes.ok}`);
