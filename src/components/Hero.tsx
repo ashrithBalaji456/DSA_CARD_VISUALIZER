@@ -51,45 +51,68 @@ export const Hero: React.FC<Props> = ({
     label: string;
     activeNode?: number;
     path?: number[];
+    llNodes?: number[];
     llActive?: number;
+    llNewIdx?: number;
     stackItems?: number[];
     stackHighlight?: 'push' | 'pop';
+    arrItems?: number[];
     arrL?: number;
     arrR?: number;
-    arrFound?: boolean;
+    arrCrossed?: boolean;
+    hashRows?: { idx: number; key: string; val: number }[];
     hashActive?: number;
-    matrixActive?: [number, number][];
+    matrixVisited?: [number, number][];
+    matrixCurrent?: [number, number];
   }
 
   const searchSteps: DemoStep[] = [
-    // 1. BST Search
-    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 8, path: [8], line: 2, label: 'Search 6: 6 < 8 (Go Left)' },
-    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 3, path: [8, 3], line: 5, label: 'Search 6: 6 > 3 (Go Right)' },
-    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 6, path: [8, 3, 6], line: 3, label: 'Match Found: node 6!' },
-    // 2. Linked List
-    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Target = 7', llActive: 0, line: 2, label: 'List: head(2) != 7 → move next' },
-    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Target = 7', llActive: 1, line: 5, label: 'List: node(5) != 7 → move next' },
-    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Target = 7', llActive: 2, line: 3, label: 'List: Match Found at node 7!' },
-    // 3. Stack
+    // 1. BST Search (Full root -> left -> right -> match)
+    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 8, path: [8], line: 2, label: 'BST: root = 8, 6 < 8 (Go Left)' },
+    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 3, path: [8, 3], line: 5, label: 'BST: node = 3, 6 > 3 (Go Right)' },
+    { mode: 'bst', title: 'BST Search Visualizer', badge: 'Target = 6', activeNode: 6, path: [8, 3, 6], line: 3, label: 'BST: Match Found at node 6 ✓' },
+
+    // 2. Linked List (Traverse + Insert Middle + Traverse Tail + Append End)
+    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Insert Mid & End', llNodes: [2, 5, 9], llActive: 0, line: 1, label: 'List: Start at head(2) → next' },
+    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Insert Mid & End', llNodes: [2, 5, 9], llActive: 1, line: 2, label: 'List: At node(5), insert 7 in middle' },
+    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Insert Mid & End', llNodes: [2, 5, 7, 9], llActive: 2, llNewIdx: 2, line: 3, label: 'List: Inserted 7 in middle ✓' },
+    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Insert Mid & End', llNodes: [2, 5, 7, 9], llActive: 3, line: 5, label: 'List: Traverse to tail(9), append 12' },
+    { mode: 'linkedlist', title: 'Linked List Visualizer', badge: 'Insert Mid & End', llNodes: [2, 5, 7, 9, 12], llActive: 4, llNewIdx: 4, line: 3, label: 'List: Appended 12 at end ✓' },
+
+    // 3. Stack (Full Push 10, 24, 42 -> Pop until empty)
+    { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [10], stackHighlight: 'push', line: 2, label: 'Stack: push(10) → top = 10' },
     { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [10, 24], stackHighlight: 'push', line: 2, label: 'Stack: push(24) → top = 24' },
     { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [10, 24, 42], stackHighlight: 'push', line: 3, label: 'Stack: push(42) → top = 42' },
     { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [10, 24], stackHighlight: 'pop', line: 5, label: 'Stack: pop() → 42 (top = 24)' },
-    // 4. Array (Two Pointers)
-    { mode: 'array', title: 'Array Two-Pointer Visualizer', badge: 'Sum = 9', arrL: 0, arrR: 4, arrFound: false, line: 2, label: 'Array: 2 + 11 = 13 > 9 → R--' },
-    { mode: 'array', title: 'Array Two-Pointer Visualizer', badge: 'Sum = 9', arrL: 0, arrR: 3, arrFound: true, line: 3, label: 'Array: 2 + 7 = 9 → Pair Found!' },
-    // 5. HashMap
-    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashActive: 1, line: 2, label: 'HashMap: hash("b") → bucket[1] = 7' },
-    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashActive: 2, line: 3, label: 'HashMap: get("c") → O(1) Hit (12)' },
-    // 6. 2D Matrix -> loops back to BST
-    { mode: 'matrix', title: '2D Matrix Visualizer', badge: '3×3 Grid', matrixActive: [[0, 0], [0, 1], [0, 2]], line: 2, label: '2D Grid: Scan Row 0 → [1, 2, 3]' },
-    { mode: 'matrix', title: '2D Matrix Visualizer', badge: '3×3 Grid', matrixActive: [[0, 2], [1, 2], [2, 2], [1, 1]], line: 3, label: '2D Grid: Center (1,1)=5 → Loop BST ↺' },
+    { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [10], stackHighlight: 'pop', line: 5, label: 'Stack: pop() → 24 (top = 10)' },
+    { mode: 'stack', title: 'Stack LIFO Visualizer', badge: 'Push / Pop', stackItems: [], stackHighlight: 'pop', line: 3, label: 'Stack: pop() → 10 (Empty ✓)' },
+
+    // 4. Array Two Pointers (Full Reverse till L > R)
+    { mode: 'array', title: 'Array Two-Pointer Visualizer', badge: 'While L <= R', arrItems: [2, 4, 5, 7, 11], arrL: 0, arrR: 4, line: 2, label: 'Array: L=0, R=4 → swap(2, 11)' },
+    { mode: 'array', title: 'Array Two-Pointer Visualizer', badge: 'While L <= R', arrItems: [11, 4, 5, 7, 2], arrL: 1, arrR: 3, line: 5, label: 'Array: L=1, R=3 → swap(4, 7)' },
+    { mode: 'array', title: 'Array Two-Pointer Visualizer', badge: 'While L <= R', arrItems: [11, 7, 5, 4, 2], arrL: 2, arrR: 2, line: 2, label: 'Array: L=2, R=2 → mid(5), L++, R--' },
+    { mode: 'array', title: 'Array Two-Pointer Visualizer', badge: 'L > R Done', arrItems: [11, 7, 5, 4, 2], arrL: 3, arrR: 1, arrCrossed: true, line: 3, label: 'Array: L=3 > R=1 → Reversed ✓' },
+
+    // 5. HashMap (Full Put, Update, Get)
+    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashRows: [{ idx: 0, key: '"a"', val: 3 }], hashActive: 0, line: 2, label: 'HashMap: put("a", 3) → bucket[0]' },
+    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashRows: [{ idx: 0, key: '"a"', val: 3 }, { idx: 1, key: '"b"', val: 7 }], hashActive: 1, line: 2, label: 'HashMap: put("b", 7) → bucket[1]' },
+    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashRows: [{ idx: 0, key: '"a"', val: 3 }, { idx: 1, key: '"b"', val: 7 }, { idx: 2, key: '"c"', val: 12 }], hashActive: 2, line: 2, label: 'HashMap: put("c", 12) → bucket[2]' },
+    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashRows: [{ idx: 0, key: '"a"', val: 3 }, { idx: 1, key: '"b"', val: 9 }, { idx: 2, key: '"c"', val: 12 }], hashActive: 1, line: 5, label: 'HashMap: put("b", 9) → updated' },
+    { mode: 'hashmap', title: 'HashMap Lookup Visualizer', badge: 'O(1) Map', hashRows: [{ idx: 0, key: '"a"', val: 3 }, { idx: 1, key: '"b"', val: 9 }, { idx: 2, key: '"c"', val: 12 }], hashActive: 2, line: 3, label: 'HashMap: get("c") → Hit 12 ✓' },
+
+    // 6. 2D Matrix (Full 3x3 Spiral Traversal -> loops back to BST)
+    { mode: 'matrix', title: '2D Matrix Spiral Visualizer', badge: '3×3 Spiral', matrixVisited: [[0, 0], [0, 1], [0, 2]], matrixCurrent: [0, 2], line: 2, label: '2D Matrix: Top row [1 → 2 → 3]' },
+    { mode: 'matrix', title: '2D Matrix Spiral Visualizer', badge: '3×3 Spiral', matrixVisited: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]], matrixCurrent: [2, 2], line: 5, label: '2D Matrix: Right col [6 → 9]' },
+    { mode: 'matrix', title: '2D Matrix Spiral Visualizer', badge: '3×3 Spiral', matrixVisited: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0]], matrixCurrent: [2, 0], line: 2, label: '2D Matrix: Bottom row [8 → 7]' },
+    { mode: 'matrix', title: '2D Matrix Spiral Visualizer', badge: '3×3 Spiral', matrixVisited: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0]], matrixCurrent: [1, 0], line: 5, label: '2D Matrix: Left col [4]' },
+    { mode: 'matrix', title: '2D Matrix Spiral Visualizer', badge: '9/9 Done', matrixVisited: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0], [1, 1]], matrixCurrent: [1, 1], line: 3, label: '2D Matrix: Center (1,1)=5 ✓ → BST ↺' },
   ];
 
   useEffect(() => {
     if (!isPlayingTree) return;
     const timer = setInterval(() => {
       setCurrentStep((prev) => (prev + 1) % searchSteps.length);
-    }, 1700);
+    }, 1250);
     return () => clearInterval(timer);
   }, [isPlayingTree, searchSteps.length]);
 
@@ -248,26 +271,28 @@ export const Hero: React.FC<Props> = ({
                     )}
 
                     {stepInfo.mode === 'linkedlist' && (
-                      <div className="flex items-center justify-center gap-1.5 w-full px-1">
-                        {[2, 5, 7, 9].map((val, idx) => {
+                      <div className="flex items-center justify-center gap-1 w-full px-1">
+                        {(stepInfo.llNodes || []).map((val, idx, arr) => {
                           const active = stepInfo.llActive === idx;
-                          const found = active && val === 7;
+                          const isNew = stepInfo.llNewIdx === idx;
                           return (
-                            <React.Fragment key={val}>
-                              <div className={`flex flex-col items-center transition-all duration-300 ${active ? 'scale-110' : 'opacity-75'}`}>
-                                <div className={`w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold ${
-                                  found
-                                    ? 'bg-emerald-600/80 border-emerald-300 text-white shadow-[0_0_14px_rgba(52,211,153,0.6)]'
+                            <React.Fragment key={`${val}-${idx}`}>
+                              <div className={`flex flex-col items-center transition-all duration-300 ${active ? 'scale-110' : 'opacity-80'}`}>
+                                <div className={`w-8 h-8 rounded-lg border flex items-center justify-center font-mono text-[11px] font-bold ${
+                                  isNew
+                                    ? 'bg-emerald-600/85 border-emerald-300 text-white shadow-[0_0_14px_rgba(52,211,153,0.65)]'
                                     : active
-                                      ? 'bg-cyan-600/70 border-cyan-300 text-white shadow-[0_0_12px_rgba(56,189,248,0.5)]'
+                                      ? 'bg-cyan-600/75 border-cyan-300 text-white shadow-[0_0_12px_rgba(56,189,248,0.5)]'
                                       : 'bg-indigo-950/80 border-indigo-400/40 text-slate-200'
                                 }`}>
                                   {val}
                                 </div>
-                                <span className="text-[8px] font-mono text-slate-400 mt-1">{idx === 0 ? 'head' : `n${idx}`}</span>
+                                <span className={`text-[7.5px] font-mono mt-1 ${isNew ? 'text-emerald-300 font-bold' : 'text-slate-400'}`}>
+                                  {isNew ? 'new!' : idx === 0 ? 'head' : idx === arr.length - 1 ? 'tail' : `n${idx}`}
+                                </span>
                               </div>
-                              {idx < 3 && (
-                                <span className={`font-mono text-xs mb-3 ${active ? 'text-cyan-300' : 'text-slate-600'}`}>→</span>
+                              {idx < arr.length - 1 && (
+                                <span className={`font-mono text-[11px] mb-3 ${active ? 'text-cyan-300' : 'text-slate-600'}`}>→</span>
                               )}
                             </React.Fragment>
                           );
@@ -279,63 +304,70 @@ export const Hero: React.FC<Props> = ({
                     {stepInfo.mode === 'stack' && (
                       <div className="flex flex-col items-center justify-end w-full h-32">
                         <div className="w-24 border-x-2 border-b-2 border-indigo-400/50 rounded-b-xl px-2 pb-2 pt-3 flex flex-col-reverse gap-1.5 bg-indigo-950/20 min-h-[104px]">
-                          {(stepInfo.stackItems || []).map((val, idx, arr) => {
-                            const isTop = idx === arr.length - 1;
-                            return (
-                              <div
-                                key={`${val}-${idx}`}
-                                className={`h-6 rounded-md border flex items-center justify-between px-2 font-mono text-[11px] font-bold transition-all duration-300 ${
-                                  isTop
-                                    ? stepInfo.stackHighlight === 'pop'
-                                      ? 'bg-amber-500/30 border-amber-300 text-amber-100 shadow-[0_0_10px_rgba(251,191,36,0.4)]'
-                                      : 'bg-emerald-500/35 border-emerald-300 text-white shadow-[0_0_12px_rgba(52,211,153,0.45)]'
-                                    : 'bg-slate-800/80 border-slate-600/60 text-slate-300'
-                                }`}
-                              >
-                                <span>{val}</span>
-                                {isTop && <span className="text-[8px] uppercase tracking-wider text-cyan-200">top</span>}
-                              </div>
-                            );
-                          })}
+                          {(stepInfo.stackItems || []).length === 0 ? (
+                            <span className="m-auto font-mono text-[9px] text-slate-500 uppercase tracking-wider">empty</span>
+                          ) : (
+                            (stepInfo.stackItems || []).map((val, idx, arr) => {
+                              const isTop = idx === arr.length - 1;
+                              return (
+                                <div
+                                  key={`${val}-${idx}`}
+                                  className={`h-6 rounded-md border flex items-center justify-between px-2 font-mono text-[11px] font-bold transition-all duration-300 ${
+                                    isTop
+                                      ? stepInfo.stackHighlight === 'pop'
+                                        ? 'bg-amber-500/30 border-amber-300 text-amber-100 shadow-[0_0_10px_rgba(251,191,36,0.4)]'
+                                        : 'bg-emerald-500/35 border-emerald-300 text-white shadow-[0_0_12px_rgba(52,211,153,0.45)]'
+                                      : 'bg-slate-800/80 border-slate-600/60 text-slate-300'
+                                  }`}
+                                >
+                                  <span>{val}</span>
+                                  {isTop && <span className="text-[8px] uppercase tracking-wider text-cyan-200">top</span>}
+                                </div>
+                              );
+                            })
+                          )}
                         </div>
                       </div>
                     )}
 
                     {stepInfo.mode === 'array' && (
-                      <div className="flex items-center justify-center gap-1.5 w-full">
-                        {[2, 4, 5, 7, 11].map((val, idx) => {
-                          const isL = stepInfo.arrL === idx;
-                          const isR = stepInfo.arrR === idx;
-                          const hit = stepInfo.arrFound && (isL || isR);
-                          return (
-                            <div key={val} className="flex flex-col items-center gap-1">
-                              <div className={`w-8 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold transition-all duration-300 ${
-                                hit
-                                  ? 'bg-emerald-600/80 border-emerald-300 text-white scale-105 shadow-[0_0_12px_rgba(52,211,153,0.55)]'
-                                  : isL || isR
-                                    ? 'bg-cyan-600/70 border-cyan-300 text-white scale-105'
-                                    : 'bg-slate-800/80 border-slate-600/60 text-slate-300'
-                              }`}>
-                                {val}
+                      <div className="flex flex-col items-center gap-2 w-full">
+                        <div className="flex items-center justify-center gap-1.5 w-full">
+                          {(stepInfo.arrItems || []).map((val, idx) => {
+                            const isL = stepInfo.arrL === idx;
+                            const isR = stepInfo.arrR === idx;
+                            const done = stepInfo.arrCrossed;
+                            return (
+                              <div key={idx} className="flex flex-col items-center gap-1">
+                                <div className={`w-8 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold transition-all duration-300 ${
+                                  done
+                                    ? 'bg-emerald-600/75 border-emerald-300 text-white shadow-[0_0_10px_rgba(52,211,153,0.45)]'
+                                    : isL || isR
+                                      ? 'bg-cyan-600/70 border-cyan-300 text-white scale-105 shadow-[0_0_10px_rgba(56,189,248,0.45)]'
+                                      : 'bg-slate-800/80 border-slate-600/60 text-slate-300'
+                                }`}>
+                                  {val}
+                                </div>
+                                <span className={`text-[8.5px] font-mono font-bold h-3 ${
+                                  isL && isR ? 'text-emerald-300' : isL ? 'text-cyan-300' : isR ? 'text-purple-300' : 'text-slate-600'
+                                }`}>
+                                  {isL && isR ? 'L,R' : isL ? 'L' : isR ? 'R' : idx}
+                                </span>
                               </div>
-                              <span className={`text-[9px] font-mono font-bold h-3 ${
-                                isL ? 'text-cyan-300' : isR ? 'text-purple-300' : 'text-slate-600'
-                              }`}>
-                                {isL ? 'L' : isR ? 'R' : idx}
-                              </span>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
+                        </div>
+                        {stepInfo.arrCrossed && (
+                          <span className="text-[9px] font-mono text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+                            L &gt; R → Loop Terminated ✓
+                          </span>
+                        )}
                       </div>
                     )}
 
                     {stepInfo.mode === 'hashmap' && (
                       <div className="flex flex-col gap-1.5 w-full max-w-[190px] font-mono text-[10px]">
-                        {[
-                          { idx: 0, key: '"a"', val: 3 },
-                          { idx: 1, key: '"b"', val: 7 },
-                          { idx: 2, key: '"c"', val: 12 },
-                        ].map((row) => {
+                        {(stepInfo.hashRows || []).map((row) => {
                           const active = stepInfo.hashActive === row.idx;
                           return (
                             <div
@@ -364,14 +396,17 @@ export const Hero: React.FC<Props> = ({
                           [7, 8, 9],
                         ].map((row, r) =>
                           row.map((val, c) => {
-                            const isActive = stepInfo.matrixActive?.some(([mr, mc]) => mr === r && mc === c);
+                            const isVisited = stepInfo.matrixVisited?.some(([mr, mc]) => mr === r && mc === c);
+                            const isCurr = stepInfo.matrixCurrent?.[0] === r && stepInfo.matrixCurrent?.[1] === c;
                             return (
                               <div
                                 key={`${r}-${c}`}
                                 className={`w-8 h-8 rounded-lg border flex items-center justify-center font-mono text-xs font-bold transition-all duration-300 ${
-                                  isActive
-                                    ? 'bg-cyan-500/35 border-cyan-300 text-white shadow-[0_0_10px_rgba(56,189,248,0.45)] scale-105'
-                                    : 'bg-slate-800/70 border-slate-700/80 text-slate-400'
+                                  isCurr
+                                    ? 'bg-emerald-500/50 border-emerald-300 text-white shadow-[0_0_12px_rgba(52,211,153,0.6)] scale-105'
+                                    : isVisited
+                                      ? 'bg-cyan-500/30 border-cyan-400/70 text-cyan-100'
+                                      : 'bg-slate-800/70 border-slate-700/80 text-slate-500'
                                 }`}
                               >
                                 {val}
