@@ -9145,5 +9145,104 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": ""
+  },
+  {
+    "number": 2706,
+    "title": "Buy Two Chocolates",
+    "slug": "buy-two-chocolates",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Greedy"
+    ],
+    "description": "Given an integer array prices representing the prices of chocolates and an integer money representing your initial budget, buy exactly two different chocolates so that the total cost is minimized and you end up with non-negative leftover money. Return the leftover money, or return money unchanged if you cannot afford two chocolates (or fewer than 2 chocolates exist).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "prices = [1, 2, 2], money = 3",
+        "output": "0",
+        "explanation": "The two cheapest chocolates cost 1 + 2 = 3, leaving 3 - 3 = 0."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "prices = [3, 2, 3], money = 3",
+        "output": "3",
+        "explanation": "The two cheapest chocolates cost 2 + 3 = 5 > 3, so you cannot afford two chocolates and keep 3."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Two Minimums",
+        "description": "Set smallest = Integer.MAX_VALUE and secondSmallest = Integer.MAX_VALUE before streaming prices.",
+        "stateSnapshot": "smallest = MAX_VALUE, secondSmallest = MAX_VALUE",
+        "highlight": "O(1) space state"
+      },
+      {
+        "step": 2,
+        "title": "Single-Pass Demotion & Update",
+        "description": "For each price: if price < smallest, demote smallest to secondSmallest first and set smallest = price; else if price < secondSmallest, update secondSmallest = price.",
+        "stateSnapshot": "prices=[6,4,1,5,2] -> smallest=1, secondSmallest=2",
+        "highlight": "Demote #1 before overwriting"
+      },
+      {
+        "step": 3,
+        "title": "Budget Checkout",
+        "description": "If n < 2 return money; otherwise compute total = smallest + secondSmallest and return total <= money ? money - total : money.",
+        "stateSnapshot": "total = 3 <= 10 -> return 7",
+        "highlight": "Exact <= boundary"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Streams each of the n prices once with at most two integer comparisons per element (Brute Force checks all n(n-1)/2 pairs in O(n^2)).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Maintains only two scalar minimum variables without allocating an input array.",
+    "visualizerUrl": "/visualizers/buy_two_chocolates_one_pass_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "one-pass-optimal",
+        "label": "Optimal One Pass (Two Minimums)",
+        "badge": "Optimal",
+        "approach": "Stream prices once while tracking smallest and secondSmallest without allocating an array",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/buy_two_chocolates_one_pass_visualizer.html"
+      },
+      {
+        "id": "brute-force-pairs",
+        "label": "Brute Force (Nested Pairs)",
+        "badge": "Brute Force",
+        "approach": "Check all distinct pairs (i < j) with nested loops to find minCost",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/buy_two_chocolates_bruteforce_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Only the two smallest prices matter; sorting all n elements is unnecessary.",
+      "Assigning secondSmallest = smallest before smallest = price preserves the old minimum and naturally handles duplicate minimums."
+    ],
+    "importantPattern": "Single-Pass Top-2 Minimums",
+    "commonMistakes": [
+      "Overwriting smallest before saving it into secondSmallest.",
+      "Using < instead of <= when checking total <= money (exact budget match leaves 0 leftover)."
+    ],
+    "optimalApproach": "Track smallest and secondSmallest in a single O(n) pass with O(1) space, then return money - total if n >= 2 and total <= money.",
+    "relatedProblems": [
+      {
+        "number": 455,
+        "title": "Assign Cookies",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 121,
+        "title": "Best Time to Buy and Sell Stock",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/buy-two-chocolates/"
   }
 ];

@@ -60,6 +60,7 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'max dishes one type no two adjacent': 'maximum-non-adjacent-picks-dish-type',
   'maximum dishes single type without adjacent picks': 'maximum-non-adjacent-picks-dish-type',
   'maximum non adjacent picks one dish type': 'maximum-non-adjacent-picks-dish-type',
+  'buy two chocolates': 'buy-two-chocolates',
 };
 
 export interface InfosysResolvedItem {
