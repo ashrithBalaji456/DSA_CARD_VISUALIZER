@@ -51,6 +51,9 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'swap contents two arrays': 'swap-two-arrays',
   'reverse string': 'reverse-string',
   'primes range sieve eratosthenes': 'sieve-of-eratosthenes-primes-up-to-n',
+  'sieve eratosthenes': 'sieve-of-eratosthenes-primes-up-to-n',
+  'sum primes up n': 'sum-and-count-primes-in-range',
+  'prime sums': 'sum-and-count-primes-in-range',
 };
 
 export interface InfosysResolvedItem {
