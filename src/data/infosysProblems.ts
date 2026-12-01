@@ -50,6 +50,7 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'move zeroes end': 'move-zeroes',
   'swap contents two arrays': 'swap-two-arrays',
   'reverse string': 'reverse-string',
+  'primes range sieve eratosthenes': 'sieve-of-eratosthenes-primes-up-to-n',
 };
 
 export interface InfosysResolvedItem {

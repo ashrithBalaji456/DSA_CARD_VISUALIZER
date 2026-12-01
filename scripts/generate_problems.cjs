@@ -7955,6 +7955,803 @@ const problems = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/reverse-string/"
+  },
+  {
+    "id": "sum-and-count-primes-in-range",
+    "number": 9008,
+    "title": "Sum and Count of Primes in a Range [L, R]",
+    "slug": "sum-and-count-primes-in-range",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Loops"
+    ],
+    "description": "Given two integers L and R, find both the total count and the sum of all prime numbers in the inclusive range [L, R].\n\nFor each integer x from L to R, test primality in O(sqrt(x)) time by rejecting values < 2, handling 2, rejecting even numbers, and checking odd divisors d from 3 up to sqrt(x).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "L = 10, R = 25",
+        "output": "Count = 5, Sum = 83",
+        "explanation": "Primes in [10, 25] are 11, 13, 17, 19, and 23. Their count is 5 and their sum is 11 + 13 + 17 + 19 + 23 = 83."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "L = 1, R = 10",
+        "output": "Count = 4, Sum = 17",
+        "explanation": "Primes in [1, 10] are 2, 3, 5, and 7. 1 is not prime, and 2 + 3 + 5 + 7 = 17."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Accumulators",
+        "description": "Set count = 0 and sum = 0 before scanning the range.",
+        "stateSnapshot": "L = 10, R = 25, count = 0, sum = 0",
+        "highlight": "Initialize count = 0, sum = 0"
+      },
+      {
+        "step": 2,
+        "title": "Scan Each x in [L, R]",
+        "description": "Iterate x from L through R inclusive and invoke isPrime(x).",
+        "stateSnapshot": "x = 11 -> isPrime(11) = true",
+        "highlight": "Check primality up to sqrt(x)"
+      },
+      {
+        "step": 3,
+        "title": "Accumulate Count & Sum",
+        "description": "Whenever isPrime(x) returns true, increment count and add x to sum.",
+        "stateSnapshot": "Primes: 11, 13, 17, 19, 23 -> count = 5, sum = 83",
+        "highlight": "count++, sum += x"
+      }
+    ],
+    "timeComplexity": "O((R - L + 1) * sqrt(R))",
+    "timeComplexityExplanation": "Each of the (R - L + 1) integers in the range is tested for primality using trial division up to sqrt(R).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Only constant-space loop variables and accumulators (count, sum) are used.",
+    "visualizerUrl": "/visualizers/sum_and_count_primes_in_range_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "trial-division",
+        "label": "Optimal Trial Division",
+        "badge": "O(1) Space",
+        "approach": "Scan [L, R] and test each candidate with odd trial division up to sqrt(x)",
+        "timeComplexity": "O((R - L + 1) * sqrt(R))",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/sum_and_count_primes_in_range_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "1 and any integer <= 1 are not prime.",
+      "2 is the only even prime; all other even numbers can be rejected in O(1).",
+      "Only odd divisors d with d * d <= x need to be checked."
+    ],
+    "importantPattern": "Range Scan + sqrt(n) Trial Division",
+    "commonMistakes": [
+      "Treating 1 as a prime number when L <= 1.",
+      "Using sum of int instead of long when R is large.",
+      "Checking divisors up to x instead of d * d <= x."
+    ],
+    "optimalApproach": "Loop x from max(L, 2) to R, run O(sqrt(x)) odd trial division, and accumulate count and sum in O(1) extra space.",
+    "relatedProblems": [
+      {
+        "number": 9012,
+        "title": "Print All Primes Up to N (Sieve of Eratosthenes)",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9013,
+        "title": "Print the First N Primes",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
+  },
+  {
+    "id": "replace-array-nearest-prime",
+    "number": 9009,
+    "title": "Replace Each Array Value with Its Nearest Prime",
+    "slug": "replace-array-nearest-prime",
+    "difficulty": "Medium",
+    "categories": [
+      "Arrays",
+      "Math & Number Theory"
+    ],
+    "description": "Given an integer array nums, replace every element in-place (or in the result array) with its nearest prime number.\n\nIf an element is <= 2, its nearest prime is 2. If an element is already prime, it stays unchanged. Otherwise, search outward at distance d = 1, 2, ... checking (val - d) before (val + d) so ties resolve to the smaller prime.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "nums = [9, 10, 13, 1, 25]",
+        "output": "[7, 11, 13, 2, 23]",
+        "explanation": "9 is equidistant from 7 and 11 (tie -> 7); 10 is closer to 11; 13 is already prime; 1 <= 2 -> 2; 25 is closer to 23 than 29."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Handle Base Cases",
+        "description": "If val <= 2, return 2. If isPrime(val) is true, keep val as is.",
+        "stateSnapshot": "1 -> 2, 13 -> 13",
+        "highlight": "val <= 2 or isPrime(val)"
+      },
+      {
+        "step": 2,
+        "title": "Expand Outward by Distance d",
+        "description": "For d = 1, 2, ..., test val - d first, then val + d.",
+        "stateSnapshot": "val = 9, d = 2 -> 7 is prime -> return 7",
+        "highlight": "Check smaller candidate first on ties"
+      },
+      {
+        "step": 3,
+        "title": "Replace Array Element",
+        "description": "Assign the discovered nearest prime back to nums[i] and advance to i + 1.",
+        "stateSnapshot": "[9, 10, 13, 1, 25] -> [7, 11, 13, 2, 23]",
+        "highlight": "In-place array update"
+      }
+    ],
+    "timeComplexity": "O(n * g * sqrt(M))",
+    "timeComplexityExplanation": "For each of the n elements (with max value M), we test at most g = O(log M) prime-gap steps outward, each taking O(sqrt(M)).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Updates are performed in-place using only constant auxiliary variables.",
+    "visualizerUrl": "/visualizers/replace_array_nearest_prime_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "outward-prime-search",
+        "label": "Outward Prime Search",
+        "badge": "In-Place",
+        "approach": "For each element, expand outward checking val - d before val + d",
+        "timeComplexity": "O(n * g * sqrt(M))",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/replace_array_nearest_prime_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Checking (val - d) before (val + d) automatically breaks equal-distance ties in favor of the smaller prime.",
+      "Values <= 2 (including negatives, 0, 1, 2) always map to 2.",
+      "If val is already prime, return it immediately at distance 0."
+    ],
+    "importantPattern": "Array Traversal + Symmetric Outward Search",
+    "commonMistakes": [
+      "Checking val + d before val - d and breaking ties toward the larger prime.",
+      "Forgetting to guard val <= 2, causing negative candidates when subtracting d."
+    ],
+    "optimalApproach": "Iterate through nums and replace each element using an outward-expanding nearestPrime(val) helper in O(1) extra space.",
+    "relatedProblems": [
+      {
+        "number": 9016,
+        "title": "Nearest Prime to N",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9014,
+        "title": "Previous Prime Strictly Less Than N",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9015,
+        "title": "Next Prime Strictly Greater Than N",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
+  },
+  {
+    "id": "prime-numbers-at-even-positions",
+    "number": 9010,
+    "title": "Prime Numbers at Even Positions",
+    "slug": "prime-numbers-at-even-positions",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Loops"
+    ],
+    "description": "Given a positive integer N, generate the first N prime numbers (indexed 1 through N) and print only the primes that appear at even positions (2nd, 4th, 6th, ...).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "N = 6",
+        "output": "3 7 13",
+        "explanation": "The first 6 primes are #1: 2, #2: 3, #3: 5, #4: 7, #5: 11, #6: 13. The primes at even positions (#2, #4, #6) are 3, 7, 13."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Candidate & Counter",
+        "description": "Start candidate num = 2 and primeCount = 0.",
+        "stateSnapshot": "N = 6, num = 2, primeCount = 0",
+        "highlight": "Track 1-based prime position"
+      },
+      {
+        "step": 2,
+        "title": "Test Candidates Sequentially",
+        "description": "When isPrime(num) is true, increment primeCount.",
+        "stateSnapshot": "num = 3 -> primeCount = 2 (even)",
+        "highlight": "primeCount % 2 == 0"
+      },
+      {
+        "step": 3,
+        "title": "Print Even-Position Primes",
+        "description": "If primeCount is even, output num; continue until primeCount == N.",
+        "stateSnapshot": "Output: 3 7 13",
+        "highlight": "Stop when primeCount == N"
+      }
+    ],
+    "timeComplexity": "O(p_n * sqrt(p_n))",
+    "timeComplexityExplanation": "Tests integers up to the Nth prime p_n, performing O(sqrt(num)) trial division per candidate.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only scalar counters without storing the prime sequence.",
+    "visualizerUrl": "/visualizers/prime_numbers_at_even_positions_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "streaming-prime-filter",
+        "label": "Streaming Position Filter",
+        "badge": "O(1) Space",
+        "approach": "Generate primes sequentially and print whenever primeCount % 2 == 0",
+        "timeComplexity": "O(p_n * sqrt(p_n))",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/prime_numbers_at_even_positions_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Positions are 1-based (#1 = 2, #2 = 3, #3 = 5, #4 = 7, ...).",
+      "No array is needed to collect all N primes first; filtering happens on the fly."
+    ],
+    "importantPattern": "Streaming Prime Generation + Modulo Filter",
+    "commonMistakes": [
+      "Using 0-based indexing and printing 2, 5, 11 instead of 3, 7, 13.",
+      "Stopping when candidate num reaches N instead of when primeCount reaches N."
+    ],
+    "optimalApproach": "Increment candidate num from 2 until primeCount reaches N, printing num whenever primeCount is even.",
+    "relatedProblems": [
+      {
+        "number": 9011,
+        "title": "Find the Nth Prime",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9013,
+        "title": "Print the First N Primes",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
+  },
+  {
+    "id": "find-nth-prime",
+    "number": 9011,
+    "title": "Find the Nth Prime",
+    "slug": "find-nth-prime",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Loops"
+    ],
+    "description": "Given a positive integer N, find and return the Nth prime number (where the 1st prime is 2, 2nd is 3, 3rd is 5, and so on).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "N = 5",
+        "output": "11",
+        "explanation": "The first 5 primes are 2, 3, 5, 7, 11, so the 5th prime is 11."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "N = 1",
+        "output": "2",
+        "explanation": "2 is the 1st and smallest prime number."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Counter",
+        "description": "Start with count = 0 and candidate = 1 (or 2).",
+        "stateSnapshot": "N = 5, count = 0, num = 2",
+        "highlight": "Initialize count = 0"
+      },
+      {
+        "step": 2,
+        "title": "Test & Count Primes",
+        "description": "For each candidate num, if isPrime(num) is true, increment count.",
+        "stateSnapshot": "2 (#1), 3 (#2), 5 (#3), 7 (#4), 11 (#5)",
+        "highlight": "isPrime(num) -> count++"
+      },
+      {
+        "step": 3,
+        "title": "Return on Nth Match",
+        "description": "As soon as count == N, return the current candidate.",
+        "stateSnapshot": "count == 5 -> return 11",
+        "highlight": "Exit loop immediately"
+      }
+    ],
+    "timeComplexity": "O(p_n * sqrt(p_n))",
+    "timeComplexityExplanation": "Tests integers up to the Nth prime p_n (~ N ln N), with O(sqrt(num)) per prime check.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only constant scalar variables.",
+    "visualizerUrl": "/visualizers/find_nth_prime_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "sequential-trial-division",
+        "label": "Sequential Trial Division",
+        "badge": "O(1) Space",
+        "approach": "Increment candidate until N primes have been found",
+        "timeComplexity": "O(p_n * sqrt(p_n))",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/find_nth_prime_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "The loop terminates immediately when count reaches N.",
+      "By the Prime Number Theorem, the Nth prime p_n is approximately N * ln(N)."
+    ],
+    "importantPattern": "Count-Bounded Prime Search",
+    "commonMistakes": [
+      "Returning num + 1 after incrementing num at the end of the while loop.",
+      "Counting 1 as the first prime."
+    ],
+    "optimalApproach": "Loop while count < N, increment candidate, and test primality with odd trial division up to sqrt(candidate).",
+    "relatedProblems": [
+      {
+        "number": 9013,
+        "title": "Print the First N Primes",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9010,
+        "title": "Prime Numbers at Even Positions",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
+  },
+  {
+    "id": "sieve-of-eratosthenes-primes-up-to-n",
+    "number": 9012,
+    "title": "Print All Primes Up to N (Sieve of Eratosthenes)",
+    "slug": "sieve-of-eratosthenes-primes-up-to-n",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Arrays"
+    ],
+    "description": "Given an integer N, print all prime numbers less than or equal to N using the Sieve of Eratosthenes.\n\nCreate a boolean array isPrime[0..N] initialized to true for indices >= 2. For each p from 2 while p * p <= N, if isPrime[p] is still true, mark all multiples p*p, p*p + p, ... <= N as false.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "N = 30",
+        "output": "2 3 5 7 11 13 17 19 23 29",
+        "explanation": "Sieving multiples of 2 (from 4), 3 (from 9), and 5 (from 25) eliminates all composites <= 30."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Boolean Sieve",
+        "description": "Allocate isPrime[0..N], set indices 2..N to true and 0, 1 to false.",
+        "stateSnapshot": "isPrime[0..1] = false, isPrime[2..30] = true",
+        "highlight": "Initialize sieve array"
+      },
+      {
+        "step": 2,
+        "title": "Mark Multiples from p * p",
+        "description": "For each unmarked p with p * p <= N, mark m = p*p, p*p + p, ... <= N as false.",
+        "stateSnapshot": "p = 2 -> 4,6,8...; p = 3 -> 9,15,21,27; p = 5 -> 25",
+        "highlight": "Start marking at p * p"
+      },
+      {
+        "step": 3,
+        "title": "Collect Remaining Primes",
+        "description": "Scan i from 2 to N and collect every index where isPrime[i] remains true.",
+        "stateSnapshot": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29",
+        "highlight": "Scan isPrime[2..N]"
+      }
+    ],
+    "timeComplexity": "O(N log log N)",
+    "timeComplexityExplanation": "The harmonic sum over primes N/2 + N/3 + N/5 + ... up to sqrt(N) evaluates to O(N log log N).",
+    "spaceComplexity": "O(N)",
+    "spaceComplexityExplanation": "Requires a boolean array of size N + 1.",
+    "visualizerUrl": "/visualizers/sieve_of_eratosthenes_primes_up_to_n_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "sieve-of-eratosthenes",
+        "label": "Sieve of Eratosthenes",
+        "badge": "Optimal",
+        "approach": "Mark composite multiples starting from p * p up to N",
+        "timeComplexity": "O(N log log N)",
+        "spaceComplexity": "O(N)",
+        "visualizerUrl": "/visualizers/sieve_of_eratosthenes_primes_up_to_n_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Multiples smaller than p * p have already been crossed out by smaller prime factors.",
+      "The outer loop only needs to run while p * p <= N."
+    ],
+    "importantPattern": "Sieve of Eratosthenes",
+    "commonMistakes": [
+      "Starting the inner loop at 2 * p instead of p * p (redundant work).",
+      "Forgetting to mark 0 and 1 as non-prime."
+    ],
+    "optimalApproach": "Use a boolean sieve of size N + 1, cross out multiples starting at p * p for p <= sqrt(N), then read off unmarked indices.",
+    "relatedProblems": [
+      {
+        "number": 9008,
+        "title": "Sum and Count of Primes in a Range [L, R]",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9013,
+        "title": "Print the First N Primes",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/count-primes/"
+  },
+  {
+    "id": "print-first-n-primes",
+    "number": 9013,
+    "title": "Print the First N Primes",
+    "slug": "print-first-n-primes",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Loops"
+    ],
+    "description": "Given a positive integer N, generate and print the first N prime numbers in ascending order starting from 2.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "N = 5",
+        "output": "2 3 5 7 11",
+        "explanation": "The first 5 prime numbers are 2, 3, 5, 7, and 11."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Start at Candidate 2",
+        "description": "Initialize count = 0 and candidate num = 2.",
+        "stateSnapshot": "N = 5, count = 0, num = 2",
+        "highlight": "Initialize count = 0, num = 2"
+      },
+      {
+        "step": 2,
+        "title": "Check & Collect Primes",
+        "description": "If isPrime(num) is true, print num and increment count.",
+        "stateSnapshot": "Collected: 2, 3, 5, 7, 11 (count = 5)",
+        "highlight": "isPrime(num) -> print & count++"
+      },
+      {
+        "step": 3,
+        "title": "Terminate at N Primes",
+        "description": "Stop the loop as soon as count equals N.",
+        "stateSnapshot": "Output: 2 3 5 7 11",
+        "highlight": "while (count < N)"
+      }
+    ],
+    "timeComplexity": "O(p_n * sqrt(p_n))",
+    "timeComplexityExplanation": "Tests candidates up to the Nth prime p_n using O(sqrt(num)) trial division.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Prints each prime directly using constant auxiliary memory.",
+    "visualizerUrl": "/visualizers/print_first_n_primes_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "trial-division-stream",
+        "label": "Sequential Trial Division",
+        "badge": "O(1) Space",
+        "approach": "Test candidates from 2 upward until N primes are printed",
+        "timeComplexity": "O(p_n * sqrt(p_n))",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/print_first_n_primes_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Unlike printing primes up to N, here N is the desired count of primes, not an upper value bound.",
+      "Even candidates > 2 can be skipped immediately."
+    ],
+    "importantPattern": "Count-Bounded Prime Generation",
+    "commonMistakes": [
+      "Confusing 'first N primes' with 'primes up to N'.",
+      "Handling N = 0 improperly without an early guard."
+    ],
+    "optimalApproach": "Loop candidate num from 2 while count < N, check isPrime(num) in O(sqrt(num)), and print on match.",
+    "relatedProblems": [
+      {
+        "number": 9011,
+        "title": "Find the Nth Prime",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9012,
+        "title": "Print All Primes Up to N (Sieve of Eratosthenes)",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
+  },
+  {
+    "id": "previous-prime-less-than-n",
+    "number": 9014,
+    "title": "Previous Prime Strictly Less Than N",
+    "slug": "previous-prime-less-than-n",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Loops"
+    ],
+    "description": "Given an integer N, find the largest prime number strictly less than N (i.e., p < N). If N <= 2, no smaller prime exists.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "N = 29",
+        "output": "23",
+        "explanation": "29 itself is excluded because the prime must be strictly less than N. Checking 28, 27, 26, 25, 24 fails; 23 is prime."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "N = 2",
+        "output": "-1 (None)",
+        "explanation": "2 is the smallest prime, so no prime strictly less than 2 exists."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Guard N <= 2",
+        "description": "If N <= 2, return -1 immediately since 2 is the smallest prime.",
+        "stateSnapshot": "N = 29 > 2 -> start at 28",
+        "highlight": "if (N <= 2) return -1"
+      },
+      {
+        "step": 2,
+        "title": "Step Downward from N - 1",
+        "description": "Test candidates N - 1, N - 2, ... down to 2 using isPrime(candidate).",
+        "stateSnapshot": "28(no), 27(no), 26(no), 25(no), 24(no), 23(yes)",
+        "highlight": "Start at N - 1 (strictly less)"
+      },
+      {
+        "step": 3,
+        "title": "Return First Prime Found",
+        "description": "The first prime encountered while decrementing is guaranteed to be the largest prime < N.",
+        "stateSnapshot": "Return 23",
+        "highlight": "Early exit on first match"
+      }
+    ],
+    "timeComplexity": "O(g * sqrt(N))",
+    "timeComplexityExplanation": "Tests g candidates below N (where g is the prime gap, typically O(log N)), each in O(sqrt(N)) time.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only constant auxiliary variables.",
+    "visualizerUrl": "/visualizers/previous_prime_less_than_n_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "downward-prime-search",
+        "label": "Downward Prime Scan",
+        "badge": "O(1) Space",
+        "approach": "Scan downward from N - 1 and return the first prime",
+        "timeComplexity": "O(g * sqrt(N))",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/previous_prime_less_than_n_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Always start at N - 1, never N, because the requirement is strictly less than N.",
+      "If N <= 2, no smaller prime exists."
+    ],
+    "importantPattern": "Bounded Downward Prime Search",
+    "commonMistakes": [
+      "Starting at N instead of N - 1 when N itself is prime.",
+      "Forgetting the N <= 2 edge case."
+    ],
+    "optimalApproach": "Guard N <= 2, then iterate candidate from N - 1 down to 2 and return the first integer passing O(sqrt(candidate)) primality.",
+    "relatedProblems": [
+      {
+        "number": 9015,
+        "title": "Next Prime Strictly Greater Than N",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9016,
+        "title": "Nearest Prime to N",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
+  },
+  {
+    "id": "next-prime-greater-than-n",
+    "number": 9015,
+    "title": "Next Prime Strictly Greater Than N",
+    "slug": "next-prime-greater-than-n",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Loops"
+    ],
+    "description": "Given an integer N, find the smallest prime number strictly greater than N (i.e., p > N).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "N = 23",
+        "output": "29",
+        "explanation": "23 is excluded because the prime must be strictly greater than N. Candidates 24..28 are composite; 29 is the next prime."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "N = 1",
+        "output": "2",
+        "explanation": "For any N < 2, the smallest prime strictly greater than N is 2."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Candidate",
+        "description": "If N < 2 return 2; otherwise start at candidate = N + 1.",
+        "stateSnapshot": "N = 23 -> candidate = 24",
+        "highlight": "Start at max(2, N + 1)"
+      },
+      {
+        "step": 2,
+        "title": "Step Upward Until Prime",
+        "description": "Check isPrime(candidate); if false, increment candidate and continue.",
+        "stateSnapshot": "24(no), 25(no), 26(no), 27(no), 28(no), 29(yes)",
+        "highlight": "Trial division up to sqrt(candidate)"
+      },
+      {
+        "step": 3,
+        "title": "Return First Prime",
+        "description": "Return candidate as soon as isPrime(candidate) is true.",
+        "stateSnapshot": "Return 29",
+        "highlight": "Early exit on first match"
+      }
+    ],
+    "timeComplexity": "O(g * sqrt(N))",
+    "timeComplexityExplanation": "Tests g candidates above N (prime gap g), each taking O(sqrt(N)) trial division.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only constant auxiliary variables.",
+    "visualizerUrl": "/visualizers/next_prime_greater_than_n_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "upward-prime-search",
+        "label": "Upward Prime Scan",
+        "badge": "O(1) Space",
+        "approach": "Scan upward from N + 1 and return the first prime",
+        "timeComplexity": "O(g * sqrt(N))",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/next_prime_greater_than_n_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Start at N + 1 so N itself is excluded when N is prime.",
+      "For N < 2 (including negatives), the answer is immediately 2."
+    ],
+    "importantPattern": "Unbounded Upward Prime Search",
+    "commonMistakes": [
+      "Starting at N instead of N + 1 when N is prime.",
+      "Failing to handle negative N or N = 0, 1."
+    ],
+    "optimalApproach": "If N < 2 return 2; otherwise increment from N + 1 until isPrime(candidate) returns true.",
+    "relatedProblems": [
+      {
+        "number": 9014,
+        "title": "Previous Prime Strictly Less Than N",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9016,
+        "title": "Nearest Prime to N",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
+  },
+  {
+    "id": "nearest-prime-to-n",
+    "number": 9016,
+    "title": "Nearest Prime to N",
+    "slug": "nearest-prime-to-n",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Loops"
+    ],
+    "description": "Given an integer N, find the prime number closest to N. If N is already prime, return N. If two primes are equidistant from N, return the smaller prime.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "N = 9",
+        "output": "7",
+        "explanation": "Both 7 and 11 are at distance 2 from 9. Tie-breaking selects the smaller prime, 7."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "N = 10",
+        "output": "11",
+        "explanation": "At distance 1, 9 is composite while 11 is prime, so 11 is returned."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Check Base Cases",
+        "description": "If N <= 2 return 2. If isPrime(N) is true, return N.",
+        "stateSnapshot": "N = 9 -> not prime",
+        "highlight": "N <= 2 or isPrime(N)"
+      },
+      {
+        "step": 2,
+        "title": "Expand Outward by Distance d",
+        "description": "For d = 1, 2, ..., check (N - d) first and then (N + d).",
+        "stateSnapshot": "d = 1: 8(no), 10(no); d = 2: 7(yes) -> return 7",
+        "highlight": "Check N - d before N + d"
+      }
+    ],
+    "timeComplexity": "O(g * sqrt(N))",
+    "timeComplexityExplanation": "Tests at most 2 * g candidates around N at increasing distances d, each in O(sqrt(N)).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only constant auxiliary variables.",
+    "visualizerUrl": "/visualizers/nearest_prime_to_n_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "symmetric-outward-search",
+        "label": "Symmetric Outward Search",
+        "badge": "O(1) Space",
+        "approach": "Check N - d before N + d for d = 1, 2, ... until a prime is found",
+        "timeComplexity": "O(g * sqrt(N))",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/nearest_prime_to_n_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Testing N - d before N + d enforces smaller-prime tie breaking naturally.",
+      "Values <= 2 always map to 2."
+    ],
+    "importantPattern": "Symmetric Outward Prime Search",
+    "commonMistakes": [
+      "Checking N + d before N - d and returning the larger prime on ties.",
+      "Returning N - d even when N is already prime."
+    ],
+    "optimalApproach": "Handle N <= 2 and isPrime(N), then expand distance d = 1, 2, ... checking N - d before N + d.",
+    "relatedProblems": [
+      {
+        "number": 9009,
+        "title": "Replace Each Array Value with Its Nearest Prime",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 9014,
+        "title": "Previous Prime Strictly Less Than N",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9015,
+        "title": "Next Prime Strictly Greater Than N",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
   }
 ];
 
