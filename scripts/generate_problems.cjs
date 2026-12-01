@@ -8953,6 +8953,192 @@ const problems = [
       }
     ],
     "leetcodeUrl": ""
+  },
+  {
+    "id": "assign-cookies",
+    "number": 455,
+    "title": "Assign Cookies",
+    "slug": "assign-cookies",
+    "difficulty": "Easy",
+    "categories": [
+      "Greedy",
+      "Sorting",
+      "Two Pointers"
+    ],
+    "description": "Assume you are an awesome parent and want to give your children some cookies. Each child i has a greed factor g[i], which is the minimum size of a cookie that the child will be content with; each cookie j has a size s[j].\n\nIf s[j] >= g[i], we can assign cookie j to child i, and child i will be content. Each child can receive at most one cookie. Return the maximum number of content children.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "official",
+        "input": "g = [1, 2, 3], s = [1, 1]",
+        "output": "1",
+        "explanation": "You have 3 children and 2 cookies. Even though you have 2 cookies of size 1, only the child with greed factor 1 can be satisfied."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "official",
+        "input": "g = [1, 2], s = [1, 2, 3]",
+        "output": "2",
+        "explanation": "You have 2 children and 3 cookies. Cookies of size 1 and 2 satisfy both children."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Sort Both Arrays Ascending",
+        "description": "Sort greed[] and cookies[] from smallest to largest using Arrays.sort().",
+        "stateSnapshot": "g = [1, 2, 3, 4], s = [1, 1, 2, 5]",
+        "highlight": "Ascending order"
+      },
+      {
+        "step": 2,
+        "title": "Two-Pointer Greedy Match",
+        "description": "If cookies[cookie] >= greed[child], assign it (content++, child++, cookie++); otherwise discard the too-small cookie (cookie++).",
+        "stateSnapshot": "Match (1<-1), skip 1, match (2<-2), match (3<-5)",
+        "highlight": "Smallest suitable cookie first"
+      },
+      {
+        "step": 3,
+        "title": "Return Content Count",
+        "description": "Stop when either pointer reaches the end of its array and output content.",
+        "stateSnapshot": "content = 3",
+        "highlight": "O(n log n + m log m) total"
+      }
+    ],
+    "timeComplexity": "O(n log n + m log m)",
+    "timeComplexityExplanation": "Sorting greed[] and cookies[] takes O(n log n + m log m), and the two-pointer scan takes O(n + m).",
+    "spaceComplexity": "O(log n + log m)",
+    "spaceComplexityExplanation": "Dual-Pivot Quicksort stack space for Arrays.sort(int[]); the two-pointer loop itself uses O(1) extra space.",
+    "visualizerUrl": "/visualizers/assign_cookies_greedy_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "greedy-two-pointers",
+        "label": "Optimal Greedy + Sorting",
+        "badge": "Optimal",
+        "approach": "Sort both arrays ascending and match the smallest sufficient cookie to each child",
+        "timeComplexity": "O(n log n + m log m)",
+        "spaceComplexity": "O(log n + log m)",
+        "visualizerUrl": "/visualizers/assign_cookies_greedy_visualizer.html"
+      },
+      {
+        "id": "brute-force-backtracking",
+        "label": "Brute Force Backtracking",
+        "badge": "Brute Force",
+        "approach": "Recursively try skipping each child or assigning every unused valid cookie",
+        "timeComplexity": "O((m + 1)^n)",
+        "spaceComplexity": "O(n + m)",
+        "visualizerUrl": "/visualizers/assign_cookies_bruteforce_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Giving the smallest suitable cookie to the least-greedy child preserves larger cookies for greedier children.",
+      "If a cookie is too small for greed[child], it is also too small for every remaining child."
+    ],
+    "importantPattern": "Sorting + Greedy Two Pointers",
+    "commonMistakes": [
+      "Advancing child++ when a cookie is too small instead of advancing cookie++.",
+      "Using brute-force backtracking on large inputs (exponential TLE)."
+    ],
+    "optimalApproach": "Sort both arrays ascending and advance child & cookie together on match, or only cookie when too small.",
+    "relatedProblems": [
+      {
+        "number": 9018,
+        "title": "Maximum Non-Adjacent Picks of One Dish Type",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 2259,
+        "title": "Largest Number by Deleting Given Digit",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/assign-cookies/"
+  },
+  {
+    "id": "maximum-non-adjacent-picks-dish-type",
+    "number": 9018,
+    "title": "Maximum Non-Adjacent Picks of One Dish Type",
+    "slug": "maximum-non-adjacent-picks-dish-type",
+    "difficulty": "Easy",
+    "categories": [
+      "Greedy",
+      "Arrays",
+      "Hashing & Sets"
+    ],
+    "description": "Given an array of dish types, choose dishes such that every chosen dish has the same type and no two chosen dishes are adjacent in the original array. Maximize the number of dishes chosen, and report the dish type and maximum count (ties break in favor of the smallest dish type).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "dishes = [2, 1, 2, 2, 1, 2, 1]",
+        "output": "1 3",
+        "explanation": "Type 1 can pick non-adjacent indices [1, 4, 6] (count 3). Type 2 can pick [0, 2, 5] (count 3). Tie-breaking chooses the smaller type, 1."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Collect Sorted Distinct Types",
+        "description": "Insert all dish values into a TreeSet<Integer> so distinct types are visited in ascending order.",
+        "stateSnapshot": "types = [1, 2]",
+        "highlight": "Sorted TreeSet"
+      },
+      {
+        "step": 2,
+        "title": "Greedy Non-Adjacent Scan",
+        "description": "For each type, scan left-to-right with selectedPrevious: pick if dishes[i] == type && !selectedPrevious, else reset selectedPrevious = false.",
+        "stateSnapshot": "type = 1 -> picks [1, 4, 6] (count = 3)",
+        "highlight": "Cooldown flag prevents adjacency"
+      },
+      {
+        "step": 3,
+        "title": "Update Best Type Strictly",
+        "description": "Update bestCount and bestType only when count > bestCount so ties keep the smallest dish type.",
+        "stateSnapshot": "bestType = 1, bestCount = 3",
+        "highlight": "Strict > tie-break"
+      }
+    ],
+    "timeComplexity": "O(n * d)",
+    "timeComplexityExplanation": "For each of the d distinct dish types in TreeSet, scans the n-element array in O(n) time.",
+    "spaceComplexity": "O(d)",
+    "spaceComplexityExplanation": "Stores d distinct dish types in the TreeSet beyond the O(n) input array.",
+    "visualizerUrl": "/visualizers/maximum_non_adjacent_picks_dish_type_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "treeset-greedy",
+        "label": "Sorted TreeSet + Greedy Scan",
+        "badge": "Greedy",
+        "approach": "Iterate distinct types in ascending order and greedily pick earliest non-adjacent occurrences",
+        "timeComplexity": "O(n * d)",
+        "spaceComplexity": "O(d)",
+        "visualizerUrl": "/visualizers/maximum_non_adjacent_picks_dish_type_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Picking the earliest eligible occurrence of a fixed type is always optimal by the greedy exchange argument.",
+      "Iterating a TreeSet in ascending order with strict count > bestCount automatically breaks ties by smallest type."
+    ],
+    "importantPattern": "Greedy Cooldown Flag + Sorted Distinct Keys",
+    "commonMistakes": [
+      "Using >= instead of > when updating bestType, breaking ties toward larger dish IDs.",
+      "Forgetting to reset selectedPrevious = false when skipping a blocked or non-matching dish."
+    ],
+    "optimalApproach": "Collect distinct types in a TreeSet, run a left-to-right greedy scan with selectedPrevious per type, and keep the strict maximum.",
+    "relatedProblems": [
+      {
+        "number": 455,
+        "title": "Assign Cookies",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9017,
+        "title": "Oil Tank Minimum Disturbances",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": ""
   }
 ];
 

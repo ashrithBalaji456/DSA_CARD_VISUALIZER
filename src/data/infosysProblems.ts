@@ -56,6 +56,10 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'prime sums': 'sum-and-count-primes-in-range',
   'largest by deleting digit': 'largest-number-deleting-digit',
   'oil tank min initial oil disturbances': 'oil-tank-minimum-disturbances',
+  'assign cookies': 'assign-cookies',
+  'max dishes one type no two adjacent': 'maximum-non-adjacent-picks-dish-type',
+  'maximum dishes single type without adjacent picks': 'maximum-non-adjacent-picks-dish-type',
+  'maximum non adjacent picks one dish type': 'maximum-non-adjacent-picks-dish-type',
 };
 
 export interface InfosysResolvedItem {
