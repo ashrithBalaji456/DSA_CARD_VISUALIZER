@@ -54,6 +54,7 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'sieve eratosthenes': 'sieve-of-eratosthenes-primes-up-to-n',
   'sum primes up n': 'sum-and-count-primes-in-range',
   'prime sums': 'sum-and-count-primes-in-range',
+  'largest by deleting digit': 'largest-number-deleting-digit',
 };
 
 export interface InfosysResolvedItem {

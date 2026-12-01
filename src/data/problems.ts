@@ -8758,5 +8758,106 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": ""
+  },
+  {
+    "id": "largest-number-deleting-digit",
+    "number": 2259,
+    "title": "Largest Number by Deleting Given Digit",
+    "slug": "largest-number-deleting-digit",
+    "difficulty": "Easy",
+    "categories": [
+      "Strings",
+      "Greedy"
+    ],
+    "description": "Given a string number representing a positive integer and a character digit, remove exactly one occurrence of digit from number so that the resulting string represents the largest possible number.\n\nIf digit does not occur in number, return \"No occurrence\".",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "official",
+        "input": "number = \"1231\", digit = '1'",
+        "output": "\"231\"",
+        "explanation": "Deleting index 0 gives \"231\", while deleting index 3 gives \"123\". \"231\" is larger."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "number = \"5452\", digit = '5'",
+        "output": "\"542\"",
+        "explanation": "Deleting index 0 gives \"452\", while deleting the last occurrence at index 2 gives \"542\", which is larger."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Scan Left to Right",
+        "description": "Initialize deleteIndex = -1 and iterate i from 0 to number.length() - 1.",
+        "stateSnapshot": "number = \"1231\", digit = '1', deleteIndex = -1",
+        "highlight": "Track last seen occurrence"
+      },
+      {
+        "step": 2,
+        "title": "Greedy Lookahead at Match",
+        "description": "When number.charAt(i) == digit, set deleteIndex = i. If i + 1 < n and number.charAt(i + 1) > digit, break immediately.",
+        "stateSnapshot": "i = 0 ('1'): next '2' > '1' -> break!",
+        "highlight": "Early exit on larger right neighbor"
+      },
+      {
+        "step": 3,
+        "title": "Single Substring Splice",
+        "description": "If deleteIndex == -1 return \"No occurrence\"; otherwise splice number.substring(0, deleteIndex) + number.substring(deleteIndex + 1) once.",
+        "stateSnapshot": "\"\" + \"231\" = \"231\"",
+        "highlight": "O(n) single splice"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Optimal Greedy scans the string at most once in O(n) time and builds the result string once in O(n). (Brute Force takes O(n^2) by building and comparing every candidate.)",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "O(n) for the final resulting string (with O(1) auxiliary variables inside the greedy loop).",
+    "visualizerUrl": "/visualizers/largest_number_deleting_digit_greedy_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "greedy-optimal",
+        "label": "Optimal Greedy O(n)",
+        "badge": "Optimal",
+        "approach": "Delete the first occurrence whose next digit is larger, or fall back to the last occurrence",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/largest_number_deleting_digit_greedy_visualizer.html"
+      },
+      {
+        "id": "brute-force",
+        "label": "Brute Force (Try Every Match)",
+        "badge": "Brute Force",
+        "approach": "Build a candidate substring for every matching index and keep the max via compareTo()",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/largest_number_deleting_digit_bruteforce_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "All candidate strings have the exact same length (n - 1), so lexicographical comparison matches numeric comparison.",
+      "Deleting a digit followed by a strictly larger digit immediately increases the leftmost differing position.",
+      "If no match is followed by a larger digit, deleting the last occurrence preserves larger digits as far left as possible."
+    ],
+    "importantPattern": "Greedy Left-to-Right Lookahead",
+    "commonMistakes": [
+      "Breaking when number.charAt(i + 1) >= digit instead of strictly > digit.",
+      "Always deleting the first occurrence instead of falling back to the last occurrence."
+    ],
+    "optimalApproach": "Scan left-to-right, update deleteIndex = i on every match, break immediately when number.charAt(i + 1) > digit, and splice out deleteIndex once.",
+    "relatedProblems": [
+      {
+        "number": 344,
+        "title": "Reverse String",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 283,
+        "title": "Move Zeroes",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/remove-digit-from-number-to-maximize-result/"
   }
 ];
