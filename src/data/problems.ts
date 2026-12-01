@@ -8859,5 +8859,105 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/remove-digit-from-number-to-maximize-result/"
+  },
+  {
+    "id": "oil-tank-minimum-disturbances",
+    "number": 9017,
+    "title": "Oil Tank Minimum Disturbances",
+    "slug": "oil-tank-minimum-disturbances",
+    "difficulty": "Medium",
+    "categories": [
+      "Simulation",
+      "Arrays"
+    ],
+    "description": "Given an oil tank of capacity C and n customer transactions (-1 = buy 1 liter, +1 = sell 1 liter), choose an initial oil level X in [0 .. C] that minimizes the number of disturbed customers (transactions that would push oil < 0 or > C). Ties choose the smallest X.\n\nIncludes both interpretations: Variation 1 (a disturbed transaction leaves the tank unchanged) and Variation 2 (a disturbed transaction still updates oil = nextOil).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "C = 3, transactions = [-1, -1, 1, 1, 1] (Variation 1)",
+        "output": "bestInitial = 2, minDisturbances = 0",
+        "explanation": "Starting at X = 2L handles -1 -> 1, -1 -> 0, +1 -> 1, +1 -> 2, +1 -> 3 with 0 disturbances."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "C = 2, transactions = [-1, -1, 1, 1, 1] (Variation 2)",
+        "output": "bestInitial = 1, minDisturbances = 1",
+        "explanation": "At X = 1L, oil reaches -1L once (1 disturbance) and recovers; X = 2L also has 1 disturbance, so tie-breaking picks X = 1."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Try Each Initial Level X",
+        "description": "Iterate initial from 0 to capacity in ascending order so ties naturally preserve the smallest X.",
+        "stateSnapshot": "initial = 0 .. capacity, minDisturbances = Integer.MAX_VALUE",
+        "highlight": "Exhaustive search over [0..C]"
+      },
+      {
+        "step": 2,
+        "title": "Simulate Transactions",
+        "description": "For each transaction, compute nextOil = oil + transaction. If nextOil < 0 or nextOil > capacity, increment disturbances; in Variation 1 oil stays unchanged, while in Variation 2 oil = nextOil always.",
+        "stateSnapshot": "nextOil < 0 || nextOil > capacity -> disturbances++",
+        "highlight": "Check tank bounds [0..C]"
+      },
+      {
+        "step": 3,
+        "title": "Update Best Initial Level",
+        "description": "Update minDisturbances and bestInitial strictly when disturbances < minDisturbances.",
+        "stateSnapshot": "bestInitial = 2, minDisturbances = 0",
+        "highlight": "Strict < breaks ties for smallest X"
+      }
+    ],
+    "timeComplexity": "O((C + 1) * n)",
+    "timeComplexityExplanation": "Simulates all C + 1 possible initial oil levels across n transactions in O(1) per transaction.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Simulation uses only constant scalar integer variables beyond the O(n) input transactions array.",
+    "visualizerUrl": "/visualizers/oil_tank_minimum_disturbances_variation1_visualizer.html",
+    "addedDate": "2026-12-01",
+    "solutions": [
+      {
+        "id": "variation-1",
+        "label": "Variation 1 (Unchanged on Disturbance)",
+        "badge": "Clamped",
+        "approach": "Failed transaction counts 1 disturbance and leaves oil unchanged",
+        "timeComplexity": "O((C + 1) * n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/oil_tank_minimum_disturbances_variation1_visualizer.html"
+      },
+      {
+        "id": "variation-2",
+        "label": "Variation 2 (Applied on Disturbance)",
+        "badge": "Unbounded",
+        "approach": "Counts 1 disturbance if out of [0..C], but still sets oil = nextOil",
+        "timeComplexity": "O((C + 1) * n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/oil_tank_minimum_disturbances_variation2_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Iterating initial from 0 to C with strict < automatically selects the smallest X on ties.",
+      "In Variation 1, clamped walls make the trajectory non-linear; in Variation 2, oil(t) = X + prefixSum(t)."
+    ],
+    "importantPattern": "Bounded State Simulation + Exhaustive Parameter Search",
+    "commonMistakes": [
+      "Using <= instead of < when updating bestInitial, which breaks ties toward the larger X.",
+      "Applying oil = nextOil when the problem intends failed transactions to leave the tank unchanged (or vice versa)."
+    ],
+    "optimalApproach": "Simulate each initial level X in [0 .. C] in ascending order and track the minimum disturbances with strict <.",
+    "relatedProblems": [
+      {
+        "number": 283,
+        "title": "Move Zeroes",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9009,
+        "title": "Replace Each Array Value with Its Nearest Prime",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": ""
   }
 ];
