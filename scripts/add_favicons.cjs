@@ -8,9 +8,25 @@ const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><d
 const DATA_URI = `data:image/svg+xml,${encodeURIComponent(ICON_SVG)}`;
 const FAVICON_TAG = `<link rel="icon" type="image/svg+xml" href="${DATA_URI}" />`;
 
-const BACK_BUTTON_HTML = `<a href="/" class="glass-button px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 border border-white/15 hover:border-cyan-400/50 bg-white/5 shrink-0 transition-all" title="Return to DSA Atlas Library"><i class="fa-solid fa-arrow-left text-cyan-400"></i><span>Back</span></a>`;
+const ARROW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width:14px;height:14px;color:#22d3ee;flex-shrink:0;"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd"/></svg>`;
+
+const BACK_BUTTON_HTML = `<a href="/" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 border border-white/15 hover:border-cyan-400/50 bg-white/10 hover:bg-white/15 shrink-0 transition-all" title="Return to DSA Atlas Library">${ARROW_SVG}<span>Back</span></a>`;
 
 function ensureBackButton(content) {
+  // Upgrade any previously injected FontAwesome-dependent Back button to self-contained SVG
+  const injectedRegex = /<a\s+href=["']\/["'][^>]*title=["']Return to DSA Atlas Library["'][^>]*>[\s\S]*?<\/a>/i;
+  if (injectedRegex.test(content)) {
+    if (content.includes('fa-arrow-left')) {
+      const isFloating = /position:\s*fixed/i.test(content.match(injectedRegex)[0]);
+      const replacement = isFloating
+        ? `<a href="/" style="position:fixed;top:14px;right:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:600;text-decoration:none;backdrop-filter:blur(12px);" title="Return to DSA Atlas Library">${ARROW_SVG}<span>Back</span></a>`
+        : BACK_BUTTON_HTML;
+      content = content.replace(injectedRegex, replacement);
+      return { content, added: true };
+    }
+    return { content, added: false };
+  }
+
   if (/href=["']\/["']/i.test(content)) {
     return { content, added: false };
   }
@@ -24,7 +40,7 @@ function ensureBackButton(content) {
   }
 
   if (/<body[^>]*>/i.test(content)) {
-    const floatingBtn = `<a href="/" style="position:fixed;top:14px;right:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:600;text-decoration:none;backdrop-filter:blur(12px);" title="Return to DSA Atlas Library"><i class="fa-solid fa-arrow-left" style="color:#22d3ee;"></i><span>Back</span></a>`;
+    const floatingBtn = `<a href="/" style="position:fixed;top:14px;right:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:600;text-decoration:none;backdrop-filter:blur(12px);" title="Return to DSA Atlas Library">${ARROW_SVG}<span>Back</span></a>`;
     content = content.replace(/(<body[^>]*>)/i, `$1\n  ${floatingBtn}`);
     return { content, added: true };
   }
