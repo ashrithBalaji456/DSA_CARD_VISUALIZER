@@ -63,6 +63,7 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'buy two chocolates': 'buy-two-chocolates',
   'maximum sum products': 'maximum-sum-of-products',
   'maximum sum products two arrays': 'maximum-sum-of-products',
+  'maximum sum triplet middles': 'maximum-sum-of-triplet-middles',
 };
 
 export interface InfosysResolvedItem {

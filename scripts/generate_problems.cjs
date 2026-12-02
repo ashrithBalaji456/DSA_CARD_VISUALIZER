@@ -9338,6 +9338,106 @@ const problems = [
       }
     ],
     "leetcodeUrl": ""
+  },
+  {
+    "number": 9020,
+    "title": "Maximum Sum of Triplet Middles",
+    "slug": "maximum-sum-of-triplet-middles",
+    "difficulty": "Medium",
+    "categories": [
+      "Greedy",
+      "Sorting",
+      "Arrays"
+    ],
+    "description": "Given an integer array a of length n where n is divisible by 3, partition all n numbers into n / 3 triplets. For each triplet (x <= y <= z), add its middle value y to your score. Maximize the total sum of triplet middles.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "a = [2, 4, 1, 5, 3, 6]",
+        "output": "8",
+        "explanation": "Sorting gives [1, 2, 3, 4, 5, 6]. Forming triplets (1, 5, 6) -> 5 and (2, 3, 4) -> 3 yields 5 + 3 = 8."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "a = [9, 8, 7, 6, 5, 1, 2, 3, 4]",
+        "output": "18",
+        "explanation": "Sorted [1..9], pick indices n-2=7 (8), n-4=5 (6), n-6=3 (4) -> 8 + 6 + 4 = 18."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Validate Divisibility by 3",
+        "description": "Check if n % 3 != 0; if so, print an error message and exit early.",
+        "stateSnapshot": "n = 6 -> 6 % 3 == 0 (2 triplets)",
+        "highlight": "Input guard"
+      },
+      {
+        "step": 2,
+        "title": "Sort Array Ascending",
+        "description": "Call Arrays.sort(a) so the smallest n/3 elements can be sacrificed as triplet minimums.",
+        "stateSnapshot": "a = [1, 2, 3, 4, 5, 6]",
+        "highlight": "O(n log n) sort"
+      },
+      {
+        "step": 3,
+        "title": "Select n/3 Middles Backward",
+        "description": "Start index = n - 2 and loop n / 3 times: sum += a[index]; index -= 2.",
+        "stateSnapshot": "a[4]=5 + a[2]=3 = 8",
+        "highlight": "Upper-bound optimal"
+      }
+    ],
+    "timeComplexity": "O(n log n)",
+    "timeComplexityExplanation": "Sorting a[] takes O(n log n) time and selecting n/3 middles takes O(n) (Brute Force triplet backtracking takes super-exponential time).",
+    "spaceComplexity": "O(log n)",
+    "spaceComplexityExplanation": "Java's Dual-Pivot Quicksort on int[] uses O(log n) stack space, while the selection loop uses O(1) extra space.",
+    "visualizerUrl": "/visualizers/maximum_sum_of_triplet_middles_greedy_visualizer.html",
+    "addedDate": "2026-12-02",
+    "solutions": [
+      {
+        "id": "greedy-sort-select",
+        "label": "Optimal Greedy (Sort & Select)",
+        "badge": "Optimal",
+        "approach": "Sort a[] ascending and sum n/3 elements at indices n-2, n-4, ...",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(log n)",
+        "visualizerUrl": "/visualizers/maximum_sum_of_triplet_middles_greedy_visualizer.html"
+      },
+      {
+        "id": "brute-force-triplets",
+        "label": "Brute Force (Triplet Backtracking)",
+        "badge": "Brute Force",
+        "approach": "Try all unused triplets (i < j < k), sort each triplet to extract triplet[1], and recurse",
+        "timeComplexity": "O(3^n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/maximum_sum_of_triplet_middles_bruteforce_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Sacrifice the smallest n/3 elements as the minimums of each triplet and pair the upper 2n/3 elements as (b, c) from largest to smallest.",
+      "The middles are always at indices n - 2, n - 4, ..., n - 2*(n/3) after sorting ascending (same core idea as LC 1561)."
+    ],
+    "importantPattern": "Greedy Triplet Pairing (Sort & Step by 2)",
+    "commonMistakes": [
+      "Partitioning the sorted array into contiguous chunks [0..2], [3..5] instead of sacrificing the smallest n/3 elements.",
+      "Initializing best = 0 in recursive brute force, which clamps all-negative inputs to 0."
+    ],
+    "optimalApproach": "Sort the array ascending and sum the n/3 elements at indices n - 2, n - 4, ... into a 64-bit long.",
+    "relatedProblems": [
+      {
+        "number": 9019,
+        "title": "Maximum Sum of Products",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 455,
+        "title": "Assign Cookies",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-coins-you-can-get/"
   }
 ];
 
