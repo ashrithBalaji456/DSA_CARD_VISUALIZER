@@ -9566,5 +9566,114 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://codeforces.com/problemset/problem/448/C"
+  },
+  {
+    "id": "minimum-work-transport-wine-between-houses",
+    "number": 9022,
+    "title": "Minimum Work to Transport Wine Between Houses",
+    "slug": "minimum-work-transport-wine-between-houses",
+    "difficulty": "Medium",
+    "categories": [
+      "Greedy",
+      "Prefix Sum",
+      "Arrays"
+    ],
+    "description": "There are N houses arranged in a line, each with a net wine balance (positive = surplus bottles to sell, negative = bottles needed, zero = neutral). The total sum of balances is 0.\n\nMoving one bottle of wine across one adjacent house edge costs 1 unit of work. Find the minimum total work required to satisfy all houses.",
+    "inputFormat": "n = int, balance = [long]",
+    "outputFormat": "long (minimum total work)",
+    "constraints": [
+      "0 <= n <= 10^5",
+      "-1000 <= balance[i] <= 1000",
+      "sum(balance) == 0"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "official",
+        "input": "n = 5, balance = [5, -4, 1, -3, 1]",
+        "output": "9",
+        "explanation": "Running prefix sums across the 4 edges are 5, 1, 2, -1. Total work = |5| + |1| + |2| + |-1| = 9."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "n = 3, balance = [5, -4, 1]",
+        "output": "6",
+        "explanation": "Edge 0 carries |5| = 5 bottles right, edge 1 carries |1| = 1 bottle right; final house has no right edge. Total = 6."
+      }
+    ],
+    "approach": "Maintain a running prefix sum `prefix` while scanning houses from left to right. At each house i < n - 1, `|prefix|` bottles must cross the edge between house i and house i + 1, so accumulate `work += Math.abs(prefix)`.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Stream House Balance",
+        "description": "Add each house's signed balance directly into `prefix`.",
+        "stateSnapshot": "prefix += sc.nextLong()",
+        "highlight": "Prefix Sum"
+      },
+      {
+        "step": 2,
+        "title": "Guard Final House",
+        "description": "Check `i < n - 1` since the last house has no right edge.",
+        "stateSnapshot": "if (i < n - 1)",
+        "highlight": "Edge Guard"
+      },
+      {
+        "step": 3,
+        "title": "Accumulate Edge Flow",
+        "description": "Add `Math.abs(prefix)` bottles crossing edge i to `work`.",
+        "stateSnapshot": "work += Math.abs(prefix)",
+        "highlight": "Work"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Single pass reads each of the n balances once with O(1) arithmetic per house.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Streams balances directly from input into scalar variables `prefix` and `work` without allocating any arrays.",
+    "visualizerUrl": "/visualizers/wine_transport_optimized_visualizer.html",
+    "addedDate": "2026-12-02",
+    "solutions": [
+      {
+        "id": "optimized-prefix-sum",
+        "label": "Optimized (Running Prefix Sum)",
+        "badge": "Optimal",
+        "approach": "Stream each house balance directly into a running `prefix` and accumulate `|prefix|` for every edge i < n - 1 in O(n) time and O(1) space",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/wine_transport_optimized_visualizer.html"
+      },
+      {
+        "id": "brute-force-prefix",
+        "label": "Brute Force (Recompute Prefix per Edge)",
+        "badge": "Brute Force",
+        "approach": "Store all balances in `long[n]` and recompute `balance[0] + ... + balance[edge]` from scratch for each edge",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1) Aux",
+        "visualizerUrl": "/visualizers/wine_transport_bruteforce_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "The net flow across the edge between house i and house i + 1 must equal `prefixSum[i]`, so at least `|prefixSum[i]|` bottles must cross it.",
+      "Shipping strictly in one direction per edge achieves the lower bound `sum(|prefixSum[i]|)`."
+    ],
+    "importantPattern": "Edge Cut Flow / Running Prefix Sum",
+    "commonMistakes": [
+      "Using 32-bit `int` instead of 64-bit `long` for `prefix` and `work` (can overflow when n = 10^5).",
+      "Forgetting to guard `i < n - 1` or recomputing prefix sums in O(n²)."
+    ],
+    "optimalApproach": "Single-pass streaming running prefix sum accumulating `Math.abs(prefix)` for `0 <= i < n - 1`.",
+    "relatedProblems": [
+      {
+        "number": 9021,
+        "title": "Minimum Cost to Make Array Zero",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 9019,
+        "title": "Maximum Sum of Products",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://www.spoj.com/problems/GERGOVIA/"
   }
 ];
