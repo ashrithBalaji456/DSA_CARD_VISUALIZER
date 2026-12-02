@@ -9461,5 +9461,103 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-coins-you-can-get/"
+  },
+  {
+    "id": "minimum-cost-make-array-zero",
+    "number": 9021,
+    "title": "Minimum Cost to Make Array Zero",
+    "slug": "minimum-cost-make-array-zero",
+    "difficulty": "Medium",
+    "categories": [
+      "Greedy",
+      "Divide and Conquer",
+      "Arrays"
+    ],
+    "description": "Given an array of n non-negative integers and two operation costs X and Y, find the minimum total cost to make all elements zero.\n\nOperation 1 (cost X): Choose a contiguous subarray and subtract 1 from every element in it (no element may become negative).\nOperation 2 (cost Y): Choose one element and set it to 0.",
+    "inputFormat": "n = int, X = long, Y = long, a = [int]",
+    "outputFormat": "long (minimum total cost)",
+    "constraints": [
+      "0 <= n <= 5000",
+      "0 <= a[i], X, Y <= 10^9"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "n = 3, X = 2, Y = 5, a = [1, 2, 1]",
+        "output": "4",
+        "explanation": "Decrement the entire array [1, 2, 1] once (cost 2) to [0, 1, 0], then decrement [1] once (cost 2) to [0, 0, 0]. Total cost = 4."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "n = 5, X = 2, Y = 3, a = [2, 5, 2, 6, 2]",
+        "output": "10",
+        "explanation": "Slice base layer 2 across [0..4] (cost 2 * 2 = 4), then individually zero the two remaining spires 5 and 6 (cost 3 + 3 = 6). Total = 10."
+      }
+    ],
+    "approach": "For subarray a[l..r] with inherited horizontal baseline `base`, compare two choices: (1) zero all elements individually for (r - l + 1) * Y, or (2) subtract horizontal layers down to minValue for (minValue - base) * X, split at indices where a[i] == minValue, and recursively solve each positive island with new baseline minValue.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Option 1 Baseline",
+        "description": "Compute individual zeroing cost best = (r - l + 1) * Y.",
+        "stateSnapshot": "best = len * Y",
+        "highlight": "Opt 1"
+      },
+      {
+        "step": 2,
+        "title": "Find Section Minimum",
+        "description": "Scan a[l..r] to find minValue and slice (minValue - base) * X.",
+        "stateSnapshot": "decCost = (minValue - base) * X",
+        "highlight": "Slice"
+      },
+      {
+        "step": 3,
+        "title": "Split & Recurse",
+        "description": "Split around a[i] == minValue and add solve(start, i - 1, minValue).",
+        "stateSnapshot": "return Math.min(best, decCost)",
+        "highlight": "Divide & Conquer"
+      }
+    ],
+    "timeComplexity": "O(n²)",
+    "timeComplexityExplanation": "Each recursive call eliminates at least one element (a[i] == minValue), so recursion depth is at most n and each level scans at most O(n) elements.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Recursion call stack depth is at most n; no auxiliary arrays are allocated.",
+    "visualizerUrl": "/visualizers/minimum_cost_make_array_zero_recursive_greedy_visualizer.html",
+    "addedDate": "2026-12-02",
+    "solutions": [
+      {
+        "id": "recursive-greedy",
+        "label": "Recursive Greedy / Divide & Conquer",
+        "badge": "Optimal",
+        "approach": "Compare individual zeroing (len * Y) vs horizontal layer slicing ((minValue - base) * X) + recursive subproblems on positive islands",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n) Stack",
+        "visualizerUrl": "/visualizers/minimum_cost_make_array_zero_recursive_greedy_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Passing `base` avoids mutating the input array or allocating subarray copies.",
+      "Once any element hits 0, no future horizontal subarray decrement can cross it, splitting the problem into independent islands."
+    ],
+    "importantPattern": "Horizontal Layer Slicing (Divide & Conquer on Minimum)",
+    "commonMistakes": [
+      "Using partial horizontal decrements (< minValue - base) which is never optimal compared to either 0 decrements or full slicing to minValue.",
+      "Integer overflow when multiplying (r - l + 1) * Y or (minValue - base) * X without casting to long."
+    ],
+    "optimalApproach": "Recursive divide-and-conquer comparing (r - l + 1) * Y against (minValue - base) * X plus recursive subproblems.",
+    "relatedProblems": [
+      {
+        "number": 9020,
+        "title": "Maximum Sum of Triplet Middles",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9019,
+        "title": "Maximum Sum of Products",
+        "difficulty": "Easy"
+      }
+    ]
   }
 ];

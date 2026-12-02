@@ -64,6 +64,8 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'maximum sum products': 'maximum-sum-of-products',
   'maximum sum products two arrays': 'maximum-sum-of-products',
   'maximum sum triplet middles': 'maximum-sum-of-triplet-middles',
+  'minimum cost make array zero subarray 1 cost x set zero cost y': 'minimum-cost-make-array-zero',
+  'minimum cost reduce array zero two operations': 'minimum-cost-make-array-zero',
 };
 
 export interface InfosysResolvedItem {
