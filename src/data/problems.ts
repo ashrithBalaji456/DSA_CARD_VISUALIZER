@@ -9832,5 +9832,88 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/valid-parenthesis-string/"
+  },
+  {
+    "id": "reshape-the-matrix",
+    "number": 566,
+    "title": "Reshape the Matrix",
+    "slug": "reshape-the-matrix",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Matrix",
+      "Simulation"
+    ],
+    "description": "In MATLAB, there is a handy function called `reshape` which can reshape an `m × n` matrix into a new one with a different size `r × c` keeping its original data.\n\nYou are given an `m × n` matrix `mat` and two integers `r` and `c` representing the number of rows and the number of columns of the wanted reshaped matrix.\n\nThe reshaped matrix should be filled with all the elements of the original matrix in the same row-traversing order as they were.\n\nIf the `reshape` operation with given parameters is possible and legal, output the new reshaped matrix; otherwise, output the original matrix.",
+    "inputFormat": "mat: m × n integer matrix, r: integer target rows, c: integer target columns",
+    "outputFormat": "r × c reshaped matrix, or original mat if m * n != r * c",
+    "constraints": [
+      "m == mat.length, n == mat[i].length",
+      "1 <= m, n <= 100",
+      "-1000 <= mat[i][j] <= 1000",
+      "1 <= r, c <= 300"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "mat = [[1,2],[3,4]], r = 1, c = 4",
+        "output": "[[1,2,3,4]]",
+        "explanation": "Total elements m*n = 2*2 = 4 matches r*c = 1*4 = 4, so elements are placed row-by-row into a 1×4 matrix."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "mat = [[1,2],[3,4]], r = 2, c = 4",
+        "output": "[[1,2],[3,4]]",
+        "explanation": "m*n = 4 != r*c = 8, so reshaping is impossible and the original matrix is returned."
+      }
+    ],
+    "approach": "First check whether `m * n == r * c`; if not, return `mat` immediately. Otherwise allocate an `r × c` matrix and maintain output write pointers `(row, col)` starting at `(0, 0)`. Iterate through `mat` in row-major order, write `mat[i][j]` into `res[row][col]`, increment `col`, and whenever `col == c`, reset `col = 0` and increment `row`.",
+    "flowSteps": [
+      "Check dimension compatibility: if m * n != r * c, return mat.",
+      "Initialize result matrix res[r][c] and write counters row = 0, col = 0.",
+      "Traverse mat row-by-row (i from 0..m-1, j from 0..n-1).",
+      "Assign res[row][col] = mat[i][j] and advance col += 1.",
+      "If col == c, wrap to next row: col = 0, row += 1.",
+      "Return res after visiting all m * n elements."
+    ],
+    "timeComplexity": "O(mn)",
+    "timeComplexityExplanation": "Every cell in the m × n matrix is visited exactly once in row-major order, with O(1) work per element.",
+    "spaceComplexity": "O(rc)",
+    "spaceComplexityExplanation": "Allocates the r × c output matrix (matching m × n elements) and uses only O(1) extra space for row and col write counters.",
+    "visualizerUrl": "/visualizers/reshape_the_matrix_visualizer.html",
+    "addedDate": "2026-12-02",
+    "solutions": [
+      {
+        "id": "traversal-counters",
+        "label": "Traversal Counters",
+        "badge": "Optimal",
+        "approach": "Check m * n == r * c, then stream elements in row-major order using (row, col) write counters that wrap when col == c.",
+        "timeComplexity": "O(mn)",
+        "spaceComplexity": "O(rc)",
+        "visualizerUrl": "/visualizers/reshape_the_matrix_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "Reshaping is valid if and only if m * n == r * c.",
+      "Using incremental (row, col) counters avoids integer division and modulo operations per element.",
+      "Row-major traversal preserves the exact linear order of elements across both matrices."
+    ],
+    "importantPattern": "2D Matrix Row-Major Flattening & Write-Pointer Wrapping",
+    "commonMistakes": [
+      "Forgetting to return the original matrix when m * n != r * c.",
+      "Wrapping on n (source columns) instead of c (target columns).",
+      "Checking mat[0].length without ensuring mat.length > 0."
+    ],
+    "optimalApproach": "Validate m * n == r * c in O(1), then copy elements in a single row-major pass using (row, col) write counters.",
+    "relatedProblems": [
+      {
+        "number": 36,
+        "title": "Valid Sudoku",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/reshape-the-matrix/"
   }
 ];
