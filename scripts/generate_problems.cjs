@@ -2889,13 +2889,19 @@ const problems = [
     "addedDate": "2026-12-02",
     "solutions": [
       {
+        "id": "greedy-sweep-line",
         "label": "Optimal (Greedy Sweep Line)",
+        "badge": "Optimal",
+        "approach": "Sort arrival and departure arrays independently and use a two-pointer chronological sweep to track peak simultaneous trains",
         "timeComplexity": "O(n log n)",
         "spaceComplexity": "O(1) extra",
         "visualizerUrl": "/visualizers/minimum_railway_platforms_greedy_visualizer.html"
       },
       {
+        "id": "brute-force-overlap",
         "label": "Brute Force (Overlap Scan)",
+        "badge": "Brute Force",
+        "approach": "For each train i, scan all trains j to count how many intervals overlap with train i's arrival time",
         "timeComplexity": "O(n²)",
         "spaceComplexity": "O(1)",
         "visualizerUrl": "/visualizers/minimum_railway_platforms_bruteforce_visualizer.html"
@@ -9552,7 +9558,8 @@ const problems = [
         "title": "Maximum Sum of Products",
         "difficulty": "Easy"
       }
-    ]
+    ],
+    "leetcodeUrl": "https://codeforces.com/problemset/problem/448/C"
   }
 ];
 
