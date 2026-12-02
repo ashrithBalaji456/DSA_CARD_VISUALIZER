@@ -9238,6 +9238,106 @@ const problems = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/buy-two-chocolates/"
+  },
+  {
+    "number": 9019,
+    "title": "Maximum Sum of Products",
+    "slug": "maximum-sum-of-products",
+    "difficulty": "Easy",
+    "categories": [
+      "Greedy",
+      "Sorting",
+      "Arrays"
+    ],
+    "description": "Given two integer arrays A and B of equal length n, you may rearrange the elements of both arrays to maximize the sum of products a[0]*b[0] + a[1]*b[1] + ... + a[n-1]*b[n-1]. Return the maximum possible sum (using 64-bit long arithmetic).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "illustrative",
+        "input": "A = [1, 4, 2], B = [5, 2, 3]",
+        "output": "28",
+        "explanation": "Sorting both ascending gives A = [1, 2, 4] and B = [2, 3, 5]. The maximum dot product is 1*2 + 2*3 + 4*5 = 28."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "illustrative",
+        "input": "A = [-3, 2, -1], B = [-4, 1, 5]",
+        "output": "21",
+        "explanation": "Sorting both ascending gives [-3, -1, 2] and [-4, 1, 5], yielding (-3)*(-4) + (-1)*1 + 2*5 = 21."
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Sort Both Arrays Ascending",
+        "description": "Call Arrays.sort(a) and Arrays.sort(b) so elements align in matching order.",
+        "stateSnapshot": "a = [1, 2, 4], b = [2, 3, 5]",
+        "highlight": "Rearrangement Inequality"
+      },
+      {
+        "step": 2,
+        "title": "Accumulate 64-bit Dot Product",
+        "description": "Loop i = 0..n-1 and accumulate sum += (long) a[i] * b[i].",
+        "stateSnapshot": "2 + 6 + 20 = 28",
+        "highlight": "(long) cast prevents overflow"
+      },
+      {
+        "step": 3,
+        "title": "Return Maximum Sum",
+        "description": "Print sum (automatically 0 when n == 0).",
+        "stateSnapshot": "sum = 28",
+        "highlight": "O(n log n) total"
+      }
+    ],
+    "timeComplexity": "O(n log n)",
+    "timeComplexityExplanation": "Sorting both arrays takes O(n log n) time and the dot-product pass takes O(n) (Brute Force permutation backtracking takes O(n! * n)).",
+    "spaceComplexity": "O(log n)",
+    "spaceComplexityExplanation": "Java's Dual-Pivot Quicksort on int[] uses O(log n) stack space, while the dot-product loop uses O(1) extra space.",
+    "visualizerUrl": "/visualizers/maximum_sum_of_products_greedy_visualizer.html",
+    "addedDate": "2026-12-02",
+    "solutions": [
+      {
+        "id": "greedy-sort-both",
+        "label": "Optimal Greedy (Sort Both Arrays)",
+        "badge": "Optimal",
+        "approach": "Sort both A and B ascending and sum corresponding products a[i] * b[i]",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(log n)",
+        "visualizerUrl": "/visualizers/maximum_sum_of_products_greedy_visualizer.html"
+      },
+      {
+        "id": "brute-force-backtracking",
+        "label": "Brute Force (Backtracking Permutations)",
+        "badge": "Brute Force",
+        "approach": "Fix A and recursively try all n! permutations of B using boolean[] used",
+        "timeComplexity": "O(n! * n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/maximum_sum_of_products_bruteforce_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "By the Rearrangement Inequality, sorting both arrays in the same order (both ascending or both descending) maximizes the sum of products even when negative numbers are present.",
+      "Casting (long) a[i] * b[i] avoids 32-bit int overflow, and initializing best = Long.MIN_VALUE in backtracking handles negative maximum sums."
+    ],
+    "importantPattern": "Rearrangement Inequality (Same-Order Greedy Sort)",
+    "commonMistakes": [
+      "Sorting one array ascending and the other descending (which minimizes rather than maximizes the sum of products).",
+      "Initializing best = 0 in brute-force backtracking, which fails when all achievable sums are negative."
+    ],
+    "optimalApproach": "Sort both arrays ascending with Arrays.sort() and accumulate sum += (long) a[i] * b[i] in a single pass.",
+    "relatedProblems": [
+      {
+        "number": 455,
+        "title": "Assign Cookies",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 2706,
+        "title": "Buy Two Chocolates",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": ""
   }
 ];
 
