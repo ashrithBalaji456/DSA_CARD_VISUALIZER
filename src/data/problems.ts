@@ -9147,6 +9147,7 @@ export const PROBLEMS: DSAProblem[] = [
     "leetcodeUrl": ""
   },
   {
+    "id": "buy-two-chocolates",
     "number": 2706,
     "title": "Buy Two Chocolates",
     "slug": "buy-two-chocolates",
@@ -9246,6 +9247,7 @@ export const PROBLEMS: DSAProblem[] = [
     "leetcodeUrl": "https://leetcode.com/problems/buy-two-chocolates/"
   },
   {
+    "id": "maximum-sum-of-products",
     "number": 9019,
     "title": "Maximum Sum of Products",
     "slug": "maximum-sum-of-products",
@@ -9346,6 +9348,7 @@ export const PROBLEMS: DSAProblem[] = [
     "leetcodeUrl": ""
   },
   {
+    "id": "maximum-sum-of-triplet-middles",
     "number": 9020,
     "title": "Maximum Sum of Triplet Middles",
     "slug": "maximum-sum-of-triplet-middles",

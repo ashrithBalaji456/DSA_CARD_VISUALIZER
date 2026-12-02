@@ -9141,6 +9141,7 @@ const problems = [
     "leetcodeUrl": ""
   },
   {
+    "id": "buy-two-chocolates",
     "number": 2706,
     "title": "Buy Two Chocolates",
     "slug": "buy-two-chocolates",
@@ -9240,6 +9241,7 @@ const problems = [
     "leetcodeUrl": "https://leetcode.com/problems/buy-two-chocolates/"
   },
   {
+    "id": "maximum-sum-of-products",
     "number": 9019,
     "title": "Maximum Sum of Products",
     "slug": "maximum-sum-of-products",
@@ -9340,6 +9342,7 @@ const problems = [
     "leetcodeUrl": ""
   },
   {
+    "id": "maximum-sum-of-triplet-middles",
     "number": 9020,
     "title": "Maximum Sum of Triplet Middles",
     "slug": "maximum-sum-of-triplet-middles",
