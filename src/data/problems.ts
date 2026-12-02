@@ -2348,6 +2348,44 @@ export const PROBLEMS: DSAProblem[] = [
     "spaceComplexityExplanation": "Stack holds up to n characters.",
     "visualizerUrl": "/visualizers/balanced_parentheses_stack_visualizer.html",
     "addedDate": "2026-11-25",
+    "solutions": [
+      {
+        "id": "balanced-stack",
+        "label": "Valid Parentheses (Balanced Stack)",
+        "badge": "Optimal",
+        "approach": "Use a LIFO stack to match every closing bracket with the most recent opening bracket",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/balanced_parentheses_stack_visualizer.html"
+      },
+      {
+        "id": "valid-parenthesis-string-greedy",
+        "label": "Variation: Valid Parenthesis String — LC 678 (Optimal Greedy)",
+        "badge": "Variation (Optimal)",
+        "approach": "Track feasible open-parenthesis balance interval [low, high] in one O(n) time, O(1) space pass",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/valid_parenthesis_string_greedy_visualizer.html"
+      },
+      {
+        "id": "valid-parenthesis-string-dp",
+        "label": "Variation: Valid Parenthesis String — LC 678 (DP)",
+        "badge": "Variation (DP)",
+        "approach": "2D reachability DP dp[i][balance] propagating valid balances row by row",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n²)",
+        "visualizerUrl": "/visualizers/valid_parenthesis_string_dp_visualizer.html"
+      },
+      {
+        "id": "valid-parenthesis-string-variation",
+        "label": "Variation: Valid Parenthesis String — LC 678 (Brute Force)",
+        "badge": "Variation",
+        "approach": "3-way backtracking on '*' wildcards ('(', ')', or \"\") while pruning balance < 0",
+        "timeComplexity": "O(3^k * n)",
+        "spaceComplexity": "O(n) Stack",
+        "visualizerUrl": "/visualizers/valid_parenthesis_string_bruteforce_visualizer.html"
+      }
+    ],
     "keyObservations": [
       "Last opened bracket must be the first closed bracket (LIFO)."
     ],
@@ -9741,13 +9779,31 @@ export const PROBLEMS: DSAProblem[] = [
         "highlight": "Backtrack"
       }
     ],
-    "timeComplexity": "O(3^k * n)",
-    "timeComplexityExplanation": "Each of the k '*' wildcards branches 3 ways, up to recursion depth n.",
-    "spaceComplexity": "O(n)",
-    "spaceComplexityExplanation": "Recursion call stack depth is at most n + 2; String s is shared by reference.",
-    "visualizerUrl": "/visualizers/valid_parenthesis_string_bruteforce_visualizer.html",
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Single pass over the string tracking [low, high] bounds in O(1) per character (DP: O(n²), Brute Force: O(3^k * n)).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Greedy uses only two scalar bounds `low` and `high` (DP: O(n²), Brute Force: O(n) stack).",
+    "visualizerUrl": "/visualizers/valid_parenthesis_string_greedy_visualizer.html",
     "addedDate": "2026-12-02",
     "solutions": [
+      {
+        "id": "greedy-balance-range",
+        "label": "Optimal Greedy ([low, high] Range)",
+        "badge": "Optimal",
+        "approach": "Track the contiguous interval [low, high] of possible open-parenthesis counts in one left-to-right pass, clamping low >= 0",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/valid_parenthesis_string_greedy_visualizer.html"
+      },
+      {
+        "id": "dp-reachability-matrix",
+        "label": "Dynamic Programming (2D Matrix)",
+        "badge": "DP",
+        "approach": "Fill boolean dp[n + 1][n + 1] where dp[i][b] means balance b is reachable after prefix s[0..i-1]",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n²)",
+        "visualizerUrl": "/visualizers/valid_parenthesis_string_dp_visualizer.html"
+      },
       {
         "id": "brute-force-backtracking",
         "label": "Brute Force (3-Way Backtracking)",
