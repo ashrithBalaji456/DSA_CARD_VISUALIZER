@@ -9871,12 +9871,36 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "approach": "First check whether `m * n == r * c`; if not, return `mat` immediately. Otherwise allocate an `r × c` matrix and maintain output write pointers `(row, col)` starting at `(0, 0)`. Iterate through `mat` in row-major order, write `mat[i][j]` into `res[row][col]`, increment `col`, and whenever `col == c`, reset `col = 0` and increment `row`.",
     "flowSteps": [
-      "Check dimension compatibility: if m * n != r * c, return mat.",
-      "Initialize result matrix res[r][c] and write counters row = 0, col = 0.",
-      "Traverse mat row-by-row (i from 0..m-1, j from 0..n-1).",
-      "Assign res[row][col] = mat[i][j] and advance col += 1.",
-      "If col == c, wrap to next row: col = 0, row += 1.",
-      "Return res after visiting all m * n elements."
+      {
+        "step": 1,
+        "title": "Check Dimension Compatibility",
+        "description": "Verify if m * n == r * c. If not, return mat immediately."
+      },
+      {
+        "step": 2,
+        "title": "Allocate Output & Counters",
+        "description": "Create result[r][c] and initialize write counters row = 0, col = 0."
+      },
+      {
+        "step": 3,
+        "title": "Traverse Source Row-Major",
+        "description": "Iterate i from 0 to m - 1 and j from 0 to n - 1 over mat[i][j]."
+      },
+      {
+        "step": 4,
+        "title": "Write & Advance Column",
+        "description": "Assign result[row][col] = mat[i][j] and increment col += 1."
+      },
+      {
+        "step": 5,
+        "title": "Wrap Row Pointer",
+        "description": "If col == c, reset col = 0 and increment row += 1."
+      },
+      {
+        "step": 6,
+        "title": "Return Reshaped Matrix",
+        "description": "Return result after all m * n elements are placed."
+      }
     ],
     "timeComplexity": "O(mn)",
     "timeComplexityExplanation": "Every cell in the m × n matrix is visited exactly once in row-major order, with O(1) work per element.",
