@@ -9675,5 +9675,106 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://www.spoj.com/problems/GERGOVIA/"
+  },
+  {
+    "id": "valid-parenthesis-string",
+    "number": 678,
+    "title": "Valid Parenthesis String",
+    "slug": "valid-parenthesis-string",
+    "difficulty": "Medium",
+    "categories": [
+      "Strings",
+      "Greedy",
+      "Recursion"
+    ],
+    "description": "Given a string s containing only three types of characters: '(', ')' and '*', return true if s is valid.\n\nThe following rules define a valid string:\n• Any left parenthesis '(' must have a corresponding right parenthesis ')'.\n• Any right parenthesis ')' must have a corresponding left parenthesis '('.\n• Left parenthesis '(' must go before the corresponding right parenthesis ')'.\n• '*' could be treated as a single right parenthesis ')', a single left parenthesis '(', or an empty string \"\".",
+    "inputFormat": "s = string",
+    "outputFormat": "boolean",
+    "constraints": [
+      "1 <= s.length <= 100",
+      "s[i] is '(', ')' or '*'"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "type": "official",
+        "input": "s = \"()\"",
+        "output": "true",
+        "explanation": "Standard balanced parentheses with no wildcards."
+      },
+      {
+        "exampleNumber": 2,
+        "type": "official",
+        "input": "s = \"(*)\"",
+        "output": "true",
+        "explanation": "Treat '*' as empty string \"\" to form \"()\"."
+      },
+      {
+        "exampleNumber": 3,
+        "type": "official",
+        "input": "s = \"(*))\"",
+        "output": "true",
+        "explanation": "Treat '*' as '(' to form \"(())\"."
+      }
+    ],
+    "approach": "Recursively scan the string with an unmatched open-parenthesis counter `balance`. Prune immediately if `balance < 0`. On '*', branch 3 ways (`balance + 1`, `balance - 1`, `balance`) and short-circuit if any branch returns true.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Prune Negative Balance",
+        "description": "If `balance < 0`, return false immediately.",
+        "stateSnapshot": "if (balance < 0) return false",
+        "highlight": "Prune"
+      },
+      {
+        "step": 2,
+        "title": "Base Case at End",
+        "description": "When `index == s.length()`, return `balance == 0`.",
+        "stateSnapshot": "return balance == 0",
+        "highlight": "Base"
+      },
+      {
+        "step": 3,
+        "title": "3-Way Wildcard Branch",
+        "description": "On '*', try '(' (+1), ')' (-1), and \"\" (0) with short-circuiting.",
+        "stateSnapshot": "isValid(idx+1, bal+1) || bal-1 || bal",
+        "highlight": "Backtrack"
+      }
+    ],
+    "timeComplexity": "O(3^k * n)",
+    "timeComplexityExplanation": "Each of the k '*' wildcards branches 3 ways, up to recursion depth n.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Recursion call stack depth is at most n + 2; String s is shared by reference.",
+    "visualizerUrl": "/visualizers/valid_parenthesis_string_bruteforce_visualizer.html",
+    "addedDate": "2026-12-02",
+    "solutions": [
+      {
+        "id": "brute-force-backtracking",
+        "label": "Brute Force (3-Way Backtracking)",
+        "badge": "Brute Force",
+        "approach": "Recursively try '(', ')', and \"\" for each '*' wildcard while pruning balance < 0",
+        "timeComplexity": "O(3^k * n)",
+        "spaceComplexity": "O(n) Stack",
+        "visualizerUrl": "/visualizers/valid_parenthesis_string_bruteforce_visualizer.html"
+      }
+    ],
+    "keyObservations": [
+      "A prefix with `balance < 0` can never recover regardless of future characters, enabling immediate pruning.",
+      "Passing `String s` and `(index, balance)` avoids allocating new strings on every branch."
+    ],
+    "importantPattern": "Wildcard 3-Way Backtracking / Balance Range",
+    "commonMistakes": [
+      "Forgetting to prune `balance < 0`, which allows invalid strings like \")(\" to be compensated later.",
+      "Only checking `balance == 0` at the end without tracking whether `balance` dipped negative mid-string."
+    ],
+    "optimalApproach": "Track the [minOpen, maxOpen] range of possible unmatched '(' in a single O(n) time, O(1) space greedy pass.",
+    "relatedProblems": [
+      {
+        "number": 20,
+        "title": "Valid Parentheses (Balanced Stack)",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/valid-parenthesis-string/"
   }
 ];
