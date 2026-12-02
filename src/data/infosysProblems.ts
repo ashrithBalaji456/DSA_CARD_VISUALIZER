@@ -37,7 +37,7 @@ export const INFOSYS_METADATA_BY_ID: Record<string, InfosysMeta> = {
  */
 export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'merge intervals': 'meeting-rooms',
-  'minimum railway platforms': 'minimum-railway-platforms',
+  'minimum railway platforms': 'railway-platforms',
   'maximum subarray sum kadane': 'max-inventory-increase',
   'coin change minimum coins': 'greedy-coin-change',
   'merge two sorted arrays place': 'merge-sorted-array',

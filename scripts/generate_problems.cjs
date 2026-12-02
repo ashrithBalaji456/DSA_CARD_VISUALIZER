@@ -2885,8 +2885,22 @@ const problems = [
     "timeComplexityExplanation": "Sorting arrays dominates.",
     "spaceComplexity": "O(1)",
     "spaceComplexityExplanation": "Two pointers only.",
-    "visualizerUrl": "/visualizers/railway_platforms_visualizer.html",
-    "addedDate": "2026-11-09",
+    "visualizerUrl": "/visualizers/minimum_railway_platforms_greedy_visualizer.html",
+    "addedDate": "2026-12-02",
+    "solutions": [
+      {
+        "label": "Optimal (Greedy Sweep Line)",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(1) extra",
+        "visualizerUrl": "/visualizers/minimum_railway_platforms_greedy_visualizer.html"
+      },
+      {
+        "label": "Brute Force (Overlap Scan)",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/minimum_railway_platforms_bruteforce_visualizer.html"
+      }
+    ],
     "keyObservations": [
       "Sorting arrivals and departures separately converts the problem into chronological events."
     ],
