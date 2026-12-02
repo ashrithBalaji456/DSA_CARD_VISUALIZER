@@ -9887,6 +9887,15 @@ const problems = [
         "timeComplexity": "O(mn)",
         "spaceComplexity": "O(rc)",
         "visualizerUrl": "/visualizers/reshape_the_matrix_visualizer.html"
+      },
+      {
+        "id": "linear-index-mapping",
+        "label": "Linear Index Mapping",
+        "badge": "Stateless",
+        "approach": "Treat both matrices as a 1D sequence: map each (i, j) to linear index k = i * n + j, then decode directly into result[k / c][k % c].",
+        "timeComplexity": "O(mn)",
+        "spaceComplexity": "O(rc)",
+        "visualizerUrl": "/visualizers/reshape_the_matrix_linear_index_visualizer.html"
       }
     ],
     "keyObservations": [
