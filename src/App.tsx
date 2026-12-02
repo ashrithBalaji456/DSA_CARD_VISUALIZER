@@ -205,12 +205,13 @@ export function App() {
 
   // Latest 3 added problems computed automatically from PROBLEMS array
   const latestThreeProblems = useMemo(() => {
+    const orderMap = new Map(PROBLEMS.map((p, idx) => [p.id, idx]));
     return [...PROBLEMS]
       .sort((a, b) => {
         const dateA = a.addedDate || '1970-01-01';
         const dateB = b.addedDate || '1970-01-01';
         const cmp = dateB.localeCompare(dateA);
-        return cmp !== 0 ? cmp : b.number - a.number;
+        return cmp !== 0 ? cmp : (orderMap.get(b.id) ?? 0) - (orderMap.get(a.id) ?? 0);
       })
       .slice(0, 3);
   }, []);

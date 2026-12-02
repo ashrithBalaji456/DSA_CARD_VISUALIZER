@@ -105,20 +105,21 @@ export function filterAndSortProblems(
     return true;
   });
 
-  // Sorting
+  // Sorting (preserve insertion order as tie-breaker for same addedDate)
+  const orderMap = new Map(problems.map((p, idx) => [p.id, idx]));
   return filtered.sort((a, b) => {
     switch (sortBy) {
       case 'date-desc': {
         const dateA = a.addedDate || '1970-01-01';
         const dateB = b.addedDate || '1970-01-01';
         const cmp = dateB.localeCompare(dateA);
-        return cmp !== 0 ? cmp : b.number - a.number;
+        return cmp !== 0 ? cmp : (orderMap.get(b.id) ?? 0) - (orderMap.get(a.id) ?? 0);
       }
       case 'date-asc': {
         const dateA = a.addedDate || '9999-12-31';
         const dateB = b.addedDate || '9999-12-31';
         const cmp = dateA.localeCompare(dateB);
-        return cmp !== 0 ? cmp : a.number - b.number;
+        return cmp !== 0 ? cmp : (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0);
       }
       case 'number-asc':
         return a.number - b.number;
