@@ -52,12 +52,13 @@ function getLeetCodeUrl(
   if (q.leetcodeExact && linkedProblem?.leetcodeUrl) {
     return linkedProblem.leetcodeUrl;
   }
+  const hasLeadingNumber = /^(?:LC\s*)?\d+\s*[.:-]?\s+/i.test(q.leetcode.trim());
   const clean = q.leetcode
-    .replace(/^\d+\.\s*/, '')
+    .replace(/^(?:LC\s*)?\d+\s*[.:-]?\s*/i, '')
     .replace(/\s*\((related|variant|LC\s*\d+)\)\s*$/i, '')
     .trim();
   if (!clean) return null;
-  if (q.leetcodeNumber || /^\d+\.\s*/.test(q.leetcode)) {
+  if (q.leetcodeNumber || hasLeadingNumber) {
     const slug = clean
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, '')
