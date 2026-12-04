@@ -9942,6 +9942,565 @@ const problems = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/reshape-the-matrix/"
+  },
+  {
+    "id": "first-matching-character-from-both-ends",
+    "number": 3884,
+    "title": "First Matching Character From Both Ends",
+    "slug": "first-matching-character-from-both-ends",
+    "difficulty": "Easy",
+    "categories": [
+      "Strings",
+      "Two Pointers"
+    ],
+    "addedDate": "2026-12-05",
+    "visualizerUrl": "/visualizers/first_matching_character_two_pointers_visualizer.html",
+    "description": "Given a string s of length n, find the smallest index i such that s[i] == s[n - i - 1]. Return that smallest index i if such a mirror pair exists, or -1 if no index satisfies the condition.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "s = \"abcacbd\"",
+        "output": "1",
+        "explanation": "At i = 0, s[0] = 'a' != s[6] = 'd'. At i = 1, s[1] = 'b' == s[5] = 'b', so 1 is the smallest matching index.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "s = \"abc\"",
+        "output": "1",
+        "explanation": "At i = 1, s[1] == s[3 - 1 - 1] == s[1] ('b'), so the middle index of an odd-length string always matches itself.",
+        "type": "official"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Both approaches inspect at most n / 2 mirror pairs (or up to n indices in the brute-force loop) with O(1) work per comparison.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Only constant index variables (i, or left and right pointers) are maintained without auxiliary data structures.",
+    "solutions": [
+      {
+        "id": "brute-force",
+        "label": "Brute Force",
+        "badge": "Approach 1 · Linear Scan",
+        "approach": "Iterate i from 0 to n - 1 and directly check whether s.charAt(i) == s.charAt(n - i - 1); return the first matching i or -1.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/first_matching_character_brute_force_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Compute Length",
+            "description": "Store n = s.length() and prepare to scan indices from left to right."
+          },
+          {
+            "step": 2,
+            "title": "Check Mirror Pair",
+            "description": "For each i from 0 to n - 1, compare s.charAt(i) against s.charAt(n - i - 1)."
+          },
+          {
+            "step": 3,
+            "title": "Return First Match",
+            "description": "Return i immediately on the first match, or -1 after the loop if no mirror pair matches."
+          }
+        ]
+      },
+      {
+        "id": "two-pointers",
+        "label": "Two Pointers",
+        "badge": "Approach 2 · Optimal",
+        "approach": "Initialize left = 0 and right = n - 1, advance both inward while left <= right, and return left as soon as s.charAt(left) == s.charAt(right).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/first_matching_character_two_pointers_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize Pointers",
+            "description": "Set left = 0 and right = s.length() - 1 at opposite ends of the string."
+          },
+          {
+            "step": 2,
+            "title": "Compare & Converge",
+            "description": "While left <= right, if s.charAt(left) == s.charAt(right), return left; otherwise increment left and decrement right."
+          },
+          {
+            "step": 3,
+            "title": "Handle No Match",
+            "description": "If the pointers cross without finding a match, return -1."
+          }
+        ]
+      }
+    ],
+    "keyObservations": [
+      "Checking i against n - i - 1 is equivalent to moving two pointers inward from 0 and n - 1.",
+      "Returning on the first match guarantees the smallest valid index i.",
+      "For any odd-length string, the middle index i = n / 2 always satisfies s[i] == s[n - i - 1]."
+    ],
+    "importantPattern": "Symmetric Mirror Index & Two-Pointer Convergence",
+    "commonMistakes": [
+      "Using left < right instead of left <= right and missing the middle index on odd-length strings.",
+      "Computing n - i instead of n - i - 1, causing an out-of-bounds access at i = 0."
+    ],
+    "optimalApproach": "Converge two pointers left = 0 and right = n - 1 while left <= right, returning left on the first character match in O(n) time and O(1) space.",
+    "relatedProblems": [
+      {
+        "number": 125,
+        "title": "Valid Palindrome",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 344,
+        "title": "Reverse String",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/first-matching-character-from-both-ends/"
+  },
+  {
+    "id": "reverse-linked-list",
+    "number": 206,
+    "title": "Reverse Linked List",
+    "slug": "reverse-linked-list",
+    "difficulty": "Easy",
+    "categories": [
+      "Linked List",
+      "Recursion"
+    ],
+    "addedDate": "2026-12-05",
+    "visualizerUrl": "/visualizers/reverse_linked_list_iterative_visualizer.html",
+    "description": "Given the head of a singly linked list, reverse the list in-place by flipping all next pointers and return the new head of the reversed list.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "head = [1, 2, 3, 4, 5]",
+        "output": "[5, 4, 3, 2, 1]",
+        "explanation": "Reversing every next pointer turns 1 -> 2 -> 3 -> 4 -> 5 into 5 -> 4 -> 3 -> 2 -> 1.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "head = [1, 2]",
+        "output": "[2, 1]",
+        "explanation": "Node 2 points to node 1, and node 1 points to null.",
+        "type": "official"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Each node in the n-node singly linked list is visited and re-linked exactly once.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "The iterative three-pointer approach reverses links in place using O(1) extra space (while the recursive approach uses O(n) call-stack frames).",
+    "solutions": [
+      {
+        "id": "iterative-three-pointers",
+        "label": "Iterative (Three Pointers)",
+        "badge": "Approach 1 · O(1) Space",
+        "approach": "Maintain prev = null and curr = head. At each step save nextTemp = curr.next, point curr.next = prev, and advance prev = curr, curr = nextTemp.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/reverse_linked_list_iterative_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize Pointers",
+            "description": "Set prev = null and curr = head."
+          },
+          {
+            "step": 2,
+            "title": "Save Next & Flip Link",
+            "description": "Store nextTemp = curr.next so the remaining list is not lost, then set curr.next = prev."
+          },
+          {
+            "step": 3,
+            "title": "Advance & Return Head",
+            "description": "Move prev = curr and curr = nextTemp until curr is null; return prev as the new head."
+          }
+        ]
+      },
+      {
+        "id": "recursive",
+        "label": "Recursive",
+        "badge": "Approach 2 · Call Stack",
+        "approach": "Recursively reverse head.next to obtain newHead, then attach head.next.next = head and set head.next = null while unwinding.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/reverse_linked_list_recursive_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Base Case",
+            "description": "If head == null or head.next == null, return head as the new head of the reversed list."
+          },
+          {
+            "step": 2,
+            "title": "Recurse on Tail",
+            "description": "Call newHead = reverseList(head.next) to reverse everything after head."
+          },
+          {
+            "step": 3,
+            "title": "Rewire During Unwind",
+            "description": "Set head.next.next = head and head.next = null to place head at the end and break the old forward link."
+          }
+        ]
+      }
+    ],
+    "keyObservations": [
+      "Saving curr.next before overwriting curr.next = prev prevents losing access to the rest of the list.",
+      "In the recursive solution, head.next.next = head reverses the edge between head and its successor without needing a prev parameter.",
+      "Setting head.next = null on the original head is essential to avoid creating a 2-node cycle."
+    ],
+    "importantPattern": "In-Place Pointer Reversal (Three Pointers / Recursive Unwind)",
+    "commonMistakes": [
+      "Overwriting curr.next = prev before saving curr.next, losing the rest of the list.",
+      "Forgetting head.next = null in the recursive version, creating a cycle between the first two nodes."
+    ],
+    "optimalApproach": "Use the iterative three-pointer loop (prev, curr, nextTemp) to reverse every link in O(n) time and O(1) space.",
+    "relatedProblems": [
+      {
+        "number": 141,
+        "title": "Linked List Cycle (Floyd's Cycle Detection)",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-linked-list/"
+  },
+  {
+    "id": "frequency-of-array-elements",
+    "number": 9023,
+    "title": "Frequency of Array Elements",
+    "slug": "frequency-of-array-elements",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Hash Table"
+    ],
+    "addedDate": "2026-12-05",
+    "visualizerUrl": "/visualizers/frequency_of_array_elements_linkedhashmap_visualizer.html",
+    "description": "Given an integer array arr of length n, count how many times each distinct element appears in the array while preserving first-appearance order.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "arr = [1, 2, 2, 3, 1, 4, 2]",
+        "output": "1 -> 2, 2 -> 3, 3 -> 1, 4 -> 1",
+        "explanation": "1 appears 2 times, 2 appears 3 times, 3 appears 1 time, and 4 appears 1 time in order of first appearance.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "arr = [5, 5, 5]",
+        "output": "5 -> 3",
+        "explanation": "Only one distinct element (5) appears 3 times.",
+        "type": "illustrative"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Using a LinkedHashMap performs O(1) average-time insertions/updates for each of the n elements.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "In the worst case where all elements are distinct, the LinkedHashMap stores n key-value entries.",
+    "solutions": [
+      {
+        "id": "brute-force",
+        "label": "Brute Force (Visited Array)",
+        "badge": "Approach 1 · O(n²)",
+        "approach": "Use a boolean[] visited array; for each unvisited index i, scan j from i + 1 to n - 1 to count duplicates and mark them visited.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/frequency_of_array_elements_brute_force_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Allocate Visited Flags",
+            "description": "Create boolean[] visited of size n initialized to false."
+          },
+          {
+            "step": 2,
+            "title": "Skip Counted Elements",
+            "description": "For each i from 0 to n - 1, if visited[i] is true, skip it; otherwise start count = 1."
+          },
+          {
+            "step": 3,
+            "title": "Inner Duplicate Scan",
+            "description": "Scan j from i + 1 to n - 1; whenever arr[j] == arr[i], mark visited[j] = true and increment count."
+          }
+        ]
+      },
+      {
+        "id": "linkedhashmap",
+        "label": "Optimized (LinkedHashMap)",
+        "badge": "Approach 2 · O(n)",
+        "approach": "Traverse the array once and update freq.put(x, freq.getOrDefault(x, 0) + 1) in a LinkedHashMap to count frequencies in insertion order.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/frequency_of_array_elements_linkedhashmap_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Create LinkedHashMap",
+            "description": "Initialize an empty LinkedHashMap<Integer, Integer> to store element -> count while preserving first-seen order."
+          },
+          {
+            "step": 2,
+            "title": "Single-Pass Counting",
+            "description": "For each element x in arr, increment its count using getOrDefault(x, 0) + 1."
+          },
+          {
+            "step": 3,
+            "title": "Emit Frequencies",
+            "description": "Iterate map entries to read each distinct element and its total frequency."
+          }
+        ]
+      }
+    ],
+    "keyObservations": [
+      "LinkedHashMap preserves insertion order (first appearance), whereas HashMap has arbitrary iteration order.",
+      "A boolean[] visited array avoids re-printing duplicates in the O(n²) brute-force approach."
+    ],
+    "importantPattern": "Frequency Counting via Hash Map",
+    "commonMistakes": [
+      "Printing duplicate counts multiple times in the nested-loop approach because a visited array was omitted.",
+      "Using HashMap instead of LinkedHashMap when first-appearance output order is expected."
+    ],
+    "optimalApproach": "Stream through the array once into a LinkedHashMap with getOrDefault(x, 0) + 1 for O(n) average time.",
+    "relatedProblems": [
+      {
+        "number": 217,
+        "title": "Contains Duplicate",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 347,
+        "title": "Top K Frequent Elements",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 387,
+        "title": "First Unique Character in a String",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://www.geeksforgeeks.org/problems/frequency-of-array-elements-1587115620/1"
+  },
+  {
+    "id": "first-unique-character-in-a-string",
+    "number": 387,
+    "title": "First Unique Character in a String",
+    "slug": "first-unique-character-in-a-string",
+    "difficulty": "Easy",
+    "categories": [
+      "Strings",
+      "Hash Table"
+    ],
+    "addedDate": "2026-12-05",
+    "visualizerUrl": "/visualizers/first_unique_character_frequency_array_visualizer.html",
+    "description": "Given a lowercase English string s, find the first non-repeating character in it and return its 0-based index. If no such character exists, return -1.",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "s = \"leetcode\"",
+        "output": "0",
+        "explanation": "The character 'l' at index 0 appears only once in \"leetcode\".",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "s = \"loveleetcode\"",
+        "output": "2",
+        "explanation": "'l' and 'o' repeat, whereas 'v' at index 2 has frequency 1.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "s = \"aabb\"",
+        "output": "-1",
+        "explanation": "Every character repeats, so return -1.",
+        "type": "official"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Two linear passes over the string of length n: one pass to tally counts in int[26], and one pass to locate the first index with count == 1.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "The fixed-size int[26] frequency array uses constant memory regardless of string length.",
+    "solutions": [
+      {
+        "id": "brute-force",
+        "label": "Brute Force",
+        "badge": "Approach 1 · O(n²)",
+        "approach": "For each index i, scan every index j from 0 to n - 1 (skipping j == i) to check if s.charAt(i) appears again; return the first i with no duplicate.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/first_unique_character_brute_force_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Pick Candidate Index",
+            "description": "Outer loop chooses index i from 0 to n - 1 and sets isUnique = true."
+          },
+          {
+            "step": 2,
+            "title": "Scan Full String",
+            "description": "Inner loop checks every j != i; if s.charAt(j) == s.charAt(i), mark isUnique = false and break."
+          },
+          {
+            "step": 3,
+            "title": "Return First Unique",
+            "description": "If isUnique remains true after the inner scan, return i; otherwise return -1 if the outer loop finishes."
+          }
+        ]
+      },
+      {
+        "id": "frequency-array",
+        "label": "Frequency Array (int[26])",
+        "badge": "Approach 2 · Optimal O(n)",
+        "approach": "Count occurrences of each lowercase letter in int[26] during pass 1, then scan s from left to right in pass 2 and return the first i where freq[s.charAt(i) - 'a'] == 1.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/first_unique_character_frequency_array_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Pass 1: Tally Counts",
+            "description": "Iterate over every character c in s and increment freq[c - 'a']++."
+          },
+          {
+            "step": 2,
+            "title": "Pass 2: Check Order",
+            "description": "Iterate i from 0 to n - 1 in original string order and check freq[s.charAt(i) - 'a'] == 1."
+          },
+          {
+            "step": 3,
+            "title": "Return Index or -1",
+            "description": "Return the first matching index i, or -1 if no character has frequency 1."
+          }
+        ]
+      }
+    ],
+    "keyObservations": [
+      "Scanning the original string in pass 2 (rather than scanning freq[0..25]) guarantees finding the earliest index.",
+      "Mapping lowercase letters via c - 'a' into int[26] gives O(1) space and avoids HashMap boxing overhead."
+    ],
+    "importantPattern": "Two-Pass Fixed-Alphabet Frequency Array",
+    "commonMistakes": [
+      "Scanning j from i + 1 in the brute-force approach, which fails to detect earlier occurrences of s[i].",
+      "Iterating the frequency array alphabetically instead of iterating the string in index order."
+    ],
+    "optimalApproach": "Use a two-pass int[26] frequency array to count all characters first and then return the earliest index with count 1 in O(n) time and O(1) space.",
+    "relatedProblems": [
+      {
+        "number": 242,
+        "title": "Valid Anagram",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9023,
+        "title": "Frequency of Array Elements",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/first-unique-character-in-a-string/"
+  },
+  {
+    "id": "sort-an-array",
+    "number": 912,
+    "title": "Sort an Array (Merge Sort)",
+    "slug": "sort-an-array",
+    "difficulty": "Medium",
+    "categories": [
+      "Sorting",
+      "Divide and Conquer"
+    ],
+    "addedDate": "2026-12-05",
+    "visualizerUrl": "/visualizers/merge_sort_recursive_visualizer.html",
+    "description": "Given an array of integers nums, sort the array in ascending order using Merge Sort with guaranteed O(n log n) time complexity—both recursively (top-down divide & conquer) and iteratively (bottom-up without recursion).",
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "nums = [38, 12, 27, 43, 9, 31, 18]",
+        "output": "[9, 12, 18, 27, 31, 38, 43]",
+        "explanation": "Recursively splitting into halves and merging sorted subarrays produces the sorted array.",
+        "type": "illustrative"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "nums = [5, 2, 3, 1]",
+        "output": "[1, 2, 3, 5]",
+        "explanation": "Adjacent runs of size 1 merge into sorted pairs [2, 5] and [1, 3], then merge into [1, 2, 3, 5].",
+        "type": "official"
+      }
+    ],
+    "timeComplexity": "O(n log n)",
+    "timeComplexityExplanation": "Both recursive top-down and iterative bottom-up merge sort perform log2(n) levels of merging, with O(n) linear merge work per level.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Merging two sorted subarrays requires O(n) auxiliary buffer space; iterative bottom-up avoids the O(log n) recursion stack.",
+    "solutions": [
+      {
+        "id": "recursive-divide-and-conquer",
+        "label": "Recursive (Divide & Conquer)",
+        "badge": "Top-Down · O(log n) Stack",
+        "approach": "Recursively split [left, right] at mid = left + (right - left) / 2, sort both halves, and merge them back in sorted order.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/merge_sort_recursive_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Divide Range",
+            "description": "If left >= right, return (1-element base case). Otherwise compute mid = left + (right - left) / 2."
+          },
+          {
+            "step": 2,
+            "title": "Sort Left & Right",
+            "description": "Recursively sort [left, mid] and [mid + 1, right]."
+          },
+          {
+            "step": 3,
+            "title": "Merge Sorted Halves",
+            "description": "Use two pointers on temporary left/right copies to write elements back into arr[left..right] in sorted order."
+          }
+        ]
+      },
+      {
+        "id": "iterative-bottom-up",
+        "label": "Iterative (Bottom-Up)",
+        "badge": "Without Recursion · O(1) Stack",
+        "approach": "Double subarray size width = 1, 2, 4, ... and merge adjacent pairs [left..mid] and [mid+1..right] using a single reusable temp[] buffer.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/merge_sort_iterative_bottom_up_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Double Run Width",
+            "description": "Allocate one reusable temp[] array of size n and loop width = 1, 2, 4, ... while width < n."
+          },
+          {
+            "step": 2,
+            "title": "Clamp Pair Bounds",
+            "description": "For each left = 0, 2*width, ... while left + width < n, set mid = left + width - 1 and right = min(left + 2*width - 1, n - 1)."
+          },
+          {
+            "step": 3,
+            "title": "Merge Adjacent Runs",
+            "description": "Merge [left..mid] and [mid+1..right] via temp[] into arr[left..right] without any recursion stack."
+          }
+        ]
+      }
+    ],
+    "keyObservations": [
+      "Merge Sort guarantees O(n log n) worst-case time and is a stable sort when using <= during merge.",
+      "Bottom-up iterative merge sort eliminates the O(log n) recursion stack and reuses a single temp[] allocation."
+    ],
+    "importantPattern": "Divide & Conquer / Bottom-Up Two-Way Merge",
+    "commonMistakes": [
+      "Forgetting Math.min(left + 2 * width - 1, n - 1) in bottom-up merge sort when n is not a power of 2.",
+      "Using < instead of <= when comparing left and right elements during merge, which breaks stability."
+    ],
+    "optimalApproach": "Use Divide & Conquer Merge Sort (or Bottom-Up Iterative Merge Sort with a single reusable temp[] array) for guaranteed O(n log n) stable sorting.",
+    "relatedProblems": [
+      {
+        "number": 88,
+        "title": "Merge Sorted Array",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/sort-an-array/"
   }
 ];
 

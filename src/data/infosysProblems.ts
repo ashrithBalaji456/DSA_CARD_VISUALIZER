@@ -67,6 +67,9 @@ export const INFOSYS_SLUG_TO_PROBLEM_ID: Record<string, string> = {
   'minimum cost make array zero subarray 1 cost x set zero cost y': 'minimum-cost-make-array-zero',
   'minimum cost reduce array zero two operations': 'minimum-cost-make-array-zero',
   'minimum work transport wine between houses': 'minimum-work-transport-wine-between-houses',
+  'frequency array elements': 'frequency-of-array-elements',
+  'merge sort implementation': 'sort-an-array',
+  'first unique character string': 'first-unique-character-in-a-string',
 };
 
 export interface InfosysResolvedItem {
