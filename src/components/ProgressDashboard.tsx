@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import { exportUserData, importUserData } from '../utils/storage';
+import { RadarWebChart, DonutPieChart, StackedBarChart } from './AnalyticsCharts';
 
 interface Props {
   totalCount: number;
@@ -42,6 +43,20 @@ export const ProgressDashboard: React.FC<Props> = ({
 }) => {
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+
+  const categoryChartData = React.useMemo(() => {
+    const list = CATEGORIES.map((cat) => ({
+      name: cat.name,
+      ...getCategoryStats(cat.name),
+    }))
+      .filter((c) => c.total > 0)
+      .sort((a, b) => b.total - a.total);
+    const top8 = list.slice(0, 8);
+    const maxTotal = Math.max(1, ...top8.map((c) => c.total));
+    const top5 = list.slice(0, 5);
+    const restSum = list.slice(5).reduce((acc, c) => acc + c.total, 0);
+    return { top8, maxTotal, top5, restSum };
+  }, [getCategoryStats]);
 
   const handleExport = () => {
     const json = exportUserData();
@@ -302,6 +317,76 @@ export const ProgressDashboard: React.FC<Props> = ({
             <span>Focus on mastering Medium patterns for real-world interview success.</span>
           </div>
         </div>
+      </div>
+
+      {/* Visual Analytics: Web, Pie, & Category Combination Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <RadarWebChart
+          title="Topic Coverage & Mastery Web (Top 8 Categories)"
+          subtitle="Compares your solved % against category size across top DSA topics"
+          axes={categoryChartData.top8.map((c) => c.name)}
+          series={[
+            {
+              name: 'Topic Volume',
+              color: '#818cf8',
+              fill: 'rgba(129, 140, 248, 0.16)',
+              values: categoryChartData.top8.map((c) =>
+                Math.round((c.total / categoryChartData.maxTotal) * 100)
+              ),
+              rawLabels: categoryChartData.top8.map((c) => `${c.total} probs`),
+            },
+            {
+              name: 'Solved %',
+              color: '#22d3ee',
+              fill: 'rgba(34, 211, 238, 0.25)',
+              values: categoryChartData.top8.map((c) => c.percentage),
+              rawLabels: categoryChartData.top8.map((c) => `${c.solved}/${c.total} (${c.percentage}%)`),
+            },
+          ]}
+        />
+
+        <DonutPieChart
+          title="Difficulty Mix (Easy · Medium · Hard)"
+          subtitle="Total problem distribution across difficulty tiers"
+          centerValue={`${totalCount}`}
+          centerLabel="Problems"
+          slices={[
+            { label: 'Easy', value: easyStats.total, color: '#34d399' },
+            { label: 'Medium', value: mediumStats.total, color: '#fbbf24' },
+            { label: 'Hard', value: hardStats.total, color: '#fb7185' },
+          ]}
+        />
+
+        <DonutPieChart
+          title="Top Categories Share"
+          subtitle="Proportion of problems across your largest DSA topics"
+          centerValue={`${CATEGORIES.length}`}
+          centerLabel="Categories"
+          slices={[
+            ...categoryChartData.top5.map((c, idx) => ({
+              label: c.name,
+              value: c.total,
+              color: ['#6366f1', '#22d3ee', '#a855f7', '#34d399', '#f59e0b'][idx],
+            })),
+            ...(categoryChartData.restSum > 0
+              ? [{ label: 'Other Topics', value: categoryChartData.restSum, color: '#64748b' }]
+              : []),
+          ]}
+        />
+
+        <StackedBarChart
+          title="Top 8 Categories: Solved vs Remaining"
+          subtitle="Direct comparison of completed vs pending problems per category"
+          primaryLabel="Solved"
+          secondaryLabel="Remaining"
+          primaryColor="#34d399"
+          secondaryColor="rgba(255,255,255,0.12)"
+          rows={categoryChartData.top8.map((c) => ({
+            label: c.name,
+            primary: c.solved,
+            secondary: Math.max(0, c.total - c.solved),
+          }))}
+        />
       </div>
 
       {/* Category Mastery Grid */}

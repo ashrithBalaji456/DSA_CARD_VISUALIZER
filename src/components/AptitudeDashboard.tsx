@@ -25,6 +25,7 @@ import {
   type AptitudeSection,
 } from '../data/aptitudeIndex';
 import { useAptitudeProgress } from '../hooks/useAptitudeProgress';
+import { RadarWebChart, DonutPieChart, StackedBarChart } from './AnalyticsCharts';
 
 interface Props {
   selectedCompanySlug?: string;
@@ -266,6 +267,16 @@ export const AptitudeDashboard: React.FC<Props> = ({
       ? ((totalSolvedGlobal / APTITUDE_TOTAL_QUESTIONS) * 100).toFixed(2)
       : '0.00';
 
+  const aptitudeCharts = useMemo(() => {
+    const top8 = perCompanyProgress.slice(0, 8);
+    const maxTotal = Math.max(1, ...top8.map((c) => c.totalCount));
+    const top5 = perCompanyProgress.slice(0, 5);
+    const restSum = perCompanyProgress.slice(5).reduce((acc, c) => acc + c.totalCount, 0);
+    const totalPlacement = perCompanyProgress.reduce((acc, c) => acc + c.placementCount, 0);
+    const totalTechnical = perCompanyProgress.reduce((acc, c) => acc + c.technicalCount, 0);
+    return { top8, maxTotal, top5, restSum, totalPlacement, totalTechnical };
+  }, [perCompanyProgress]);
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Top Mode Banner */}
@@ -395,6 +406,85 @@ export const AptitudeDashboard: React.FC<Props> = ({
                 Never affects coding progress
               </div>
             </div>
+          </div>
+
+          {/* Visual Analytics: Web, Pie, & Company/Section Combination Charts */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <RadarWebChart
+              title="Top 8 Companies Coverage & Progress Web"
+              subtitle="Compares question volume against your solved % per company"
+              axes={aptitudeCharts.top8.map((c) => c.name)}
+              series={[
+                {
+                  name: 'Question Volume',
+                  color: '#34d399',
+                  fill: 'rgba(52, 211, 153, 0.16)',
+                  values: aptitudeCharts.top8.map((c) =>
+                    Math.round((c.totalCount / aptitudeCharts.maxTotal) * 100)
+                  ),
+                  rawLabels: aptitudeCharts.top8.map((c) => `${c.totalCount} Qs`),
+                },
+                {
+                  name: 'Solved %',
+                  color: '#22d3ee',
+                  fill: 'rgba(34, 211, 238, 0.25)',
+                  values: aptitudeCharts.top8.map((c) => c.pct),
+                  rawLabels: aptitudeCharts.top8.map(
+                    (c) => `${c.solved}/${c.totalCount} (${c.pct}%)`
+                  ),
+                },
+              ]}
+            />
+
+            <DonutPieChart
+              title="Aptitude vs Technical Split"
+              subtitle="Distribution between placement aptitude and technical CS questions"
+              centerValue={APTITUDE_TOTAL_QUESTIONS.toLocaleString()}
+              centerLabel="Total Q&As"
+              slices={[
+                {
+                  label: 'Aptitude & Placement',
+                  value: aptitudeCharts.totalPlacement,
+                  color: '#34d399',
+                },
+                {
+                  label: 'Technical (CS / Lang)',
+                  value: aptitudeCharts.totalTechnical,
+                  color: '#818cf8',
+                },
+              ]}
+            />
+
+            <DonutPieChart
+              title="Top Companies Share"
+              subtitle="Share of verified Q&As across top hiring & assessment banks"
+              centerValue={`${APTITUDE_COMPANY_INDEX.length}`}
+              centerLabel="Companies"
+              slices={[
+                ...aptitudeCharts.top5.map((c, idx) => ({
+                  label: c.name,
+                  value: c.totalCount,
+                  color: ['#10b981', '#06b6d4', '#6366f1', '#f59e0b', '#ec4899'][idx],
+                })),
+                ...(aptitudeCharts.restSum > 0
+                  ? [{ label: 'Other Companies', value: aptitudeCharts.restSum, color: '#64748b' }]
+                  : []),
+              ]}
+            />
+
+            <StackedBarChart
+              title="Top 8 Companies: Aptitude vs Technical"
+              subtitle="Section breakdown across the largest company question banks"
+              primaryLabel="Aptitude"
+              secondaryLabel="Technical"
+              primaryColor="#34d399"
+              secondaryColor="#818cf8"
+              rows={aptitudeCharts.top8.map((c) => ({
+                label: c.name,
+                primary: c.placementCount,
+                secondary: c.technicalCount,
+              }))}
+            />
           </div>
 
           {/* Per-Company Breakdown Table */}
