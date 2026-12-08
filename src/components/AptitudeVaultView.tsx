@@ -16,6 +16,7 @@ import {
   type AptitudeVaultMeta,
   type VaultCategory,
 } from '../data/aptitudeVaultIndex';
+import { FormattedStudyContent } from './FormattedStudyContent';
 
 interface Props {
   solvedIds: Set<string>;
@@ -321,9 +322,7 @@ export const AptitudeVaultView: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed font-sans">
-                {doc.content}
-              </div>
+              <FormattedStudyContent content={doc.content} />
             </div>
           )}
         </div>

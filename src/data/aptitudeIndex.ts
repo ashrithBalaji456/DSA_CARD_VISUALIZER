@@ -17,7 +17,7 @@ export interface AptitudeCompanyMeta {
   totalCount: number;
 }
 
-export const APTITUDE_TOTAL_QUESTIONS = 6702;
+export const APTITUDE_TOTAL_QUESTIONS = 6703;
 
 export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
@@ -247,6 +247,13 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
     "slug": "fidelity",
     "name": "Fidelity",
+    "placementCount": 1,
+    "technicalCount": 0,
+    "totalCount": 1
+  },
+  {
+    "slug": "microsoft",
+    "name": "Microsoft",
     "placementCount": 1,
     "technicalCount": 0,
     "totalCount": 1

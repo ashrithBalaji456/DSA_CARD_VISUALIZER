@@ -6325,6 +6325,21 @@ export const COMPANY_INDEX: CompanyMeta[] = [
     "hard": 0
   },
   {
+    "slug": "suki-ai",
+    "name": "Suki AI",
+    "totalAll": 1,
+    "counts": {
+      "30d": 1,
+      "3m": 0,
+      "6m": 0,
+      "more6m": 0,
+      "all": 1
+    },
+    "easy": 0,
+    "medium": 1,
+    "hard": 0
+  },
+  {
     "slug": "synopsys",
     "name": "Synopsys",
     "totalAll": 1,

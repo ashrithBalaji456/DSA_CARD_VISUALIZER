@@ -14,6 +14,7 @@ import {
   Layers,
   ChevronDown,
   Loader2,
+  Code2,
 } from 'lucide-react';
 import type { DSAProblem } from '../types/problem';
 import {
@@ -26,6 +27,8 @@ import {
 import { resolveCompanyItems, type CompanyResolvedItem } from '../data/companyProblems';
 import { DifficultyBadge } from './DifficultyBadge';
 import { CurvedSelect } from './CurvedSelect';
+import { OaCodeBankView } from './OaCodeBankView';
+import { OA_CODE_TOTAL } from '../data/oaCodeIndex';
 
 interface Props {
   problems: DSAProblem[];
@@ -371,9 +374,48 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
     setVisibleCount(60);
   };
 
+  const [companyMode, setCompanyMode] = useState<'tracker' | 'oa-code'>('tracker');
+
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Hero Banner */}
+      {/* Sub-mode Toggle: LeetCode Company Tracker vs OA Code Bank */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setCompanyMode('tracker')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
+            companyMode === 'tracker'
+              ? 'bg-indigo-500/20 border-indigo-400/60 text-indigo-200 shadow-sm'
+              : 'bg-[#0b1020]/90 border-white/10 text-slate-400 hover:text-white'
+          }`}
+        >
+          <Building2 className="w-3.5 h-3.5" />
+          <span>LeetCode Company Tracker ({COMPANY_INDEX.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setCompanyMode('oa-code')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
+            companyMode === 'oa-code'
+              ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200 shadow-sm'
+              : 'bg-[#0b1020]/90 border-white/10 text-slate-400 hover:text-white'
+          }`}
+        >
+          <Code2 className="w-3.5 h-3.5" />
+          <span>OA Code Bank ({OA_CODE_TOTAL})</span>
+        </button>
+      </div>
+
+      {companyMode === 'oa-code' ? (
+        <OaCodeBankView
+          solvedIds={solvedIds}
+          bookmarkedIds={bookmarkedIds}
+          onToggleSolved={onToggleSolved}
+          onToggleBookmark={onToggleBookmark}
+        />
+      ) : (
+        <>
+          {/* Hero Banner */}
       <div className="relative overflow-visible rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-[#0f172a] via-[#0b1020] to-[#111827] p-6 sm:p-7 shadow-xl">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
@@ -951,6 +993,8 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
           </>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 };

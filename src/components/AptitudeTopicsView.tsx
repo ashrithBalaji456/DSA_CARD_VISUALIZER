@@ -22,6 +22,7 @@ import {
   type AptitudeTopicData,
   type AptitudeTopicSection,
 } from '../data/aptitudeTopicsIndex';
+import { FormattedStudyContent } from './FormattedStudyContent';
 
 interface Props {
   solvedIds: Set<string>;
@@ -419,13 +420,15 @@ export const AptitudeTopicsView: React.FC<Props> = ({
           {/* Inner Tabs: Formulas / Notes / Mistakes */}
           {innerTab !== 'practice' && (
             <div className="rounded-2xl border border-white/10 bg-[#0b1020]/90 p-6">
-              <pre className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">
-                {innerTab === 'formulas'
-                  ? formatMarkdownClean(topicData.formulas)
-                  : innerTab === 'notes'
-                  ? formatMarkdownClean(topicData.notes)
-                  : formatMarkdownClean(topicData.mistakes)}
-              </pre>
+              <FormattedStudyContent
+                content={
+                  innerTab === 'formulas'
+                    ? topicData.formulas
+                    : innerTab === 'notes'
+                    ? topicData.notes
+                    : topicData.mistakes
+                }
+              />
             </div>
           )}
         </div>

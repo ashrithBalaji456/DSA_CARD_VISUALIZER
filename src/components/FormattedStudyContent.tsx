@@ -1,0 +1,186 @@
+import React from 'react';
+import { ExternalLink } from 'lucide-react';
+
+interface Props {
+  content: string;
+}
+
+const HEADING_LINE_RE =
+  /^(?:#{1,4}\s+.+|(?:Round|Part|Section|Step|Stage|Phase|Question)\s+\d*[^.\n]{0,80}|(?:Coding Part|Interview Round|Technical Round|HR Round|Communication Round|Resume Tips|Tips|Overview|Eligibility|Selection Process|Exam Pattern|Key Takeaways|Preparation Tips|Important Topics|Topics Covered|Prerequisites|Constraints|Requirements|Class Diagram|Use Case Diagram|Activity Diagram|Code|Summary|Conclusion)(?:\s*[:–—-].*)?)$/i;
+
+const URL_SPLIT_RE = /(https?:\/\/[^\s)<>]+)/g;
+
+function renderTextWithLinks(text: string): React.ReactNode {
+  const parts = text.split(URL_SPLIT_RE);
+  if (parts.length === 1) return text;
+  return parts.map((part, idx) =>
+    /^https?:\/\//i.test(part) ? (
+      <a
+        key={idx}
+        href={part}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200 underline underline-offset-2 break-all"
+      >
+        <span>{part}</span>
+        <ExternalLink className="w-3 h-3 inline shrink-0" />
+      </a>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
+
+export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
+  const blocks: React.ReactNode[] = [];
+  const rawLines = content.replace(/\r\n/g, '\n').split('\n');
+
+  let inCode = false;
+  let codeBuf: string[] = [];
+  let listBuf: { ordered: boolean; num?: string; text: string }[] = [];
+
+  const flushList = (keyPrefix: string) => {
+    if (listBuf.length === 0) return;
+    blocks.push(
+      <ul key={keyPrefix} className="space-y-1.5 pl-1 my-2">
+        {listBuf.map((item, i) => (
+          <li key={i} className="flex items-start gap-2.5 text-sm text-slate-200 leading-relaxed">
+            {item.ordered ? (
+              <span className="mt-0.5 px-1.5 py-0.5 rounded bg-indigo-500/15 border border-indigo-400/25 font-mono text-[11px] font-bold text-indigo-300 shrink-0">
+                {item.num}
+              </span>
+            ) : (
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+            )}
+            <span className="flex-1">{renderTextWithLinks(item.text)}</span>
+          </li>
+        ))}
+      </ul>
+    );
+    listBuf = [];
+  };
+
+  rawLines.forEach((rawLine, idx) => {
+    const line = rawLine.trim();
+
+    // Handle ``` code fences
+    if (line.startsWith('```')) {
+      flushList(`list-${idx}`);
+      if (!inCode) {
+        inCode = true;
+        codeBuf = [];
+      } else {
+        inCode = false;
+        blocks.push(
+          <pre
+            key={`code-${idx}`}
+            className="my-3 p-4 rounded-xl bg-[#050811] border border-white/10 font-mono text-xs text-cyan-100 overflow-x-auto leading-relaxed"
+          >
+            <code>{codeBuf.join('\n')}</code>
+          </pre>
+        );
+        codeBuf = [];
+      }
+      return;
+    }
+
+    if (inCode) {
+      codeBuf.push(rawLine);
+      return;
+    }
+
+    if (!line) {
+      flushList(`list-empty-${idx}`);
+      return;
+    }
+
+    // Markdown or structural headings
+    const mdHeading = line.match(/^(#{1,4})\s+(.+)$/);
+    if (mdHeading || (line.length < 95 && HEADING_LINE_RE.test(line))) {
+      flushList(`list-h-${idx}`);
+      const headingText = (mdHeading ? mdHeading[2] : line).replace(/[:–—-]+$/, '').trim();
+      blocks.push(
+        <div
+          key={`h-${idx}`}
+          className="pt-3 pb-1 border-b border-white/[0.08] flex items-center gap-2"
+        >
+          <span className="w-1 h-4 rounded-full bg-gradient-to-b from-cyan-400 to-indigo-500 shrink-0" />
+          <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
+            {headingText}
+          </h3>
+        </div>
+      );
+      return;
+    }
+
+    // Unordered bullets
+    const bulletMatch = line.match(/^(?:•|-|\*)\s+(.+)$/);
+    if (bulletMatch) {
+      listBuf.push({ ordered: false, text: bulletMatch[1].trim() });
+      return;
+    }
+
+    // Numbered items
+    const numMatch = line.match(/^(\d{1,2})[.)]\s+(.+)$/);
+    if (numMatch) {
+      listBuf.push({ ordered: true, num: numMatch[1], text: numMatch[2].trim() });
+      return;
+    }
+
+    // Table-like pipe rows from docx tables
+    if (line.includes(' | ')) {
+      flushList(`list-tbl-${idx}`);
+      const cells = line.split(' | ').map((c) => c.trim()).filter(Boolean);
+      blocks.push(
+        <div
+          key={`tbl-${idx}`}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07] text-xs text-slate-200"
+        >
+          {cells.map((c, ci) => (
+            <div key={ci} className={ci === 0 ? 'font-semibold text-cyan-200' : 'text-slate-300'}>
+              {renderTextWithLinks(c)}
+            </div>
+          ))}
+        </div>
+      );
+      return;
+    }
+
+    // Highlight callout lines (Answer / Tip / Note)
+    if (/^(?:Answer|Ans|Tip|Note|Important|Key|Result)\s*:/i.test(line)) {
+      flushList(`list-note-${idx}`);
+      blocks.push(
+        <div
+          key={`note-${idx}`}
+          className="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-sm text-emerald-100 leading-relaxed"
+        >
+          {renderTextWithLinks(line)}
+        </div>
+      );
+      return;
+    }
+
+    // Standard paragraph
+    flushList(`list-p-${idx}`);
+    blocks.push(
+      <p key={`p-${idx}`} className="text-sm text-slate-300 leading-relaxed">
+        {renderTextWithLinks(line)}
+      </p>
+    );
+  });
+
+  flushList('list-end');
+
+  if (inCode && codeBuf.length > 0) {
+    blocks.push(
+      <pre
+        key="code-end"
+        className="my-3 p-4 rounded-xl bg-[#050811] border border-white/10 font-mono text-xs text-cyan-100 overflow-x-auto leading-relaxed"
+      >
+        <code>{codeBuf.join('\n')}</code>
+      </pre>
+    );
+  }
+
+  return <div className="space-y-2.5">{blocks}</div>;
+};

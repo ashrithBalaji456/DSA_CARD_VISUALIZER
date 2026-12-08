@@ -15,67 +15,67 @@ export interface AptitudeVaultDoc extends AptitudeVaultMeta {
 
 export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
   {
-    "slug": "oa-accenture-accenture",
-    "title": "Accenture — Accenture",
+    "slug": "oa-accenture",
+    "title": "Accenture",
+    "category": "oa-guides",
+    "company": "Accenture",
+    "charCount": 4784
+  },
+  {
+    "slug": "oa-accenture-2",
+    "title": "Accenture",
     "category": "oa-guides",
     "company": "Accenture",
     "charCount": 2982
   },
   {
-    "slug": "oa-accenture-accenture-analyst",
-    "title": "Accenture — Accenture - Analyst",
+    "slug": "oa-accenture-analyst",
+    "title": "Accenture - Analyst",
     "category": "oa-guides",
     "company": "Accenture",
     "charCount": 1468
   },
   {
-    "slug": "oa-accenture-accenture-oa",
-    "title": "Accenture — Accenture - OA",
+    "slug": "oa-accenture-oa",
+    "title": "Accenture - OA",
     "category": "oa-guides",
     "company": "Accenture",
     "charCount": 1817
   },
   {
-    "slug": "oa-accenture-accenture-aptitude-questions",
-    "title": "Accenture — Accenture Aptitude Questions",
+    "slug": "oa-accenture-aptitude-questions",
+    "title": "Accenture Aptitude Questions",
     "category": "oa-guides",
     "company": "Accenture",
     "charCount": 10205
   },
   {
-    "slug": "oa-accenture-accenture-idc-placement-paper",
-    "title": "Accenture — Accenture IDC Placement Paper",
+    "slug": "oa-accenture-idc-placement-paper",
+    "title": "Accenture IDC Placement Paper",
     "category": "oa-guides",
     "company": "Accenture",
-    "charCount": 15000
+    "charCount": 17271
   },
   {
-    "slug": "oa-accenture-accenture-paper",
-    "title": "Accenture — Accenture Paper",
+    "slug": "oa-accenture-paper",
+    "title": "Accenture Paper",
     "category": "oa-guides",
     "company": "Accenture",
     "charCount": 10097
   },
   {
-    "slug": "oa-accenture-accenture-previous-year-paper",
-    "title": "Accenture — Accenture previous year paper",
+    "slug": "oa-accenture-previous-year-paper",
+    "title": "Accenture previous year paper",
     "category": "oa-guides",
     "company": "Accenture",
-    "charCount": 15000
+    "charCount": 17424
   },
   {
-    "slug": "oa-accenture-accenture-recently-asked-oa-questions",
-    "title": "Accenture — Accenture recently asked OA questions",
+    "slug": "oa-accenture-recently-asked-oa-questions",
+    "title": "Accenture recently asked OA questions",
     "category": "oa-guides",
     "company": "Accenture",
     "charCount": 1327
-  },
-  {
-    "slug": "oa-accenture-accenturer-on-campus-placement-material-placementlelo",
-    "title": "Accenture — Accenturer On-Campus Placement material PLACEMENTLELO",
-    "category": "oa-guides",
-    "company": "Accenture",
-    "charCount": 5518
   },
   {
     "slug": "oa-accenture-internship-interview-experience",
@@ -83,6 +83,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "category": "oa-guides",
     "company": "Accenture",
     "charCount": 786
+  },
+  {
+    "slug": "oa-accenturer-on-campus-placement-material-placementlelo",
+    "title": "Accenturer On-Campus Placement material PLACEMENTLELO",
+    "category": "oa-guides",
+    "company": "Accenture",
+    "charCount": 5518
   },
   {
     "slug": "oa-adobe-img-20240719-wa0005",
@@ -106,6 +113,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 205
   },
   {
+    "slug": "oa-amagi-iitg",
+    "title": "Amagi IITG",
+    "category": "oa-guides",
+    "company": "Amagi",
+    "charCount": 360
+  },
+  {
     "slug": "oa-amagi-iitr",
     "title": "Amagi — IITR",
     "category": "oa-guides",
@@ -113,8 +127,22 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 199
   },
   {
-    "slug": "oa-amazon-amazon-oa-iitr",
-    "title": "Amazon — Amazon OA IITR",
+    "slug": "oa-amazon",
+    "title": "Amazon",
+    "category": "oa-guides",
+    "company": "Amazon",
+    "charCount": 442
+  },
+  {
+    "slug": "oa-amazon-oa",
+    "title": "Amazon OA",
+    "category": "oa-guides",
+    "company": "Amazon",
+    "charCount": 830
+  },
+  {
+    "slug": "oa-amazon-oa-iitr",
+    "title": "Amazon OA IITR",
     "category": "oa-guides",
     "company": "Amazon",
     "charCount": 1014
@@ -127,11 +155,32 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 311
   },
   {
+    "slug": "oa-amazon-longestpalindrome",
+    "title": "Amazon — LongestPalindrome",
+    "category": "oa-guides",
+    "company": "Amazon",
+    "charCount": 653
+  },
+  {
     "slug": "oa-amazon-maximum-units-on-a-truck",
     "title": "Amazon — Maximum Units on a Truck",
     "category": "oa-guides",
     "company": "Amazon",
     "charCount": 640
+  },
+  {
+    "slug": "oa-amazon-oldestmanagerteam",
+    "title": "Amazon — oldestManagerTeam",
+    "category": "oa-guides",
+    "company": "Amazon",
+    "charCount": 706
+  },
+  {
+    "slug": "oa-amd-iitd",
+    "title": "AMD — iitd",
+    "category": "oa-guides",
+    "company": "AMD",
+    "charCount": 243
   },
   {
     "slug": "oa-american-express-amex-iit-bhu",
@@ -141,6 +190,34 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 515
   },
   {
+    "slug": "oa-appdynamics-iitbhu",
+    "title": "AppDynamics — iitbhu",
+    "category": "oa-guides",
+    "company": "AppDynamics",
+    "charCount": 647
+  },
+  {
+    "slug": "oa-apple-oa",
+    "title": "Apple — OA",
+    "category": "oa-guides",
+    "company": "Apple",
+    "charCount": 167
+  },
+  {
+    "slug": "oa-arpwood-capital-1",
+    "title": "arpwood capital (1)",
+    "category": "oa-guides",
+    "company": "Arpwood Capital",
+    "charCount": 14588
+  },
+  {
+    "slug": "oa-arzooo-iitk",
+    "title": "Arzooo — iitk",
+    "category": "oa-guides",
+    "company": "Arzooo",
+    "charCount": 156
+  },
+  {
     "slug": "oa-axtria-interview-question",
     "title": "Axtria — interview question",
     "category": "oa-guides",
@@ -148,15 +225,50 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 219
   },
   {
-    "slug": "oa-confluent-confluent-oa",
-    "title": "Confluent — Confluent OA",
+    "slug": "oa-blend360-solutions",
+    "title": "Blend360 — solutions",
+    "category": "oa-guides",
+    "company": "Blend360",
+    "charCount": 460
+  },
+  {
+    "slug": "oa-capital-one-iitk",
+    "title": "Capital One — iitk",
+    "category": "oa-guides",
+    "company": "Capital One",
+    "charCount": 155
+  },
+  {
+    "slug": "oa-cashfree-oa-resource-links",
+    "title": "Cashfree — oa-resource-links",
+    "category": "oa-guides",
+    "company": "Cashfree",
+    "charCount": 251
+  },
+  {
+    "slug": "oa-cisco",
+    "title": "cisco",
+    "category": "oa-guides",
+    "company": "Cisco",
+    "charCount": 10598
+  },
+  {
+    "slug": "oa-cisco-expressive-word",
+    "title": "Cisco — Expressive Word",
+    "category": "oa-guides",
+    "company": "Cisco",
+    "charCount": 1668
+  },
+  {
+    "slug": "oa-confluent-oa",
+    "title": "Confluent OA",
     "category": "oa-guides",
     "company": "Confluent",
     "charCount": 2542
   },
   {
-    "slug": "oa-coupa-coupa-interview-questions",
-    "title": "Coupa — coupa interview questions",
+    "slug": "oa-coupa-interview-questions",
+    "title": "coupa interview questions",
     "category": "oa-guides",
     "company": "Coupa",
     "charCount": 584
@@ -176,15 +288,15 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 680
   },
   {
-    "slug": "oa-deutsche-bank-deutsche-bank-oa-14th-october",
-    "title": "Deutsche Bank — Deutsche Bank OA 14th October",
+    "slug": "oa-deutsche-bank-oa-14th-october",
+    "title": "Deutsche Bank OA 14th October",
     "category": "oa-guides",
     "company": "Deutsche Bank",
     "charCount": 2479
   },
   {
-    "slug": "oa-dp-world-dp-world-oa",
-    "title": "DP World — DP WORLD OA",
+    "slug": "oa-dp-world-oa",
+    "title": "DP WORLD OA",
     "category": "oa-guides",
     "company": "DP World",
     "charCount": 1190
@@ -197,11 +309,39 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 369
   },
   {
+    "slug": "oa-dream11",
+    "title": "dream11",
+    "category": "oa-guides",
+    "company": "Dream11",
+    "charCount": 912
+  },
+  {
     "slug": "oa-dynamic-technology-lab-dtl-iit-hyderabad-researcher-test",
     "title": "Dynamic Technology Lab — DTL IIT Hyderabad Researcher Test",
     "category": "oa-guides",
     "company": "Dynamic Technology Lab",
     "charCount": 2166
+  },
+  {
+    "slug": "oa-edelweiss-screenshot-139",
+    "title": "Edelweiss — Screenshot (139)",
+    "category": "oa-guides",
+    "company": "Edelweiss",
+    "charCount": 2644
+  },
+  {
+    "slug": "oa-flipkart",
+    "title": "Flipkart",
+    "category": "oa-guides",
+    "company": "Flipkart",
+    "charCount": 11027
+  },
+  {
+    "slug": "oa-flipkart-2",
+    "title": "flipkart",
+    "category": "oa-guides",
+    "company": "Flipkart",
+    "charCount": 402
   },
   {
     "slug": "oa-flipkart-hr-emails",
@@ -211,18 +351,46 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 2271
   },
   {
+    "slug": "oa-flipkart-questions",
+    "title": "Flipkart — questions",
+    "category": "oa-guides",
+    "company": "Flipkart",
+    "charCount": 463
+  },
+  {
+    "slug": "oa-flipkart-oa-que-compressed",
+    "title": "flipkart-oa- que compressed",
+    "category": "oa-guides",
+    "company": "Flipkart",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-gameskraft-iitr",
+    "title": "gameskraft IITR",
+    "category": "oa-guides",
+    "company": "Gameskraft",
+    "charCount": 433
+  },
+  {
+    "slug": "oa-google-3",
+    "title": "Google 3",
+    "category": "oa-guides",
+    "company": "Google",
+    "charCount": 199
+  },
+  {
+    "slug": "oa-google-oa-solutions",
+    "title": "Google OA solutions",
+    "category": "oa-guides",
+    "company": "Google",
+    "charCount": 5105
+  },
+  {
     "slug": "oa-google-community-links",
     "title": "Google — community-links",
     "category": "oa-guides",
     "company": "Google",
     "charCount": 947
-  },
-  {
-    "slug": "oa-google-google-oa-solutions",
-    "title": "Google — Google OA solutions",
-    "category": "oa-guides",
-    "company": "Google",
-    "charCount": 5105
   },
   {
     "slug": "oa-google-oa-set1",
@@ -232,8 +400,8 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 972
   },
   {
-    "slug": "oa-groww-groww-ml-role",
-    "title": "Groww — groww ml role",
+    "slug": "oa-groww-ml-role",
+    "title": "groww ml role",
     "category": "oa-guides",
     "company": "Groww",
     "charCount": 215
@@ -253,18 +421,32 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 2599
   },
   {
-    "slug": "oa-intel-intel-final",
-    "title": "Intel — Intel Final",
+    "slug": "oa-intel",
+    "title": "Intel",
+    "category": "oa-guides",
+    "company": "Intel",
+    "charCount": 312
+  },
+  {
+    "slug": "oa-intel-final",
+    "title": "Intel Final",
     "category": "oa-guides",
     "company": "Intel",
     "charCount": 6969
   },
   {
-    "slug": "oa-intel-intel-iit-kgp-placement-2022-qn",
-    "title": "Intel — Intel IIT Kgp Placement 2022 Qn",
+    "slug": "oa-intel-iit-kgp-placement-2022-qn",
+    "title": "Intel IIT Kgp Placement 2022 Qn",
     "category": "oa-guides",
     "company": "Intel",
     "charCount": 5076
+  },
+  {
+    "slug": "oa-intel-pattern",
+    "title": "Intel — pattern",
+    "category": "oa-guides",
+    "company": "Intel",
+    "charCount": 354
   },
   {
     "slug": "oa-jpmorgan-chase-jpmc-03-08-2020",
@@ -281,11 +463,25 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 384
   },
   {
-    "slug": "oa-mathworks-prep-guide",
-    "title": "MathWorks Prep Guide",
+    "slug": "oa-mathworks",
+    "title": "Mathworks",
+    "category": "oa-guides",
+    "company": "MathWorks",
+    "charCount": 319
+  },
+  {
+    "slug": "oa-mathworks-overview",
+    "title": "MathWorks Overview",
     "category": "oa-guides",
     "company": "MathWorks",
     "charCount": 318
+  },
+  {
+    "slug": "oa-media-net-iitr",
+    "title": "media.net IITR",
+    "category": "oa-guides",
+    "company": "Media.net",
+    "charCount": 280
   },
   {
     "slug": "oa-media-net-community-links",
@@ -293,6 +489,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "category": "oa-guides",
     "company": "Media.net",
     "charCount": 565
+  },
+  {
+    "slug": "oa-meesho",
+    "title": "Meesho",
+    "category": "oa-guides",
+    "company": "Meesho",
+    "charCount": 1510
   },
   {
     "slug": "oa-meesho-company-specific-remark",
@@ -309,11 +512,25 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 895
   },
   {
-    "slug": "oa-meesho-meesho",
-    "title": "Meesho — Meesho",
+    "slug": "oa-microsoft-and-walmarts",
+    "title": "MICROSOFT AND WALMARTS",
     "category": "oa-guides",
-    "company": "Meesho",
-    "charCount": 1510
+    "company": "Microsoft",
+    "charCount": 7591
+  },
+  {
+    "slug": "oa-microsoft-interview",
+    "title": "Microsoft Interview",
+    "category": "oa-guides",
+    "company": "Microsoft",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-microsoft-nits",
+    "title": "Microsoft NITs",
+    "category": "oa-guides",
+    "company": "Microsoft",
+    "charCount": 161
   },
   {
     "slug": "oa-microsoft-community-links",
@@ -323,25 +540,25 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 1032
   },
   {
+    "slug": "oa-microsoft-cracking-the-coding-interview-pdfdrive",
+    "title": "Microsoft — CRACKING the Â· CODING INTERVIEW ( PDFDrive )",
+    "category": "oa-guides",
+    "company": "Microsoft",
+    "charCount": 18000
+  },
+  {
     "slug": "oa-microsoft-ctech-interviews-2021-22",
     "title": "Microsoft — Ctech Interviews 2021-22",
     "category": "oa-guides",
     "company": "Microsoft",
-    "charCount": 15000
+    "charCount": 17830
   },
   {
     "slug": "oa-microsoft-iitd-ctech-interview-preparation",
     "title": "Microsoft — iitd ctech Interview Preparation",
     "category": "oa-guides",
     "company": "Microsoft",
-    "charCount": 15000
-  },
-  {
-    "slug": "oa-microsoft-microsoft-interview",
-    "title": "Microsoft — Microsoft Interview",
-    "category": "oa-guides",
-    "company": "Microsoft",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-microsoft-ms-doctorpatients",
@@ -365,18 +582,137 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 2347
   },
   {
-    "slug": "oa-microsoft-placement-solutions-2",
-    "title": "Microsoft — Placement Solutions 2",
+    "slug": "oa-millennium-management-millenium-managment-iitk",
+    "title": "Millennium Management — Millenium managment IITK",
     "category": "oa-guides",
-    "company": "Microsoft",
-    "charCount": 2347
+    "company": "Millennium Management",
+    "charCount": 216
   },
   {
-    "slug": "oa-netradyne-netradyne-all-code",
-    "title": "Netradyne — Netradyne  all code",
+    "slug": "oa-morgan-stanley-coding-questions-iitk-1-https-www-geeksforgeeks-org-find-element-given-index-given-range-reversals-2-https-leetcode-com-problems-number-of-islands",
+    "title": "Morgan Stanley Coding questions IITK 1) https www.geeksforgeeks.org find-element-given-index-given-range-reversals 2) https leetcode.com problems number-of-islands",
+    "category": "oa-guides",
+    "company": "Morgan Stanley",
+    "charCount": 170
+  },
+  {
+    "slug": "oa-mtx-group-oa-pattern",
+    "title": "MTX Group — oa-pattern",
+    "category": "oa-guides",
+    "company": "MTX Group",
+    "charCount": 212
+  },
+  {
+    "slug": "oa-mtx-group-question",
+    "title": "MTX Group — question",
+    "category": "oa-guides",
+    "company": "MTX Group",
+    "charCount": 1493
+  },
+  {
+    "slug": "oa-n-ex-t-qns",
+    "title": "N.Ex.T qns",
+    "category": "oa-guides",
+    "company": "N.Ex.T",
+    "charCount": 9915
+  },
+  {
+    "slug": "oa-netradyne-all-code",
+    "title": "Netradyne  all code",
     "category": "oa-guides",
     "company": "Netradyne",
     "charCount": 2494
+  },
+  {
+    "slug": "oa-netskope-coding-questions-2025",
+    "title": "Netskope coding questions 2025",
+    "category": "oa-guides",
+    "company": "Netskope",
+    "charCount": 1024
+  },
+  {
+    "slug": "oa-nvidia",
+    "title": "nVIDIA",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1869
+  },
+  {
+    "slug": "oa-nvidia-2",
+    "title": "nvidia",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 5889
+  },
+  {
+    "slug": "oa-nvidia-3",
+    "title": "nvidia",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 4999
+  },
+  {
+    "slug": "oa-nvidia-4",
+    "title": "nvidia",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 199
+  },
+  {
+    "slug": "oa-nvidia-aptitude",
+    "title": "NVIDIA Aptitude",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1045
+  },
+  {
+    "slug": "oa-nvidia-at-iitk",
+    "title": "NVIDIA at IITK",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 4123
+  },
+  {
+    "slug": "oa-nvidia-iitb-sw-22-11-2016-1-hour",
+    "title": "Nvidia IITB SW 22-11-2016-1-Hour",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 3580
+  },
+  {
+    "slug": "oa-nvidia-interview-experience",
+    "title": "Nvidia interview Experience",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 2604
+  },
+  {
+    "slug": "oa-nvidia-pending",
+    "title": "NVIDIA Pending",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 290
+  },
+  {
+    "slug": "oa-nvidia-system",
+    "title": "Nvidia system",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 2462
+  },
+  {
+    "slug": "oa-nvidia-technical",
+    "title": "NVIDIA Technical",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1001
+  },
+  {
+    "slug": "oa-nvidia-iitr",
+    "title": "Nvidia — iitr",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 184
   },
   {
     "slug": "oa-nvidia-nvi-bhu",
@@ -386,46 +722,18 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 2791
   },
   {
-    "slug": "oa-nvidia-nvidia",
-    "title": "Nvidia — nvidia",
+    "slug": "oa-ola",
+    "title": "Ola",
     "category": "oa-guides",
-    "company": "Nvidia",
-    "charCount": 4999
+    "company": "Ola",
+    "charCount": 167
   },
   {
-    "slug": "oa-nvidia-nvidia-aptitude",
-    "title": "Nvidia — NVIDIA Aptitude",
+    "slug": "oa-ola-kgp",
+    "title": "ola kgp",
     "category": "oa-guides",
-    "company": "Nvidia",
-    "charCount": 1045
-  },
-  {
-    "slug": "oa-nvidia-nvidia-iitb-sw-22-11-2016-1-hour",
-    "title": "Nvidia — Nvidia IITB SW 22-11-2016-1-Hour",
-    "category": "oa-guides",
-    "company": "Nvidia",
-    "charCount": 3580
-  },
-  {
-    "slug": "oa-nvidia-nvidia-interview-experience",
-    "title": "Nvidia — Nvidia interview Experience",
-    "category": "oa-guides",
-    "company": "Nvidia",
-    "charCount": 2604
-  },
-  {
-    "slug": "oa-nvidia-nvidia-system",
-    "title": "Nvidia — Nvidia system",
-    "category": "oa-guides",
-    "company": "Nvidia",
-    "charCount": 2462
-  },
-  {
-    "slug": "oa-nvidia-nvidia-technical",
-    "title": "Nvidia — NVIDIA Technical",
-    "category": "oa-guides",
-    "company": "Nvidia",
-    "charCount": 1001
+    "company": "Ola",
+    "charCount": 370
   },
   {
     "slug": "oa-oracle-159",
@@ -446,7 +754,7 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "title": "Oracle — Final oracle coding",
     "category": "oa-guides",
     "company": "Oracle",
-    "charCount": 15000
+    "charCount": 16875
   },
   {
     "slug": "oa-oracle-gs-sde-sorted",
@@ -463,25 +771,46 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 453
   },
   {
-    "slug": "oa-oracle-oracle-interview",
-    "title": "Oracle — ORACLE Interview",
+    "slug": "oa-oracle-mcq-final",
+    "title": "ORACLE-MCQ-Final",
     "category": "oa-guides",
     "company": "Oracle",
-    "charCount": 4132
+    "charCount": 566
   },
   {
-    "slug": "oa-oracle-oraclesolutions",
-    "title": "Oracle — OracleSolutions",
+    "slug": "oa-oraclesolutions",
+    "title": "OracleSolutions",
     "category": "oa-guides",
     "company": "Oracle",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
-    "slug": "oa-pace-pace-stock",
-    "title": "Pace — Pace stock",
+    "slug": "oa-pace-stock",
+    "title": "Pace stock",
     "category": "oa-guides",
     "company": "Pace",
     "charCount": 865
+  },
+  {
+    "slug": "oa-paytm",
+    "title": "paytm",
+    "category": "oa-guides",
+    "company": "Paytm",
+    "charCount": 555
+  },
+  {
+    "slug": "oa-paytm-iit-patna",
+    "title": "paytm IIT Patna",
+    "category": "oa-guides",
+    "company": "Paytm",
+    "charCount": 185
+  },
+  {
+    "slug": "oa-paytm-iitm",
+    "title": "Paytm — IITM",
+    "category": "oa-guides",
+    "company": "Paytm",
+    "charCount": 314
   },
   {
     "slug": "oa-paytm-set1",
@@ -491,8 +820,8 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 1623
   },
   {
-    "slug": "oa-phonepe-phonepe-oa-questions",
-    "title": "PhonePe — Phonepe OA questions",
+    "slug": "oa-phonepe-oa-questions",
+    "title": "Phonepe OA questions",
     "category": "oa-guides",
     "company": "PhonePe",
     "charCount": 6241
@@ -519,8 +848,8 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 1077
   },
   {
-    "slug": "oa-plutus-plutus-and-ola",
-    "title": "Plutus — Plutus and Ola",
+    "slug": "oa-plutus-and-ola",
+    "title": "Plutus and Ola",
     "category": "oa-guides",
     "company": "Plutus",
     "charCount": 2265
@@ -533,18 +862,25 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 517
   },
   {
+    "slug": "oa-qualcomm-iisc",
+    "title": "Qualcomm IISc",
+    "category": "oa-guides",
+    "company": "Qualcomm",
+    "charCount": 9858
+  },
+  {
+    "slug": "oa-qualcomm-interview-experiecnce",
+    "title": "Qualcomm Interview Experiecnce",
+    "category": "oa-guides",
+    "company": "Qualcomm",
+    "charCount": 3243
+  },
+  {
     "slug": "oa-qualcomm-2019-placement-interview-experiences-iit-kanpur",
     "title": "Qualcomm — 2019 Placement Interview Experiences @ IIT Kanpur",
     "category": "oa-guides",
     "company": "Qualcomm",
     "charCount": 10123
-  },
-  {
-    "slug": "oa-qualcomm-qualcomm-interview-experiecnce",
-    "title": "Qualcomm — Qualcomm Interview Experiecnce",
-    "category": "oa-guides",
-    "company": "Qualcomm",
-    "charCount": 3243
   },
   {
     "slug": "oa-qualcomm-ragib-interview-experience",
@@ -554,18 +890,39 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 12941
   },
   {
-    "slug": "oa-quicksell-quicksell",
-    "title": "Quicksell — QuickSell",
+    "slug": "oa-quicksell",
+    "title": "QuickSell",
     "category": "oa-guides",
     "company": "Quicksell",
     "charCount": 3967
   },
   {
-    "slug": "oa-razorpay-razorpay",
-    "title": "Razorpay — RAZORPAY",
+    "slug": "oa-razorpay",
+    "title": "RAZORPAY",
+    "category": "oa-guides",
+    "company": "Razorpay",
+    "charCount": 459
+  },
+  {
+    "slug": "oa-razorpay-2",
+    "title": "RAZORPAY",
     "category": "oa-guides",
     "company": "Razorpay",
     "charCount": 447
+  },
+  {
+    "slug": "oa-razorpay-nit",
+    "title": "Razorpay NIT",
+    "category": "oa-guides",
+    "company": "Razorpay",
+    "charCount": 1239
+  },
+  {
+    "slug": "oa-razorpay-iit-k",
+    "title": "Razorpay — IIT K",
+    "category": "oa-guides",
+    "company": "Razorpay",
+    "charCount": 161
   },
   {
     "slug": "oa-razorpay-whatsapp-image-2021-10-18-at-7-38-56-pm",
@@ -575,8 +932,36 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 1062
   },
   {
-    "slug": "oa-samsung-prep-guide",
-    "title": "Samsung Prep Guide",
+    "slug": "oa-rippling-given-a-seven-segment-display-of-a-single-digit-the-7-switches-for-each-segment-and-a-string-of-digits-find-the-min-number-of-toggles-required-to-print-the-string",
+    "title": "Rippling — Given a seven segment display of a single digit, the 7 switches for each segment and a string of digits, find the min number of toggles required to print the string",
+    "category": "oa-guides",
+    "company": "Rippling",
+    "charCount": 164
+  },
+  {
+    "slug": "oa-samsung",
+    "title": "samsung",
+    "category": "oa-guides",
+    "company": "Samsung",
+    "charCount": 1537
+  },
+  {
+    "slug": "oa-samsung-noida",
+    "title": "samsung noida",
+    "category": "oa-guides",
+    "company": "Samsung",
+    "charCount": 410
+  },
+  {
+    "slug": "oa-samsung-overview",
+    "title": "Samsung Overview",
+    "category": "oa-guides",
+    "company": "Samsung",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-samsung-overview-2",
+    "title": "Samsung Overview",
     "category": "oa-guides",
     "company": "Samsung",
     "charCount": 414
@@ -593,7 +978,28 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "title": "Samsung — Placement 2022 Companies questions solutions and profile info",
     "category": "oa-guides",
     "company": "Samsung",
-    "charCount": 15000
+    "charCount": 17131
+  },
+  {
+    "slug": "oa-samsung-semiconductor",
+    "title": "samsung-semiconductor",
+    "category": "oa-guides",
+    "company": "Samsung",
+    "charCount": 252
+  },
+  {
+    "slug": "oa-sap-labs-fte-exp",
+    "title": "SAP Labs FTE Exp",
+    "category": "oa-guides",
+    "company": "SAP Labs",
+    "charCount": 6742
+  },
+  {
+    "slug": "oa-sap-labs-fte-exp-2",
+    "title": "SAP Labs FTE Exp",
+    "category": "oa-guides",
+    "company": "SAP Labs",
+    "charCount": 6841
   },
   {
     "slug": "oa-sap-labs-20240825-100411",
@@ -607,7 +1013,7 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "title": "SAP Labs — AAO Generalist notification 2025-Final copy",
     "category": "oa-guides",
     "company": "SAP Labs",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-sap-labs-instruction-for-candidates-f-y-b-tech-acap-2025-26-copy",
@@ -631,13 +1037,6 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 4856
   },
   {
-    "slug": "oa-sap-labs-sap-labs-fte-exp",
-    "title": "SAP Labs — SAP Labs FTE Exp",
-    "category": "oa-guides",
-    "company": "SAP Labs",
-    "charCount": 6742
-  },
-  {
     "slug": "oa-sap-labs-solution",
     "title": "SAP Labs — solution",
     "category": "oa-guides",
@@ -645,11 +1044,25 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 1123
   },
   {
-    "slug": "oa-slice-slice-iitr",
-    "title": "Slice — Slice IITR",
+    "slug": "oa-slice-iitr",
+    "title": "Slice IITR",
     "category": "oa-guides",
     "company": "Slice",
     "charCount": 458
+  },
+  {
+    "slug": "oa-slice-oa-pattern-2",
+    "title": "slice-oa-pattern-2",
+    "category": "oa-guides",
+    "company": "Slice",
+    "charCount": 153
+  },
+  {
+    "slug": "oa-societe-generale-oa-pattern-2",
+    "title": "Societe Generale — oa-pattern-2",
+    "category": "oa-guides",
+    "company": "Societe Generale",
+    "charCount": 167
   },
   {
     "slug": "oa-squarepoint-capital-square-point-infra-iit-kgp",
@@ -663,7 +1076,28 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "title": "SquarePoint Capital — Squarepoint",
     "category": "oa-guides",
     "company": "SquarePoint Capital",
-    "charCount": 15000
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-squarepoint-capital-squarepoint-2",
+    "title": "SquarePoint Capital — Squarepoint",
+    "category": "oa-guides",
+    "company": "SquarePoint Capital",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-squarepoint-capital-squarepoint-3",
+    "title": "SquarePoint Capital — Squarepoint",
+    "category": "oa-guides",
+    "company": "SquarePoint Capital",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-swiggy-cars-parking-roof",
+    "title": "Swiggy — cars-parking-roof",
+    "category": "oa-guides",
+    "company": "Swiggy",
+    "charCount": 247
   },
   {
     "slug": "oa-texas-instruments-community-links",
@@ -680,6 +1114,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 6141
   },
   {
+    "slug": "oa-texas-instruments-sol",
+    "title": "Texas Instruments — sol",
+    "category": "oa-guides",
+    "company": "Texas Instruments",
+    "charCount": 304
+  },
+  {
     "slug": "oa-texas-instruments-texas-2",
     "title": "Texas Instruments — Texas 2",
     "category": "oa-guides",
@@ -692,13 +1133,6 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "category": "oa-guides",
     "company": "Texas Instruments",
     "charCount": 9962
-  },
-  {
-    "slug": "oa-texas-instruments-texas-mansi2",
-    "title": "Texas Instruments — texas-mansi2",
-    "category": "oa-guides",
-    "company": "Texas Instruments",
-    "charCount": 9882
   },
   {
     "slug": "oa-tower-research-set1",
@@ -715,8 +1149,8 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 417
   },
   {
-    "slug": "oa-trilogy-trilogy-oa-questions",
-    "title": "Trilogy — Trilogy OA questions",
+    "slug": "oa-trilogy-oa-questions",
+    "title": "Trilogy OA questions",
     "category": "oa-guides",
     "company": "Trilogy",
     "charCount": 10123
@@ -736,11 +1170,11 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 9665
   },
   {
-    "slug": "oa-trilogy-trioogy-sde-oa-2",
-    "title": "Trilogy — Trioogy SDE OA 2",
+    "slug": "oa-uber-haresh-iitkhg-oct-19-2021-at-8-31-pm-https-leetcode-com-discuss-interview-question-1527251-codesignal-almostequalnumbers-or-uber-interview-question",
+    "title": "Uber — haresh IITKhg, [Oct 19, 2021 at 8 31 PM] https leetcode.com discuss interview-question 1527251 Codesignal-Almostequalnumbers-or-Uber-interview-question",
     "category": "oa-guides",
-    "company": "Trilogy",
-    "charCount": 9665
+    "company": "Uber",
+    "charCount": 153
   },
   {
     "slug": "oa-uber-img-20250903-wa0032",
@@ -748,6 +1182,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "category": "oa-guides",
     "company": "Uber",
     "charCount": 390
+  },
+  {
+    "slug": "oa-uber-interview-experience",
+    "title": "Uber — interview experience",
+    "category": "oa-guides",
+    "company": "Uber",
+    "charCount": 3135
   },
   {
     "slug": "oa-uber-jobs-and-profits",
@@ -764,6 +1205,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 1119
   },
   {
+    "slug": "oa-uipath-iitg-intern",
+    "title": "UIPath-IITG-Intern",
+    "category": "oa-guides",
+    "company": "UiPath",
+    "charCount": 274
+  },
+  {
     "slug": "oa-urban-company-iit-k",
     "title": "Urban Company — IIT K",
     "category": "oa-guides",
@@ -778,6 +1226,20 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 694
   },
   {
+    "slug": "oa-visa-iitdoc",
+    "title": "visa-IITdoc",
+    "category": "oa-guides",
+    "company": "Visa",
+    "charCount": 322
+  },
+  {
+    "slug": "oa-vmware-iitg-iitm",
+    "title": "vmware iitg iitm",
+    "category": "oa-guides",
+    "company": "VMware",
+    "charCount": 850
+  },
+  {
     "slug": "oa-vmware-new-microsoft-word-document",
     "title": "VMware — New Microsoft Word Document",
     "category": "oa-guides",
@@ -785,8 +1247,8 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 272
   },
   {
-    "slug": "oa-wells-fargo-wells-fargo-oa-questions",
-    "title": "Wells Fargo — Wells Fargo OA Questions",
+    "slug": "oa-wells-fargo-oa-questions",
+    "title": "Wells Fargo OA Questions",
     "category": "oa-guides",
     "company": "Wells Fargo",
     "charCount": 2637
@@ -799,162 +1261,169 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 7704
   },
   {
-    "slug": "ood-activity-diagrams",
+    "slug": "oa-zscaler-zs",
+    "title": "Zscaler — zs",
+    "category": "oa-guides",
+    "company": "Zscaler",
+    "charCount": 1111
+  },
+  {
+    "slug": "ood-activity-diagrams-grokking-the-object-oriented-design-interview",
     "title": "Activity Diagrams",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 1247
   },
   {
-    "slug": "ood-class-diagram",
+    "slug": "ood-class-diagram-grokking-the-object-oriented-design-interview",
     "title": "Class Diagram",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 4040
   },
   {
-    "slug": "ood-design-a-car-rental-system",
+    "slug": "ood-1-1design-a-car-rental-system-grokking-the-object-oriented-design-interview",
     "title": "Design a Car Rental System",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 8088
   },
   {
-    "slug": "ood-design-a-hotel-management-system",
+    "slug": "ood-1-1design-a-hotel-management-system-grokking-the-object-oriented-design-interview",
     "title": "Design a Hotel Management System",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 6573
   },
   {
-    "slug": "ood-design-a-library-management-system",
+    "slug": "ood-1-1design-a-library-management-system-grokking-the-object-oriented-design-interview",
     "title": "Design a Library Management System",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 8504
   },
   {
-    "slug": "ood-design-a-movie-ticket-booking-system",
+    "slug": "ood-1-1design-a-movie-ticket-booking-system-grokking-the-object-oriented-design-interview",
     "title": "Design a Movie Ticket Booking System",
     "category": "ood",
     "company": "System Design & OOD",
-    "charCount": 7309
+    "charCount": 7321
   },
   {
-    "slug": "ood-design-a-parking-lot",
+    "slug": "ood-1-1design-a-parking-lot-grokking-the-object-oriented-design-interview",
     "title": "Design a Parking Lot",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 10389
   },
   {
-    "slug": "ood-design-a-restaurant-management-system",
+    "slug": "ood-1-1design-a-restaurant-management-system-grokking-the-object-oriented-design-interview",
     "title": "Design a Restaurant Management system",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 7153
   },
   {
-    "slug": "ood-design-amazon-online-shopping-system",
+    "slug": "ood-1-1design-amazon-online-shopping-system-grokking-the-object-oriented-design-interview",
     "title": "Design Amazon - Online Shopping System",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 6720
   },
   {
-    "slug": "ood-design-an-airline-management-system",
+    "slug": "ood-1-1design-an-airline-management-system-grokking-the-object-oriented-design-interview",
     "title": "Design an Airline Management System",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 7738
   },
   {
-    "slug": "ood-design-an-atm",
+    "slug": "ood-1-1design-an-atm-grokking-the-object-oriented-design-interview",
     "title": "Design an ATM",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 7548
   },
   {
-    "slug": "ood-design-an-online-stock-brokerage-system",
+    "slug": "ood-1-1design-an-online-stock-brokerage-system-grokking-the-object-oriented-design-interview",
     "title": "Design an Online Stock Brokerage System",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 8988
   },
   {
-    "slug": "ood-design-blackjack-and-a-deck-of-cards",
+    "slug": "ood-1-1design-blackjack-and-a-deck-of-cards-grokking-the-object-oriented-design-interview",
     "title": "Design Blackjack and a Deck of Cards",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 12601
   },
   {
-    "slug": "ood-design-chess",
+    "slug": "ood-1-1design-chess-grokking-the-object-oriented-design-interview",
     "title": "Design Chess",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 5226
   },
   {
-    "slug": "ood-design-cricinfo",
+    "slug": "ood-1-1design-cricinfo-grokking-the-object-oriented-design-interview",
     "title": "Design Cricinfo",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 6232
   },
   {
-    "slug": "ood-design-facebook-a-social-network",
+    "slug": "ood-1-1design-facebook-a-social-network-grokking-the-object-oriented-design-interview",
     "title": "Design Facebook - a social network",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 7466
   },
   {
-    "slug": "ood-design-linkedin",
+    "slug": "ood-1-1design-linkedin-grokking-the-object-oriented-design-interview",
     "title": "Design LinkedIn",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 7172
   },
   {
-    "slug": "ood-design-stack-overflow",
+    "slug": "ood-1-1design-stack-overflow-grokking-the-object-oriented-design-interview",
     "title": "Design Stack Overflow",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 6631
   },
   {
-    "slug": "ood-object-oriented-basics",
+    "slug": "ood-object-oriented-basics-grokking-the-object-oriented-design-interview",
     "title": "Object-Oriented Basics",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 4139
   },
   {
-    "slug": "ood-oo-analysis-and-design",
+    "slug": "ood-oo-analysis-and-design-grokking-the-object-oriented-design-interview",
     "title": "OO Analysis and Design",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 1088
   },
   {
-    "slug": "ood-sequence-diagram",
+    "slug": "ood-sequence-diagram-grokking-the-object-oriented-design-interview",
     "title": "Sequence diagram",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 1361
   },
   {
-    "slug": "ood-use-case-diagrams",
+    "slug": "ood-use-case-diagrams-grokking-the-object-oriented-design-interview",
     "title": "Use Case Diagrams",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 3013
   },
   {
-    "slug": "ood-what-is-uml",
-    "title": "What is UML?",
+    "slug": "ood-what-is-uml-grokking-the-object-oriented-design-interview",
+    "title": "What is UML_",
     "category": "ood",
     "company": "System Design & OOD",
     "charCount": 2658
@@ -981,11 +1450,25 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 2712
   },
   {
+    "slug": "oa-other-resources-12-13",
+    "title": "Other Resources — 12+13",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 4197
+  },
+  {
     "slug": "oa-other-resources-13-extra",
     "title": "Other Resources — 13+extra",
     "category": "resources",
     "company": "Other Resources",
     "charCount": 4310
+  },
+  {
+    "slug": "oa-other-resources-14-15",
+    "title": "Other Resources — 14,15",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 8707
   },
   {
     "slug": "oa-other-resources-16",
@@ -1100,6 +1583,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 3666
   },
   {
+    "slug": "oa-other-resources-25",
+    "title": "Other Resources — 25",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 5675
+  },
+  {
     "slug": "oa-other-resources-4",
     "title": "Other Resources — 4",
     "category": "resources",
@@ -1153,119 +1643,196 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "title": "Other Resources — CompetitiveProgrammersHandbook",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-digital-integrated-circuits-a-design-perspective-by-jan-m-rabaey",
+    "title": "Other Resources — digital-integrated-circuits-a-design-perspective-by-jan-m-rabaey",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-introduction-to-algorithms-3rd-edition2018-09-14-15-01-10",
+    "title": "Other Resources — Introduction to Algorithms 3rd Edition2018-09-14 15 01 10",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec1",
     "title": "Other Resources — lec1",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec10",
+    "title": "Other Resources — lec10",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec11",
     "title": "Other Resources — lec11",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 15582
+  },
+  {
+    "slug": "oa-other-resources-lec12",
+    "title": "Other Resources — lec12",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec13",
+    "title": "Other Resources — lec13",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec14",
+    "title": "Other Resources — lec14",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec15",
+    "title": "Other Resources — lec15",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec16",
     "title": "Other Resources — lec16",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec17",
+    "title": "Other Resources — lec17",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec18",
+    "title": "Other Resources — lec18",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec19",
     "title": "Other Resources — lec19",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec2",
     "title": "Other Resources — lec2",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec20",
+    "title": "Other Resources — lec20",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec21",
     "title": "Other Resources — lec21",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec22",
     "title": "Other Resources — lec22",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec23",
     "title": "Other Resources — lec23",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec24",
     "title": "Other Resources — lec24",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec25",
     "title": "Other Resources — lec25",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec26",
     "title": "Other Resources — lec26",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec27",
+    "title": "Other Resources — lec27",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec28",
     "title": "Other Resources — lec28",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec29",
     "title": "Other Resources — lec29",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec3",
     "title": "Other Resources — lec3",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec30",
     "title": "Other Resources — lec30",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec31",
     "title": "Other Resources — lec31",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec32",
@@ -1279,70 +1846,98 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "title": "Other Resources — lec33",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 17522
   },
   {
     "slug": "oa-other-resources-lec34",
     "title": "Other Resources — lec34",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec35",
     "title": "Other Resources — lec35",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec36",
     "title": "Other Resources — lec36",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec37",
+    "title": "Other Resources — lec37",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec38",
     "title": "Other Resources — lec38",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec39",
     "title": "Other Resources — lec39",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec4",
     "title": "Other Resources — lec4",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec40",
     "title": "Other Resources — lec40",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 17541
   },
   {
     "slug": "oa-other-resources-lec5",
     "title": "Other Resources — lec5",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec6",
+    "title": "Other Resources — lec6",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec7",
+    "title": "Other Resources — lec7",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
+  },
+  {
+    "slug": "oa-other-resources-lec8",
+    "title": "Other Resources — lec8",
+    "category": "resources",
+    "company": "Other Resources",
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-lec9",
     "title": "Other Resources — lec9",
     "category": "resources",
     "company": "Other Resources",
-    "charCount": 15000
+    "charCount": 18000
   },
   {
     "slug": "oa-other-resources-preparation-links",
