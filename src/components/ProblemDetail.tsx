@@ -73,7 +73,7 @@ export const ProblemDetail: React.FC<Props> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 lg:p-8 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 overflow-hidden bg-black/85 flex items-center justify-center p-3 sm:p-6 lg:p-8 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
@@ -212,7 +212,7 @@ export const ProblemDetail: React.FC<Props> = ({
         {/* Modal Scrollable Body */}
         <div
           ref={scrollRef}
-          className="p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6"
+          className="p-6 flex-1 min-h-0 overflow-y-auto smooth-scroll modal-no-blur transform-gpu space-y-6"
         >
           {/* TAB 1: VISUAL PROBLEM-SOLVING FLOW */}
           {activeTab === 'flow' && (
