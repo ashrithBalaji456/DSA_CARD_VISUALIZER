@@ -8,6 +8,8 @@ import {
   Copy,
   Loader2,
   RotateCcw,
+  FileText,
+  WrapText,
 } from 'lucide-react';
 import {
   OA_CODE_INDEX,
@@ -15,6 +17,101 @@ import {
   type OaCodeCompanyMeta,
   type OaCodeProblem,
 } from '../data/oaCodeIndex';
+import { FormattedStudyContent } from './FormattedStudyContent';
+
+function splitProblemStatementAndCode(rawCode: string): {
+  statement: string | null;
+  solutionCode: string;
+} {
+  let rest = rawCode.replace(/\r\n/g, '\n').trim();
+  const noteChunks: string[] = [];
+
+  // 1. Peel leading /* ... */ or """ ... """ / ''' ... ''' blocks
+  while (rest.length > 0) {
+    if (rest.startsWith('/*')) {
+      const endIdx = rest.indexOf('*/', 2);
+      if (endIdx !== -1) {
+        const body = rest.slice(2, endIdx).trim();
+        if (body) noteChunks.push(body);
+        rest = rest.slice(endIdx + 2).trimStart();
+        continue;
+      }
+      // Fallback for unclosed /* block before C++/Java headers
+      const codeStart = rest.search(/\n\s*(?:#include\b|import\s+|using\s+namespace\b|class\s+|public\s+|int\s+main\b|void\s+|\/\/\s*SOLUTION\b)/i);
+      if (codeStart > 0) {
+        const body = rest.slice(2, codeStart).trim();
+        if (body) noteChunks.push(body);
+        rest = rest.slice(codeStart).trimStart();
+        break;
+      }
+      break;
+    }
+
+    if (rest.startsWith('"""') || rest.startsWith("'''")) {
+      const quote = rest.slice(0, 3);
+      const endIdx = rest.indexOf(quote, 3);
+      if (endIdx !== -1) {
+        const body = rest.slice(3, endIdx).trim();
+        if (body) noteChunks.push(body);
+        rest = rest.slice(endIdx + 3).trimStart();
+        continue;
+      }
+      break;
+    }
+
+    break;
+  }
+
+  // 2. Also peel multi-line contiguous // or "# " header comments (>= 2 lines)
+  const lines = rest.split('\n');
+  let commentLineEnd = 0;
+  let nonEmptyCommentLines = 0;
+  while (commentLineEnd < lines.length) {
+    const t = lines[commentLineEnd].trim();
+    if (t.startsWith('//') || t.startsWith('# ') || t === '#' || t === '') {
+      if (t.length > 2) nonEmptyCommentLines++;
+      commentLineEnd++;
+    } else {
+      break;
+    }
+  }
+  if (nonEmptyCommentLines >= 2) {
+    const peeled = lines
+      .slice(0, commentLineEnd)
+      .map((l) => l.trim().replace(/^\/\/\s?/, '').replace(/^#\s?/, ''))
+      .join('\n')
+      .trim();
+    if (peeled) noteChunks.push(peeled);
+    rest = lines.slice(commentLineEnd).join('\n').trimStart();
+  }
+
+  const combinedStatement = noteChunks
+    .join('\n\n')
+    .replace(/^PROBLEM LINK:\s*https?:\s*(https?:\/\/)/im, '**Problem Link:** $1')
+    .replace(/^PROBLEM LINK:\s*/im, '**Problem Link:** ')
+    .trim();
+
+  if (!combinedStatement || combinedStatement.length < 15) {
+    return { statement: null, solutionCode: rawCode };
+  }
+
+  return {
+    statement: combinedStatement,
+    solutionCode: rest || rawCode,
+  };
+}
+
+function getOaHintTitle(title: string, statement: string | null): string | null {
+  if (!statement) return null;
+  if (!/^(?:\d+(?:\s+\w+)?|solution\s*\d+|attempt\s*\d+)$/i.test(title.trim())) return null;
+  const firstLine = statement
+    .split('\n')
+    .map((l) => l.trim())
+    .find((l) => l && !l.startsWith('```') && !l.startsWith('**Problem Link') && !/[;{}]/.test(l));
+  if (!firstLine || firstLine.length < 6) return null;
+  const cleaned = firstLine.replace(/^#+\s*/, '').replace(/\*\*/g, '').trim();
+  return cleaned.length > 52 ? `${cleaned.slice(0, 50).trimEnd()}…` : cleaned;
+}
 
 interface Props {
   solvedIds: Set<string>;
@@ -44,6 +141,7 @@ export const OaCodeBankView: React.FC<Props> = ({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedProblemId, setSelectedProblemId] = useState<string>('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [wrapLines, setWrapLines] = useState<boolean>(true);
 
   const activeCompany: OaCodeCompanyMeta | undefined = useMemo(
     () => OA_CODE_INDEX.find((c) => c.slug === selectedCompanySlug) || OA_CODE_INDEX[0],
@@ -255,6 +353,7 @@ export const OaCodeBankView: React.FC<Props> = ({
                 const storageId = `oa-code-${p.id}`;
                 const active = p.id === activeProblem?.id;
                 const solved = solvedIds.has(storageId);
+                const hint = getOaHintTitle(p.title, splitProblemStatementAndCode(p.code).statement);
                 return (
                   <button
                     key={p.id}
@@ -272,7 +371,7 @@ export const OaCodeBankView: React.FC<Props> = ({
                           solved ? 'text-emerald-300' : 'text-slate-100'
                         }`}
                       >
-                        {p.title}
+                        {hint ? `${p.title} — ${hint}` : p.title}
                       </div>
                       <div className="flex items-center gap-2 mt-1 text-[10px] font-mono text-slate-400">
                         <span className="px-1.5 py-0.2 rounded bg-white/[0.06] text-cyan-300">
@@ -310,7 +409,15 @@ export const OaCodeBankView: React.FC<Props> = ({
                       {activeCompany?.name} · {activeProblem.source}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-white mt-1.5">{activeProblem.title}</h3>
+                  <h3 className="text-lg font-bold text-white mt-1.5">
+                    {(() => {
+                      const hint = getOaHintTitle(
+                        activeProblem.title,
+                        splitProblemStatementAndCode(activeProblem.code).statement,
+                      );
+                      return hint ? `${activeProblem.title} — ${hint}` : activeProblem.title;
+                    })()}
+                  </h3>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -360,9 +467,51 @@ export const OaCodeBankView: React.FC<Props> = ({
                 </div>
               </div>
 
-              <pre className="p-4 rounded-xl bg-[#050811] border border-white/10 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">
-                <code>{activeProblem.code}</code>
-              </pre>
+              <div className="space-y-4">
+                {(() => {
+                  const parsed = splitProblemStatementAndCode(activeProblem.code);
+                  return (
+                    <>
+                      {parsed.statement && (
+                        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.04] p-4 space-y-2.5">
+                          <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-cyan-300 font-bold">
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Problem Description &amp; Examples</span>
+                          </div>
+                          <FormattedStudyContent content={parsed.statement} />
+                        </div>
+                      )}
+
+                      <div className="rounded-xl bg-[#050811] border border-white/10 overflow-hidden">
+                        <div className="px-4 py-2 border-b border-white/10 bg-white/[0.03] flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                            {activeProblem.language} Solution Code
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setWrapLines((w) => !w)}
+                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-mono border transition-colors cursor-pointer ${
+                              wrapLines
+                                ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300'
+                                : 'bg-white/[0.04] border-white/10 text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            <WrapText className="w-3 h-3" />
+                            <span>{wrapLines ? 'Wrap: On' : 'Wrap: Off'}</span>
+                          </button>
+                        </div>
+                        <pre
+                          className={`p-4 font-mono text-xs text-slate-200 leading-relaxed ${
+                            wrapLines ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto'
+                          }`}
+                        >
+                          <code>{parsed.solutionCode}</code>
+                        </pre>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
             </div>
           )}
         </div>
