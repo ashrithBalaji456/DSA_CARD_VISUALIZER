@@ -230,6 +230,16 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
   const [onlyUnsolved, setOnlyUnsolved] = useState<boolean>(false);
   const [onlyBookmarked, setOnlyBookmarked] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(60);
+  const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
+
+  const toggleExpandTopics = (slug: string) => {
+    setExpandedTopics((prev) => {
+      const next = new Set(prev);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
+  };
 
   // Reset topic & pagination when switching companies
   useEffect(() => {
@@ -712,18 +722,18 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[980px]">
+              <table className="w-full text-left border-collapse min-w-[1020px]">
                 <thead>
                   <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-mono uppercase tracking-wider text-slate-400">
                     <th className="py-3 px-3 w-16">✓ ★</th>
-                    <th className="py-3 px-3 w-[24%]">Problem</th>
-                    <th className="py-3 px-3 w-32">Play Card</th>
-                    <th className="py-3 px-3 w-28">Difficulty</th>
-                    <th className="py-3 px-3">Topics</th>
-                    <th className="py-3 px-3 w-32">When Asked</th>
-                    <th className="py-3 px-3 w-36">Frequency</th>
-                    <th className="py-3 px-3 w-28 text-right">Acceptance</th>
-                    <th className="py-3 px-3 w-24 text-right">LeetCode</th>
+                    <th className="py-3 px-4 w-[22%]">Problem</th>
+                    <th className="py-3 px-3 w-[11%]">Play Card</th>
+                    <th className="py-3 px-3 w-[9%]">Difficulty</th>
+                    <th className="py-3 px-4 w-[23%]">Topics</th>
+                    <th className="py-3 px-3 w-[10%]">When Asked</th>
+                    <th className="py-3 px-3 w-[11%]">Frequency</th>
+                    <th className="py-3 px-3 w-[8%] text-right">Acceptance</th>
+                    <th className="py-3 px-4 w-[6%] text-right">LeetCode</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06] text-xs">
@@ -834,10 +844,10 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                         </td>
 
                         {/* Topics */}
-                        <td className="py-2.5 px-3">
+                        <td className="py-2.5 px-4" onClick={(e) => e.stopPropagation()}>
                           {q.topics.length > 0 ? (
-                            <div className="flex flex-wrap gap-1">
-                              {q.topics.slice(0, 3).map((t) => (
+                            <div className="flex flex-wrap items-center gap-1">
+                              {(expandedTopics.has(q.slug) ? q.topics : q.topics.slice(0, 3)).map((t) => (
                                 <span
                                   key={t}
                                   className="px-1.5 py-0.5 rounded bg-white/[0.05] text-[10px] text-slate-300 border border-white/[0.06] whitespace-nowrap"
@@ -846,9 +856,20 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                                 </span>
                               ))}
                               {q.topics.length > 3 && (
-                                <span className="text-[10px] text-slate-500 self-center">
-                                  +{q.topics.length - 3}
-                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleExpandTopics(q.slug)}
+                                  title={
+                                    expandedTopics.has(q.slug)
+                                      ? 'Show fewer topics'
+                                      : `Show all ${q.topics.length} topics`
+                                  }
+                                  className="px-1.5 py-0.5 rounded bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-[10px] font-mono text-indigo-300 transition-colors cursor-pointer"
+                                >
+                                  {expandedTopics.has(q.slug)
+                                    ? 'less'
+                                    : `+${q.topics.length - 3}`}
+                                </button>
                               )}
                             </div>
                           ) : (
