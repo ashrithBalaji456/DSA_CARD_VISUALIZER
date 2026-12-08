@@ -337,7 +337,7 @@ export function App() {
         {
           id: 'infosys',
           label: 'Infosys Prep',
-          subtitle: 'DSE / SP / SE Bank & 30-Day Plan',
+          subtitle: `DSE / SP / SE · 30-Day Plan: ${infosysPlanSolved}/${infosysPlanTotal}`,
           solved: infosysSolved,
           total: INFOSYS_QUESTIONS.length,
           percentage: pct(infosysSolved, INFOSYS_QUESTIONS.length),

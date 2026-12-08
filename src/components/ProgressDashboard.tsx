@@ -61,6 +61,19 @@ interface UnifiedCatalogData {
 
 let cachedCatalogData: UnifiedCatalogData | null = null;
 
+function formatPctLabel(solved: number, total: number): string {
+  if (solved <= 0 || total <= 0) return '0%';
+  const raw = (solved / total) * 100;
+  if (raw < 1) return `${Math.max(0.01, raw).toFixed(2)}%`;
+  return `${Math.min(100, Math.round(raw))}%`;
+}
+
+function visualPctWidth(solved: number, total: number): number {
+  if (solved <= 0 || total <= 0) return 0;
+  const raw = (solved / total) * 100;
+  return Math.min(100, Math.max(1.5, raw));
+}
+
 const TRACK_ICONS: Record<UnifiedCodingTrack['id'], React.ElementType> = {
   problems: BookOpen,
   infosys: Briefcase,
@@ -329,7 +342,10 @@ export const ProgressDashboard: React.FC<Props> = ({
                     strokeWidth="8"
                     fill="transparent"
                     strokeDasharray="251.2"
-                    strokeDashoffset={251.2 - (251.2 * unifiedStats.completionPercentage) / 100}
+                    strokeDashoffset={
+                      251.2 -
+                      (251.2 * visualPctWidth(unifiedStats.totalSolved, unifiedStats.totalItems)) / 100
+                    }
                     strokeLinecap="round"
                     className="transition-all duration-1000 ease-out"
                   />
@@ -341,8 +357,14 @@ export const ProgressDashboard: React.FC<Props> = ({
                   </defs>
                 </svg>
                 <div className="absolute text-center">
-                  <span className="text-2xl font-black text-white font-mono leading-none">
-                    {unifiedStats.completionPercentage}%
+                  <span
+                    className={`${
+                      unifiedStats.totalSolved > 0 && unifiedStats.completionPercentage < 1
+                        ? 'text-lg'
+                        : 'text-2xl'
+                    } font-black text-white font-mono leading-none`}
+                  >
+                    {formatPctLabel(unifiedStats.totalSolved, unifiedStats.totalItems)}
                   </span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">Unified</span>
                 </div>
@@ -368,11 +390,7 @@ export const ProgressDashboard: React.FC<Props> = ({
             </div>
 
             <div className="text-xs text-slate-400 mt-2">
-              30-Day Infosys Plan:{' '}
-              <span className="font-mono font-semibold text-indigo-300">
-                {unifiedStats.infosysPlanSolved}/{unifiedStats.infosysPlanTotal}
-              </span>{' '}
-              · Linked problems sync automatically across sections.
+              Linked problems across Core DSA, Infosys, and Company Prep sync automatically.
             </div>
           </div>
 
@@ -414,12 +432,14 @@ export const ProgressDashboard: React.FC<Props> = ({
                         <span className="text-slate-200 font-semibold">
                           {track.solved.toLocaleString()} / {track.total.toLocaleString()}
                         </span>
-                        <span className="text-slate-400">{track.percentage}%</span>
+                        <span className="text-slate-400">
+                          {formatPctLabel(track.solved, track.total)}
+                        </span>
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-700 ${track.barClass}`}
-                          style={{ width: `${Math.min(100, track.percentage)}%` }}
+                          style={{ width: `${visualPctWidth(track.solved, track.total)}%` }}
                         />
                       </div>
                     </div>
@@ -451,13 +471,13 @@ export const ProgressDashboard: React.FC<Props> = ({
                 <span>Easy</span>
               </span>
               <span className="font-mono text-slate-300">
-                {unifiedAnalytics.easy.solved.toLocaleString()}/{unifiedAnalytics.easy.total.toLocaleString()} ({unifiedAnalytics.easy.percentage}%)
+                {unifiedAnalytics.easy.solved.toLocaleString()}/{unifiedAnalytics.easy.total.toLocaleString()} ({formatPctLabel(unifiedAnalytics.easy.solved, unifiedAnalytics.easy.total)})
               </span>
             </div>
             <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
               <div
                 className="bg-emerald-400 h-full rounded-full transition-all duration-700"
-                style={{ width: `${unifiedAnalytics.easy.percentage}%` }}
+                style={{ width: `${visualPctWidth(unifiedAnalytics.easy.solved, unifiedAnalytics.easy.total)}%` }}
               />
             </div>
           </div>
@@ -470,13 +490,13 @@ export const ProgressDashboard: React.FC<Props> = ({
                 <span>Medium</span>
               </span>
               <span className="font-mono text-slate-300">
-                {unifiedAnalytics.medium.solved.toLocaleString()}/{unifiedAnalytics.medium.total.toLocaleString()} ({unifiedAnalytics.medium.percentage}%)
+                {unifiedAnalytics.medium.solved.toLocaleString()}/{unifiedAnalytics.medium.total.toLocaleString()} ({formatPctLabel(unifiedAnalytics.medium.solved, unifiedAnalytics.medium.total)})
               </span>
             </div>
             <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
               <div
                 className="bg-amber-400 h-full rounded-full transition-all duration-700"
-                style={{ width: `${unifiedAnalytics.medium.percentage}%` }}
+                style={{ width: `${visualPctWidth(unifiedAnalytics.medium.solved, unifiedAnalytics.medium.total)}%` }}
               />
             </div>
           </div>
@@ -489,13 +509,13 @@ export const ProgressDashboard: React.FC<Props> = ({
                 <span>Hard</span>
               </span>
               <span className="font-mono text-slate-300">
-                {unifiedAnalytics.hard.solved.toLocaleString()}/{unifiedAnalytics.hard.total.toLocaleString()} ({unifiedAnalytics.hard.percentage}%)
+                {unifiedAnalytics.hard.solved.toLocaleString()}/{unifiedAnalytics.hard.total.toLocaleString()} ({formatPctLabel(unifiedAnalytics.hard.solved, unifiedAnalytics.hard.total)})
               </span>
             </div>
             <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
               <div
                 className="bg-rose-400 h-full rounded-full transition-all duration-700"
-                style={{ width: `${unifiedAnalytics.hard.percentage}%` }}
+                style={{ width: `${visualPctWidth(unifiedAnalytics.hard.solved, unifiedAnalytics.hard.total)}%` }}
               />
             </div>
           </div>
@@ -508,13 +528,13 @@ export const ProgressDashboard: React.FC<Props> = ({
                 <span>OA &amp; SQL Modules</span>
               </span>
               <span className="font-mono text-slate-300">
-                {unifiedAnalytics.practiceModules.solved.toLocaleString()}/{unifiedAnalytics.practiceModules.total.toLocaleString()} ({unifiedAnalytics.practiceModules.percentage}%)
+                {unifiedAnalytics.practiceModules.solved.toLocaleString()}/{unifiedAnalytics.practiceModules.total.toLocaleString()} ({formatPctLabel(unifiedAnalytics.practiceModules.solved, unifiedAnalytics.practiceModules.total)})
               </span>
             </div>
             <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
               <div
                 className="bg-cyan-400 h-full rounded-full transition-all duration-700"
-                style={{ width: `${unifiedAnalytics.practiceModules.percentage}%` }}
+                style={{ width: `${visualPctWidth(unifiedAnalytics.practiceModules.solved, unifiedAnalytics.practiceModules.total)}%` }}
               />
             </div>
           </div>
@@ -627,13 +647,13 @@ export const ProgressDashboard: React.FC<Props> = ({
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
-                    width: `${cat.percentage}%`,
-                    backgroundColor: cat.percentage === 100 && cat.total > 0 ? '#10b981' : cat.color,
+                    width: `${visualPctWidth(cat.solved, cat.total)}%`,
+                    backgroundColor: cat.solved === cat.total && cat.total > 0 ? '#10b981' : cat.color,
                   }}
                 />
               </div>
               <div className="flex items-center justify-between text-[10px] text-slate-400">
-                <span>{cat.percentage}% solved</span>
+                <span>{formatPctLabel(cat.solved, cat.total)} solved</span>
                 <span className="flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform text-indigo-400">
                   View <ArrowRight className="w-2.5 h-2.5" />
                 </span>
