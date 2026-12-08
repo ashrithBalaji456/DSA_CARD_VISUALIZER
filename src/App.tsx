@@ -5,6 +5,7 @@ import type { DSAProblem, Difficulty, SortOption, StatusFilter } from './types/p
 import { filterAndSortProblems } from './utils/filters';
 import { useProgress } from './hooks/useProgress';
 import { useBookmarks } from './hooks/useBookmarks';
+import { useSqlProgress } from './hooks/useSqlProgress';
 
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -12,13 +13,16 @@ import { CategoryGrid } from './components/CategoryGrid';
 import { FilterPanel } from './components/FilterPanel';
 import { ProblemGrid } from './components/ProblemGrid';
 import { ProblemDetail } from './components/ProblemDetail';
-import { ProgressDashboard } from './components/ProgressDashboard';
+import { ProgressDashboard, type UnifiedCodingStats } from './components/ProgressDashboard';
 import { SearchModal } from './components/SearchModal';
 import { LatestAdditionsNotification } from './components/LatestAdditionsNotification';
 import { InfosysDashboard } from './components/InfosysDashboard';
-import { INFOSYS_QUESTIONS } from './data/infosysBank';
+import { INFOSYS_PLAN, INFOSYS_QUESTIONS } from './data/infosysBank';
+import { resolveInfosysItems } from './data/infosysProblems';
 import { CompanyPrepDashboard } from './components/CompanyPrepDashboard';
-import { COMPANY_INDEX } from './data/companyIndex';
+import { COMPANY_INDEX, COMPANY_UNIQUE_PROBLEMS } from './data/companyIndex';
+import { COMPANY_LINKED_PROBLEM_IDS } from './data/companyProblems';
+import { OA_CODE_TOTAL } from './data/oaCodeIndex';
 import { AptitudeDashboard } from './components/AptitudeDashboard';
 import { APTITUDE_COMPANY_INDEX } from './data/aptitudeIndex';
 import { SqlZeroToHeroDashboard } from './components/SqlZeroToHeroDashboard';
@@ -267,6 +271,131 @@ export function App() {
     setBookmarkedIds,
   } = useBookmarks();
 
+  const {
+    completedSet: sqlCompletedSet,
+    bookmarkedSet: sqlBookmarkedSet,
+    completedCount: sqlCompletedCount,
+    toggleCompleted: toggleSqlCompleted,
+    toggleBookmarked: toggleSqlBookmarked,
+    resetSqlProgress,
+    reloadSqlProgress,
+  } = useSqlProgress();
+
+  const unifiedCodingStats: UnifiedCodingStats = useMemo(() => {
+    const resolvedInfosys = resolveInfosysItems(PROBLEMS);
+    const infosysSolved = resolvedInfosys.filter((it) => solvedIds.has(it.storageId)).length;
+    const infosysBySlug = new Map(resolvedInfosys.map((it) => [it.question.slug, it]));
+    let infosysPlanTotal = 0;
+    let infosysPlanSolved = 0;
+    for (const day of INFOSYS_PLAN) {
+      for (const slug of day.slugs) {
+        infosysPlanTotal++;
+        const item = infosysBySlug.get(slug);
+        if (item && solvedIds.has(item.storageId)) infosysPlanSolved++;
+      }
+    }
+
+    const companyLinkedSet = new Set(COMPANY_LINKED_PROBLEM_IDS);
+    let lcOnlySolved = 0;
+    let oaSolved = 0;
+    let companyLinkedSolved = 0;
+    const validCodingIds = new Set<string>([
+      ...PROBLEMS.map((p) => p.id),
+      ...resolvedInfosys.map((it) => it.storageId),
+    ]);
+    let uniqueCodingSolved = 0;
+    for (const id of solvedIds) {
+      if (id.startsWith('lc-')) lcOnlySolved++;
+      if (id.startsWith('oa-code-')) oaSolved++;
+      if (companyLinkedSet.has(id)) companyLinkedSolved++;
+      if (validCodingIds.has(id) || id.startsWith('lc-') || id.startsWith('oa-code-')) {
+        uniqueCodingSolved++;
+      }
+    }
+
+    const companySolved = lcOnlySolved + companyLinkedSolved;
+    const unlinkedInfosysCount = new Set(
+      resolvedInfosys.filter((it) => !it.linkedProblem).map((it) => it.storageId),
+    ).size;
+    const unlinkedCompanyCount = Math.max(
+      0,
+      COMPANY_UNIQUE_PROBLEMS - COMPANY_LINKED_PROBLEM_IDS.length,
+    );
+    const totalItems =
+      PROBLEMS.length +
+      unlinkedInfosysCount +
+      unlinkedCompanyCount +
+      OA_CODE_TOTAL +
+      SQL_COURSE_INDEX.length;
+    const totalSolved = uniqueCodingSolved + sqlCompletedCount;
+    const pct = (done: number, tot: number) => (tot > 0 ? Math.round((done / tot) * 100) : 0);
+
+    return {
+      totalSolved,
+      totalItems,
+      completionPercentage: pct(totalSolved, totalItems),
+      infosysPlanSolved,
+      infosysPlanTotal,
+      tracks: [
+        {
+          id: 'problems',
+          label: 'Core DSA Cards',
+          subtitle: 'Interactive Visualizers & Solutions',
+          solved: solvedCount,
+          total: totalCount,
+          percentage: pct(solvedCount, totalCount),
+          barClass: 'bg-indigo-400',
+          badgeClass: 'bg-indigo-500/15 border-indigo-400/30 text-indigo-300',
+          targetTab: 'problems',
+        },
+        {
+          id: 'infosys',
+          label: 'Infosys Prep',
+          subtitle: 'DSE / SP / SE Bank & 30-Day Plan',
+          solved: infosysSolved,
+          total: INFOSYS_QUESTIONS.length,
+          percentage: pct(infosysSolved, INFOSYS_QUESTIONS.length),
+          barClass: 'bg-sky-400',
+          badgeClass: 'bg-sky-500/15 border-sky-400/30 text-sky-300',
+          targetTab: 'infosys',
+        },
+        {
+          id: 'companies',
+          label: 'Company Prep',
+          subtitle: `${COMPANY_INDEX.length} Companies · Unique Questions`,
+          solved: companySolved,
+          total: COMPANY_UNIQUE_PROBLEMS,
+          percentage: pct(companySolved, COMPANY_UNIQUE_PROBLEMS),
+          barClass: 'bg-emerald-400',
+          badgeClass: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300',
+          targetTab: 'companies',
+        },
+        {
+          id: 'oa',
+          label: 'OA Code Bank',
+          subtitle: 'Curated C++ / Python / Java Solutions',
+          solved: oaSolved,
+          total: OA_CODE_TOTAL,
+          percentage: pct(oaSolved, OA_CODE_TOTAL),
+          barClass: 'bg-amber-400',
+          badgeClass: 'bg-amber-500/15 border-amber-400/30 text-amber-300',
+          targetTab: 'companies',
+        },
+        {
+          id: 'sql',
+          label: 'SQL Zero to Hero',
+          subtitle: 'Interactive Schema & Query Modules',
+          solved: sqlCompletedCount,
+          total: SQL_COURSE_INDEX.length,
+          percentage: pct(sqlCompletedCount, SQL_COURSE_INDEX.length),
+          barClass: 'bg-cyan-400',
+          badgeClass: 'bg-cyan-500/15 border-cyan-400/30 text-cyan-300',
+          targetTab: 'sql',
+        },
+      ],
+    };
+  }, [solvedIds, solvedCount, totalCount, sqlCompletedCount]);
+
   // Latest 3 added problems computed automatically from PROBLEMS array
   const latestThreeProblems = useMemo(() => {
     const orderMap = new Map(PROBLEMS.map((p, idx) => [p.id, idx]));
@@ -395,6 +524,9 @@ export function App() {
         onSelectTab={setActiveTab}
         solvedCount={solvedCount}
         totalCount={totalCount}
+        unifiedSolved={unifiedCodingStats.totalSolved}
+        unifiedTotal={unifiedCodingStats.totalItems}
+        unifiedTitle={`Unified Coding & SQL Progress — Core DSA: ${solvedCount}/${totalCount} · Infosys: ${unifiedCodingStats.tracks[1].solved}/${INFOSYS_QUESTIONS.length} · Company: ${unifiedCodingStats.tracks[2].solved}/${COMPANY_UNIQUE_PROBLEMS} · OA: ${unifiedCodingStats.tracks[3].solved}/${OA_CODE_TOTAL} · SQL: ${sqlCompletedCount}/${SQL_COURSE_INDEX.length}`}
         bookmarkedCount={bookmarkedCount}
         infosysCount={INFOSYS_QUESTIONS.length}
         companyCount={COMPANY_INDEX.length}
@@ -724,6 +856,10 @@ export function App() {
           <SqlZeroToHeroDashboard
             selectedSlug={sqlDocSlug}
             onSelectSlug={(sdoc) => navigate({ sdoc })}
+            completedSet={sqlCompletedSet}
+            bookmarkedSet={sqlBookmarkedSet}
+            onToggleCompleted={toggleSqlCompleted}
+            onToggleBookmarked={toggleSqlBookmarked}
           />
         )}
 
@@ -738,12 +874,18 @@ export function App() {
             mediumStats={mediumStats}
             hardStats={hardStats}
             getCategoryStats={getCategoryStats}
-            onResetProgress={resetProgress}
+            unifiedStats={unifiedCodingStats}
+            onSelectTab={(tab) => setActiveTab(tab)}
+            onResetProgress={() => {
+              resetProgress();
+              resetSqlProgress();
+            }}
             onSelectCategory={handleCategoryClick}
             onRefreshData={() => {
               // Re-read storage
               setSolvedIds(new Set(JSON.parse(localStorage.getItem('dsa_atlas_solved_ids') || '[]')));
               setBookmarkedIds(new Set(JSON.parse(localStorage.getItem('dsa_atlas_bookmarked_ids') || '[]')));
+              reloadSqlProgress();
             }}
           />
         )}

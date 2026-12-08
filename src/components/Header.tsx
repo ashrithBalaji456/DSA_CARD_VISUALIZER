@@ -38,6 +38,9 @@ interface Props {
   onSelectTab: (tab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql') => void;
   solvedCount: number;
   totalCount: number;
+  unifiedSolved?: number;
+  unifiedTotal?: number;
+  unifiedTitle?: string;
   bookmarkedCount: number;
   infosysCount?: number;
   companyCount?: number;
@@ -55,6 +58,9 @@ export const Header: React.FC<Props> = ({
   onSelectTab,
   solvedCount,
   totalCount,
+  unifiedSolved,
+  unifiedTotal,
+  unifiedTitle,
   bookmarkedCount,
   infosysCount,
   companyCount,
@@ -299,11 +305,11 @@ export const Header: React.FC<Props> = ({
           <div
             onClick={() => handleNavClick('progress')}
             className="cursor-pointer active:scale-95 select-none hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium hover:bg-emerald-500/20 transition-all"
-            title="Solved Problems"
+            title={unifiedTitle || `Unified Coding & SQL Progress (${solvedCount}/${totalCount} Core DSA)`}
           >
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>
-              {solvedCount}/{totalCount}
+            <span className="font-mono tabular-nums">
+              {(unifiedSolved ?? solvedCount).toLocaleString()}/{(unifiedTotal ?? totalCount).toLocaleString()}
             </span>
           </div>
 

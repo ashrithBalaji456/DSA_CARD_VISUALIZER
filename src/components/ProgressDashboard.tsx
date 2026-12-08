@@ -9,10 +9,36 @@ import {
   Trophy,
   Layers,
   ArrowRight,
+  BookOpen,
+  Briefcase,
+  Building2,
+  Code2,
+  Database,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import { exportUserData, importUserData } from '../utils/storage';
 import { RadarWebChart, DonutPieChart, StackedBarChart } from './AnalyticsCharts';
+
+export interface UnifiedCodingTrack {
+  id: 'problems' | 'infosys' | 'companies' | 'oa' | 'sql';
+  label: string;
+  subtitle: string;
+  solved: number;
+  total: number;
+  percentage: number;
+  barClass: string;
+  badgeClass: string;
+  targetTab: 'problems' | 'infosys' | 'companies' | 'sql';
+}
+
+export interface UnifiedCodingStats {
+  totalSolved: number;
+  totalItems: number;
+  completionPercentage: number;
+  tracks: UnifiedCodingTrack[];
+  infosysPlanSolved: number;
+  infosysPlanTotal: number;
+}
 
 interface Props {
   totalCount: number;
@@ -23,10 +49,20 @@ interface Props {
   mediumStats: { total: number; solved: number; percentage: number };
   hardStats: { total: number; solved: number; percentage: number };
   getCategoryStats: (catName: string) => { total: number; solved: number; percentage: number };
+  unifiedStats?: UnifiedCodingStats;
+  onSelectTab?: (tab: 'problems' | 'infosys' | 'companies' | 'sql') => void;
   onResetProgress: () => void;
   onSelectCategory: (catId: string) => void;
   onRefreshData: () => void;
 }
+
+const TRACK_ICONS: Record<UnifiedCodingTrack['id'], React.ElementType> = {
+  problems: BookOpen,
+  infosys: Briefcase,
+  companies: Building2,
+  oa: Code2,
+  sql: Database,
+};
 
 export const ProgressDashboard: React.FC<Props> = ({
   totalCount,
@@ -37,6 +73,8 @@ export const ProgressDashboard: React.FC<Props> = ({
   mediumStats,
   hardStats,
   getCategoryStats,
+  unifiedStats,
+  onSelectTab,
   onResetProgress,
   onSelectCategory,
   onRefreshData,
@@ -97,11 +135,11 @@ export const ProgressDashboard: React.FC<Props> = ({
           <div className="flex items-center gap-2 mb-1">
             <Trophy className="w-5 h-5 text-amber-400" />
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Progress & Mastery Dashboard
+              Unified Coding &amp; SQL Progress Dashboard
             </h2>
           </div>
           <p className="text-sm text-slate-400">
-            Real-time tracking of your DSA problems, pattern coverage, and difficulty metrics.
+            Combined progress across Core DSA Cards ({totalCount}), Infosys Prep, Company Prep, OA Code Bank, and SQL Zero to Hero · Aptitude stays separate in Aptitude → Progress Report.
           </p>
         </div>
 
@@ -170,13 +208,147 @@ export const ProgressDashboard: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Hero Overview Grid */}
+      {/* Unified All-Coding & SQL Progress Overview */}
+      {unifiedStats && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 glass-card rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                All Coding &amp; SQL Combined
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 font-mono text-xs font-bold border border-cyan-500/25">
+                {unifiedStats.totalSolved.toLocaleString()} / {unifiedStats.totalItems.toLocaleString()}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-6 my-2">
+              <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    stroke="rgba(255,255,255,0.08)"
+                    strokeWidth="8"
+                    fill="transparent"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    stroke="url(#unified-progress-gradient)"
+                    strokeWidth="8"
+                    fill="transparent"
+                    strokeDasharray="251.2"
+                    strokeDashoffset={251.2 - (251.2 * unifiedStats.completionPercentage) / 100}
+                    strokeLinecap="round"
+                    className="transition-all duration-1000 ease-out"
+                  />
+                  <defs>
+                    <linearGradient id="unified-progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#10b981" />
+                      <stop offset="100%" stopColor="#22d3ee" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute text-center">
+                  <span className="text-2xl font-black text-white font-mono leading-none">
+                    {unifiedStats.completionPercentage}%
+                  </span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5">Unified</span>
+                </div>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center gap-2 text-emerald-400">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span className="font-semibold">
+                    {unifiedStats.totalSolved.toLocaleString()} Unique Solved
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-amber-400">
+                  <CircleDashed className="w-4 h-4" />
+                  <span className="font-semibold">
+                    {Math.max(0, unifiedStats.totalItems - unifiedStats.totalSolved).toLocaleString()} Remaining
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-400 pt-1 border-t border-white/5">
+                  Deduplicated across all 5 coding &amp; SQL tracks
+                </div>
+              </div>
+            </div>
+
+            <div className="text-xs text-slate-400 mt-2">
+              30-Day Infosys Plan:{' '}
+              <span className="font-mono font-semibold text-indigo-300">
+                {unifiedStats.infosysPlanSolved}/{unifiedStats.infosysPlanTotal}
+              </span>{' '}
+              · Linked problems sync automatically across sections.
+            </div>
+          </div>
+
+          <div className="lg:col-span-8 glass-card rounded-3xl p-6 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Progress Across Every Coding &amp; SQL Header
+              </span>
+              <span className="text-xs text-slate-400">Click any track to jump in</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+              {unifiedStats.tracks.map((track) => {
+                const Icon = TRACK_ICONS[track.id];
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    onClick={() => onSelectTab?.(track.targetTab)}
+                    className="text-left rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-cyan-400/40 p-3.5 transition-all cursor-pointer group flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`p-1.5 rounded-lg border shrink-0 ${track.badgeClass}`}>
+                          <Icon className="w-3.5 h-3.5" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-white truncate group-hover:text-cyan-300 transition-colors">
+                            {track.label}
+                          </div>
+                          <div className="text-[10px] text-slate-400 truncate">{track.subtitle}</div>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-mono">
+                        <span className="text-slate-200 font-semibold">
+                          {track.solved.toLocaleString()} / {track.total.toLocaleString()}
+                        </span>
+                        <span className="text-slate-400">{track.percentage}%</span>
+                      </div>
+                      <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-700 ${track.barClass}`}
+                          style={{ width: `${Math.min(100, track.percentage)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Core Interactive DSA Overview Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Main Completion Ring / Percentage Card */}
         <div className="glass-card rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Overall Completion
+              Core Interactive DSA Library
             </span>
             <span className="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 font-mono text-xs font-bold border border-indigo-500/20">
               {solvedCount} / {totalCount} Done

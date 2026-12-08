@@ -21,30 +21,9 @@ import {
   type SqlCourseMeta,
 } from '../data/sqlCourseIndex';
 import { FormattedStudyContent } from './FormattedStudyContent';
+import { useSqlProgress } from '../hooks/useSqlProgress';
 
-const SQL_COURSE_STORAGE_KEY = 'dsa_atlas_sql_zero_to_hero_v1';
 const sqlDocCache = new Map<string, SqlCourseDoc>();
-
-interface StoredSqlProgress {
-  completed: string[];
-  bookmarked: string[];
-}
-
-function loadSqlProgress(): StoredSqlProgress {
-  try {
-    const raw = localStorage.getItem(SQL_COURSE_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        completed: Array.isArray(parsed.completed) ? parsed.completed : [],
-        bookmarked: Array.isArray(parsed.bookmarked) ? parsed.bookmarked : [],
-      };
-    }
-  } catch {
-    // Ignore storage read errors
-  }
-  return { completed: [], bookmarked: [] };
-}
 
 const CAT_TABS: { id: 'all' | SqlCourseCategory; label: string; icon: React.ElementType }[] = [
   { id: 'all', label: 'All Modules', icon: Layers },
@@ -59,42 +38,25 @@ const CAT_TABS: { id: 'all' | SqlCourseCategory; label: string; icon: React.Elem
 interface Props {
   selectedSlug?: string;
   onSelectSlug?: (slug: string) => void;
+  completedSet?: Set<string>;
+  bookmarkedSet?: Set<string>;
+  onToggleCompleted?: (slug: string) => void;
+  onToggleBookmarked?: (slug: string) => void;
 }
 
 export const SqlZeroToHeroDashboard: React.FC<Props> = ({
   selectedSlug: controlledSlug,
   onSelectSlug,
+  completedSet: propCompletedSet,
+  bookmarkedSet: propBookmarkedSet,
+  onToggleCompleted: propToggleCompleted,
+  onToggleBookmarked: propToggleBookmarked,
 }) => {
-  const [progress, setProgress] = useState<StoredSqlProgress>(() => loadSqlProgress());
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SQL_COURSE_STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-      // Ignore storage write errors
-    }
-  }, [progress]);
-
-  const completedSet = useMemo(() => new Set(progress.completed), [progress.completed]);
-  const bookmarkedSet = useMemo(() => new Set(progress.bookmarked), [progress.bookmarked]);
-
-  const toggleCompleted = (slug: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      completed: prev.completed.includes(slug)
-        ? prev.completed.filter((s) => s !== slug)
-        : [...prev.completed, slug],
-    }));
-  };
-
-  const toggleBookmarked = (slug: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      bookmarked: prev.bookmarked.includes(slug)
-        ? prev.bookmarked.filter((s) => s !== slug)
-        : [...prev.bookmarked, slug],
-    }));
-  };
+  const localSql = useSqlProgress();
+  const completedSet = propCompletedSet ?? localSql.completedSet;
+  const bookmarkedSet = propBookmarkedSet ?? localSql.bookmarkedSet;
+  const toggleCompleted = propToggleCompleted ?? localSql.toggleCompleted;
+  const toggleBookmarked = propToggleBookmarked ?? localSql.toggleBookmarked;
 
   const [selectedCategory, setSelectedCategory] = useState<'all' | SqlCourseCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');

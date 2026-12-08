@@ -1,6 +1,38 @@
 import type { DSAProblem } from '../types/problem';
 import type { CompanyQuestion } from './companyIndex';
 
+export const COMPANY_LINKED_PROBLEM_IDS: readonly string[] = [
+  '3sum', '3sum-closest', '4sum', 'assign-cookies', 'balanced-split-array',
+  'best-time-to-buy-and-sell-stock', 'best-time-to-buy-and-sell-stock-ii',
+  'binary-subarrays-with-sum', 'buy-two-chocolates', 'calculate-digit-sum-of-a-string',
+  'car-fleet', 'container-with-most-water', 'contains-duplicate',
+  'count-number-of-nice-subarrays', 'daily-temperatures', 'evaluate-reverse-polish-notation',
+  'first-repeated-element', 'first-unique-character-in-a-string', 'floyds-cycle-detection',
+  'fractional-knapsack', 'greedy-coin-change', 'grid-reachability-bfs', 'group-anagrams',
+  'jump-game', 'k-closest-points-to-origin', 'largest-number-deleting-digit',
+  'longest-consecutive-sequence', 'longest-equal-run',
+  'longest-repeating-character-replacement',
+  'longest-substring-with-at-most-k-distinct-characters',
+  'longest-substring-without-repeating-characters', 'longest-uniform-subarray-k-flips',
+  'majority-element', 'majority-element-ii', 'max-consecutive-ones-iii',
+  'max-inventory-increase', 'maximum-size-subarray-sum-equals-k',
+  'maximum-sum-of-triplet-middles', 'maximum-sum-subarray-of-size-k',
+  'meeting-overlap', 'merge-sorted-array', 'middle-of-the-linked-list',
+  'min-moves-to-equal-elements', 'min-stack', 'minimum-arrows-to-burst-balloons',
+  'minimum-removals-mountain-array', 'minimum-window-substring', 'move-zeroes',
+  'next-greater-element', 'next-permutation', 'nth-fibonacci-number',
+  'number-of-substrings-containing-all-three-characters', 'permutation-in-string',
+  'prefix-sum-array', 'product-of-array-except-self', 'queue-using-two-stacks',
+  'railway-platforms', 'remove-duplicates-from-sorted-array',
+  'remove-duplicates-linked-list', 'reshape-the-matrix', 'reverse-linked-list',
+  'reverse-pairs', 'reverse-string', 'rotate-array', 'rotate-image',
+  'same-frequencies-hashmap', 'second-largest-element',
+  'sieve-of-eratosthenes-primes-up-to-n', 'sliding-window-maximum', 'sort-an-array',
+  'sort-colors', 'subarray-sum-equals-k', 'top-k-frequent-elements', 'trapping-rain-water',
+  'two-sum', 'two-sum-ii-input-array-is-sorted', 'valid-anagram', 'valid-palindrome',
+  'valid-parentheses', 'valid-parenthesis-string', 'valid-sudoku',
+];
+
 export interface CompanyResolvedItem {
   question: CompanyQuestion;
   linkedProblem?: DSAProblem;
