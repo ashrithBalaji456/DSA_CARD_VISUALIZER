@@ -16,11 +16,55 @@ const INLINE_TOKEN_RE =
   /(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|https?:\/\/[^\s)<>]+)/g;
 
 function headingToAnchorId(text: string): string {
+  // Match GitHub-flavored Markdown heading anchor slugs:
+  // strip inline markdown punctuation/emojis while preserving leading/internal whitespace as '-'
   return text
     .toLowerCase()
     .replace(/[^\w\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-');
+    .replace(/\s/g, '-');
+}
+
+function normalizeAnchorKey(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+function cleanLinkLabel(label: string): string {
+  return label.replace(/\\([_*`])/g, '$1').replace(/`/g, '');
+}
+
+function scrollToStudyAnchor(triggerEl: HTMLElement, rawHref: string): void {
+  const slug = rawHref.startsWith('#') ? rawHref.slice(1) : rawHref;
+  if (!slug) return;
+  const root = triggerEl.closest('[data-study-content="true"]') ?? document;
+  const escapedSlug = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(slug) : slug;
+  const byExactSlug = root.querySelector<HTMLElement>(
+    `[id="${escapedSlug}"], [data-anchor-gh="${escapedSlug}"]`,
+  );
+  const norm = normalizeAnchorKey(slug);
+  const escapedNorm = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(norm) : norm;
+  const target =
+    byExactSlug ??
+    (norm ? root.querySelector<HTMLElement>(`[data-anchor-norm="${escapedNorm}"]`) : null) ??
+    document.getElementById(slug);
+  if (!target) return;
+
+  let parent: HTMLElement | null = target.parentElement;
+  while (parent && parent !== document.body) {
+    const style = window.getComputedStyle(parent);
+    if (
+      (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+      parent.scrollHeight > parent.clientHeight
+    ) {
+      const parentRect = parent.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const offsetTop = parent.scrollTop + (targetRect.top - parentRect.top) - 16;
+      parent.scrollTo({ top: Math.max(0, offsetTop), behavior: 'smooth' });
+      return;
+    }
+    parent = parent.parentElement;
+  }
+
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderRichInline(text: string): React.ReactNode {
@@ -40,13 +84,10 @@ function renderRichInline(text: string): React.ReactNode {
           <button
             key={idx}
             type="button"
-            onClick={() => {
-              const target = document.getElementById(href.slice(1));
-              target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 cursor-pointer"
+            onClick={(e) => scrollToStudyAnchor(e.currentTarget, href)}
+            className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 cursor-pointer text-left"
           >
-            {label}
+            {cleanLinkLabel(label)}
           </button>
         );
       }
@@ -373,9 +414,12 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
       flushList(`list-h-${idx}`);
       const headingText = (mdHeading ? mdHeading[2] : line).replace(/[:–—-]+$/, '').trim();
       const anchorId = headingToAnchorId(headingText);
+      const anchorNorm = normalizeAnchorKey(headingText);
       blocks.push(
         <div
           id={anchorId}
+          data-anchor-gh={anchorId}
+          data-anchor-norm={anchorNorm}
           key={`h-${idx}`}
           className="pt-3 pb-1 border-b border-white/[0.08] flex items-center gap-2 scroll-mt-6"
         >
@@ -434,5 +478,9 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
     );
   }
 
-  return <div className="space-y-2.5">{blocks}</div>;
+  return (
+    <div data-study-content="true" className="space-y-2.5">
+      {blocks}
+    </div>
+  );
 };
