@@ -271,7 +271,10 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
     });
     return Array.from(counts.entries())
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .map(([t, c]) => ({ value: t, label: `${t} (${c})` }));
+      .map(([t, c]) => ({
+        value: t,
+        label: t === 'Database' ? `Database / SQL (${c})` : `${t} (${c})`,
+      }));
   }, [timeframeItems]);
 
   // Summary stats
@@ -296,7 +299,8 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
       if (onlyUnsolved && solvedIds.has(storageId)) return false;
       if (onlyBookmarked && !bookmarkedIds.has(storageId)) return false;
       if (q) {
-        const hay = `${question.title} ${question.slug} ${question.topics.join(' ')}`.toLowerCase();
+        const extraAlias = question.topics.includes('Database') ? ' sql dbms' : '';
+        const hay = `${question.title} ${question.slug} ${question.topics.join(' ')}${extraAlias}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
