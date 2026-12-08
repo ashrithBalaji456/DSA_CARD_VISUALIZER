@@ -713,14 +713,6 @@ export function App() {
             <span className="text-slate-300 font-bold">DSA Atlas</span>
             <span>— Interactive Problem Library & Visualizer</span>
           </div>
-
-          <div className="flex items-center gap-4 text-[11px] text-slate-400">
-            <span>20 Categories</span>
-            <span>•</span>
-            <span>{totalCount} Verified Problems</span>
-            <span>•</span>
-            <span>Glassmorphism Dark UI</span>
-          </div>
         </div>
       </footer>
     </div>
