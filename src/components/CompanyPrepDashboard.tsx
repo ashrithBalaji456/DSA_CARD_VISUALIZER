@@ -99,6 +99,7 @@ const TIMEFRAME_LABELS: { id: CompanyTimeframe; label: string }[] = [
 ];
 
 const POPULAR_SLUGS = [
+  'final-450-dsa-sheet',
   'google',
   'amazon',
   'meta',

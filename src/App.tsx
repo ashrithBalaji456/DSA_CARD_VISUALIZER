@@ -41,7 +41,7 @@ interface NavState {
   company: string;
   cq: string;
   acompany: string;
-  asub: 'practice' | 'topics' | 'report';
+  asub: 'practice' | 'topics' | 'vault' | 'report';
 }
 
 const VALID_TABS = new Set<TabId>([
@@ -87,8 +87,14 @@ function parseHashState(): NavState {
   const cq = params.get('cq') || '';
   const acompany = params.get('acompany') || APTITUDE_COMPANY_INDEX[0]?.slug || 'tcs';
   const rawAsub = params.get('asub');
-  const asub: 'practice' | 'topics' | 'report' =
-    rawAsub === 'report' ? 'report' : rawAsub === 'topics' ? 'topics' : 'practice';
+  const asub: 'practice' | 'topics' | 'vault' | 'report' =
+    rawAsub === 'report'
+      ? 'report'
+      : rawAsub === 'topics'
+      ? 'topics'
+      : rawAsub === 'vault'
+      ? 'vault'
+      : 'practice';
   return { tab, cat, problemId, isub, iq, iitem, company, cq, acompany, asub };
 }
 
@@ -143,7 +149,7 @@ export function App() {
 
   // Aptitude Prep navigation state (isolated from coding progress)
   const [aptitudeCompanySlug, setAptitudeCompanySlugState] = useState<string>(initialNav.acompany);
-  const [aptitudeSubTab, setAptitudeSubTabState] = useState<'practice' | 'topics' | 'report'>(initialNav.asub);
+  const [aptitudeSubTab, setAptitudeSubTabState] = useState<'practice' | 'topics' | 'vault' | 'report'>(initialNav.asub);
 
   const navRef = useRef<NavState>(initialNav);
   navRef.current = {
