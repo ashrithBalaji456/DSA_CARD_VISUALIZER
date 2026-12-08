@@ -17,6 +17,8 @@ import { SearchModal } from './components/SearchModal';
 import { LatestAdditionsNotification } from './components/LatestAdditionsNotification';
 import { InfosysDashboard } from './components/InfosysDashboard';
 import { INFOSYS_QUESTIONS } from './data/infosysBank';
+import { CompanyPrepDashboard } from './components/CompanyPrepDashboard';
+import { COMPANY_INDEX } from './data/companyIndex';
 import {
   Sparkles,
   BookOpen,
@@ -25,7 +27,7 @@ import {
   Compass,
 } from 'lucide-react';
 
-type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys';
+type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies';
 
 interface NavState {
   tab: TabId;
@@ -34,6 +36,8 @@ interface NavState {
   isub: 'bank' | 'plan';
   iq: string;
   iitem: string | null;
+  company: string;
+  cq: string;
 }
 
 const VALID_TABS = new Set<TabId>([
@@ -43,6 +47,7 @@ const VALID_TABS = new Set<TabId>([
   'bookmarks',
   'progress',
   'infosys',
+  'companies',
 ]);
 
 const LAST_HASH_STORAGE_KEY = 'dsa_atlas_last_hash';
@@ -73,7 +78,9 @@ function parseHashState(): NavState {
   const isub = params.get('isub') === 'plan' ? 'plan' : 'bank';
   const iq = params.get('iq') || '';
   const iitem = params.get('iitem') || null;
-  return { tab, cat, problemId, isub, iq, iitem };
+  const company = params.get('company') || COMPANY_INDEX[0]?.slug || 'google';
+  const cq = params.get('cq') || '';
+  return { tab, cat, problemId, isub, iq, iitem, company, cq };
 }
 
 function buildHash(state: NavState): string {
@@ -85,6 +92,10 @@ function buildHash(state: NavState): string {
     if (state.isub === 'plan') params.set('isub', 'plan');
     if (state.iq) params.set('iq', state.iq);
     if (state.iitem) params.set('iitem', state.iitem);
+  }
+  if (state.tab === 'companies') {
+    if (state.company) params.set('company', state.company);
+    if (state.cq) params.set('cq', state.cq);
   }
   const str = params.toString();
   return str ? `#${str}` : '';
@@ -113,6 +124,10 @@ export function App() {
   const [infosysSearchQuery, setInfosysSearchQueryState] = useState<string>(initialNav.iq);
   const [infosysSelectedSlug, setInfosysSelectedSlugState] = useState<string | null>(initialNav.iitem);
 
+  // Company Prep navigation state
+  const [companySlug, setCompanySlugState] = useState<string>(initialNav.company);
+  const [companySearchQuery, setCompanySearchQueryState] = useState<string>(initialNav.cq);
+
   const navRef = useRef<NavState>(initialNav);
   navRef.current = {
     tab: activeTab,
@@ -121,6 +136,8 @@ export function App() {
     isub: infosysSubTab,
     iq: infosysSearchQuery,
     iitem: infosysSelectedSlug,
+    company: companySlug,
+    cq: companySearchQuery,
   };
 
   const navigate = useCallback((patch: Partial<NavState>, replace = false) => {
@@ -135,6 +152,8 @@ export function App() {
     setInfosysSubTabState(next.isub);
     setInfosysSearchQueryState(next.iq);
     setInfosysSelectedSlugState(next.iitem);
+    setCompanySlugState(next.company);
+    setCompanySearchQueryState(next.cq);
 
     const nextHash = buildHash(next);
     try {
@@ -165,6 +184,8 @@ export function App() {
       setInfosysSubTabState(next.isub);
       setInfosysSearchQueryState(next.iq);
       setInfosysSelectedSlugState(next.iitem);
+      setCompanySlugState(next.company);
+      setCompanySearchQueryState(next.cq);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -332,6 +353,7 @@ export function App() {
         totalCount={totalCount}
         bookmarkedCount={bookmarkedCount}
         infosysCount={INFOSYS_QUESTIONS.length}
+        companyCount={COMPANY_INDEX.length}
         onOpenSearch={() => setIsSearchModalOpen(true)}
         latestProblems={latestThreeProblems}
         onSelectProblem={setSelectedProblem}
@@ -621,6 +643,22 @@ export function App() {
             selectedSlug={infosysSelectedSlug}
             onSelectSlug={(iitem) => navigate({ iitem })}
             onOpenPlanProblemInBank={(iq) => navigate({ isub: 'bank', iq, iitem: null })}
+          />
+        )}
+
+        {/* TAB: COMPANY PREP DASHBOARD */}
+        {activeTab === 'companies' && (
+          <CompanyPrepDashboard
+            problems={PROBLEMS}
+            solvedIds={solvedIds}
+            bookmarkedIds={bookmarkedIds}
+            onToggleSolved={toggleSolved}
+            onToggleBookmark={toggleBookmark}
+            onExplore={setSelectedProblem}
+            selectedCompanySlug={companySlug}
+            onCompanyChange={(company) => navigate({ company, cq: '' })}
+            searchQuery={companySearchQuery}
+            onSearchQueryChange={(cq, push = false) => navigate({ cq }, !push)}
           />
         )}
 
