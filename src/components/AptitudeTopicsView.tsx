@@ -74,15 +74,6 @@ const SECTION_META: {
   },
 ];
 
-function formatMarkdownClean(md: string): string {
-  return md
-    .replace(/^#{1,3}\s+/gm, '')
-    .replace(/```text\n?/g, '')
-    .replace(/```\n?/g, '')
-    .replace(/\*\*/g, '')
-    .trim();
-}
-
 export const AptitudeTopicsView: React.FC<Props> = ({
   solvedIds,
   bookmarkedIds,
