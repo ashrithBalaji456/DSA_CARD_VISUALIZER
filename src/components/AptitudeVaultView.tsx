@@ -215,9 +215,9 @@ export const AptitudeVaultView: React.FC<Props> = ({
       </div>
 
       {/* Split Master-Detail Reader */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left List */}
-        <div className="lg:col-span-4 rounded-2xl border border-white/10 bg-[#0b1020]/90 overflow-hidden flex flex-col max-h-[680px]">
+        <div className="lg:col-span-4 lg:sticky lg:top-20 rounded-2xl border border-white/10 bg-[#0b1020]/90 overflow-hidden flex flex-col max-h-[340px] lg:max-h-[calc(100vh-6.5rem)]">
           <div className="px-4 py-3 border-b border-white/10 text-xs font-mono text-slate-400 flex items-center justify-between">
             <span>STUDY MATERIALS ({filteredList.length})</span>
           </div>
@@ -263,8 +263,8 @@ export const AptitudeVaultView: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Right Reader */}
-        <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-[#0b1020]/90 p-6 max-h-[680px] overflow-y-auto">
+        {/* Right Reader (flows naturally with page scroll — no scroll trap) */}
+        <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-[#0b1020]/90 p-6 min-w-0">
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-400 text-sm">
               <Loader2 className="w-6 h-6 animate-spin text-indigo-400" />
