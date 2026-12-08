@@ -713,6 +713,20 @@ export function App() {
             <span className="text-slate-300 font-bold">DSA Atlas</span>
             <span>— Interactive Problem Library & Visualizer</span>
           </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+            <span className="text-slate-400">Developed by</span>
+            <span className="font-bold bg-gradient-to-r from-cyan-300 via-indigo-300 to-purple-300 bg-clip-text text-transparent drop-shadow-[0_0_10px_rgba(99,102,241,0.65)]">
+              Ashrith Balaji Gudla
+            </span>
+            <span className="text-slate-600">•</span>
+            <a
+              href="mailto:ashrithbalajigudla@gmail.com"
+              className="font-medium text-cyan-300 hover:text-cyan-200 transition-colors drop-shadow-[0_0_8px_rgba(34,211,238,0.55)]"
+            >
+              ashrithbalajigudla@gmail.com
+            </a>
+          </div>
         </div>
       </footer>
     </div>
