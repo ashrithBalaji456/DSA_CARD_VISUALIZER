@@ -16,6 +16,7 @@ import {
   ArrowRight,
   Briefcase,
   Building2,
+  GraduationCap,
 } from 'lucide-react';
 import type { DSAProblem } from '../types/problem';
 import { DifficultyBadge } from './DifficultyBadge';
@@ -31,13 +32,14 @@ const formatDate = (dateStr?: string): string => {
 };
 
 interface Props {
-  activeTab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies';
-  onSelectTab: (tab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies') => void;
+  activeTab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude';
+  onSelectTab: (tab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude') => void;
   solvedCount: number;
   totalCount: number;
   bookmarkedCount: number;
   infosysCount?: number;
   companyCount?: number;
+  aptitudeCount?: number;
   onOpenSearch?: () => void;
   latestProblems?: DSAProblem[];
   onSelectProblem?: (problem: DSAProblem) => void;
@@ -52,6 +54,7 @@ export const Header: React.FC<Props> = ({
   bookmarkedCount,
   infosysCount,
   companyCount,
+  aptitudeCount,
   onOpenSearch,
   latestProblems,
   onSelectProblem,
@@ -76,7 +79,7 @@ export const Header: React.FC<Props> = ({
   }, [notifOpen]);
 
   interface NavItem {
-    id: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies';
+    id: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude';
     label: string;
     icon: React.ElementType;
     badge?: number;
@@ -87,6 +90,7 @@ export const Header: React.FC<Props> = ({
     { id: 'problems', label: 'Problems', icon: BookOpen },
     { id: 'infosys', label: 'Infosys Prep', icon: Briefcase, badge: infosysCount },
     { id: 'companies', label: 'Company Prep', icon: Building2, badge: companyCount },
+    { id: 'aptitude', label: 'Aptitude', icon: GraduationCap, badge: aptitudeCount },
     { id: 'categories', label: 'Categories', icon: Layers },
     { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, badge: bookmarkedCount },
     { id: 'progress', label: 'Progress', icon: BarChart3 },

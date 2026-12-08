@@ -19,6 +19,8 @@ import { InfosysDashboard } from './components/InfosysDashboard';
 import { INFOSYS_QUESTIONS } from './data/infosysBank';
 import { CompanyPrepDashboard } from './components/CompanyPrepDashboard';
 import { COMPANY_INDEX } from './data/companyIndex';
+import { AptitudeDashboard } from './components/AptitudeDashboard';
+import { APTITUDE_COMPANY_INDEX } from './data/aptitudeIndex';
 import {
   Sparkles,
   BookOpen,
@@ -27,7 +29,7 @@ import {
   Compass,
 } from 'lucide-react';
 
-type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies';
+type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude';
 
 interface NavState {
   tab: TabId;
@@ -38,6 +40,8 @@ interface NavState {
   iitem: string | null;
   company: string;
   cq: string;
+  acompany: string;
+  asub: 'practice' | 'report';
 }
 
 const VALID_TABS = new Set<TabId>([
@@ -48,6 +52,7 @@ const VALID_TABS = new Set<TabId>([
   'progress',
   'infosys',
   'companies',
+  'aptitude',
 ]);
 
 const LAST_HASH_STORAGE_KEY = 'dsa_atlas_last_hash';
@@ -80,7 +85,9 @@ function parseHashState(): NavState {
   const iitem = params.get('iitem') || null;
   const company = params.get('company') || COMPANY_INDEX[0]?.slug || 'google';
   const cq = params.get('cq') || '';
-  return { tab, cat, problemId, isub, iq, iitem, company, cq };
+  const acompany = params.get('acompany') || APTITUDE_COMPANY_INDEX[0]?.slug || 'tcs';
+  const asub = params.get('asub') === 'report' ? 'report' : 'practice';
+  return { tab, cat, problemId, isub, iq, iitem, company, cq, acompany, asub };
 }
 
 function buildHash(state: NavState): string {
@@ -96,6 +103,10 @@ function buildHash(state: NavState): string {
   if (state.tab === 'companies') {
     if (state.company) params.set('company', state.company);
     if (state.cq) params.set('cq', state.cq);
+  }
+  if (state.tab === 'aptitude') {
+    if (state.acompany) params.set('acompany', state.acompany);
+    if (state.asub === 'report') params.set('asub', 'report');
   }
   const str = params.toString();
   return str ? `#${str}` : '';
@@ -128,6 +139,10 @@ export function App() {
   const [companySlug, setCompanySlugState] = useState<string>(initialNav.company);
   const [companySearchQuery, setCompanySearchQueryState] = useState<string>(initialNav.cq);
 
+  // Aptitude Prep navigation state (isolated from coding progress)
+  const [aptitudeCompanySlug, setAptitudeCompanySlugState] = useState<string>(initialNav.acompany);
+  const [aptitudeSubTab, setAptitudeSubTabState] = useState<'practice' | 'report'>(initialNav.asub);
+
   const navRef = useRef<NavState>(initialNav);
   navRef.current = {
     tab: activeTab,
@@ -138,6 +153,8 @@ export function App() {
     iitem: infosysSelectedSlug,
     company: companySlug,
     cq: companySearchQuery,
+    acompany: aptitudeCompanySlug,
+    asub: aptitudeSubTab,
   };
 
   const navigate = useCallback((patch: Partial<NavState>, replace = false) => {
@@ -154,6 +171,8 @@ export function App() {
     setInfosysSelectedSlugState(next.iitem);
     setCompanySlugState(next.company);
     setCompanySearchQueryState(next.cq);
+    setAptitudeCompanySlugState(next.acompany);
+    setAptitudeSubTabState(next.asub);
 
     const nextHash = buildHash(next);
     try {
@@ -186,6 +205,8 @@ export function App() {
       setInfosysSelectedSlugState(next.iitem);
       setCompanySlugState(next.company);
       setCompanySearchQueryState(next.cq);
+      setAptitudeCompanySlugState(next.acompany);
+      setAptitudeSubTabState(next.asub);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -354,6 +375,7 @@ export function App() {
         bookmarkedCount={bookmarkedCount}
         infosysCount={INFOSYS_QUESTIONS.length}
         companyCount={COMPANY_INDEX.length}
+        aptitudeCount={APTITUDE_COMPANY_INDEX.length}
         onOpenSearch={() => setIsSearchModalOpen(true)}
         latestProblems={latestThreeProblems}
         onSelectProblem={setSelectedProblem}
@@ -659,6 +681,16 @@ export function App() {
             onCompanyChange={(company) => navigate({ company, cq: '' })}
             searchQuery={companySearchQuery}
             onSearchQueryChange={(cq, push = false) => navigate({ cq }, !push)}
+          />
+        )}
+
+        {/* TAB: ISOLATED APTITUDE PREP WORKSPACE */}
+        {activeTab === 'aptitude' && (
+          <AptitudeDashboard
+            selectedCompanySlug={aptitudeCompanySlug}
+            onCompanyChange={(acompany) => navigate({ acompany })}
+            subTab={aptitudeSubTab}
+            onSubTabChange={(asub) => navigate({ asub })}
           />
         )}
 

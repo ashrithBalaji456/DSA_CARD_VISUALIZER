@@ -1,0 +1,856 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  GraduationCap,
+  Search,
+  CheckCircle2,
+  Star,
+  Check,
+  ChevronDown,
+  Loader2,
+  Eye,
+  EyeOff,
+  BarChart3,
+  BookOpen,
+  RotateCcw,
+  Trash2,
+  Cpu,
+  Brain,
+  ArrowRight,
+} from 'lucide-react';
+import {
+  APTITUDE_COMPANY_INDEX,
+  APTITUDE_TOTAL_QUESTIONS,
+  type AptitudeCompanyMeta,
+  type AptitudeQuestion,
+  type AptitudeSection,
+} from '../data/aptitudeIndex';
+import { useAptitudeProgress } from '../hooks/useAptitudeProgress';
+
+interface Props {
+  selectedCompanySlug?: string;
+  onCompanyChange?: (slug: string) => void;
+  subTab?: 'practice' | 'report';
+  onSubTabChange?: (sub: 'practice' | 'report') => void;
+}
+
+const POPULAR_APTITUDE_SLUGS = [
+  'tcs',
+  'infosys',
+  'amcat',
+  'wipro',
+  'cognizant',
+  'ibm',
+  'cocubes',
+  'capgemini',
+  'accenture',
+  'deloitte',
+  'zoho',
+  'tech-mahindra',
+];
+
+const aptitudeCache = new Map<string, AptitudeQuestion[]>();
+
+export const AptitudeDashboard: React.FC<Props> = ({
+  selectedCompanySlug: controlledSlug,
+  onCompanyChange,
+  subTab: controlledSubTab,
+  onSubTabChange,
+}) => {
+  // Completely isolated progress & bookmarks from coding website
+  const {
+    solvedIds,
+    bookmarkedIds,
+    solvedCount: totalSolvedGlobal,
+    bookmarkedCount: totalBookmarkedGlobal,
+    solvedList,
+    bookmarkedList,
+    toggleSolved,
+    toggleBookmark,
+    resetAptitudeProgress,
+  } = useAptitudeProgress();
+
+  const [localSubTab, setLocalSubTab] = useState<'practice' | 'report'>('practice');
+  const activeSubTab = controlledSubTab || localSubTab;
+  const setSubTab = (tab: 'practice' | 'report') => {
+    setLocalSubTab(tab);
+    onSubTabChange?.(tab);
+  };
+
+  const [localCompanySlug, setLocalCompanySlug] = useState<string>(
+    APTITUDE_COMPANY_INDEX[0]?.slug || 'tcs'
+  );
+  const activeCompanySlug =
+    controlledSlug && APTITUDE_COMPANY_INDEX.some((c) => c.slug === controlledSlug)
+      ? controlledSlug
+      : localCompanySlug;
+
+  const setActiveCompanySlug = (slug: string) => {
+    setLocalCompanySlug(slug);
+    onCompanyChange?.(slug);
+  };
+
+  const activeCompany: AptitudeCompanyMeta | undefined = useMemo(
+    () =>
+      APTITUDE_COMPANY_INDEX.find((c) => c.slug === activeCompanySlug) ||
+      APTITUDE_COMPANY_INDEX[0],
+    [activeCompanySlug]
+  );
+
+  // Company dropdown state
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [companyFilter, setCompanyFilter] = useState('');
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setPickerOpen(false);
+      }
+    };
+    if (pickerOpen) document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [pickerOpen]);
+
+  const filteredCompanies = useMemo(() => {
+    const q = companyFilter.trim().toLowerCase();
+    if (!q) return APTITUDE_COMPANY_INDEX;
+    return APTITUDE_COMPANY_INDEX.filter(
+      (c) => c.name.toLowerCase().includes(q) || c.slug.includes(q)
+    );
+  }, [companyFilter]);
+
+  const popularCompanies = useMemo(
+    () =>
+      POPULAR_APTITUDE_SLUGS.map((s) =>
+        APTITUDE_COMPANY_INDEX.find((c) => c.slug === s)
+      ).filter((c): c is AptitudeCompanyMeta => Boolean(c)),
+    []
+  );
+
+  // Fetch per-company aptitude JSON on demand
+  const [questions, setQuestions] = useState<AptitudeQuestion[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!activeCompany) return;
+    let cancelled = false;
+    const cached = aptitudeCache.get(activeCompany.slug);
+    if (cached) {
+      setQuestions(cached);
+      setLoading(false);
+      setLoadError(null);
+      return;
+    }
+    setLoading(true);
+    setLoadError(null);
+    fetch(`/data/aptitude/${activeCompany.slug}.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<AptitudeQuestion[]>;
+      })
+      .then((data) => {
+        if (cancelled) return;
+        aptitudeCache.set(activeCompany.slug, data);
+        setQuestions(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setLoadError(err instanceof Error ? err.message : 'Failed to load aptitude data');
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCompany]);
+
+  // Filters & Answer reveal state
+  const [sectionFilter, setSectionFilter] = useState<'all' | AptitudeSection>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [onlyUnsolved, setOnlyUnsolved] = useState(false);
+  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const [onlyWithAnswer, setOnlyWithAnswer] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(40);
+  const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    setVisibleCount(40);
+    setSectionFilter('all');
+  }, [activeCompanySlug]);
+
+  const toggleReveal = (id: string) => {
+    setRevealedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const companySolvedCount = useMemo(
+    () => questions.filter((q) => solvedIds.has(q.id)).length,
+    [questions, solvedIds]
+  );
+
+  const filteredQuestions = useMemo(() => {
+    const qLower = searchQuery.trim().toLowerCase();
+    return questions.filter((item) => {
+      if (sectionFilter !== 'all' && item.section !== sectionFilter) return false;
+      if (onlyUnsolved && solvedIds.has(item.id)) return false;
+      if (onlyBookmarked && !bookmarkedIds.has(item.id)) return false;
+      if (onlyWithAnswer && !item.answer.trim()) return false;
+      if (qLower) {
+        const hay = `${item.question} ${item.answer} q${item.number}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }, [
+    questions,
+    sectionFilter,
+    searchQuery,
+    onlyUnsolved,
+    onlyBookmarked,
+    onlyWithAnswer,
+    solvedIds,
+    bookmarkedIds,
+  ]);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    sectionFilter !== 'all' ||
+    onlyUnsolved ||
+    onlyBookmarked ||
+    onlyWithAnswer;
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSectionFilter('all');
+    setOnlyUnsolved(false);
+    setOnlyBookmarked(false);
+    setOnlyWithAnswer(false);
+    setVisibleCount(40);
+  };
+
+  // Per-company breakdown for the separate Aptitude Progress Report
+  const perCompanyProgress = useMemo(() => {
+    const solvedByCompany = new Map<string, number>();
+    const bookmarkedByCompany = new Map<string, number>();
+
+    for (const id of solvedList) {
+      const m = id.match(/^(.+)-(placement|technical)-\d+$/);
+      if (m) solvedByCompany.set(m[1], (solvedByCompany.get(m[1]) || 0) + 1);
+    }
+    for (const id of bookmarkedList) {
+      const m = id.match(/^(.+)-(placement|technical)-\d+$/);
+      if (m) bookmarkedByCompany.set(m[1], (bookmarkedByCompany.get(m[1]) || 0) + 1);
+    }
+
+    return APTITUDE_COMPANY_INDEX.map((c) => {
+      const solved = solvedByCompany.get(c.slug) || 0;
+      const bookmarked = bookmarkedByCompany.get(c.slug) || 0;
+      const pct = c.totalCount > 0 ? Math.round((solved / c.totalCount) * 100) : 0;
+      return { ...c, solved, bookmarked, pct };
+    });
+  }, [solvedList, bookmarkedList]);
+
+  const companiesStarted = useMemo(
+    () => perCompanyProgress.filter((c) => c.solved > 0).length,
+    [perCompanyProgress]
+  );
+
+  const globalPct =
+    APTITUDE_TOTAL_QUESTIONS > 0
+      ? ((totalSolvedGlobal / APTITUDE_TOTAL_QUESTIONS) * 100).toFixed(2)
+      : '0.00';
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Top Mode Banner */}
+      <div className="relative overflow-visible rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-[#0b1924] via-[#0b1020] to-[#111827] p-6 sm:p-7 shadow-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono">
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span>
+                ISOLATED APTITUDE &amp; TECHNICAL WORKSPACE · {APTITUDE_COMPANY_INDEX.length}{' '}
+                COMPANIES
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              {activeSubTab === 'report'
+                ? 'Aptitude Progress Report'
+                : `${activeCompany?.name || 'Company'} Aptitude & Technical Prep`}
+            </h1>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Practice {APTITUDE_TOTAL_QUESTIONS.toLocaleString()} placement &amp; technical Q&amp;A
+              items with revealable answers. Your Aptitude progress and bookmarks are stored{' '}
+              <span className="text-emerald-300 font-semibold">completely separately</span> from
+              your coding problems.
+            </p>
+          </div>
+
+          {/* Sub-view switcher: Practice Bank vs Separate Progress Report */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSubTab('practice')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
+                activeSubTab === 'practice'
+                  ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 shadow-md shadow-emerald-500/10'
+                  : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Practice Bank</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('report')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
+                activeSubTab === 'report'
+                  ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200 shadow-md shadow-cyan-500/10'
+                  : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span>Aptitude Progress Report</span>
+              <span className="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">
+                {totalSolvedGlobal}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* SUB-VIEW 1: SEPARATE APTITUDE PROGRESS REPORT */}
+      {activeSubTab === 'report' && (
+        <div className="space-y-6">
+          {/* Global Aptitude Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-2xl border border-emerald-500/20 bg-[#0b1020]/90 p-5">
+              <div className="text-xs text-slate-400">Aptitude Questions Solved</div>
+              <div className="mt-2 text-3xl font-bold font-mono text-emerald-300">
+                {totalSolvedGlobal}
+              </div>
+              <div className="text-[11px] text-slate-500 mt-1">
+                of {APTITUDE_TOTAL_QUESTIONS.toLocaleString()} total ({globalPct}%)
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-amber-500/20 bg-[#0b1020]/90 p-5">
+              <div className="text-xs text-slate-400">Aptitude Bookmarks</div>
+              <div className="mt-2 text-3xl font-bold font-mono text-amber-300">
+                {totalBookmarkedGlobal}
+              </div>
+              <div className="text-[11px] text-slate-500 mt-1">Saved for quick revision</div>
+            </div>
+
+            <div className="rounded-2xl border border-cyan-500/20 bg-[#0b1020]/90 p-5">
+              <div className="text-xs text-slate-400">Companies Started</div>
+              <div className="mt-2 text-3xl font-bold font-mono text-cyan-300">
+                {companiesStarted}{' '}
+                <span className="text-base text-slate-500 font-normal">
+                  / {APTITUDE_COMPANY_INDEX.length}
+                </span>
+              </div>
+              <div className="text-[11px] text-slate-500 mt-1">Tracked independently</div>
+            </div>
+
+            <div className="rounded-2xl border border-rose-500/20 bg-[#0b1020]/90 p-5 flex flex-col justify-between">
+              <div className="text-xs text-slate-400">Aptitude Data Isolation</div>
+              {!confirmReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="mt-3 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-300 flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Reset Aptitude Progress
+                </button>
+              ) : (
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetAptitudeProgress();
+                      setConfirmReset(false);
+                    }}
+                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="px-2.5 py-1.5 rounded-lg bg-white/10 text-slate-300 text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+              <div className="text-[10px] text-slate-500 mt-1.5">
+                Never affects coding progress
+              </div>
+            </div>
+          </div>
+
+          {/* Per-Company Breakdown Table */}
+          <div className="rounded-2xl border border-white/10 bg-[#0b1020]/90 overflow-hidden">
+            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+              <h2 className="text-sm font-bold text-white">
+                Company-Wise Aptitude Progress ({APTITUDE_COMPANY_INDEX.length} Companies)
+              </h2>
+              <span className="text-xs font-mono text-slate-400">
+                Sorted by total questions
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[720px]">
+                <thead>
+                  <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                    <th className="py-3 px-4">Company</th>
+                    <th className="py-3 px-4 text-center">Aptitude</th>
+                    <th className="py-3 px-4 text-center">Technical</th>
+                    <th className="py-3 px-4 text-center">Solved</th>
+                    <th className="py-3 px-4 w-56">Progress</th>
+                    <th className="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06] text-xs">
+                  {perCompanyProgress.map((c) => (
+                    <tr key={c.slug} className="hover:bg-white/[0.03] transition-colors">
+                      <td className="py-2.5 px-4 font-semibold text-slate-100">{c.name}</td>
+                      <td className="py-2.5 px-4 text-center font-mono text-slate-300">
+                        {c.placementCount}
+                      </td>
+                      <td className="py-2.5 px-4 text-center font-mono text-slate-300">
+                        {c.technicalCount}
+                      </td>
+                      <td className="py-2.5 px-4 text-center font-mono text-emerald-300">
+                        {c.solved} / {c.totalCount}
+                      </td>
+                      <td className="py-2.5 px-4">
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                            <div
+                              className="h-full bg-emerald-400"
+                              style={{ width: `${c.pct}%` }}
+                            />
+                          </div>
+                          <span className="font-mono text-[11px] text-slate-400 w-9 text-right">
+                            {c.pct}%
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveCompanySlug(c.slug);
+                            setSubTab('practice');
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-200 text-[11px] font-semibold cursor-pointer"
+                        >
+                          Practice
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SUB-VIEW 2: PRACTICE BANK */}
+      {activeSubTab === 'practice' && (
+        <>
+          {/* Company Picker & Stats Card */}
+          <div className="rounded-2xl border border-white/10 bg-[#0b1020]/90 p-5 space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              {/* Company Selector */}
+              <div className="relative w-full lg:w-96" ref={pickerRef}>
+                <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+                  Select Company ({APTITUDE_COMPANY_INDEX.length})
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen((o) => !o)}
+                  className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/35 hover:border-emerald-400/60 text-left text-sm text-white transition-all cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <GraduationCap className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span className="font-semibold truncate">{activeCompany?.name}</span>
+                    <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                      ({activeCompany?.totalCount})
+                    </span>
+                  </div>
+                  <ChevronDown
+                    className={`w-4 h-4 text-slate-400 transition-transform ${
+                      pickerOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {pickerOpen && (
+                  <div className="absolute left-0 mt-2 w-full rounded-xl border border-white/15 bg-[#0c1222] shadow-2xl z-50 overflow-hidden">
+                    <div className="p-2.5 border-b border-white/10">
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          autoFocus
+                          value={companyFilter}
+                          onChange={(e) => setCompanyFilter(e.target.value)}
+                          placeholder="Search 48 companies (e.g. TCS, Infosys)..."
+                          className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                        />
+                      </div>
+                    </div>
+                    <div className="max-h-72 overflow-y-auto divide-y divide-white/[0.05]">
+                      {filteredCompanies.map((c) => {
+                        const isSelected = c.slug === activeCompany?.slug;
+                        return (
+                          <button
+                            key={c.slug}
+                            type="button"
+                            onClick={() => {
+                              setActiveCompanySlug(c.slug);
+                              setPickerOpen(false);
+                              setCompanyFilter('');
+                            }}
+                            className={`w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-xs transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-emerald-500/20 text-emerald-200'
+                                : 'text-slate-200 hover:bg-white/[0.05]'
+                            }`}
+                          >
+                            <span className="font-medium truncate">{c.name}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[11px] text-slate-300">
+                              {c.totalCount}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Company Stats */}
+              <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+                <div className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10">
+                  <span className="text-slate-400">Aptitude: </span>
+                  <span className="text-white font-bold">
+                    {activeCompany?.placementCount ?? 0}
+                  </span>
+                </div>
+                <div className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10">
+                  <span className="text-slate-400">Technical: </span>
+                  <span className="text-white font-bold">
+                    {activeCompany?.technicalCount ?? 0}
+                  </span>
+                </div>
+                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                  <span className="text-emerald-300">Solved: </span>
+                  <span className="text-white font-bold">
+                    {companySolvedCount} / {questions.length}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Popular Company Pills */}
+            <div className="pt-3 border-t border-white/10 flex items-center gap-2 flex-wrap">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">
+                Popular:
+              </span>
+              {popularCompanies.map((c) => {
+                const active = c.slug === activeCompany?.slug;
+                return (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    onClick={() => setActiveCompanySlug(c.slug)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                        : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.08] hover:text-white'
+                    }`}
+                  >
+                    {c.name}
+                    <span className="ml-1.5 text-[10px] font-mono opacity-70">{c.totalCount}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section Tabs + Search & Toggles */}
+          <div className="rounded-2xl border border-white/10 bg-[#0b1020]/90 p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: 'all', label: 'All Sections', count: questions.length },
+                  {
+                    id: 'placement',
+                    label: 'Aptitude & Logical',
+                    count: activeCompany?.placementCount ?? 0,
+                  },
+                  {
+                    id: 'technical',
+                    label: 'Technical (CS / Lang)',
+                    count: activeCompany?.technicalCount ?? 0,
+                  },
+                ].map((tab) => {
+                  const active = sectionFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setSectionFilter(tab.id as 'all' | AptitudeSection);
+                        setVisibleCount(40);
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        active
+                          ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                          : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-white/[0.07] font-mono text-[10px]">
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setVisibleCount(40);
+                  }}
+                  placeholder="Search questions or keywords (e.g. probability, SQL, pointer)..."
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOnlyUnsolved((v) => !v)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                    onlyUnsolved
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Unsolved Only
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOnlyBookmarked((v) => !v)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer flex items-center gap-1.5 ${
+                    onlyBookmarked
+                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                      : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Star className="w-3 h-3" />
+                  Bookmarked
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOnlyWithAnswer((v) => !v)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                    onlyWithAnswer
+                      ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
+                      : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  With Answers Only
+                </button>
+
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              <span className="text-xs font-mono text-slate-400">
+                Showing {Math.min(visibleCount, filteredQuestions.length)} of{' '}
+                {filteredQuestions.length}
+              </span>
+            </div>
+          </div>
+
+          {/* Question Cards List */}
+          {loading ? (
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-slate-400 text-sm rounded-2xl border border-white/10 bg-[#0b1020]/90">
+              <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+              <span>Loading {activeCompany?.name} questions...</span>
+            </div>
+          ) : loadError ? (
+            <div className="py-16 text-center text-rose-400 text-sm rounded-2xl border border-white/10 bg-[#0b1020]/90">
+              Failed to load aptitude dataset ({loadError}).
+            </div>
+          ) : filteredQuestions.length === 0 ? (
+            <div className="py-16 text-center text-slate-400 text-sm rounded-2xl border border-white/10 bg-[#0b1020]/90">
+              No questions match the current filters.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredQuestions.slice(0, visibleCount).map((item) => {
+                const isSolved = solvedIds.has(item.id);
+                const isBookmarked = bookmarkedIds.has(item.id);
+                const isRevealed = revealedIds.has(item.id);
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`rounded-2xl border p-5 transition-all bg-[#0b1020]/90 ${
+                      isSolved
+                        ? 'border-emerald-500/30 bg-emerald-950/10'
+                        : 'border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    {/* Card Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 font-mono text-xs font-bold text-slate-200">
+                          Q{item.number}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                            item.section === 'technical'
+                              ? 'bg-indigo-500/15 border-indigo-400/30 text-indigo-300'
+                              : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
+                          }`}
+                        >
+                          {item.section === 'technical' ? (
+                            <Cpu className="w-3 h-3" />
+                          ) : (
+                            <Brain className="w-3 h-3" />
+                          )}
+                          {item.section === 'technical' ? 'Technical' : 'Aptitude & Placement'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleSolved(item.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                            isSolved
+                              ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                              : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          {isSolved ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                          ) : (
+                            <Check className="w-3.5 h-3.5" />
+                          )}
+                          <span>{isSolved ? 'Solved' : 'Mark Solved'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => toggleBookmark(item.id)}
+                          title={isBookmarked ? 'Remove bookmark' : 'Bookmark question'}
+                          className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+                            isBookmarked
+                              ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+                              : 'bg-white/[0.04] border-white/10 text-slate-400 hover:text-amber-300'
+                          }`}
+                        >
+                          <Star
+                            className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-amber-400' : ''}`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Question Body */}
+                    <div className="text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                      {item.question}
+                    </div>
+
+                    {/* Answer Toggle & Reveal */}
+                    <div className="mt-4 pt-3 border-t border-white/[0.07]">
+                      {item.answer.trim() ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => toggleReveal(item.id)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-xs font-semibold text-cyan-200 transition-colors cursor-pointer"
+                          >
+                            {isRevealed ? (
+                              <>
+                                <EyeOff className="w-3.5 h-3.5" />
+                                <span>Hide Answer</span>
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>Show Answer</span>
+                              </>
+                            )}
+                          </button>
+
+                          {isRevealed && (
+                            <div className="mt-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-sm text-emerald-100 whitespace-pre-line leading-relaxed">
+                              <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 mb-1">
+                                Answer &amp; Explanation
+                              </div>
+                              {item.answer}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-xs text-slate-500 italic">
+                          No separate answer key matched for this item in the PDF.
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {visibleCount < filteredQuestions.length && (
+                <div className="pt-2 flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((v) => v + 40)}
+                    className="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-semibold text-emerald-200 transition-colors cursor-pointer"
+                  >
+                    Load 40 More ({filteredQuestions.length - visibleCount} remaining)
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
