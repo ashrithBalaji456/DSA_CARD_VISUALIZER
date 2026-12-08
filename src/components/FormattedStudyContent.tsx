@@ -5,8 +5,11 @@ interface Props {
   content: string;
 }
 
+const EXPERIENCE_DIVIDER_RE =
+  /^(?:(?:Interview\s+)?Experience\s*\d*|Candidate\s*\d*|Internship\s+Prepmat|Placement\s+Prepmat|Prepmat)\s*[:–—-]?$/i;
+
 const HEADING_LINE_RE =
-  /^(?:#{1,4}\s+.+|(?:Round|Part|Section|Step|Stage|Phase|Question)\s+\d*[^.\n]{0,80}|(?:Coding Part|Interview Round|Technical Round|HR Round|Communication Round|Resume Tips|Tips|Overview|Eligibility|Selection Process|Exam Pattern|Key Takeaways|Preparation Tips|Important Topics|Topics Covered|Prerequisites|Constraints|Requirements|Class Diagram|Use Case Diagram|Activity Diagram|Code|Summary|Conclusion)(?:\s*[:–—-].*)?)$/i;
+  /^(?:#{1,4}\s+.+|(?:Round|Part|Section|Step|Stage|Phase|Question|Slot|Shift|Set)\s+\d*[^.\n]{0,80}|(?:Coding Part|Interview Round|Technical Round|HR Round|Communication Round|Personal Interview|Resume Tips|Tips|Overview|Eligibility|Selection Process|Exam Pattern|Key Takeaways|Preparation Tips|Important Topics|Topics Covered|Prerequisites|Constraints|Requirements|Class Diagram|Use Case Diagram|Activity Diagram|Code|Summary|Conclusion)(?:\s*[:–—-].*)?)$/i;
 
 const URL_SPLIT_RE = /(https?:\/\/[^\s)<>]+)/g;
 
@@ -91,6 +94,24 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
 
     if (!line) {
       flushList(`list-empty-${idx}`);
+      return;
+    }
+
+    // Distinct banner for each candidate's Interview Experience / Prepmat block
+    if (line.length < 70 && EXPERIENCE_DIVIDER_RE.test(line)) {
+      flushList(`list-exp-${idx}`);
+      const expTitle = line.replace(/[:–—-]+$/, '').trim();
+      blocks.push(
+        <div
+          key={`exp-${idx}`}
+          className="mt-5 mb-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-500/20 via-purple-500/15 to-transparent border border-indigo-400/30 flex items-center gap-2"
+        >
+          <span className="w-2 h-2 rounded-full bg-indigo-400 shrink-0" />
+          <span className="text-xs font-mono uppercase tracking-wider font-bold text-indigo-200">
+            {expTitle}
+          </span>
+        </div>
+      );
       return;
     }
 
