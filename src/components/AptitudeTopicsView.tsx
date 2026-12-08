@@ -371,8 +371,8 @@ export const AptitudeTopicsView: React.FC<Props> = ({
                       </div>
                     </div>
 
-                    <div className="text-sm text-slate-200 whitespace-pre-line leading-relaxed">
-                      {formatMarkdownClean(q.question)}
+                    <div className="text-sm text-slate-200 leading-relaxed">
+                      <FormattedStudyContent content={q.question} />
                     </div>
 
                     {(q.solution || q.answer) && (
@@ -404,7 +404,7 @@ export const AptitudeTopicsView: React.FC<Props> = ({
                             )}
                             {q.solution && (
                               <div className="text-slate-200 text-xs sm:text-sm">
-                                {formatMarkdownClean(q.solution)}
+                                <FormattedStudyContent content={q.solution} />
                               </div>
                             )}
                           </div>
