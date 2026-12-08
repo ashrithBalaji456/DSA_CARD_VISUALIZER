@@ -26,12 +26,14 @@ import {
 } from '../data/aptitudeIndex';
 import { useAptitudeProgress } from '../hooks/useAptitudeProgress';
 import { RadarWebChart, DonutPieChart, StackedBarChart } from './AnalyticsCharts';
+import { AptitudeTopicsView } from './AptitudeTopicsView';
+import { APTITUDE_TOPICS_TOTAL_QUESTIONS } from '../data/aptitudeTopicsIndex';
 
 interface Props {
   selectedCompanySlug?: string;
   onCompanyChange?: (slug: string) => void;
-  subTab?: 'practice' | 'report';
-  onSubTabChange?: (sub: 'practice' | 'report') => void;
+  subTab?: 'practice' | 'topics' | 'report';
+  onSubTabChange?: (sub: 'practice' | 'topics' | 'report') => void;
 }
 
 const POPULAR_APTITUDE_SLUGS = [
@@ -70,9 +72,9 @@ export const AptitudeDashboard: React.FC<Props> = ({
     resetAptitudeProgress,
   } = useAptitudeProgress();
 
-  const [localSubTab, setLocalSubTab] = useState<'practice' | 'report'>('practice');
+  const [localSubTab, setLocalSubTab] = useState<'practice' | 'topics' | 'report'>('practice');
   const activeSubTab = controlledSubTab || localSubTab;
-  const setSubTab = (tab: 'practice' | 'report') => {
+  const setSubTab = (tab: 'practice' | 'topics' | 'report') => {
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
   };
@@ -293,17 +295,20 @@ export const AptitudeDashboard: React.FC<Props> = ({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               {activeSubTab === 'report'
                 ? 'Aptitude Progress Report'
+                : activeSubTab === 'topics'
+                ? 'Topic-Wise Aptitude & Study Notes'
                 : `${activeCompany?.name || 'Company'} Aptitude & Technical Prep`}
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Practice {APTITUDE_TOTAL_QUESTIONS.toLocaleString()} placement &amp; technical Q&amp;A
-              items with revealable answers. Your Aptitude progress and bookmarks are stored{' '}
+              Practice {APTITUDE_TOTAL_QUESTIONS.toLocaleString()} company Q&amp;As +{' '}
+              {APTITUDE_TOPICS_TOTAL_QUESTIONS.toLocaleString()} topic-wise practice problems with
+              formulas, notes, and common mistakes — stored{' '}
               <span className="text-emerald-300 font-semibold">completely separately</span> from
               your coding problems.
             </p>
           </div>
 
-          {/* Sub-view switcher: Practice Bank vs Separate Progress Report */}
+          {/* Sub-view switcher: Company Q&As vs Topic-Wise Prep vs Separate Progress Report */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
@@ -315,7 +320,19 @@ export const AptitudeDashboard: React.FC<Props> = ({
               }`}
             >
               <BookOpen className="w-4 h-4" />
-              <span>Practice Bank</span>
+              <span>Company Q&amp;As</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('topics')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
+                activeSubTab === 'topics'
+                  ? 'bg-purple-500/20 border-purple-400/60 text-purple-200 shadow-md shadow-purple-500/10'
+                  : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white'
+              }`}
+            >
+              <Brain className="w-4 h-4" />
+              <span>Topic-Wise &amp; Formulas</span>
             </button>
             <button
               type="button"
@@ -327,7 +344,7 @@ export const AptitudeDashboard: React.FC<Props> = ({
               }`}
             >
               <BarChart3 className="w-4 h-4" />
-              <span>Aptitude Progress Report</span>
+              <span>Progress Report</span>
               <span className="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">
                 {totalSolvedGlobal}
               </span>
@@ -557,7 +574,17 @@ export const AptitudeDashboard: React.FC<Props> = ({
         </div>
       )}
 
-      {/* SUB-VIEW 2: PRACTICE BANK */}
+      {/* SUB-VIEW 2: TOPIC-WISE APTITUDE, FORMULAS & NOTES */}
+      {activeSubTab === 'topics' && (
+        <AptitudeTopicsView
+          solvedIds={solvedIds}
+          bookmarkedIds={bookmarkedIds}
+          onToggleSolved={toggleSolved}
+          onToggleBookmark={toggleBookmark}
+        />
+      )}
+
+      {/* SUB-VIEW 3: PRACTICE BANK */}
       {activeSubTab === 'practice' && (
         <>
           {/* Company Picker & Stats Card */}

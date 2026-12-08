@@ -41,7 +41,7 @@ interface NavState {
   company: string;
   cq: string;
   acompany: string;
-  asub: 'practice' | 'report';
+  asub: 'practice' | 'topics' | 'report';
 }
 
 const VALID_TABS = new Set<TabId>([
@@ -86,7 +86,9 @@ function parseHashState(): NavState {
   const company = params.get('company') || COMPANY_INDEX[0]?.slug || 'google';
   const cq = params.get('cq') || '';
   const acompany = params.get('acompany') || APTITUDE_COMPANY_INDEX[0]?.slug || 'tcs';
-  const asub = params.get('asub') === 'report' ? 'report' : 'practice';
+  const rawAsub = params.get('asub');
+  const asub: 'practice' | 'topics' | 'report' =
+    rawAsub === 'report' ? 'report' : rawAsub === 'topics' ? 'topics' : 'practice';
   return { tab, cat, problemId, isub, iq, iitem, company, cq, acompany, asub };
 }
 
@@ -106,7 +108,7 @@ function buildHash(state: NavState): string {
   }
   if (state.tab === 'aptitude') {
     if (state.acompany) params.set('acompany', state.acompany);
-    if (state.asub === 'report') params.set('asub', 'report');
+    if (state.asub !== 'practice') params.set('asub', state.asub);
   }
   const str = params.toString();
   return str ? `#${str}` : '';
@@ -141,7 +143,7 @@ export function App() {
 
   // Aptitude Prep navigation state (isolated from coding progress)
   const [aptitudeCompanySlug, setAptitudeCompanySlugState] = useState<string>(initialNav.acompany);
-  const [aptitudeSubTab, setAptitudeSubTabState] = useState<'practice' | 'report'>(initialNav.asub);
+  const [aptitudeSubTab, setAptitudeSubTabState] = useState<'practice' | 'topics' | 'report'>(initialNav.asub);
 
   const navRef = useRef<NavState>(initialNav);
   navRef.current = {
