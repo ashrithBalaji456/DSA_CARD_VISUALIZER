@@ -15,7 +15,7 @@ HEADER_FOOTER_RE = re.compile(
 )
 
 NOISE_QUESTION_RE = re.compile(
-    r"\[gallery\b|we were not able to obtain options|fresherworld\.com|all the best guys|thank you for reading",
+    r"\[gallery\b|we were not able to obtain options|fresherworld\.com|all the best guys|thank you for reading|www\.iascgl\.com|Shortcut\s*#\s*\d+",
     re.IGNORECASE,
 )
 
@@ -69,7 +69,6 @@ def parse_questions(text: str) -> dict[int, str]:
         start = m.end()
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
         body = text[start:end].strip()
-        # Trim redundant leading "12." if PDF duplicated number after Q12.
         body = re.sub(rf"^{num}\.\s*", "", body)
         if body and num not in result:
             result[num] = body
@@ -91,25 +90,58 @@ def parse_answers(text: str) -> dict[int, str]:
     return result
 
 
+def split_inline_solution(q_text: str) -> tuple[str, str]:
+    """
+    If the PDF question block already contains an inline Solution / Answer / Explanation,
+    separate it cleanly so the answer never spoils the question card.
+    """
+    m = re.search(
+        r"(?:\n|\s)(?:Solution(?:\s*\d+)?|Answer|Ans|Explanation)\s*:\s*",
+        q_text,
+        flags=re.IGNORECASE,
+    )
+    if m:
+        q_part = q_text[: m.start()].strip()
+        a_part = q_text[m.start() :].strip()
+        return q_part, a_part
+    return q_text.strip(), ""
+
+
+def format_qa_display(text: str, is_answer: bool = False) -> str:
+    if not text:
+        return ""
+    # Fix PDF word-clip artifacts like "ution 1:" or "wer:"
+    if is_answer:
+        text = re.sub(r"^ution\b", "Solution", text, flags=re.IGNORECASE)
+        text = re.sub(r"^wer\s*:\s*", "", text, flags=re.IGNORECASE)
+        text = re.sub(r"^Answer\s*:\s*", "", text, flags=re.IGNORECASE)
+
+    # Collapse single-line PDF wraps into clean spaces, while keeping intentional breaks
+    text = re.sub(r"\s+", " ", text).strip()
+
+    # Format MCQ options cleanly on new lines: (a) / a) / a. / (A) / A.
+    text = re.sub(r"\s+(\(?[a-dA-D][).]\s+)", r"\n\1", text)
+
+    # Format Solution / Explanation markers on new lines
+    text = re.sub(
+        r"\s+((?:Solution(?:\s*\d+)?|Explanation|Therefore|Hence|Note)\s*:)",
+        r"\n\n\1",
+        text,
+    )
+    return text.strip()
+
+
 def is_valid_qa(q_text: str, a_text: str) -> bool:
     if not a_text or len(a_text.strip()) < 1:
         return False
     q_stripped = q_text.strip()
-    if len(q_stripped) < 25:
+    if len(q_stripped) < 25 or len(q_stripped) > 1500:
         return False
-    if NOISE_QUESTION_RE.search(q_stripped):
+    if NOISE_QUESTION_RE.search(q_stripped) or NOISE_QUESTION_RE.search(a_text):
         return False
-    # Reject fragments that are just leftover option lines like "4) Etch : Preserve"
     if len(q_stripped) < 45 and re.match(r"^[1-4a-dA-D][.)]\s*", q_stripped):
         return False
     return True
-
-
-def strip_inline_answer(q_text: str) -> str:
-    # Remove trailing inline "Answer: ..." so the user isn't spoiled before clicking Show Answer
-    cleaned = re.sub(r"(?is)\n\s*Answer\s*:\s*[^\n]+$", "", q_text).strip()
-    cleaned = re.sub(r"(?is)\s+Answer\s*:\s*[A-Za-z0-9.,/\-\s()]{1,40}$", "", cleaned).strip()
-    return cleaned
 
 
 def slugify(name: str) -> str:
@@ -132,7 +164,6 @@ def run():
         sys.exit(1)
 
     OUT_PUBLIC.mkdir(parents=True, exist_ok=True)
-    # Remove stale JSON files so only verified companies remain
     for old in OUT_PUBLIC.glob("*.json"):
         old.unlink()
 
@@ -172,23 +203,28 @@ def run():
 
             seq = 1
             for num in sorted(q_map.keys()):
-                a_text = a_map.get(num, "").strip()
-                q_text = strip_inline_answer(q_map[num])
-                if not is_valid_qa(q_text, a_text):
+                raw_q = q_map[num]
+                raw_a = a_map.get(num, "").strip()
+
+                q_clean, inline_sol = split_inline_solution(raw_q)
+                final_q = format_qa_display(q_clean, is_answer=False)
+                # Prefer matched answer file, unless it's clipped and inline_sol is cleaner
+                raw_final_a = raw_a if raw_a and not raw_a.lower().startswith("ution") else (inline_sol or raw_a)
+                final_a = format_qa_display(raw_final_a, is_answer=True)
+
+                if not is_valid_qa(final_q, final_a):
                     continue
 
-                if len(q_text) > 2500:
-                    q_text = q_text[:2500].rstrip() + "..."
-                if len(a_text) > 2500:
-                    a_text = a_text[:2500].rstrip() + "..."
+                if len(final_a) > 1800:
+                    final_a = final_a[:1800].rstrip() + "..."
 
                 items.append(
                     {
                         "id": f"{slug}-{section_key}-{seq}",
                         "number": seq,
                         "section": section_key,
-                        "question": q_text,
-                        "answer": a_text,
+                        "question": final_q,
+                        "answer": final_a,
                     }
                 )
                 counts[section_key] += 1
@@ -209,9 +245,6 @@ def run():
                 "technicalCount": counts["technical"],
                 "totalCount": len(items),
             }
-        )
-        print(
-            f"  {name}: {len(items)} clean Q&As (placement={counts['placement']}, technical={counts['technical']})"
         )
 
     index.sort(key=lambda c: (-c["totalCount"], c["name"].lower()))
@@ -240,7 +273,7 @@ export const APTITUDE_TOTAL_QUESTIONS = {total_questions};
 export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = {json.dumps(index, indent=2, ensure_ascii=False)};
 """
     OUT_INDEX_TS.write_text(ts_content, encoding="utf-8")
-    print(f"Done! Imported {len(index)} companies, {total_questions} verified Q&As.")
+    print(f"Done! Imported {len(index)} companies, {total_questions} cleanly formatted Q&As.")
 
 
 if __name__ == "__main__":

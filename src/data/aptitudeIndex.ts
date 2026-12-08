@@ -17,92 +17,92 @@ export interface AptitudeCompanyMeta {
   totalCount: number;
 }
 
-export const APTITUDE_TOTAL_QUESTIONS = 7063;
+export const APTITUDE_TOTAL_QUESTIONS = 6751;
 
 export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
     "slug": "placement",
     "name": "Placement",
-    "placementCount": 1494,
+    "placementCount": 1437,
     "technicalCount": 0,
-    "totalCount": 1494
+    "totalCount": 1437
   },
   {
     "slug": "amcat",
     "name": "AMCAT",
-    "placementCount": 1315,
-    "technicalCount": 24,
-    "totalCount": 1339
+    "placementCount": 1219,
+    "technicalCount": 23,
+    "totalCount": 1242
   },
   {
     "slug": "wipro",
     "name": "WIPRO",
-    "placementCount": 805,
+    "placementCount": 778,
     "technicalCount": 5,
-    "totalCount": 810
-  },
-  {
-    "slug": "tcs",
-    "name": "TCS",
-    "placementCount": 479,
-    "technicalCount": 285,
-    "totalCount": 764
+    "totalCount": 783
   },
   {
     "slug": "cocubes",
     "name": "COCUBES",
-    "placementCount": 749,
+    "placementCount": 722,
     "technicalCount": 5,
-    "totalCount": 754
+    "totalCount": 727
+  },
+  {
+    "slug": "tcs",
+    "name": "TCS",
+    "placementCount": 443,
+    "technicalCount": 278,
+    "totalCount": 721
   },
   {
     "slug": "infosys",
     "name": "INFOSYS",
-    "placementCount": 457,
-    "technicalCount": 10,
-    "totalCount": 467
+    "placementCount": 442,
+    "technicalCount": 9,
+    "totalCount": 451
   },
   {
     "slug": "capgemini",
     "name": "CAPGEMINI",
-    "placementCount": 197,
+    "placementCount": 183,
     "technicalCount": 3,
-    "totalCount": 200
+    "totalCount": 186
   },
   {
     "slug": "cognizant",
     "name": "COGNIZANT",
-    "placementCount": 179,
+    "placementCount": 175,
     "technicalCount": 4,
-    "totalCount": 183
+    "totalCount": 179
   },
   {
     "slug": "mindtree",
     "name": "MINDTREE",
-    "placementCount": 155,
-    "technicalCount": 4,
-    "totalCount": 159
+    "placementCount": 145,
+    "technicalCount": 3,
+    "totalCount": 148
   },
   {
     "slug": "ibm",
     "name": "IBM",
-    "placementCount": 109,
-    "technicalCount": 12,
-    "totalCount": 121
+    "placementCount": 106,
+    "technicalCount": 11,
+    "totalCount": 117
   },
   {
     "slug": "tech-mahindra",
     "name": "TECH MAHINDRA",
-    "placementCount": 119,
+    "placementCount": 116,
     "technicalCount": 0,
-    "totalCount": 119
+    "totalCount": 116
   },
   {
     "slug": "mphasis",
     "name": "MPHASIS",
-    "placementCount": 101,
+    "placementCount": 100,
     "technicalCount": 13,
-    "totalCount": 114
+    "totalCount": 113
   },
   {
     "slug": "hexaware",
@@ -114,9 +114,9 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
     "slug": "sopra-steria",
     "name": "SOPRA STERIA",
-    "placementCount": 71,
+    "placementCount": 69,
     "technicalCount": 3,
-    "totalCount": 74
+    "totalCount": 72
   },
   {
     "slug": "zenpact",
@@ -149,9 +149,9 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
     "slug": "bpcl",
     "name": "BPCL",
-    "placementCount": 29,
+    "placementCount": 28,
     "technicalCount": 0,
-    "totalCount": 29
+    "totalCount": 28
   },
   {
     "slug": "philips",
@@ -198,9 +198,9 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
     "slug": "elitmus",
     "name": "ELITMUS",
-    "placementCount": 11,
+    "placementCount": 10,
     "technicalCount": 0,
-    "totalCount": 11
+    "totalCount": 10
   },
   {
     "slug": "ittiam",
@@ -231,13 +231,6 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
     "totalCount": 2
   },
   {
-    "slug": "whole-microland",
-    "name": "Whole Microland",
-    "placementCount": 2,
-    "technicalCount": 0,
-    "totalCount": 2
-  },
-  {
     "slug": "abaxis",
     "name": "Abaxis",
     "placementCount": 1,
@@ -259,24 +252,10 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
     "totalCount": 1
   },
   {
-    "slug": "nvidia",
-    "name": "NVIDIA",
+    "slug": "whole-microland",
+    "name": "Whole Microland",
     "placementCount": 1,
     "technicalCount": 0,
-    "totalCount": 1
-  },
-  {
-    "slug": "talisma",
-    "name": "Talisma",
-    "placementCount": 1,
-    "technicalCount": 0,
-    "totalCount": 1
-  },
-  {
-    "slug": "zoho",
-    "name": "ZOHO",
-    "placementCount": 0,
-    "technicalCount": 1,
     "totalCount": 1
   }
 ];
