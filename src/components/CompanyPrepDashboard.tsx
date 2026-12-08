@@ -732,7 +732,7 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                     <th className="py-3 px-4 w-[23%]">Topics</th>
                     <th className="py-3 px-3 w-[10%]">When Asked</th>
                     <th className="py-3 px-3 w-[11%]">Frequency</th>
-                    <th className="py-3 px-3 w-[8%] text-right">Acceptance</th>
+                    <th className="py-3 px-3 w-[8%] text-center">Acceptance</th>
                     <th className="py-3 px-4 w-[6%] text-right">LeetCode</th>
                   </tr>
                 </thead>
@@ -903,7 +903,7 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                         </td>
 
                         {/* Acceptance */}
-                        <td className="py-2.5 px-3 whitespace-nowrap text-right font-mono text-slate-300">
+                        <td className="py-2.5 px-3 whitespace-nowrap text-center font-mono tabular-nums text-slate-300">
                           {q.acceptance > 0 ? `${q.acceptance.toFixed(1)}%` : '—'}
                         </td>
 
