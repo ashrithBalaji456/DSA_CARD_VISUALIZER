@@ -235,9 +235,9 @@ export const OaCodeBankView: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Master-Detail Code Viewer */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-4 lg:sticky lg:top-20 rounded-2xl border border-white/10 bg-[#0b1020]/90 overflow-hidden flex flex-col max-h-[340px] lg:max-h-[calc(100vh-6.5rem)]">
+      {/* Master-Detail Code Viewer — matched heights + natural scroll chaining */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-4 rounded-2xl border border-white/10 bg-[#0b1020]/90 overflow-hidden flex flex-col h-[340px] lg:h-[min(640px,calc(100vh-10rem))]">
           <div className="px-4 py-3 border-b border-white/10 text-xs font-mono text-slate-400">
             PROBLEMS ({filteredProblems.length})
           </div>
@@ -291,7 +291,7 @@ export const OaCodeBankView: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-[#0b1020]/90 p-5 min-w-0">
+        <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-[#0b1020]/90 p-5 min-w-0 h-[520px] lg:h-[min(640px,calc(100vh-10rem))] overflow-y-auto smooth-scroll transform-gpu">
           {loadError ? (
             <div className="py-16 text-center text-rose-400 text-sm">{loadError}</div>
           ) : !activeProblem ? (
