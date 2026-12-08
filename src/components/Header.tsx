@@ -17,6 +17,7 @@ import {
   Briefcase,
   Building2,
   GraduationCap,
+  Database,
 } from 'lucide-react';
 import type { DSAProblem } from '../types/problem';
 import { DifficultyBadge } from './DifficultyBadge';
@@ -32,14 +33,15 @@ const formatDate = (dateStr?: string): string => {
 };
 
 interface Props {
-  activeTab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude';
-  onSelectTab: (tab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude') => void;
+  activeTab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql';
+  onSelectTab: (tab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql') => void;
   solvedCount: number;
   totalCount: number;
   bookmarkedCount: number;
   infosysCount?: number;
   companyCount?: number;
   aptitudeCount?: number;
+  sqlCourseCount?: number;
   onOpenSearch?: () => void;
   latestProblems?: DSAProblem[];
   onSelectProblem?: (problem: DSAProblem) => void;
@@ -55,6 +57,7 @@ export const Header: React.FC<Props> = ({
   infosysCount,
   companyCount,
   aptitudeCount,
+  sqlCourseCount,
   onOpenSearch,
   latestProblems,
   onSelectProblem,
@@ -79,7 +82,7 @@ export const Header: React.FC<Props> = ({
   }, [notifOpen]);
 
   interface NavItem {
-    id: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude';
+    id: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql';
     label: string;
     icon: React.ElementType;
     badge?: number;
@@ -90,6 +93,7 @@ export const Header: React.FC<Props> = ({
     { id: 'problems', label: 'Problems', icon: BookOpen },
     { id: 'infosys', label: 'Infosys Prep', icon: Briefcase, badge: infosysCount },
     { id: 'companies', label: 'Company Prep', icon: Building2, badge: companyCount },
+    { id: 'sql', label: 'SQL Zero to Hero', icon: Database, badge: sqlCourseCount },
     { id: 'aptitude', label: 'Aptitude', icon: GraduationCap, badge: aptitudeCount },
     { id: 'categories', label: 'Categories', icon: Layers },
     { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, badge: bookmarkedCount },

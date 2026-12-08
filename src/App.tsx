@@ -21,6 +21,8 @@ import { CompanyPrepDashboard } from './components/CompanyPrepDashboard';
 import { COMPANY_INDEX } from './data/companyIndex';
 import { AptitudeDashboard } from './components/AptitudeDashboard';
 import { APTITUDE_COMPANY_INDEX } from './data/aptitudeIndex';
+import { SqlZeroToHeroDashboard } from './components/SqlZeroToHeroDashboard';
+import { SQL_COURSE_INDEX } from './data/sqlCourseIndex';
 import {
   Sparkles,
   BookOpen,
@@ -29,7 +31,7 @@ import {
   Compass,
 } from 'lucide-react';
 
-type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude';
+type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql';
 
 interface NavState {
   tab: TabId;
@@ -42,6 +44,7 @@ interface NavState {
   cq: string;
   acompany: string;
   asub: 'practice' | 'topics' | 'vault' | 'report';
+  sdoc: string;
 }
 
 const VALID_TABS = new Set<TabId>([
@@ -53,6 +56,7 @@ const VALID_TABS = new Set<TabId>([
   'infosys',
   'companies',
   'aptitude',
+  'sql',
 ]);
 
 const LAST_HASH_STORAGE_KEY = 'dsa_atlas_last_hash';
@@ -95,7 +99,8 @@ function parseHashState(): NavState {
       : rawAsub === 'vault'
       ? 'vault'
       : 'practice';
-  return { tab, cat, problemId, isub, iq, iitem, company, cq, acompany, asub };
+  const sdoc = params.get('sdoc') || SQL_COURSE_INDEX[0]?.slug || '';
+  return { tab, cat, problemId, isub, iq, iitem, company, cq, acompany, asub, sdoc };
 }
 
 function buildHash(state: NavState): string {
@@ -115,6 +120,9 @@ function buildHash(state: NavState): string {
   if (state.tab === 'aptitude') {
     if (state.acompany) params.set('acompany', state.acompany);
     if (state.asub !== 'practice') params.set('asub', state.asub);
+  }
+  if (state.tab === 'sql') {
+    if (state.sdoc) params.set('sdoc', state.sdoc);
   }
   const str = params.toString();
   return str ? `#${str}` : '';
@@ -151,6 +159,9 @@ export function App() {
   const [aptitudeCompanySlug, setAptitudeCompanySlugState] = useState<string>(initialNav.acompany);
   const [aptitudeSubTab, setAptitudeSubTabState] = useState<'practice' | 'topics' | 'vault' | 'report'>(initialNav.asub);
 
+  // SQL Zero to Hero navigation state
+  const [sqlDocSlug, setSqlDocSlugState] = useState<string>(initialNav.sdoc);
+
   const navRef = useRef<NavState>(initialNav);
   navRef.current = {
     tab: activeTab,
@@ -163,6 +174,7 @@ export function App() {
     cq: companySearchQuery,
     acompany: aptitudeCompanySlug,
     asub: aptitudeSubTab,
+    sdoc: sqlDocSlug,
   };
 
   const navigate = useCallback((patch: Partial<NavState>, replace = false) => {
@@ -181,6 +193,7 @@ export function App() {
     setCompanySearchQueryState(next.cq);
     setAptitudeCompanySlugState(next.acompany);
     setAptitudeSubTabState(next.asub);
+    setSqlDocSlugState(next.sdoc);
 
     const nextHash = buildHash(next);
     try {
@@ -215,6 +228,7 @@ export function App() {
       setCompanySearchQueryState(next.cq);
       setAptitudeCompanySlugState(next.acompany);
       setAptitudeSubTabState(next.asub);
+      setSqlDocSlugState(next.sdoc);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -384,6 +398,7 @@ export function App() {
         infosysCount={INFOSYS_QUESTIONS.length}
         companyCount={COMPANY_INDEX.length}
         aptitudeCount={APTITUDE_COMPANY_INDEX.length}
+        sqlCourseCount={SQL_COURSE_INDEX.length}
         onOpenSearch={() => setIsSearchModalOpen(true)}
         latestProblems={latestThreeProblems}
         onSelectProblem={setSelectedProblem}
@@ -699,6 +714,14 @@ export function App() {
             onCompanyChange={(acompany) => navigate({ acompany })}
             subTab={aptitudeSubTab}
             onSubTabChange={(asub) => navigate({ asub })}
+          />
+        )}
+
+        {/* TAB: SQL ZERO TO HERO */}
+        {activeTab === 'sql' && (
+          <SqlZeroToHeroDashboard
+            selectedSlug={sqlDocSlug}
+            onSelectSlug={(sdoc) => navigate({ sdoc })}
           />
         )}
 

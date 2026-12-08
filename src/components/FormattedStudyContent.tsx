@@ -1,5 +1,5 @@
-import React from 'react';
-import { ExternalLink } from 'lucide-react';
+import React, { useState } from 'react';
+import { ExternalLink, Copy, Check } from 'lucide-react';
 
 interface Props {
   content: string;
@@ -11,13 +11,56 @@ const EXPERIENCE_DIVIDER_RE =
 const HEADING_LINE_RE =
   /^(?:#{1,4}\s+.+|(?:Round|Part|Section|Step|Stage|Phase|Question|Slot|Shift|Set)\s+\d*[^.\n]{0,80}|(?:Coding Part|Interview Round|Technical Round|HR Round|Communication Round|Personal Interview|Resume Tips|Tips|Overview|Eligibility|Selection Process|Exam Pattern|Key Takeaways|Preparation Tips|Important Topics|Topics Covered|Prerequisites|Constraints|Requirements|Class Diagram|Use Case Diagram|Activity Diagram|Code|Summary|Conclusion)(?:\s*[:–—-].*)?)$/i;
 
-const INLINE_TOKEN_RE = /(`[^`]+`|\*\*[^*]+\*\*|https?:\/\/[^\s)<>]+)/g;
+const INLINE_TOKEN_RE =
+  /(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|https?:\/\/[^\s)<>]+)/g;
+
+function headingToAnchorId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+}
 
 function renderRichInline(text: string): React.ReactNode {
   const parts = text.split(INLINE_TOKEN_RE);
   if (parts.length === 1) return text;
   return parts.map((part, idx) => {
     if (!part) return null;
+
+    // Markdown link [label](url)
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      const [, label, href] = linkMatch;
+      if (href.startsWith('#')) {
+        return (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => {
+              const target = document.getElementById(href.slice(1));
+              target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 cursor-pointer"
+          >
+            {label}
+          </button>
+        );
+      }
+      return (
+        <a
+          key={idx}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200 underline underline-offset-2 break-all"
+        >
+          <span>{label}</span>
+          <ExternalLink className="w-3 h-3 inline shrink-0" />
+        </a>
+      );
+    }
+
     if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
       return (
         <code
@@ -28,13 +71,23 @@ function renderRichInline(text: string): React.ReactNode {
         </code>
       );
     }
+
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
       return (
         <strong key={idx} className="font-semibold text-white">
-          {part.slice(2, -2)}
+          {renderRichInline(part.slice(2, -2))}
         </strong>
       );
     }
+
+    if (part.startsWith('*') && part.endsWith('*') && part.length >= 3) {
+      return (
+        <em key={idx} className="italic text-slate-200">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+
     if (/^https?:\/\//i.test(part)) {
       return (
         <a
@@ -49,6 +102,7 @@ function renderRichInline(text: string): React.ReactNode {
         </a>
       );
     }
+
     return <React.Fragment key={idx}>{part}</React.Fragment>;
   });
 }
@@ -66,11 +120,40 @@ function parsePipeCells(line: string): string[] {
   return trimmed.split('|').map((c) => c.trim());
 }
 
+const CodeBlockView: React.FC<{ lang: string; code: string }> = ({ lang, code }) => {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="my-3 rounded-xl border border-white/10 bg-[#050811] overflow-hidden">
+      <div className="px-3.5 py-1.5 border-b border-white/[0.08] bg-white/[0.03] flex items-center justify-between">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300">
+          {lang || 'CODE'}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            navigator.clipboard.writeText(code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+          }}
+          className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white cursor-pointer"
+        >
+          {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+      <pre className="p-4 font-mono text-xs text-cyan-100 overflow-x-auto leading-relaxed">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+};
+
 export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
   const blocks: React.ReactNode[] = [];
   const rawLines = content.replace(/\r\n/g, '\n').split('\n');
 
   let inCode = false;
+  let codeLang = '';
   let codeBuf: string[] = [];
   let listBuf: { ordered: boolean; num?: string; text: string }[] = [];
   let tableBuf: string[][] = [];
@@ -153,17 +236,14 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
       flushTable(`tbl-${idx}`);
       if (!inCode) {
         inCode = true;
+        codeLang = line.slice(3).trim();
         codeBuf = [];
       } else {
         inCode = false;
         blocks.push(
-          <pre
-            key={`code-${idx}`}
-            className="my-3 p-4 rounded-xl bg-[#050811] border border-white/10 font-mono text-xs text-cyan-100 overflow-x-auto leading-relaxed"
-          >
-            <code>{codeBuf.join('\n')}</code>
-          </pre>
+          <CodeBlockView key={`code-${idx}`} lang={codeLang} code={codeBuf.join('\n')} />
         );
+        codeLang = '';
         codeBuf = [];
       }
       return;
@@ -180,6 +260,56 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
       return;
     }
 
+    // Markdown image: ![alt](url) or linked badge [![alt](img)](link)
+    const mdImgMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    const htmlImgMatch = line.match(/<img\s+[^>]*src=["']([^"']+)["'][^>]*>/i);
+    if (mdImgMatch || htmlImgMatch) {
+      flushList(`list-img-${idx}`);
+      flushTable(`tbl-img-${idx}`);
+      const src = mdImgMatch ? mdImgMatch[2] : htmlImgMatch![1];
+      const altMatch = line.match(/alt=["']([^"']*)["']/i);
+      const alt = mdImgMatch ? mdImgMatch[1] : altMatch ? altMatch[1] : 'Diagram';
+      const isBadge = src.includes('img.shields.io');
+      if (isBadge) {
+        blocks.push(
+          <img
+            key={`badge-${idx}`}
+            src={src}
+            alt={alt}
+            loading="lazy"
+            className="inline-block h-6 mr-2 my-1 rounded"
+          />
+        );
+      } else {
+        blocks.push(
+          <figure
+            key={`img-${idx}`}
+            className="my-4 rounded-2xl border border-white/15 bg-[#050811] p-3 overflow-hidden"
+          >
+            <a href={src} target="_blank" rel="noopener noreferrer" className="block group">
+              <img
+                src={src}
+                alt={alt || 'Diagram'}
+                loading="lazy"
+                className="w-full max-w-4xl mx-auto rounded-xl object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+              />
+            </a>
+            {alt && alt.toLowerCase() !== 'image' && (
+              <figcaption className="mt-2 text-center text-xs font-mono text-slate-400">
+                {alt} (click image to open full size)
+              </figcaption>
+            )}
+          </figure>
+        );
+      }
+      return;
+    }
+
+    // Strip pure layout HTML wrapper tags (<p align="center">, </p>, <br/>, etc.) cleanly
+    if (/^<\/?(?:p|div|br|center)\b[^>]*>$/i.test(line)) {
+      return;
+    }
+
     // Markdown horizontal rule
     if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(line)) {
       flushList(`list-hr-${idx}`);
@@ -188,7 +318,7 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
       return;
     }
 
-    // Pipe table rows (group consecutive rows & ignore separator row)
+    // Pipe table rows
     if (isPipeTableRow(line)) {
       flushList(`list-tbl-${idx}`);
       tableBuf.push(parsePipeCells(line));
@@ -235,10 +365,12 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
     if (mdHeading || (line.length < 95 && HEADING_LINE_RE.test(line))) {
       flushList(`list-h-${idx}`);
       const headingText = (mdHeading ? mdHeading[2] : line).replace(/[:–—-]+$/, '').trim();
+      const anchorId = headingToAnchorId(headingText);
       blocks.push(
         <div
+          id={anchorId}
           key={`h-${idx}`}
-          className="pt-3 pb-1 border-b border-white/[0.08] flex items-center gap-2"
+          className="pt-3 pb-1 border-b border-white/[0.08] flex items-center gap-2 scroll-mt-6"
         >
           <span className="w-1 h-4 rounded-full bg-gradient-to-b from-cyan-400 to-indigo-500 shrink-0" />
           <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
@@ -291,12 +423,7 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
 
   if (inCode && codeBuf.length > 0) {
     blocks.push(
-      <pre
-        key="code-end"
-        className="my-3 p-4 rounded-xl bg-[#050811] border border-white/10 font-mono text-xs text-cyan-100 overflow-x-auto leading-relaxed"
-      >
-        <code>{codeBuf.join('\n')}</code>
-      </pre>
+      <CodeBlockView key="code-end" lang={codeLang} code={codeBuf.join('\n')} />
     );
   }
 
