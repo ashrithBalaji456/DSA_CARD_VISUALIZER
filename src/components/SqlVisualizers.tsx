@@ -214,105 +214,562 @@ export interface ExecutionStage {
   colorClass: string;
 }
 
-export function parseSqlExecutionStages(sql: string): ExecutionStage[] {
-  const noComments = sql.replace(/--[^\n]*/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!/^(?:WITH|SELECT)\b/i.test(noComments)) return [];
-  // Ignore syntax templates with placeholders like "column" / "table_A"
-  if (/\btable_A\b|\bfunction_name\b/i.test(noComments)) return [];
+export interface SqlQueryFlow {
+  queryIndex: number;
+  stages: ExecutionStage[];
+}
 
-  const stages: ExecutionStage[] = [];
-  let step = 1;
+function splitTopLevelStatements(sql: string): string[] {
+  const cleaned = sql
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/--[^\n]*/g, ' ')
+    .trim();
+  const stmts: string[] = [];
+  let cur = '';
+  let depth = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTick = false;
 
-  const cteMatch = noComments.match(/\bWITH\s+(?:RECURSIVE\s+)?([a-zA-Z0-9_]+)\s+AS\b/i);
-  if (cteMatch) {
-    stages.push({
-      order: step++,
-      clause: 'WITH CTE',
-      detail: cteMatch[1],
-      colorClass: 'border-purple-400/40 bg-purple-500/15 text-purple-200',
-    });
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    const prev = i > 0 ? cleaned[i - 1] : '';
+    if (ch === "'" && !inDouble && !inTick && prev !== '\\') {
+      inSingle = !inSingle;
+      cur += ch;
+    } else if (ch === '"' && !inSingle && !inTick && prev !== '\\') {
+      inDouble = !inDouble;
+      cur += ch;
+    } else if (ch === '`' && !inSingle && !inDouble) {
+      inTick = !inTick;
+      cur += ch;
+    } else if (!inSingle && !inDouble && !inTick) {
+      if (ch === '(') depth++;
+      else if (ch === ')' && depth > 0) depth--;
+      if (ch === ';' && depth === 0) {
+        const s = cur.replace(/\s+/g, ' ').trim();
+        if (s) stmts.push(s);
+        cur = '';
+        continue;
+      }
+      cur += ch;
+    } else {
+      cur += ch;
+    }
+  }
+  const tail = cur.replace(/\s+/g, ' ').trim();
+  if (tail) stmts.push(tail);
+  return stmts;
+}
+
+function truncateFlowDetail(text: string, max = 46): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+}
+
+function extractBalancedSqlParen(
+  str: string,
+  openIdx: number,
+): { body: string; endIdx: number } | null {
+  let depth = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTick = false;
+  for (let i = openIdx; i < str.length; i++) {
+    const ch = str[i];
+    const prev = i > 0 ? str[i - 1] : '';
+    if (ch === "'" && !inDouble && !inTick && prev !== '\\') inSingle = !inSingle;
+    else if (ch === '"' && !inSingle && !inTick && prev !== '\\') inDouble = !inDouble;
+    else if (ch === '`' && !inSingle && !inDouble) inTick = !inTick;
+    else if (!inSingle && !inDouble && !inTick) {
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth === 0) return { body: str.slice(openIdx + 1, i), endIdx: i };
+      }
+    }
+  }
+  return null;
+}
+
+function extractSubqueries(text: string): string[] {
+  const subs: string[] = [];
+  let i = 0;
+  let inSingle = false;
+  let inDouble = false;
+  while (i < text.length) {
+    const ch = text[i];
+    const prev = i > 0 ? text[i - 1] : '';
+    if (ch === "'" && !inDouble && prev !== '\\') {
+      inSingle = !inSingle;
+      i++;
+      continue;
+    }
+    if (ch === '"' && !inSingle && prev !== '\\') {
+      inDouble = !inDouble;
+      i++;
+      continue;
+    }
+    if (!inSingle && !inDouble && ch === '(') {
+      const bal = extractBalancedSqlParen(text, i);
+      if (bal && /^\s*(?:WITH|SELECT)\b/i.test(bal.body)) {
+        subs.push(bal.body.trim());
+        i = bal.endIdx + 1;
+        continue;
+      }
+    }
+    i++;
+  }
+  return subs;
+}
+
+function collapseSubqueriesForDisplay(text: string): string {
+  let out = '';
+  let i = 0;
+  let inSingle = false;
+  let inDouble = false;
+  while (i < text.length) {
+    const ch = text[i];
+    const prev = i > 0 ? text[i - 1] : '';
+    if (ch === "'" && !inDouble && prev !== '\\') {
+      inSingle = !inSingle;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '"' && !inSingle && prev !== '\\') {
+      inDouble = !inDouble;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (!inSingle && !inDouble && ch === '(') {
+      const bal = extractBalancedSqlParen(text, i);
+      if (bal && /^\s*(?:WITH|SELECT)\b/i.test(bal.body)) {
+        out += '(subquery)';
+        i = bal.endIdx + 1;
+        continue;
+      }
+    }
+    out += ch;
+    i++;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+const TOP_CLAUSE_RE =
+  /^(SELECT|FROM|WHERE|GROUP\s+BY|HAVING|WINDOW|ORDER\s+BY|LIMIT|UNION\s+ALL|UNION|INTERSECT|EXCEPT)\b/i;
+
+function findTopLevelClauses(sql: string): { kw: string; index: number; endOfKw: number }[] {
+  const hits: { kw: string; index: number; endOfKw: number }[] = [];
+  let depth = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTick = false;
+
+  for (let i = 0; i < sql.length; i++) {
+    const ch = sql[i];
+    const prev = i > 0 ? sql[i - 1] : '';
+    if (ch === "'" && !inDouble && !inTick && prev !== '\\') {
+      inSingle = !inSingle;
+      continue;
+    }
+    if (ch === '"' && !inSingle && !inTick && prev !== '\\') {
+      inDouble = !inDouble;
+      continue;
+    }
+    if (ch === '`' && !inSingle && !inDouble) {
+      inTick = !inTick;
+      continue;
+    }
+    if (inSingle || inDouble || inTick) continue;
+
+    if (ch === '(') {
+      depth++;
+      continue;
+    }
+    if (ch === ')') {
+      if (depth > 0) depth--;
+      continue;
+    }
+    if (depth !== 0) continue;
+
+    if (i === 0 || !/[a-zA-Z0-9_]/.test(prev)) {
+      const m = sql.slice(i).match(TOP_CLAUSE_RE);
+      if (m) {
+        const kw = m[1].toUpperCase().replace(/\s+/g, ' ');
+        hits.push({ kw, index: i, endOfKw: i + m[0].length });
+        i += m[0].length - 1;
+      }
+    }
+  }
+  return hits;
+}
+
+function summarizeFromClause(fromBody: string): { hasJoin: boolean; detail: string } {
+  const cleanFrom = collapseSubqueriesForDisplay(fromBody);
+  const firstJoinIdx = cleanFrom.search(
+    /\b(?:(?:INNER|LEFT(?:\s+OUTER)?|RIGHT(?:\s+OUTER)?|FULL(?:\s+OUTER)?|CROSS)\s+)?JOIN\b/i,
+  );
+  const basePart = (firstJoinIdx === -1 ? cleanFrom : cleanFrom.slice(0, firstJoinIdx)).trim();
+  const baseTables = basePart
+    .split(',')
+    .map((s) => s.trim().split(/\s+/)[0])
+    .filter(Boolean)
+    .join(', ');
+  const joinRe =
+    /\b((?:INNER|LEFT(?:\s+OUTER)?|RIGHT(?:\s+OUTER)?|FULL(?:\s+OUTER)?|CROSS)?\s*JOIN)\s+(\([^)]+\)|[a-zA-Z0-9_.`]+)/gi;
+  const joins: string[] = [];
+  let jm: RegExpExecArray | null;
+  while ((jm = joinRe.exec(cleanFrom)) !== null) {
+    joins.push(`${jm[1].replace(/\s+/g, ' ').trim().toUpperCase()} ${jm[2]}`);
+  }
+  return {
+    hasJoin: joins.length > 0,
+    detail: joins.length > 0 ? `${baseTables} + ${joins.join(', ')}` : baseTables || cleanFrom,
+  };
+}
+
+function findWindowExprs(text: string): { fn: string; spec: string }[] {
+  const re =
+    /\b(ROW_NUMBER|RANK|DENSE_RANK|NTILE|SUM|AVG|COUNT|MIN|MAX|LAG|LEAD|FIRST_VALUE|LAST_VALUE)\s*\(/gi;
+  const found: { fn: string; spec: string }[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    const p1 = extractBalancedSqlParen(text, m.index + m[0].length - 1);
+    if (!p1) continue;
+    const after = text.slice(p1.endIdx + 1);
+    const overM = after.match(/^\s*OVER\s*\(/i);
+    if (overM) {
+      const p2 = extractBalancedSqlParen(text, p1.endIdx + 1 + overM[0].length - 1);
+      if (p2) {
+        found.push({ fn: m[1].toUpperCase(), spec: p2.body.trim() });
+      }
+    }
+  }
+  return found;
+}
+
+function parseWithCtes(stmt: string): { ctes: { name: string; body: string }[]; mainQuery: string } {
+  const afterWith = stmt.replace(/^WITH\s+(?:RECURSIVE\s+)?/i, '');
+  let idx = stmt.length - afterWith.length;
+  const ctes: { name: string; body: string }[] = [];
+
+  while (idx < stmt.length) {
+    const rest = stmt.slice(idx);
+    const m = rest.match(/^\s*([a-zA-Z0-9_`]+)(?:\s*\([^)]*\))?\s+AS\s*\(/i);
+    if (!m) break;
+    const openIdx = idx + m[0].length - 1;
+    const paren = extractBalancedSqlParen(stmt, openIdx);
+    if (!paren) break;
+    ctes.push({ name: m[1], body: paren.body.trim() });
+    idx = paren.endIdx + 1;
+    while (idx < stmt.length && /\s/.test(stmt[idx])) idx++;
+    if (stmt[idx] === ',') idx++;
+    else break;
   }
 
-  const fromMatch = noComments.match(/\bFROM\s+([a-zA-Z0-9_]+(?:\s+[a-zA-Z0-9_]+)?)/i);
-  const joinMatches = [...noComments.matchAll(/\b((?:INNER|LEFT|RIGHT|CROSS|FULL)?\s*JOIN)\s+([a-zA-Z0-9_]+(?:\s+[a-zA-Z0-9_]+)?)/gi)];
-  if (fromMatch) {
-    const joinText =
-      joinMatches.length > 0
-        ? ` + ${joinMatches.map((j) => `${j[1].trim()} ${j[2].split(' ')[0]}`).join(', ')}`
-        : '';
+  return { ctes, mainQuery: stmt.slice(idx).trim() };
+}
+
+type RawStage = Omit<ExecutionStage, 'order'>;
+
+function buildRawStages(stmt: string, scopeLabel = '', depth = 0): RawStage[] {
+  const s = stmt
+    .replace(/^EXPLAIN\s+(?:ANALYZE\s+)?/i, '')
+    .replace(/;+\s*$/, '')
+    .trim();
+  if (!s) return [];
+  const stages: RawStage[] = [];
+
+  // 1. CTEs (WITH ... AS (...))
+  if (/^WITH\b/i.test(s)) {
+    const { ctes, mainQuery } = parseWithCtes(s);
+    if (ctes.length === 1 && depth === 0) {
+      stages.push(...buildRawStages(ctes[0].body, `CTE (${ctes[0].name})`, depth + 1));
+    } else {
+      for (const cte of ctes) {
+        const inner = buildRawStages(cte.body, '', depth + 1);
+        const summary =
+          inner.map((x) => `${x.clause}: ${x.detail}`).join(' → ') || truncateFlowDetail(cte.body, 56);
+        stages.push({
+          clause: `CTE (${cte.name})`,
+          detail: truncateFlowDetail(summary, 76),
+          colorClass: 'border-purple-400/40 bg-purple-500/15 text-purple-200',
+        });
+      }
+    }
+    if (mainQuery) {
+      stages.push(
+        ...buildRawStages(mainQuery, ctes.length > 0 && !scopeLabel ? 'OUTER' : scopeLabel, depth),
+      );
+    }
+    return stages;
+  }
+
+  // 2. DELETE statements
+  if (/^DELETE\b/i.test(s)) {
+    const hits = findTopLevelClauses(s);
+    const fromHit = hits.find((h) => h.kw === 'FROM');
+    if (fromHit) {
+      const fromEnd = hits.find((h) => h.index > fromHit.index)?.index ?? s.length;
+      const f = summarizeFromClause(s.slice(fromHit.endOfKw, fromEnd));
+      stages.push({
+        clause: f.hasJoin ? 'FROM & JOIN' : 'FROM',
+        detail: truncateFlowDetail(f.detail),
+        colorClass: 'border-sky-400/40 bg-sky-500/15 text-sky-200',
+      });
+    }
+    const whereHit = hits.find((h) => h.kw === 'WHERE');
+    if (whereHit) {
+      const wEnd = hits.find((h) => h.index > whereHit.index)?.index ?? s.length;
+      const wBody = s.slice(whereHit.endOfKw, wEnd).trim();
+      if (depth === 0) {
+        for (const sub of extractSubqueries(wBody).slice(0, 1)) {
+          stages.push(...buildRawStages(sub, 'SUBQUERY', depth + 1));
+        }
+      }
+      stages.push({
+        clause: 'WHERE',
+        detail: truncateFlowDetail(collapseSubqueriesForDisplay(wBody)),
+        colorClass: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+      });
+    }
     stages.push({
-      order: step++,
-      clause: joinMatches.length > 0 ? 'FROM & JOIN' : 'FROM',
-      detail: `${fromMatch[1].split(' ')[0]}${joinText}`,
+      clause: 'DELETE',
+      detail: 'Remove matched rows',
+      colorClass: 'border-rose-400/40 bg-rose-500/15 text-rose-200',
+    });
+    return stages;
+  }
+
+  // 3. UPDATE statements
+  const updM = s.match(/^UPDATE\s+(.+?)\s+SET\s+(.+)/i);
+  if (updM) {
+    const f = summarizeFromClause(updM[1]);
+    stages.push({
+      clause: f.hasJoin ? 'TARGET & JOIN' : 'TARGET',
+      detail: truncateFlowDetail(f.detail),
       colorClass: 'border-sky-400/40 bg-sky-500/15 text-sky-200',
     });
+    const setHits = findTopLevelClauses(updM[2]);
+    const whereHit = setHits.find((h) => h.kw === 'WHERE');
+    const setBody = whereHit ? updM[2].slice(0, whereHit.index).trim() : updM[2].trim();
+    if (whereHit) {
+      const wEnd = setHits.find((h) => h.index > whereHit.index)?.index ?? updM[2].length;
+      const wBody = updM[2].slice(whereHit.endOfKw, wEnd).trim();
+      if (depth === 0) {
+        for (const sub of extractSubqueries(wBody).slice(0, 1)) {
+          stages.push(...buildRawStages(sub, 'SUBQUERY', depth + 1));
+        }
+      }
+      stages.push({
+        clause: 'WHERE',
+        detail: truncateFlowDetail(collapseSubqueriesForDisplay(wBody)),
+        colorClass: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+      });
+    }
+    stages.push({
+      clause: 'SET',
+      detail: truncateFlowDetail(collapseSubqueriesForDisplay(setBody)),
+      colorClass: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',
+    });
+    return stages;
   }
 
-  const whereMatch = noComments.match(/\bWHERE\s+(.+?)(?=\b(?:GROUP BY|HAVING|ORDER BY|LIMIT|UNION|;|$))/i);
-  if (whereMatch) {
-    const d = whereMatch[1].trim();
+  // 4. Set operations (UNION / INTERSECT / EXCEPT)
+  const hits = findTopLevelClauses(s);
+  const setOps = hits.filter((h) => /^(UNION|UNION ALL|INTERSECT|EXCEPT)$/.test(h.kw));
+  if (setOps.length > 0 && depth === 0) {
+    let prevIdx = 0;
+    for (const op of setOps) {
+      const branch = s.slice(prevIdx, op.index).trim();
+      stages.push(...buildRawStages(branch, scopeLabel, depth + 1));
+      stages.push({
+        clause: op.kw,
+        detail: 'Combine result sets',
+        colorClass: 'border-teal-400/40 bg-teal-500/15 text-teal-200',
+      });
+      prevIdx = op.endOfKw;
+    }
+    const tail = s.slice(prevIdx).trim();
+    const tailHits = findTopLevelClauses(tail);
+    const tailOrder = tailHits.find((h) => h.kw === 'ORDER BY');
+    const tailLimit = tailHits.find((h) => h.kw === 'LIMIT');
+    const branchCut = tailOrder?.index ?? tailLimit?.index ?? tail.length;
+    stages.push(...buildRawStages(tail.slice(0, branchCut).trim(), scopeLabel, depth + 1));
+    if (tailOrder) {
+      const end = tailLimit?.index ?? tail.length;
+      stages.push({
+        clause: 'ORDER BY',
+        detail: truncateFlowDetail(tail.slice(tailOrder.endOfKw, end)),
+        colorClass: 'border-slate-400/40 bg-white/[0.06] text-slate-200',
+      });
+    }
+    if (tailLimit) {
+      stages.push({
+        clause: 'LIMIT',
+        detail: truncateFlowDetail(tail.slice(tailLimit.endOfKw)),
+        colorClass: 'border-slate-400/40 bg-white/[0.06] text-slate-200',
+      });
+    }
+    return stages;
+  }
+
+  if (hits.length === 0) return [];
+
+  const getBody = (kw: string): string | null => {
+    const idx = hits.findIndex((h) => h.kw === kw);
+    if (idx === -1) return null;
+    const start = hits[idx].endOfKw;
+    const end = idx + 1 < hits.length ? hits[idx + 1].index : s.length;
+    return s.slice(start, end).trim();
+  };
+
+  const selectBody = getBody('SELECT');
+  const fromBody = getBody('FROM');
+  const whereBody = getBody('WHERE');
+  const groupBody = getBody('GROUP BY');
+  const havingBody = getBody('HAVING');
+  const windowBody = getBody('WINDOW');
+  const orderBody = getBody('ORDER BY');
+  const limitBody = getBody('LIMIT');
+
+  const fromSubs = fromBody ? extractSubqueries(fromBody) : [];
+  const whereSubs = whereBody ? extractSubqueries(whereBody) : [];
+  const havingSubs = havingBody ? extractSubqueries(havingBody) : [];
+  const selectSubs = selectBody ? extractSubqueries(selectBody) : [];
+
+  const hasNested =
+    depth === 0 && fromSubs.length + whereSubs.length + havingSubs.length + selectSubs.length > 0;
+  const pfx = scopeLabel ? `${scopeLabel} ` : hasNested ? 'OUTER ' : '';
+  const isSubScope = scopeLabel.startsWith('SUBQUERY');
+
+  if (depth === 0) {
+    for (const sub of fromSubs.slice(0, 1)) {
+      stages.push(...buildRawStages(sub, 'SUBQUERY', depth + 1));
+    }
+    for (const sub of whereSubs.slice(0, 1)) {
+      stages.push(...buildRawStages(sub, 'SUBQUERY', depth + 1));
+    }
+    for (const sub of havingSubs.slice(0, 1)) {
+      stages.push(...buildRawStages(sub, 'SUBQUERY', depth + 1));
+    }
+  }
+
+  if (fromBody) {
+    const f = summarizeFromClause(fromBody);
     stages.push({
-      order: step++,
-      clause: 'WHERE',
-      detail: d.length > 42 ? `${d.slice(0, 40)}…` : d,
+      clause: `${pfx}${f.hasJoin ? 'FROM & JOIN' : 'FROM'}`,
+      detail: truncateFlowDetail(f.detail),
+      colorClass: isSubScope
+        ? 'border-violet-400/40 bg-violet-500/15 text-violet-200'
+        : 'border-sky-400/40 bg-sky-500/15 text-sky-200',
+    });
+  }
+
+  if (whereBody) {
+    stages.push({
+      clause: `${pfx}WHERE`,
+      detail: truncateFlowDetail(collapseSubqueriesForDisplay(whereBody)),
       colorClass: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
     });
   }
 
-  const groupMatch = noComments.match(/\bGROUP BY\s+(.+?)(?=\b(?:HAVING|ORDER BY|LIMIT|UNION|;|$))/i);
-  if (groupMatch) {
+  if (groupBody) {
     stages.push({
-      order: step++,
-      clause: 'GROUP BY',
-      detail: groupMatch[1].trim(),
+      clause: `${pfx}GROUP BY`,
+      detail: truncateFlowDetail(groupBody),
       colorClass: 'border-indigo-400/40 bg-indigo-500/15 text-indigo-200',
     });
   }
 
-  const havingMatch = noComments.match(/\bHAVING\s+(.+?)(?=\b(?:ORDER BY|LIMIT|UNION|;|$))/i);
-  if (havingMatch) {
-    const d = havingMatch[1].trim();
+  if (havingBody) {
     stages.push({
-      order: step++,
-      clause: 'HAVING',
-      detail: d.length > 36 ? `${d.slice(0, 34)}…` : d,
+      clause: `${pfx}HAVING`,
+      detail: truncateFlowDetail(collapseSubqueriesForDisplay(havingBody)),
       colorClass: 'border-rose-400/40 bg-rose-500/15 text-rose-200',
     });
   }
 
-  const overMatch = noComments.match(/\b(ROW_NUMBER|RANK|DENSE_RANK|SUM|AVG|COUNT|LAG|LEAD|FIRST_VALUE)\s*\([^)]*\)\s*OVER\s*\(([^)]*)\)/i);
-  if (overMatch) {
-    const inside = overMatch[2].trim();
+  if (selectBody || orderBody || windowBody) {
+    const wins = findWindowExprs(`${selectBody || ''} ${orderBody || ''}`);
+    if (wins.length > 0) {
+      const w = wins[0];
+      stages.push({
+        clause: `${pfx}WINDOW (${w.fn})`,
+        detail: truncateFlowDetail(w.spec || 'Full window'),
+        colorClass: 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200',
+      });
+    } else if (windowBody) {
+      stages.push({
+        clause: `${pfx}WINDOW`,
+        detail: truncateFlowDetail(windowBody),
+        colorClass: 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200',
+      });
+    }
+  }
+
+  if (depth === 0 && selectSubs.length > 0) {
+    for (const sub of selectSubs.slice(0, 1)) {
+      stages.push(...buildRawStages(sub, 'SUBQUERY', depth + 1));
+    }
+  }
+
+  if (selectBody) {
+    const distinctM = selectBody.match(/^DISTINCT\s+(.+)/i);
+    const selExpr = collapseSubqueriesForDisplay(distinctM ? distinctM[1] : selectBody);
     stages.push({
-      order: step++,
-      clause: `WINDOW (${overMatch[1].toUpperCase()})`,
-      detail: inside.length > 40 ? `${inside.slice(0, 38)}…` : inside || 'Full window',
-      colorClass: 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200',
+      clause: `${pfx}${distinctM ? 'SELECT DISTINCT' : 'SELECT'}`,
+      detail: truncateFlowDetail(selExpr),
+      colorClass: isSubScope
+        ? 'border-violet-400/40 bg-violet-500/15 text-violet-200'
+        : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',
     });
   }
 
-  const selectMatch = noComments.match(/\bSELECT\s+(DISTINCT\s+)?(.+?)\s+\bFROM\b/i);
-  if (selectMatch) {
-    const sel = `${selectMatch[1] || ''}${selectMatch[2]}`.trim();
+  if (orderBody) {
     stages.push({
-      order: step++,
-      clause: 'SELECT',
-      detail: sel.length > 42 ? `${sel.slice(0, 40)}…` : sel,
-      colorClass: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',
-    });
-  }
-
-  const orderMatch = noComments.match(/\bORDER BY\s+(.+?)(?=\b(?:LIMIT|;|$))/i);
-  if (orderMatch) {
-    stages.push({
-      order: step++,
-      clause: 'ORDER BY',
-      detail: orderMatch[1].trim(),
+      clause: `${pfx}ORDER BY`,
+      detail: truncateFlowDetail(orderBody),
       colorClass: 'border-slate-400/40 bg-white/[0.06] text-slate-200',
     });
   }
 
-  return stages.length >= 2 ? stages : [];
+  if (limitBody) {
+    stages.push({
+      clause: `${pfx}LIMIT`,
+      detail: truncateFlowDetail(limitBody),
+      colorClass: 'border-slate-400/40 bg-white/[0.06] text-slate-200',
+    });
+  }
+
+  return stages;
+}
+
+export function parseSqlExecutionFlows(sql: string): SqlQueryFlow[] {
+  // Ignore syntax templates with placeholders like "column" / "table_A"
+  if (/\btable_A\b|\bfunction_name\b/i.test(sql)) return [];
+
+  const stmts = splitTopLevelStatements(sql);
+  const flows: SqlQueryFlow[] = [];
+  for (const raw of stmts) {
+    const stripped = raw.replace(/^EXPLAIN\s+(?:ANALYZE\s+)?/i, '').trim();
+    if (!/^(?:WITH|SELECT|UPDATE|DELETE)\b/i.test(stripped)) continue;
+    const rawStages = buildRawStages(raw);
+    if (rawStages.length < 2) continue;
+    flows.push({
+      queryIndex: flows.length + 1,
+      stages: rawStages.map((st, idx) => ({ ...st, order: idx + 1 })),
+    });
+    if (flows.length >= 3) break;
+  }
+  return flows;
+}
+
+export function parseSqlExecutionStages(sql: string): ExecutionStage[] {
+  const flows = parseSqlExecutionFlows(sql);
+  return flows[0]?.stages || [];
 }
 
 export const SqlSchemaVisualizer: React.FC<{ sql: string }> = ({ sql }) => {
@@ -480,28 +937,41 @@ export const SqlSchemaVisualizer: React.FC<{ sql: string }> = ({ sql }) => {
 };
 
 export const SqlQueryFlowDiagram: React.FC<{ sql: string }> = ({ sql }) => {
-  const stages = useMemo(() => parseSqlExecutionStages(sql), [sql]);
-  if (stages.length === 0) return null;
+  const flows = useMemo(() => parseSqlExecutionFlows(sql), [sql]);
+  if (flows.length === 0) return null;
 
   return (
-    <div className="border-t border-white/10 bg-[#080d1a]/80 px-4 py-3 space-y-2">
+    <div className="border-t border-white/10 bg-[#080d1a]/80 px-4 py-3 space-y-2.5">
       <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-cyan-300">
         <GitBranch className="w-3 h-3" />
-        <span>Query Execution Flow</span>
+        <span>
+          Query Execution Flow{flows.length > 1 ? ` (${flows.length} Queries)` : ''}
+        </span>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {stages.map((st, idx) => (
-          <React.Fragment key={st.order}>
-            <div className={`px-2.5 py-1.5 rounded-xl border text-[11px] ${st.colorClass}`}>
-              <div className="font-mono font-bold text-[10px] opacity-85">
-                {st.order}. {st.clause}
+      <div className="space-y-2.5">
+        {flows.map((flow) => (
+          <div key={flow.queryIndex} className="space-y-1.5">
+            {flows.length > 1 && (
+              <div className="text-[10px] font-mono text-slate-400">
+                Query {flow.queryIndex}
               </div>
-              <div className="font-mono text-[11px] text-white/90 mt-0.5">{st.detail}</div>
-            </div>
-            {idx < stages.length - 1 && (
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
             )}
-          </React.Fragment>
+            <div className="flex flex-wrap items-center gap-2">
+              {flow.stages.map((st, idx) => (
+                <React.Fragment key={`${flow.queryIndex}-${st.order}`}>
+                  <div className={`px-2.5 py-1.5 rounded-xl border text-[11px] ${st.colorClass}`}>
+                    <div className="font-mono font-bold text-[10px] opacity-85">
+                      {st.order}. {st.clause}
+                    </div>
+                    <div className="font-mono text-[11px] text-white/90 mt-0.5">{st.detail}</div>
+                  </div>
+                  {idx < flow.stages.length - 1 && (
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
     </div>
