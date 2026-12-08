@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -12,6 +11,11 @@ OUT_INDEX_TS = ROOT / "src" / "data" / "aptitudeIndex.ts"
 
 HEADER_FOOTER_RE = re.compile(
     r"^(?:Placement|Technical)\s+(?:Questions|Answers)\s+\w+\s+\d{4}$|^Page\s+\d+$",
+    re.IGNORECASE,
+)
+
+NOISE_QUESTION_RE = re.compile(
+    r"\[gallery\b|we were not able to obtain options|fresherworld\.com|all the best guys|thank you for reading",
     re.IGNORECASE,
 )
 
@@ -30,6 +34,7 @@ def clean_text(text: str) -> str:
         "\u00c3\u2014": "×",
         "\u00e2\u20ac\u00a6": "...",
         "\xa0": " ",
+        "\x7f": "",
     }
     for k, v in replacements.items():
         text = text.replace(k, v)
@@ -86,6 +91,27 @@ def parse_answers(text: str) -> dict[int, str]:
     return result
 
 
+def is_valid_qa(q_text: str, a_text: str) -> bool:
+    if not a_text or len(a_text.strip()) < 1:
+        return False
+    q_stripped = q_text.strip()
+    if len(q_stripped) < 25:
+        return False
+    if NOISE_QUESTION_RE.search(q_stripped):
+        return False
+    # Reject fragments that are just leftover option lines like "4) Etch : Preserve"
+    if len(q_stripped) < 45 and re.match(r"^[1-4a-dA-D][.)]\s*", q_stripped):
+        return False
+    return True
+
+
+def strip_inline_answer(q_text: str) -> str:
+    # Remove trailing inline "Answer: ..." so the user isn't spoiled before clicking Show Answer
+    cleaned = re.sub(r"(?is)\n\s*Answer\s*:\s*[^\n]+$", "", q_text).strip()
+    cleaned = re.sub(r"(?is)\s+Answer\s*:\s*[A-Za-z0-9.,/\-\s()]{1,40}$", "", cleaned).strip()
+    return cleaned
+
+
 def slugify(name: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     return s or "company"
@@ -106,6 +132,9 @@ def run():
         sys.exit(1)
 
     OUT_PUBLIC.mkdir(parents=True, exist_ok=True)
+    # Remove stale JSON files so only verified companies remain
+    for old in OUT_PUBLIC.glob("*.json"):
+        old.unlink()
 
     company_dirs = sorted(
         [d for d in src_dir.iterdir() if d.is_dir()],
@@ -135,17 +164,19 @@ def run():
         ]:
             q_path = cdir / "questions" / q_file
             a_path = cdir / "answers" / a_file
-            if not q_path.exists():
+            if not q_path.exists() or not a_path.exists():
                 continue
 
             q_map = parse_questions(extract_pdf_text(q_path))
-            a_map = parse_answers(extract_pdf_text(a_path)) if a_path.exists() else {}
+            a_map = parse_answers(extract_pdf_text(a_path))
 
-            all_nums = sorted(q_map.keys())
-            for num in all_nums:
-                q_text = q_map[num]
-                a_text = a_map.get(num, "")
-                # Cap extremely long raw experience dumps to keep JSON snappy
+            seq = 1
+            for num in sorted(q_map.keys()):
+                a_text = a_map.get(num, "").strip()
+                q_text = strip_inline_answer(q_map[num])
+                if not is_valid_qa(q_text, a_text):
+                    continue
+
                 if len(q_text) > 2500:
                     q_text = q_text[:2500].rstrip() + "..."
                 if len(a_text) > 2500:
@@ -153,14 +184,15 @@ def run():
 
                 items.append(
                     {
-                        "id": f"{slug}-{section_key}-{num}",
-                        "number": num,
+                        "id": f"{slug}-{section_key}-{seq}",
+                        "number": seq,
                         "section": section_key,
                         "question": q_text,
                         "answer": a_text,
                     }
                 )
                 counts[section_key] += 1
+                seq += 1
 
         if not items:
             continue
@@ -179,7 +211,7 @@ def run():
             }
         )
         print(
-            f"  {name}: {len(items)} questions (placement={counts['placement']}, technical={counts['technical']})"
+            f"  {name}: {len(items)} clean Q&As (placement={counts['placement']}, technical={counts['technical']})"
         )
 
     index.sort(key=lambda c: (-c["totalCount"], c["name"].lower()))
@@ -208,7 +240,7 @@ export const APTITUDE_TOTAL_QUESTIONS = {total_questions};
 export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = {json.dumps(index, indent=2, ensure_ascii=False)};
 """
     OUT_INDEX_TS.write_text(ts_content, encoding="utf-8")
-    print(f"Done! Imported {len(index)} companies, {total_questions} total questions.")
+    print(f"Done! Imported {len(index)} companies, {total_questions} verified Q&As.")
 
 
 if __name__ == "__main__":

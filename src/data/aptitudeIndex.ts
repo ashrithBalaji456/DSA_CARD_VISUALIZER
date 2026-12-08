@@ -17,327 +17,250 @@ export interface AptitudeCompanyMeta {
   totalCount: number;
 }
 
-export const APTITUDE_TOTAL_QUESTIONS = 47239;
+export const APTITUDE_TOTAL_QUESTIONS = 7063;
 
 export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
-    "slug": "tcs",
-    "name": "TCS",
-    "placementCount": 10300,
-    "technicalCount": 961,
-    "totalCount": 11261
-  },
-  {
     "slug": "placement",
     "name": "Placement",
-    "placementCount": 10423,
-    "technicalCount": 592,
-    "totalCount": 11015
+    "placementCount": 1494,
+    "technicalCount": 0,
+    "totalCount": 1494
   },
   {
     "slug": "amcat",
     "name": "AMCAT",
-    "placementCount": 7470,
-    "technicalCount": 129,
-    "totalCount": 7599
-  },
-  {
-    "slug": "infosys",
-    "name": "INFOSYS",
-    "placementCount": 5098,
-    "technicalCount": 41,
-    "totalCount": 5139
+    "placementCount": 1315,
+    "technicalCount": 24,
+    "totalCount": 1339
   },
   {
     "slug": "wipro",
     "name": "WIPRO",
-    "placementCount": 3082,
-    "technicalCount": 167,
-    "totalCount": 3249
+    "placementCount": 805,
+    "technicalCount": 5,
+    "totalCount": 810
   },
   {
-    "slug": "cognizant",
-    "name": "COGNIZANT",
-    "placementCount": 2224,
-    "technicalCount": 39,
-    "totalCount": 2263
-  },
-  {
-    "slug": "ibm",
-    "name": "IBM",
-    "placementCount": 1923,
-    "technicalCount": 33,
-    "totalCount": 1956
+    "slug": "tcs",
+    "name": "TCS",
+    "placementCount": 479,
+    "technicalCount": 285,
+    "totalCount": 764
   },
   {
     "slug": "cocubes",
     "name": "COCUBES",
-    "placementCount": 1622,
-    "technicalCount": 12,
-    "totalCount": 1634
+    "placementCount": 749,
+    "technicalCount": 5,
+    "totalCount": 754
+  },
+  {
+    "slug": "infosys",
+    "name": "INFOSYS",
+    "placementCount": 457,
+    "technicalCount": 10,
+    "totalCount": 467
   },
   {
     "slug": "capgemini",
     "name": "CAPGEMINI",
-    "placementCount": 796,
-    "technicalCount": 22,
-    "totalCount": 818
+    "placementCount": 197,
+    "technicalCount": 3,
+    "totalCount": 200
   },
   {
-    "slug": "mphasis",
-    "name": "MPHASIS",
-    "placementCount": 416,
-    "technicalCount": 19,
-    "totalCount": 435
+    "slug": "cognizant",
+    "name": "COGNIZANT",
+    "placementCount": 179,
+    "technicalCount": 4,
+    "totalCount": 183
   },
   {
     "slug": "mindtree",
     "name": "MINDTREE",
-    "placementCount": 329,
-    "technicalCount": 5,
-    "totalCount": 334
+    "placementCount": 155,
+    "technicalCount": 4,
+    "totalCount": 159
   },
   {
-    "slug": "devsquare",
-    "name": "DEVSQUARE",
-    "placementCount": 255,
-    "technicalCount": 3,
-    "totalCount": 258
+    "slug": "ibm",
+    "name": "IBM",
+    "placementCount": 109,
+    "technicalCount": 12,
+    "totalCount": 121
   },
   {
     "slug": "tech-mahindra",
     "name": "TECH MAHINDRA",
-    "placementCount": 182,
+    "placementCount": 119,
     "technicalCount": 0,
-    "totalCount": 182
+    "totalCount": 119
   },
   {
-    "slug": "elitmus",
-    "name": "ELITMUS",
-    "placementCount": 144,
-    "technicalCount": 0,
-    "totalCount": 144
-  },
-  {
-    "slug": "zoho",
-    "name": "ZOHO",
-    "placementCount": 108,
-    "technicalCount": 1,
-    "totalCount": 109
-  },
-  {
-    "slug": "sopra-steria",
-    "name": "SOPRA STERIA",
-    "placementCount": 98,
-    "technicalCount": 4,
-    "totalCount": 102
-  },
-  {
-    "slug": "hec",
-    "name": "HEC",
-    "placementCount": 90,
-    "technicalCount": 0,
-    "totalCount": 90
-  },
-  {
-    "slug": "deloitte",
-    "name": "Deloitte",
-    "placementCount": 89,
-    "technicalCount": 0,
-    "totalCount": 89
+    "slug": "mphasis",
+    "name": "MPHASIS",
+    "placementCount": 101,
+    "technicalCount": 13,
+    "totalCount": 114
   },
   {
     "slug": "hexaware",
     "name": "Hexaware",
-    "placementCount": 81,
+    "placementCount": 79,
     "technicalCount": 0,
-    "totalCount": 81
+    "totalCount": 79
+  },
+  {
+    "slug": "sopra-steria",
+    "name": "SOPRA STERIA",
+    "placementCount": 71,
+    "technicalCount": 3,
+    "totalCount": 74
   },
   {
     "slug": "zenpact",
     "name": "ZENPACT",
-    "placementCount": 79,
-    "technicalCount": 1,
-    "totalCount": 80
+    "placementCount": 72,
+    "technicalCount": 0,
+    "totalCount": 72
   },
   {
     "slug": "accenture",
     "name": "Accenture",
-    "placementCount": 75,
+    "placementCount": 67,
     "technicalCount": 0,
-    "totalCount": 75
-  },
-  {
-    "slug": "lg",
-    "name": "LG",
-    "placementCount": 52,
-    "technicalCount": 16,
-    "totalCount": 68
-  },
-  {
-    "slug": "vmware",
-    "name": "VMware",
-    "placementCount": 49,
-    "technicalCount": 0,
-    "totalCount": 49
+    "totalCount": 67
   },
   {
     "slug": "agreeya",
     "name": "AgreeYa",
-    "placementCount": 46,
+    "placementCount": 45,
     "technicalCount": 0,
-    "totalCount": 46
+    "totalCount": 45
   },
   {
-    "slug": "delphi",
-    "name": "Delphi",
-    "placementCount": 34,
+    "slug": "vmware",
+    "name": "VMware",
+    "placementCount": 44,
     "technicalCount": 0,
-    "totalCount": 34
+    "totalCount": 44
   },
   {
     "slug": "bpcl",
     "name": "BPCL",
-    "placementCount": 32,
-    "technicalCount": 1,
-    "totalCount": 33
+    "placementCount": 29,
+    "technicalCount": 0,
+    "totalCount": 29
   },
   {
     "slug": "philips",
     "name": "Philips",
-    "placementCount": 21,
+    "placementCount": 20,
     "technicalCount": 0,
-    "totalCount": 21
+    "totalCount": 20
   },
   {
     "slug": "epam",
     "name": "EPAM",
-    "placementCount": 18,
+    "placementCount": 16,
     "technicalCount": 0,
-    "totalCount": 18
+    "totalCount": 16
   },
   {
-    "slug": "ittiam",
-    "name": "Ittiam",
+    "slug": "lg",
+    "name": "LG",
+    "placementCount": 0,
+    "technicalCount": 15,
+    "totalCount": 15
+  },
+  {
+    "slug": "deloitte",
+    "name": "Deloitte",
+    "placementCount": 14,
+    "technicalCount": 0,
+    "totalCount": 14
+  },
+  {
+    "slug": "hec",
+    "name": "HEC",
+    "placementCount": 14,
+    "technicalCount": 0,
+    "totalCount": 14
+  },
+  {
+    "slug": "delphi",
+    "name": "Delphi",
+    "placementCount": 13,
+    "technicalCount": 0,
+    "totalCount": 13
+  },
+  {
+    "slug": "elitmus",
+    "name": "ELITMUS",
     "placementCount": 11,
     "technicalCount": 0,
     "totalCount": 11
   },
   {
-    "slug": "quest-global",
-    "name": "Quest Global",
-    "placementCount": 3,
-    "technicalCount": 3,
-    "totalCount": 6
+    "slug": "ittiam",
+    "name": "Ittiam",
+    "placementCount": 10,
+    "technicalCount": 0,
+    "totalCount": 10
   },
   {
-    "slug": "r-systems",
-    "name": "R Systems",
+    "slug": "devsquare",
+    "name": "DEVSQUARE",
     "placementCount": 4,
-    "technicalCount": 2,
-    "totalCount": 6
-  },
-  {
-    "slug": "persistent-systems",
-    "name": "Persistent Systems",
-    "placementCount": 4,
-    "technicalCount": 1,
-    "totalCount": 5
+    "technicalCount": 0,
+    "totalCount": 4
   },
   {
     "slug": "ca-technologies",
     "name": "CA Technologies",
-    "placementCount": 3,
-    "technicalCount": 0,
-    "totalCount": 3
-  },
-  {
-    "slug": "fidelity",
-    "name": "Fidelity",
     "placementCount": 2,
-    "technicalCount": 1,
-    "totalCount": 3
+    "technicalCount": 0,
+    "totalCount": 2
   },
   {
     "slug": "trilogy-innovation",
     "name": "Trilogy Innovation",
-    "placementCount": 3,
+    "placementCount": 2,
     "technicalCount": 0,
-    "totalCount": 3
+    "totalCount": 2
   },
   {
     "slug": "whole-microland",
     "name": "Whole Microland",
-    "placementCount": 3,
+    "placementCount": 2,
     "technicalCount": 0,
-    "totalCount": 3
+    "totalCount": 2
   },
   {
     "slug": "abaxis",
     "name": "Abaxis",
-    "placementCount": 2,
-    "technicalCount": 0,
-    "totalCount": 2
-  },
-  {
-    "slug": "celstream",
-    "name": "Celstream",
-    "placementCount": 2,
-    "technicalCount": 0,
-    "totalCount": 2
-  },
-  {
-    "slug": "nvidia",
-    "name": "NVIDIA",
-    "placementCount": 2,
-    "technicalCount": 0,
-    "totalCount": 2
-  },
-  {
-    "slug": "redpine-signals",
-    "name": "Redpine Signals",
-    "placementCount": 2,
-    "technicalCount": 0,
-    "totalCount": 2
-  },
-  {
-    "slug": "utc-aerospace-systems",
-    "name": "UTC Aerospace Systems",
-    "placementCount": 2,
-    "technicalCount": 0,
-    "totalCount": 2
-  },
-  {
-    "slug": "atlas-copco",
-    "name": "Atlas Copco",
-    "placementCount": 0,
-    "technicalCount": 1,
-    "totalCount": 1
-  },
-  {
-    "slug": "cdot",
-    "name": "CDoT",
-    "placementCount": 0,
-    "technicalCount": 1,
-    "totalCount": 1
-  },
-  {
-    "slug": "changepond",
-    "name": "Changepond",
     "placementCount": 1,
     "technicalCount": 0,
     "totalCount": 1
   },
   {
-    "slug": "hfcl",
-    "name": "HFCL",
-    "placementCount": 0,
-    "technicalCount": 1,
+    "slug": "celstream",
+    "name": "Celstream",
+    "placementCount": 1,
+    "technicalCount": 0,
     "totalCount": 1
   },
   {
-    "slug": "kpit-technologies",
-    "name": "KPIT Technologies",
+    "slug": "fidelity",
+    "name": "Fidelity",
+    "placementCount": 1,
+    "technicalCount": 0,
+    "totalCount": 1
+  },
+  {
+    "slug": "nvidia",
+    "name": "NVIDIA",
     "placementCount": 1,
     "technicalCount": 0,
     "totalCount": 1
@@ -350,8 +273,8 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
     "totalCount": 1
   },
   {
-    "slug": "value-labs",
-    "name": "Value Labs",
+    "slug": "zoho",
+    "name": "ZOHO",
     "placementCount": 0,
     "technicalCount": 1,
     "totalCount": 1
