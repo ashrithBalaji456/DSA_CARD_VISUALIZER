@@ -103,6 +103,7 @@ const TIMEFRAME_LABELS: { id: CompanyTimeframe; label: string }[] = [
 
 const POPULAR_SLUGS = [
   'final-450-dsa-sheet',
+  'all-sql-problems',
   'google',
   'amazon',
   'meta',
@@ -472,7 +473,7 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                       autoFocus
                       value={companyFilter}
                       onChange={(e) => setCompanyFilter(e.target.value)}
-                      placeholder="Search 423 companies (e.g. Google, Stripe)..."
+                      placeholder={`Search ${COMPANY_INDEX.length} companies (e.g. Google, Stripe)...`}
                       className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400"
                     />
                   </div>
