@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 export interface RadarSeries {
   name: string;
@@ -15,6 +15,17 @@ export interface RadarWebChartProps {
   series: RadarSeries[];
 }
 
+function toTranslucent(color: string, alpha: number): string {
+  const hex = color.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  return color;
+}
+
 export const RadarWebChart: React.FC<RadarWebChartProps> = ({
   title,
   subtitle,
@@ -22,6 +33,7 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
   series,
 }) => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const uid = useId().replace(/:/g, '');
   const size = 280;
   const cx = size / 2;
   const cy = size / 2;
@@ -31,7 +43,7 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
 
   const getPoint = (idx: number, pct: number, rScale = 1) => {
     const angle = (Math.PI * 2 * idx) / n - Math.PI / 2;
-    const r = (radius * (pct / 100)) * rScale;
+    const r = radius * (pct / 100) * rScale;
     return {
       x: cx + r * Math.cos(angle),
       y: cy + r * Math.sin(angle),
@@ -39,16 +51,34 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
   };
 
   return (
-    <div className="glass-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
-      <div className="mb-3">
+    <div className="relative overflow-hidden rounded-2xl p-5 border border-white/12 bg-gradient-to-br from-white/[0.045] via-[#0b1020]/75 to-indigo-950/20 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_-15px_rgba(0,0,0,0.6)] flex flex-col justify-between">
+      <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-cyan-500/10 blur-3xl" />
+
+      <div className="mb-3 relative z-10">
         <h3 className="text-sm font-bold text-white">{title}</h3>
         {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
       </div>
 
-      <div className="flex flex-col items-center justify-center relative">
+      <div className="flex flex-col items-center justify-center relative z-10">
         <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[280px] h-auto overflow-visible">
-          {/* Web rings */}
-          {levels.map((lvl) => {
+          <defs>
+            <filter id={`glow-${uid}`} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            {series.map((s, sIdx) => (
+              <radialGradient key={s.name} id={`rad-${uid}-${sIdx}`} cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stopColor={toTranslucent(s.color, 0.36)} />
+                <stop offset="100%" stopColor={toTranslucent(s.color, 0.08)} />
+              </radialGradient>
+            ))}
+          </defs>
+
+          {/* Liquid glass concentric web rings */}
+          {levels.map((lvl, lIdx) => {
             const pts = Array.from({ length: n }, (_, i) => {
               const p = getPoint(i, lvl);
               return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
@@ -57,8 +87,8 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
               <polygon
                 key={lvl}
                 points={pts}
-                fill="none"
-                stroke="rgba(255,255,255,0.09)"
+                fill={lIdx === levels.length - 1 ? 'rgba(255,255,255,0.02)' : 'none'}
+                stroke="rgba(148,163,184,0.14)"
                 strokeWidth="1"
               />
             );
@@ -77,14 +107,14 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
                   y1={cy}
                   x2={outer.x}
                   y2={outer.y}
-                  stroke="rgba(255,255,255,0.1)"
+                  stroke="rgba(148,163,184,0.14)"
                   strokeWidth="1"
                 />
                 <text
                   x={lbl.x}
                   y={lbl.y + 3}
                   textAnchor={anchor}
-                  className="fill-slate-400 text-[9.5px] font-mono"
+                  className="fill-slate-300/80 text-[9.5px] font-mono"
                 >
                   {label.length > 13 ? `${label.slice(0, 12)}…` : label}
                 </text>
@@ -92,8 +122,8 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
             );
           })}
 
-          {/* Series polygons */}
-          {series.map((s) => {
+          {/* Translucent glowing polygons */}
+          {series.map((s, sIdx) => {
             const pts = axes
               .map((_, i) => {
                 const val = Math.min(100, Math.max(0, s.values[i] ?? 0));
@@ -105,10 +135,11 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
               <g key={s.name}>
                 <polygon
                   points={pts}
-                  fill={s.fill}
-                  stroke={s.color}
-                  strokeWidth="2"
+                  fill={`url(#rad-${uid}-${sIdx})`}
+                  stroke={toTranslucent(s.color, 0.85)}
+                  strokeWidth="1.75"
                   strokeLinejoin="round"
+                  filter={`url(#glow-${uid})`}
                 />
                 {axes.map((_, i) => {
                   const val = Math.min(100, Math.max(0, s.values[i] ?? 0));
@@ -119,9 +150,9 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
                       cx={p.x}
                       cy={p.y}
                       r={hoveredIdx === i ? 4.5 : 3}
-                      fill={s.color}
-                      stroke="#080B14"
-                      strokeWidth="1.5"
+                      fill={toTranslucent(s.color, 0.9)}
+                      stroke="rgba(255,255,255,0.65)"
+                      strokeWidth="1"
                       className="cursor-pointer transition-all"
                       onMouseEnter={() => setHoveredIdx(i)}
                       onMouseLeave={() => setHoveredIdx(null)}
@@ -152,12 +183,15 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-4 pt-2 border-t border-white/[0.07] mt-2">
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-4 pt-2 border-t border-white/[0.08] mt-2">
         {series.map((s) => (
           <div key={s.name} className="flex items-center gap-1.5 text-[11px] text-slate-300">
             <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: s.color }}
+              className="w-2.5 h-2.5 rounded-full border border-white/30"
+              style={{
+                backgroundColor: toTranslucent(s.color, 0.65),
+                boxShadow: `0 0 8px ${toTranslucent(s.color, 0.55)}`,
+              }}
             />
             <span>{s.name}</span>
           </div>
@@ -189,6 +223,7 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
   centerLabel,
 }) => {
   const [hovered, setHovered] = useState<number | null>(null);
+  const uid = useId().replace(/:/g, '');
   const total = slices.reduce((acc, s) => acc + Math.max(0, s.value), 0);
   const size = 180;
   const cx = size / 2;
@@ -199,21 +234,34 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
   let cumulative = 0;
 
   return (
-    <div className="glass-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
-      <div className="mb-3">
+    <div className="relative overflow-hidden rounded-2xl p-5 border border-white/12 bg-gradient-to-br from-white/[0.045] via-[#0b1020]/75 to-purple-950/20 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_-15px_rgba(0,0,0,0.6)] flex flex-col justify-between">
+      <div className="pointer-events-none absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-indigo-500/10 blur-3xl" />
+
+      <div className="mb-3 relative z-10">
         <h3 className="text-sm font-bold text-white">{title}</h3>
         {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center gap-5 my-auto">
+      <div className="relative z-10 flex flex-col sm:flex-row items-center gap-5 my-auto">
         <div className="relative shrink-0">
           <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+            <defs>
+              <filter id={`pie-glow-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            {/* Frosted glass base ring */}
             <circle
               cx={cx}
               cy={cy}
               r={r}
-              fill="none"
-              stroke="rgba(255,255,255,0.06)"
+              fill="rgba(255,255,255,0.015)"
+              stroke="rgba(255,255,255,0.07)"
               strokeWidth="22"
             />
             {total > 0 &&
@@ -224,6 +272,7 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
                 const offset = -cumulative * circumference;
                 cumulative += frac;
                 if (s.value <= 0) return null;
+                const isHov = hovered === idx;
                 return (
                   <circle
                     key={s.label}
@@ -231,17 +280,27 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
                     cy={cy}
                     r={r}
                     fill="none"
-                    stroke={s.color}
-                    strokeWidth={hovered === idx ? 26 : 22}
+                    stroke={toTranslucent(s.color, isHov ? 0.88 : 0.62)}
+                    strokeWidth={isHov ? 25 : 21}
                     strokeDasharray={`${dash} ${gap}`}
                     strokeDashoffset={offset}
                     transform={`rotate(-90 ${cx} ${cy})`}
+                    filter={isHov ? `url(#pie-glow-${uid})` : undefined}
                     className="transition-all duration-200 cursor-pointer"
                     onMouseEnter={() => setHovered(idx)}
                     onMouseLeave={() => setHovered(null)}
                   />
                 );
               })}
+            {/* Inner specular glass ring */}
+            <circle
+              cx={cx}
+              cy={cy}
+              r={r - 11}
+              fill="none"
+              stroke="rgba(255,255,255,0.12)"
+              strokeWidth="1"
+            />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span className="text-xl font-extrabold font-mono text-white">
@@ -253,7 +312,7 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
           </div>
         </div>
 
-        <div className="flex-1 w-full space-y-2">
+        <div className="flex-1 w-full space-y-1.5">
           {slices.map((s, idx) => {
             const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
             return (
@@ -261,16 +320,21 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
                 key={s.label}
                 onMouseEnter={() => setHovered(idx)}
                 onMouseLeave={() => setHovered(null)}
-                className={`flex items-center justify-between gap-2 px-2 py-1 rounded-lg transition-colors cursor-pointer text-xs ${
-                  hovered === idx ? 'bg-white/[0.06]' : ''
+                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer text-xs ${
+                  hovered === idx
+                    ? 'bg-white/[0.08] border-white/15'
+                    : 'bg-white/[0.02] border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: s.color }}
+                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30"
+                    style={{
+                      backgroundColor: toTranslucent(s.color, 0.7),
+                      boxShadow: `0 0 8px ${toTranslucent(s.color, 0.5)}`,
+                    }}
                   />
-                  <span className="text-slate-300 truncate">{s.label}</span>
+                  <span className="text-slate-200 truncate">{s.label}</span>
                 </div>
                 <div className="font-mono text-[11px] text-slate-400 shrink-0">
                   <span className="text-white font-semibold">{s.value.toLocaleString()}</span>{' '}
@@ -313,25 +377,40 @@ export const StackedBarChart: React.FC<StackedBarChartProps> = ({
   const maxTotal = Math.max(1, ...rows.map((r) => r.primary + r.secondary));
 
   return (
-    <div className="glass-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
-      <div className="mb-4 flex items-start justify-between gap-2">
+    <div className="relative overflow-hidden rounded-2xl p-5 border border-white/12 bg-gradient-to-br from-white/[0.045] via-[#0b1020]/75 to-emerald-950/15 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_-15px_rgba(0,0,0,0.6)] flex flex-col justify-between">
+      <div className="pointer-events-none absolute -top-16 -left-16 w-44 h-44 rounded-full bg-emerald-500/10 blur-3xl" />
+
+      <div className="relative z-10 mb-4 flex items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-white">{title}</h3>
           {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
         </div>
         <div className="flex items-center gap-3 text-[11px] text-slate-300 shrink-0">
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: primaryColor }} />
+          <span className="flex items-center gap-1.5">
+            <span
+              className="w-2.5 h-2.5 rounded-sm border border-white/30"
+              style={{
+                backgroundColor: toTranslucent(primaryColor, 0.72),
+                boxShadow: `0 0 8px ${toTranslucent(primaryColor, 0.5)}`,
+              }}
+            />
             {primaryLabel}
           </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: secondaryColor }} />
+          <span className="flex items-center gap-1.5">
+            <span
+              className="w-2.5 h-2.5 rounded-sm border border-white/20"
+              style={{
+                backgroundColor: secondaryColor.startsWith('#')
+                  ? toTranslucent(secondaryColor, 0.55)
+                  : secondaryColor,
+              }}
+            />
             {secondaryLabel}
           </span>
         </div>
       </div>
 
-      <div className="space-y-2.5 my-auto">
+      <div className="relative z-10 space-y-2.5 my-auto">
         {rows.map((r) => {
           const total = r.primary + r.secondary;
           const pPct = (r.primary / maxTotal) * 100;
@@ -345,18 +424,27 @@ export const StackedBarChart: React.FC<StackedBarChartProps> = ({
                   {total.toLocaleString()}
                 </span>
               </div>
-              <div className="h-2.5 w-full rounded-full bg-white/[0.05] overflow-hidden flex">
+              <div className="h-3 w-full rounded-full bg-white/[0.04] border border-white/[0.07] overflow-hidden flex p-[1px]">
                 {pPct > 0 && (
                   <div
-                    className="h-full transition-all duration-300"
-                    style={{ width: `${pPct}%`, backgroundColor: primaryColor }}
+                    className="h-full rounded-l-full transition-all duration-300"
+                    style={{
+                      width: `${pPct}%`,
+                      background: `linear-gradient(180deg, ${toTranslucent(primaryColor, 0.85)} 0%, ${toTranslucent(primaryColor, 0.48)} 100%)`,
+                      boxShadow: `0 0 10px ${toTranslucent(primaryColor, 0.45)}`,
+                    }}
                     title={`${primaryLabel}: ${r.primary}`}
                   />
                 )}
                 {sPct > 0 && (
                   <div
-                    className="h-full transition-all duration-300"
-                    style={{ width: `${sPct}%`, backgroundColor: secondaryColor }}
+                    className="h-full rounded-r-full transition-all duration-300"
+                    style={{
+                      width: `${sPct}%`,
+                      background: secondaryColor.startsWith('#')
+                        ? `linear-gradient(180deg, ${toTranslucent(secondaryColor, 0.7)} 0%, ${toTranslucent(secondaryColor, 0.38)} 100%)`
+                        : secondaryColor,
+                    }}
                     title={`${secondaryLabel}: ${r.secondary}`}
                   />
                 )}
