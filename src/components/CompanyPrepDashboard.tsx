@@ -407,7 +407,7 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
           }`}
         >
           <Code2 className="w-3.5 h-3.5" />
-          <span>OA Code Bank ({OA_CODE_TOTAL})</span>
+          <span>Online Assessment (OA) Code Bank ({OA_CODE_TOTAL})</span>
         </button>
       </div>
 
@@ -502,11 +502,14 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                           }`}
                         >
                           <span className="font-medium truncate">{c.name}</span>
-                          <div className="flex items-center gap-2 shrink-0 font-mono text-[11px]">
-                            <span className="text-emerald-400">{c.easy}E</span>
-                            <span className="text-amber-400">{c.medium}M</span>
-                            <span className="text-rose-400">{c.hard}H</span>
-                            <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-300">
+                          <div
+                            className="flex items-center gap-2 shrink-0 font-mono text-[11px]"
+                            title="Easy / Medium / Hard problem counts"
+                          >
+                            <span className="text-emerald-400" title="Easy">{c.easy}E</span>
+                            <span className="text-amber-400" title="Medium">{c.medium}M</span>
+                            <span className="text-rose-400" title="Hard">{c.hard}H</span>
+                            <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-300" title="Total problems">
                               {c.totalAll}
                             </span>
                           </div>

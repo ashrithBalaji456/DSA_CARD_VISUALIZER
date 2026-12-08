@@ -328,7 +328,10 @@ export const SqlSchemaVisualizer: React.FC<{ sql: string }> = ({ sql }) => {
           <Database className="w-3.5 h-3.5" />
           <span>
             VISUAL SCHEMA &amp; SAMPLE TABLES ({tables.length}{' '}
-            {tables.length === 1 ? 'Table' : 'Tables'})
+            {tables.length === 1 ? 'Table' : 'Tables'}) ·{' '}
+            <span className="font-normal text-slate-400">
+              PK = Primary Key, FK = Foreign Key
+            </span>
           </span>
         </div>
         <button

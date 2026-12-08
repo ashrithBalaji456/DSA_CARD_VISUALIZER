@@ -29,9 +29,9 @@ const vaultCache = new Map<string, AptitudeVaultDoc>();
 
 const CAT_TABS: { id: 'all' | VaultCategory; label: string; icon: React.ElementType }[] = [
   { id: 'all', label: 'All Guides', icon: Compass },
-  { id: 'ood', label: 'System Design & OOD', icon: Boxes },
-  { id: 'oa-guides', label: 'Company OA & Experiences', icon: FileText },
-  { id: 'resources', label: 'Extra Resources', icon: Compass },
+  { id: 'ood', label: 'Object-Oriented & System Design (OOD)', icon: Boxes },
+  { id: 'oa-guides', label: 'Online Assessments (OA) & Experiences', icon: FileText },
+  { id: 'resources', label: 'Core CS & Extra Resources', icon: Compass },
 ];
 
 export const AptitudeVaultView: React.FC<Props> = ({

@@ -196,9 +196,9 @@ export const SqlZeroToHeroDashboard: React.FC<Props> = ({
               SQL Zero to Hero
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Full MySQL guide from fundamentals (Filtering, JOINs, Window Functions, CTEs,
-              Indexes) to LeetCode SQL 50, interview problem sets, Accenture &amp; TCS SQL
-              questions, and visual architecture diagrams.
+              Full MySQL guide from fundamentals (Filtering, JOINs, Subqueries, Window Functions,
+              Common Table Expressions / CTEs, Indexes) to LeetCode SQL 50, interview sets, Accenture
+              &amp; TCS SQL questions, and visual Entity-Relationship (ER) &amp; B-Tree diagrams.
             </p>
           </div>
 

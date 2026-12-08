@@ -300,13 +300,13 @@ export const AptitudeDashboard: React.FC<Props> = ({
                 : activeSubTab === 'topics'
                 ? 'Topic-Wise Aptitude & Study Notes'
                 : activeSubTab === 'vault'
-                ? 'OOD, System Design & OA Vault'
+                ? 'Object-Oriented Design (OOD) & Online Assessment (OA) Vault'
                 : `${activeCompany?.name || 'Company'} Aptitude & Technical Prep`}
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Practice {APTITUDE_TOTAL_QUESTIONS.toLocaleString()} company Q&amp;As +{' '}
+              Practice {APTITUDE_TOTAL_QUESTIONS.toLocaleString()} company Questions &amp; Answers (Q&amp;As) +{' '}
               {APTITUDE_TOPICS_TOTAL_QUESTIONS.toLocaleString()} topic problems +{' '}
-              {APTITUDE_VAULT_INDEX.length} OOD &amp; OA guides — stored{' '}
+              {APTITUDE_VAULT_INDEX.length} Object-Oriented Design (OOD) &amp; Online Assessment (OA) guides — stored{' '}
               <span className="text-emerald-300 font-semibold">completely separately</span> from
               your coding problems.
             </p>
@@ -348,7 +348,7 @@ export const AptitudeDashboard: React.FC<Props> = ({
               }`}
             >
               <Cpu className="w-4 h-4" />
-              <span>OOD &amp; OA Vault</span>
+              <span>System Design (OOD) &amp; OA Vault</span>
               <span className="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">
                 {APTITUDE_VAULT_INDEX.length}
               </span>
@@ -750,7 +750,7 @@ export const AptitudeDashboard: React.FC<Props> = ({
                   },
                   {
                     id: 'technical',
-                    label: 'Technical (CS / Lang)',
+                    label: 'Technical (CS: OS, DBMS, CN & Code)',
                     count: activeCompany?.technicalCount ?? 0,
                   },
                 ].map((tab) => {

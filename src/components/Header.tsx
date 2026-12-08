@@ -18,6 +18,7 @@ import {
   Building2,
   GraduationCap,
   Database,
+  HelpCircle,
 } from 'lucide-react';
 import type { DSAProblem } from '../types/problem';
 import { DifficultyBadge } from './DifficultyBadge';
@@ -43,6 +44,7 @@ interface Props {
   aptitudeCount?: number;
   sqlCourseCount?: number;
   onOpenSearch?: () => void;
+  onOpenGlossary?: () => void;
   latestProblems?: DSAProblem[];
   onSelectProblem?: (problem: DSAProblem) => void;
   onSortByDate?: () => void;
@@ -59,6 +61,7 @@ export const Header: React.FC<Props> = ({
   aptitudeCount,
   sqlCourseCount,
   onOpenSearch,
+  onOpenGlossary,
   latestProblems,
   onSelectProblem,
   onSortByDate,
@@ -264,6 +267,18 @@ export const Header: React.FC<Props> = ({
               </div>
             )}
           </div>
+
+          {/* Glossary / Full Forms & Shortcuts Guide Button */}
+          {onOpenGlossary && (
+            <button
+              onClick={onOpenGlossary}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 hover:border-cyan-400/50 hover:bg-cyan-500/20 transition-all cursor-pointer active:scale-95 shrink-0"
+              title="Acronyms, Full Forms (OA, OOD, DSE, PK/FK) & Keyboard Shortcuts"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">Glossary</span>
+            </button>
+          )}
 
           {/* Quick Search Button */}
           {onOpenSearch && (

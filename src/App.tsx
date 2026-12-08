@@ -23,6 +23,7 @@ import { AptitudeDashboard } from './components/AptitudeDashboard';
 import { APTITUDE_COMPANY_INDEX } from './data/aptitudeIndex';
 import { SqlZeroToHeroDashboard } from './components/SqlZeroToHeroDashboard';
 import { SQL_COURSE_INDEX } from './data/sqlCourseIndex';
+import { GlossaryModal } from './components/GlossaryModal';
 import {
   Sparkles,
   BookOpen,
@@ -243,6 +244,7 @@ export function App() {
 
   // Search Command Palette Modal state
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
 
   // Custom Hooks
   const {
@@ -289,6 +291,7 @@ export function App() {
       if (e.key === 'Escape') {
         setSelectedProblem(null);
         setIsSearchModalOpen(false);
+        setIsGlossaryOpen(false);
       } else if (
         (e.key === '/' && !isInputActive) ||
         ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')
@@ -400,6 +403,7 @@ export function App() {
         aptitudeCount={APTITUDE_COMPANY_INDEX.length}
         sqlCourseCount={SQL_COURSE_INDEX.length}
         onOpenSearch={() => setIsSearchModalOpen(true)}
+        onOpenGlossary={() => setIsGlossaryOpen(true)}
         latestProblems={latestThreeProblems}
         onSelectProblem={setSelectedProblem}
         onSortByDate={() => {
@@ -766,6 +770,12 @@ export function App() {
         onClose={() => setIsSearchModalOpen(false)}
         problems={PROBLEMS}
         onSelectProblem={(problem) => setSelectedProblem(problem)}
+      />
+
+      {/* Acronyms, Full Forms & Shortcuts Glossary Modal */}
+      <GlossaryModal
+        isOpen={isGlossaryOpen}
+        onClose={() => setIsGlossaryOpen(false)}
       />
 
       {/* Footer */}

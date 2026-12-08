@@ -132,8 +132,8 @@ export const OaCodeBankView: React.FC<Props> = ({
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Code2 className="w-4 h-4 text-cyan-400" />
               <span>
-                Company OA Coding Solutions ({OA_CODE_TOTAL} across {OA_CODE_INDEX.length}{' '}
-                Companies)
+                Company Online Assessment (OA) Coding Solutions ({OA_CODE_TOTAL} across{' '}
+                {OA_CODE_INDEX.length} Companies)
               </span>
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
