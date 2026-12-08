@@ -15,7 +15,7 @@ const TERMS: GlossaryTerm[] = [
     full: 'Online Assessment',
     meaning:
       'A timed screening test sent by companies before interviews, usually containing coding problems, MCQs, or aptitude questions.',
-    whereUsed: 'Company Prep · Aptitude Vault · OA Code Bank',
+    whereUsed: 'Company Prep · OA Code Bank · Aptitude',
     category: 'Assessment & Hiring',
   },
   {
@@ -23,7 +23,7 @@ const TERMS: GlossaryTerm[] = [
     full: 'Object-Oriented Design',
     meaning:
       'Low-level system design interviews focused on classes, interfaces, relationships, and design patterns (e.g., Design Parking Lot, Chess, Amazon).',
-    whereUsed: 'Aptitude → OOD & OA Vault',
+    whereUsed: 'Technical & Low-Level Design Interviews',
     category: 'Assessment & Hiring',
   },
   {
@@ -127,7 +127,7 @@ const TERMS: GlossaryTerm[] = [
     full: 'Database Management Systems / Operating Systems / Computer Networks',
     meaning:
       'Core Computer Science interview subjects tested in technical MCQs and interviews.',
-    whereUsed: 'Aptitude → OOD & OA Vault · Technical section',
+    whereUsed: 'Aptitude → Technical section',
     category: 'Aptitude & CS',
   },
   {

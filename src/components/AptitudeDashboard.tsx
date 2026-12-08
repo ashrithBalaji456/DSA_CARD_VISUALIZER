@@ -28,14 +28,12 @@ import { useAptitudeProgress } from '../hooks/useAptitudeProgress';
 import { RadarWebChart, DonutPieChart, StackedBarChart } from './AnalyticsCharts';
 import { AptitudeTopicsView } from './AptitudeTopicsView';
 import { APTITUDE_TOPICS_TOTAL_QUESTIONS } from '../data/aptitudeTopicsIndex';
-import { AptitudeVaultView } from './AptitudeVaultView';
-import { APTITUDE_VAULT_INDEX } from '../data/aptitudeVaultIndex';
 
 interface Props {
   selectedCompanySlug?: string;
   onCompanyChange?: (slug: string) => void;
-  subTab?: 'practice' | 'topics' | 'vault' | 'report';
-  onSubTabChange?: (sub: 'practice' | 'topics' | 'vault' | 'report') => void;
+  subTab?: 'practice' | 'topics' | 'report';
+  onSubTabChange?: (sub: 'practice' | 'topics' | 'report') => void;
 }
 
 const POPULAR_APTITUDE_SLUGS = [
@@ -74,9 +72,9 @@ export const AptitudeDashboard: React.FC<Props> = ({
     resetAptitudeProgress,
   } = useAptitudeProgress();
 
-  const [localSubTab, setLocalSubTab] = useState<'practice' | 'topics' | 'vault' | 'report'>('practice');
+  const [localSubTab, setLocalSubTab] = useState<'practice' | 'topics' | 'report'>('practice');
   const activeSubTab = controlledSubTab || localSubTab;
-  const setSubTab = (tab: 'practice' | 'topics' | 'vault' | 'report') => {
+  const setSubTab = (tab: 'practice' | 'topics' | 'report') => {
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
   };
@@ -299,20 +297,17 @@ export const AptitudeDashboard: React.FC<Props> = ({
                 ? 'Aptitude Progress Report'
                 : activeSubTab === 'topics'
                 ? 'Topic-Wise Aptitude & Study Notes'
-                : activeSubTab === 'vault'
-                ? 'Object-Oriented Design (OOD) & Online Assessment (OA) Vault'
                 : `${activeCompany?.name || 'Company'} Aptitude & Technical Prep`}
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
               Practice {APTITUDE_TOTAL_QUESTIONS.toLocaleString()} company Questions &amp; Answers (Q&amp;As) +{' '}
-              {APTITUDE_TOPICS_TOTAL_QUESTIONS.toLocaleString()} topic problems +{' '}
-              {APTITUDE_VAULT_INDEX.length} Object-Oriented Design (OOD) &amp; Online Assessment (OA) guides — stored{' '}
+              {APTITUDE_TOPICS_TOTAL_QUESTIONS.toLocaleString()} topic problems — stored{' '}
               <span className="text-emerald-300 font-semibold">completely separately</span> from
               your coding problems.
             </p>
           </div>
 
-          {/* Sub-view switcher: Company Q&As vs Topic-Wise Prep vs Study Vault vs Separate Progress Report */}
+          {/* Sub-view switcher: Company Q&As vs Topic-Wise Prep vs Separate Progress Report */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
@@ -337,21 +332,6 @@ export const AptitudeDashboard: React.FC<Props> = ({
             >
               <Brain className="w-4 h-4" />
               <span>Topic-Wise &amp; Formulas</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('vault')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
-                activeSubTab === 'vault'
-                  ? 'bg-indigo-500/20 border-indigo-400/60 text-indigo-200 shadow-md shadow-indigo-500/10'
-                  : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white'
-              }`}
-            >
-              <Cpu className="w-4 h-4" />
-              <span>System Design (OOD) &amp; OA Vault</span>
-              <span className="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">
-                {APTITUDE_VAULT_INDEX.length}
-              </span>
             </button>
             <button
               type="button"
@@ -596,16 +576,6 @@ export const AptitudeDashboard: React.FC<Props> = ({
       {/* SUB-VIEW 2: TOPIC-WISE APTITUDE, FORMULAS & NOTES */}
       {activeSubTab === 'topics' && (
         <AptitudeTopicsView
-          solvedIds={solvedIds}
-          bookmarkedIds={bookmarkedIds}
-          onToggleSolved={toggleSolved}
-          onToggleBookmark={toggleBookmark}
-        />
-      )}
-
-      {/* SUB-VIEW 2B: OOD, SYSTEM DESIGN & OA VAULT */}
-      {activeSubTab === 'vault' && (
-        <AptitudeVaultView
           solvedIds={solvedIds}
           bookmarkedIds={bookmarkedIds}
           onToggleSolved={toggleSolved}
