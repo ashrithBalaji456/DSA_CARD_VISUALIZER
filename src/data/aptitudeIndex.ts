@@ -17,57 +17,57 @@ export interface AptitudeCompanyMeta {
   totalCount: number;
 }
 
-export const APTITUDE_TOTAL_QUESTIONS = 6751;
+export const APTITUDE_TOTAL_QUESTIONS = 6701;
 
 export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
     "slug": "placement",
     "name": "Placement",
-    "placementCount": 1437,
+    "placementCount": 1424,
     "technicalCount": 0,
-    "totalCount": 1437
+    "totalCount": 1424
   },
   {
     "slug": "amcat",
     "name": "AMCAT",
-    "placementCount": 1219,
+    "placementCount": 1216,
     "technicalCount": 23,
-    "totalCount": 1242
+    "totalCount": 1239
   },
   {
     "slug": "wipro",
     "name": "WIPRO",
-    "placementCount": 778,
+    "placementCount": 770,
     "technicalCount": 5,
-    "totalCount": 783
-  },
-  {
-    "slug": "cocubes",
-    "name": "COCUBES",
-    "placementCount": 722,
-    "technicalCount": 5,
-    "totalCount": 727
+    "totalCount": 775
   },
   {
     "slug": "tcs",
     "name": "TCS",
-    "placementCount": 443,
+    "placementCount": 442,
     "technicalCount": 278,
-    "totalCount": 721
+    "totalCount": 720
+  },
+  {
+    "slug": "cocubes",
+    "name": "COCUBES",
+    "placementCount": 706,
+    "technicalCount": 4,
+    "totalCount": 710
   },
   {
     "slug": "infosys",
     "name": "INFOSYS",
-    "placementCount": 442,
+    "placementCount": 440,
     "technicalCount": 9,
-    "totalCount": 451
+    "totalCount": 449
   },
   {
     "slug": "capgemini",
     "name": "CAPGEMINI",
-    "placementCount": 183,
+    "placementCount": 181,
     "technicalCount": 3,
-    "totalCount": 186
+    "totalCount": 184
   },
   {
     "slug": "cognizant",
@@ -79,16 +79,9 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
     "slug": "mindtree",
     "name": "MINDTREE",
-    "placementCount": 145,
+    "placementCount": 144,
     "technicalCount": 3,
-    "totalCount": 148
-  },
-  {
-    "slug": "ibm",
-    "name": "IBM",
-    "placementCount": 106,
-    "technicalCount": 11,
-    "totalCount": 117
+    "totalCount": 147
   },
   {
     "slug": "tech-mahindra",
@@ -96,6 +89,13 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
     "placementCount": 116,
     "technicalCount": 0,
     "totalCount": 116
+  },
+  {
+    "slug": "ibm",
+    "name": "IBM",
+    "placementCount": 103,
+    "technicalCount": 11,
+    "totalCount": 114
   },
   {
     "slug": "mphasis",
