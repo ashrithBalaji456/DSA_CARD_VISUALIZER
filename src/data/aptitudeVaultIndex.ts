@@ -421,6 +421,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 2599
   },
   {
+    "slug": "cs-indeed-q81926306",
+    "title": "Indeed — -q81926306",
+    "category": "oa-guides",
+    "company": "Indeed",
+    "charCount": 2660
+  },
+  {
     "slug": "oa-intel",
     "title": "Intel",
     "category": "oa-guides",
@@ -531,6 +538,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "category": "oa-guides",
     "company": "Microsoft",
     "charCount": 161
+  },
+  {
+    "slug": "cs-microsoft-q83315478",
+    "title": "Microsoft — -q83315478",
+    "category": "oa-guides",
+    "company": "Microsoft",
+    "charCount": 1187
   },
   {
     "slug": "oa-microsoft-community-links",
@@ -720,6 +734,83 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "category": "oa-guides",
     "company": "Nvidia",
     "charCount": 2791
+  },
+  {
+    "slug": "doc-nvidia-nvidea-iitdwritten",
+    "title": "Nvidia — nvidea IITDwritten",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1373
+  },
+  {
+    "slug": "doc-nvidia-nvidia",
+    "title": "Nvidia — nvidia",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1188
+  },
+  {
+    "slug": "doc-nvidia-nvidia-iitb",
+    "title": "Nvidia — NVIDIA IITB",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1391
+  },
+  {
+    "slug": "doc-nvidia-nvidia-iitk",
+    "title": "Nvidia — nvidia iitk",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 910
+  },
+  {
+    "slug": "doc-nvidia-nvidia-iitkgp",
+    "title": "Nvidia — nVIDIA IITKgp",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1904
+  },
+  {
+    "slug": "doc-nvidia-nvidia-kgp",
+    "title": "Nvidia — nVIDIA KGP",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 4150
+  },
+  {
+    "slug": "doc-nvidia-nvidia-paper1",
+    "title": "Nvidia — Nvidia Paper1",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1379
+  },
+  {
+    "slug": "doc-nvidia-nvidia-paper2",
+    "title": "Nvidia — Nvidia Paper2",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 1800
+  },
+  {
+    "slug": "doc-nvidia-nvidia-paper3",
+    "title": "Nvidia — Nvidia Paper3",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 2015
+  },
+  {
+    "slug": "doc-nvidia-nvidia2007",
+    "title": "Nvidia — NVIDIA2007",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 5421
+  },
+  {
+    "slug": "doc-nvidia-q-s-asked-in-my-intw",
+    "title": "Nvidia — Q s asked in my intw",
+    "category": "oa-guides",
+    "company": "Nvidia",
+    "charCount": 3162
   },
   {
     "slug": "oa-ola",
@@ -1170,6 +1261,13 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 9665
   },
   {
+    "slug": "cs-uber-q55586897",
+    "title": "Uber — -q55586897",
+    "category": "oa-guides",
+    "company": "Uber",
+    "charCount": 2167
+  },
+  {
     "slug": "oa-uber-haresh-iitkhg-oct-19-2021-at-8-31-pm-https-leetcode-com-discuss-interview-question-1527251-codesignal-almostequalnumbers-or-uber-interview-question",
     "title": "Uber — haresh IITKhg, [Oct 19, 2021 at 8 31 PM] https leetcode.com discuss interview-question 1527251 Codesignal-Almostequalnumbers-or-Uber-interview-question",
     "category": "oa-guides",
@@ -1429,11 +1527,39 @@ export const APTITUDE_VAULT_INDEX: AptitudeVaultMeta[] = [
     "charCount": 2658
   },
   {
+    "slug": "doc-2-interview-must-concepts",
+    "title": "2.Interview must concepts",
+    "category": "resources",
+    "company": "Core CS & Interview Concepts",
+    "charCount": 5759
+  },
+  {
     "slug": "oa-additional-resources-overview",
     "title": "Additional Resources Overview",
     "category": "resources",
     "company": "Additional Resources",
     "charCount": 9086
+  },
+  {
+    "slug": "cs-computer-networks-interview-questions",
+    "title": "Computer Networks Interview Questions",
+    "category": "resources",
+    "company": "Core CS (OS · DBMS · CN)",
+    "charCount": 23575
+  },
+  {
+    "slug": "cs-dbms-interview-questions",
+    "title": "DBMS Interview Questions",
+    "category": "resources",
+    "company": "Core CS (OS · DBMS · CN)",
+    "charCount": 32000
+  },
+  {
+    "slug": "cs-operating-systems-interview-questions",
+    "title": "Operating Systems Interview Questions",
+    "category": "resources",
+    "company": "Core CS (OS · DBMS · CN)",
+    "charCount": 19477
   },
   {
     "slug": "oa-other-resources-overview",
