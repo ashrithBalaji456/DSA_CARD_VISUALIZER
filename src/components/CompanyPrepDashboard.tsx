@@ -40,9 +40,55 @@ interface Props {
   onSearchQueryChange?: (q: string, push?: boolean) => void;
 }
 
-type SortKey = 'frequency-desc' | 'acceptance-desc' | 'playcard-first' | 'difficulty' | 'name-asc';
+type SortKey = 'frequency-desc' | 'recent-first' | 'acceptance-desc' | 'playcard-first' | 'difficulty' | 'name-asc';
 
 const DIFF_ORDER: Record<string, number> = { Easy: 1, Medium: 2, Hard: 3 };
+
+function getLatestTimeframe(freq: Partial<Record<CompanyTimeframe, number>>): {
+  key: CompanyTimeframe;
+  label: string;
+  rank: number;
+  badgeClass: string;
+} {
+  if (freq['30d'] !== undefined) {
+    return {
+      key: '30d',
+      label: '30 Days',
+      rank: 4,
+      badgeClass: 'bg-amber-500/15 border-amber-400/40 text-amber-300',
+    };
+  }
+  if (freq['3m'] !== undefined) {
+    return {
+      key: '3m',
+      label: '3 Months',
+      rank: 3,
+      badgeClass: 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300',
+    };
+  }
+  if (freq['6m'] !== undefined) {
+    return {
+      key: '6m',
+      label: '6 Months',
+      rank: 2,
+      badgeClass: 'bg-indigo-500/15 border-indigo-400/40 text-indigo-300',
+    };
+  }
+  if (freq.more6m !== undefined) {
+    return {
+      key: 'more6m',
+      label: '> 6 Months',
+      rank: 1,
+      badgeClass: 'bg-white/[0.05] border-white/15 text-slate-300',
+    };
+  }
+  return {
+    key: 'all',
+    label: 'All Time',
+    rank: 0,
+    badgeClass: 'bg-white/[0.04] border-white/10 text-slate-400',
+  };
+}
 
 const TIMEFRAME_LABELS: { id: CompanyTimeframe; label: string }[] = [
   { id: 'all', label: 'All Time' },
@@ -254,6 +300,11 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
       switch (sortBy) {
         case 'frequency-desc':
           return getFreq(b) - getFreq(a) || a.question.title.localeCompare(b.question.title);
+        case 'recent-first': {
+          const ar = getLatestTimeframe(a.question.freq).rank;
+          const br = getLatestTimeframe(b.question.freq).rank;
+          return br - ar || getFreq(b) - getFreq(a);
+        }
         case 'acceptance-desc':
           return (
             b.question.acceptance - a.question.acceptance ||
@@ -629,6 +680,7 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
               onChange={(v) => setSortBy(v as SortKey)}
               options={[
                 { value: 'frequency-desc', label: 'Sort: Frequency (high → low)' },
+                { value: 'recent-first', label: 'Sort: Recently Asked' },
                 { value: 'acceptance-desc', label: 'Sort: Acceptance (high → low)' },
                 { value: 'playcard-first', label: 'Sort: Play Cards First' },
                 { value: 'difficulty', label: 'Sort: Difficulty' },
@@ -667,6 +719,7 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                     <th className="py-3 px-3">Problem</th>
                     <th className="py-3 px-3 w-32">Play Card</th>
                     <th className="py-3 px-3 w-24">Difficulty</th>
+                    <th className="py-3 px-3 w-32">When Asked</th>
                     <th className="py-3 px-3 w-36">Frequency</th>
                     <th className="py-3 px-3 w-28 text-right">Acceptance</th>
                     <th className="py-3 px-3 w-28 text-right">LeetCode</th>
@@ -685,6 +738,10 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                       q.freq['3m'] ??
                       q.freq['30d'] ??
                       0;
+                    const latestTf = getLatestTimeframe(q.freq);
+                    const tfTooltip = TIMEFRAME_LABELS.filter((t) => q.freq[t.id] !== undefined)
+                      .map((t) => `${t.label}: ${q.freq[t.id]?.toFixed(1)}%`)
+                      .join(' · ');
 
                     return (
                       <tr
@@ -790,6 +847,16 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
                         {/* Difficulty */}
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <DifficultyBadge difficulty={q.difficulty} />
+                        </td>
+
+                        {/* When Asked */}
+                        <td className="py-2.5 px-3 whitespace-nowrap" title={tfTooltip}>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-medium ${latestTf.badgeClass}`}
+                          >
+                            {latestTf.key === '30d' && <Flame className="w-3 h-3" />}
+                            {latestTf.label}
+                          </span>
                         </td>
 
                         {/* Frequency */}
