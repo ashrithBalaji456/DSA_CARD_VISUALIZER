@@ -23,8 +23,10 @@ function headingToAnchorId(text: string): string {
 }
 
 function renderRichInline(text: string): React.ReactNode {
-  const parts = text.split(INLINE_TOKEN_RE);
-  if (parts.length === 1) return text;
+  // Convert any nested image-links [![alt](img)](url) or inline ![alt](img) cleanly
+  const normalized = text.replace(/\[!\[([^\]]*)\]\([^)]+\)\]\(([^)]+)\)/g, '[$1]($2)');
+  const parts = normalized.split(INLINE_TOKEN_RE);
+  if (parts.length === 1) return normalized;
   return parts.map((part, idx) => {
     if (!part) return null;
 
@@ -327,16 +329,17 @@ export const FormattedStudyContent: React.FC<Props> = ({ content }) => {
       flushTable(`tbl-end-${idx}`);
     }
 
-    // Blockquotes ("> ...")
+    // Blockquotes ("> ...") — strip inner ### heading markers cleanly
     const quoteMatch = line.match(/^>\s*(.+)$/);
     if (quoteMatch) {
       flushList(`list-q-${idx}`);
+      const quoteBody = quoteMatch[1].replace(/^#{1,4}\s+/, '').trim();
       blocks.push(
         <div
           key={`q-${idx}`}
-          className="px-3.5 py-2 rounded-r-xl border-l-2 border-indigo-400 bg-indigo-500/10 text-xs sm:text-sm text-indigo-100 leading-relaxed"
+          className="px-3.5 py-2.5 rounded-r-xl border-l-2 border-indigo-400 bg-indigo-500/10 text-xs sm:text-sm text-indigo-100 leading-relaxed"
         >
-          {renderRichInline(quoteMatch[1])}
+          {renderRichInline(quoteBody)}
         </div>
       );
       return;

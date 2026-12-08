@@ -19,13 +19,13 @@ export interface SqlCourseDoc extends SqlCourseMeta {
 export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
   {
     "slug": "00-course-overview",
-    "title": "🐬 MySQL — From Zero to Query Master",
+    "title": "SQL Zero to Hero — Complete Curriculum",
     "category": "overview",
     "categoryLabel": "Course Overview",
     "sourcePath": "README.md",
     "hasDiagram": false,
     "order": 0,
-    "charCount": 10171
+    "charCount": 6297
   },
   {
     "slug": "00-sample-database",
@@ -35,7 +35,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/00-sample-database.md",
     "hasDiagram": false,
     "order": 10,
-    "charCount": 19210
+    "charCount": 19209
   },
   {
     "slug": "01-filtering-data",
@@ -45,7 +45,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/01-filtering-data.md",
     "hasDiagram": false,
     "order": 11,
-    "charCount": 6276
+    "charCount": 6226
   },
   {
     "slug": "02-aggregate-functions-and-group-by",
@@ -55,7 +55,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/02-aggregate-functions-and-group-by.md",
     "hasDiagram": false,
     "order": 12,
-    "charCount": 10323
+    "charCount": 10264
   },
   {
     "slug": "03-joins",
@@ -65,7 +65,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/03-joins.md",
     "hasDiagram": true,
     "order": 13,
-    "charCount": 8510
+    "charCount": 8444
   },
   {
     "slug": "04-subqueries",
@@ -75,7 +75,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/04-subqueries.md",
     "hasDiagram": false,
     "order": 14,
-    "charCount": 10118
+    "charCount": 10087
   },
   {
     "slug": "05-window-functions",
@@ -85,7 +85,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/05-window-functions.md",
     "hasDiagram": false,
     "order": 15,
-    "charCount": 15507
+    "charCount": 15463
   },
   {
     "slug": "06-common-table-expressions",
@@ -95,7 +95,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/06-common-table-expressions.md",
     "hasDiagram": false,
     "order": 16,
-    "charCount": 9090
+    "charCount": 9038
   },
   {
     "slug": "07-string-date-and-case-functions",
@@ -105,7 +105,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/07-string-date-and-case-functions.md",
     "hasDiagram": false,
     "order": 17,
-    "charCount": 20034
+    "charCount": 19978
   },
   {
     "slug": "08-views",
@@ -115,7 +115,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/08-views.md",
     "hasDiagram": false,
     "order": 18,
-    "charCount": 8981
+    "charCount": 8955
   },
   {
     "slug": "09-stored-procedures",
@@ -125,7 +125,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/09-stored-procedures.md",
     "hasDiagram": false,
     "order": 19,
-    "charCount": 8538
+    "charCount": 8500
   },
   {
     "slug": "10-triggers",
@@ -135,7 +135,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/10-triggers.md",
     "hasDiagram": false,
     "order": 20,
-    "charCount": 8527
+    "charCount": 8497
   },
   {
     "slug": "11-union-and-union-all",
@@ -145,7 +145,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/11-union-and-union-all.md",
     "hasDiagram": false,
     "order": 21,
-    "charCount": 6008
+    "charCount": 5969
   },
   {
     "slug": "12-recursive-cte",
@@ -155,7 +155,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/12-recursive-cte.md",
     "hasDiagram": false,
     "order": 22,
-    "charCount": 9251
+    "charCount": 9216
   },
   {
     "slug": "13-indexes",
@@ -165,7 +165,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "docs/13-indexes.md",
     "hasDiagram": true,
     "order": 23,
-    "charCount": 9130
+    "charCount": 9065
   },
   {
     "slug": "set-01-easy-basics",
@@ -175,7 +175,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "leetcode-problems/set-01-easy-basics.md",
     "hasDiagram": false,
     "order": 101,
-    "charCount": 34033
+    "charCount": 33480
   },
   {
     "slug": "set-02-joins-and-aggregation",
@@ -185,7 +185,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "leetcode-problems/set-02-joins-and-aggregation.md",
     "hasDiagram": false,
     "order": 102,
-    "charCount": 39357
+    "charCount": 38683
   },
   {
     "slug": "set-03-window-functions-and-first-rows",
@@ -195,7 +195,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "leetcode-problems/set-03-window-functions-and-first-rows.md",
     "hasDiagram": false,
     "order": 103,
-    "charCount": 38952
+    "charCount": 38040
   },
   {
     "slug": "set-04-advanced-windows-and-conditional-logic",
@@ -205,7 +205,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "leetcode-problems/set-04-advanced-windows-and-conditional-logic.md",
     "hasDiagram": false,
     "order": 104,
-    "charCount": 43748
+    "charCount": 42654
   },
   {
     "slug": "set-05-strings-regex-and-set-operations",
@@ -215,7 +215,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "leetcode-problems/set-05-strings-regex-and-set-operations.md",
     "hasDiagram": false,
     "order": 105,
-    "charCount": 41984
+    "charCount": 40927
   },
   {
     "slug": "problem-set-01",
@@ -225,7 +225,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "interview-questions/problem-set-01.md",
     "hasDiagram": false,
     "order": 201,
-    "charCount": 10831
+    "charCount": 10649
   },
   {
     "slug": "problem-set-02",
@@ -235,7 +235,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "interview-questions/problem-set-02.md",
     "hasDiagram": false,
     "order": 202,
-    "charCount": 11126
+    "charCount": 10907
   },
   {
     "slug": "problem-set-03",
@@ -245,7 +245,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "interview-questions/problem-set-03.md",
     "hasDiagram": false,
     "order": 203,
-    "charCount": 14578
+    "charCount": 14322
   },
   {
     "slug": "problem-set-04",
@@ -255,7 +255,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "interview-questions/problem-set-04.md",
     "hasDiagram": false,
     "order": 204,
-    "charCount": 14070
+    "charCount": 13777
   },
   {
     "slug": "problem-set-05",
@@ -265,7 +265,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "interview-questions/problem-set-05.md",
     "hasDiagram": false,
     "order": 205,
-    "charCount": 11067
+    "charCount": 10737
   },
   {
     "slug": "problem-set-06",
@@ -275,7 +275,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "interview-questions/problem-set-06.md",
     "hasDiagram": false,
     "order": 206,
-    "charCount": 18473
+    "charCount": 18106
   },
   {
     "slug": "accenture-sql-questions",
@@ -285,7 +285,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "company-based-questions/accenture_sql_questions.md",
     "hasDiagram": false,
     "order": 300,
-    "charCount": 42433
+    "charCount": 42153
   },
   {
     "slug": "tcs-sql-questions",
@@ -295,7 +295,7 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "company-based-questions/tcs_sql_questions.md",
     "hasDiagram": false,
     "order": 300,
-    "charCount": 24889
+    "charCount": 24683
   },
   {
     "slug": "set-01-rolling-sum-pattern",
@@ -305,6 +305,6 @@ export const SQL_COURSE_INDEX: SqlCourseMeta[] = [
     "sourcePath": "bonus-problems/set-01-rolling-sum-pattern.md",
     "hasDiagram": false,
     "order": 400,
-    "charCount": 19133
+    "charCount": 18406
   }
 ];
