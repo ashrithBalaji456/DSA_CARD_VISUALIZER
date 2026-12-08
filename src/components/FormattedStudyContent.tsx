@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ExternalLink, Copy, Check } from 'lucide-react';
+import { SqlSchemaVisualizer, SqlQueryFlowDiagram } from './SqlVisualizers';
 
 interface Props {
   content: string;
@@ -124,6 +125,7 @@ function parsePipeCells(line: string): string[] {
 
 const CodeBlockView: React.FC<{ lang: string; code: string }> = ({ lang, code }) => {
   const [copied, setCopied] = useState(false);
+  const isSql = lang.trim().toLowerCase() === 'sql';
   return (
     <div className="my-3 rounded-xl border border-white/10 bg-[#050811] overflow-hidden">
       <div className="px-3.5 py-1.5 border-b border-white/[0.08] bg-white/[0.03] flex items-center justify-between">
@@ -146,6 +148,8 @@ const CodeBlockView: React.FC<{ lang: string; code: string }> = ({ lang, code })
       <pre className="p-4 font-mono text-xs text-cyan-100 overflow-x-auto leading-relaxed">
         <code>{code}</code>
       </pre>
+      {isSql && <SqlSchemaVisualizer sql={code} />}
+      {isSql && <SqlQueryFlowDiagram sql={code} />}
     </div>
   );
 };
