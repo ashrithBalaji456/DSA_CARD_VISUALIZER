@@ -270,14 +270,38 @@ export const AptitudeDashboard: React.FC<Props> = ({
       : '0.00';
 
   const aptitudeCharts = useMemo(() => {
+    let solvedPlacement = 0;
+    let solvedTechnical = 0;
+    let solvedTopics = 0;
+    for (const id of solvedList) {
+      const m = id.match(/^(.+)-(placement|technical)-\d+$/);
+      if (m) {
+        if (m[2] === 'placement') solvedPlacement++;
+        else solvedTechnical++;
+      } else {
+        solvedTopics++;
+      }
+    }
+
     const top8 = perCompanyProgress.slice(0, 8);
-    const maxTotal = Math.max(1, ...top8.map((c) => c.totalCount));
-    const top5 = perCompanyProgress.slice(0, 5);
-    const restSum = perCompanyProgress.slice(5).reduce((acc, c) => acc + c.totalCount, 0);
-    const totalPlacement = perCompanyProgress.reduce((acc, c) => acc + c.placementCount, 0);
-    const totalTechnical = perCompanyProgress.reduce((acc, c) => acc + c.technicalCount, 0);
-    return { top8, maxTotal, top5, restSum, totalPlacement, totalTechnical };
-  }, [perCompanyProgress]);
+    const solvedCompanies = [...perCompanyProgress]
+      .filter((c) => c.solved > 0)
+      .sort((a, b) => b.solved - a.solved);
+    const top5Solved =
+      solvedCompanies.length > 0 ? solvedCompanies.slice(0, 5) : perCompanyProgress.slice(0, 5);
+    const restSolvedSum =
+      solvedCompanies.length > 5
+        ? solvedCompanies.slice(5).reduce((acc, c) => acc + c.solved, 0)
+        : 0;
+    return {
+      top8,
+      top5Solved,
+      restSolvedSum,
+      solvedPlacement,
+      solvedTechnical,
+      solvedTopics,
+    };
+  }, [perCompanyProgress, solvedList]);
 
   return (
     <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-8 space-y-6 animate-fade-in">
@@ -427,19 +451,10 @@ export const AptitudeDashboard: React.FC<Props> = ({
           {/* Visual Analytics: Web, Pie, & Company/Section Combination Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <RadarWebChart
-              title="Top 8 Companies Coverage & Progress Web"
-              subtitle="Compares question volume against your solved % per company"
+              title="Top 8 Companies Mastery Web (Solved %)"
+              subtitle="Your solved % across the top 8 aptitude & hiring assessment banks"
               axes={aptitudeCharts.top8.map((c) => c.name)}
               series={[
-                {
-                  name: 'Question Volume',
-                  color: '#34d399',
-                  fill: 'rgba(52, 211, 153, 0.16)',
-                  values: aptitudeCharts.top8.map((c) =>
-                    Math.round((c.totalCount / aptitudeCharts.maxTotal) * 100)
-                  ),
-                  rawLabels: aptitudeCharts.top8.map((c) => `${c.totalCount} Qs`),
-                },
                 {
                   name: 'Solved %',
                   color: '#22d3ee',
@@ -453,52 +468,65 @@ export const AptitudeDashboard: React.FC<Props> = ({
             />
 
             <DonutPieChart
-              title="Aptitude vs Technical Split"
-              subtitle="Distribution between placement aptitude and technical CS questions"
-              centerValue={APTITUDE_TOTAL_QUESTIONS.toLocaleString()}
-              centerLabel="Total Q&As"
+              title="Solved Section Split"
+              subtitle="Distribution of your solved placement aptitude, technical & topic questions"
+              centerValue={totalSolvedGlobal.toLocaleString()}
+              centerLabel="Solved Q&As"
               slices={[
                 {
                   label: 'Aptitude & Placement',
-                  value: aptitudeCharts.totalPlacement,
+                  value: aptitudeCharts.solvedPlacement,
                   color: '#34d399',
                 },
                 {
                   label: 'Technical (CS / Lang)',
-                  value: aptitudeCharts.totalTechnical,
+                  value: aptitudeCharts.solvedTechnical,
                   color: '#818cf8',
+                },
+                {
+                  label: 'Topic-Wise Practice',
+                  value: aptitudeCharts.solvedTopics,
+                  color: '#f59e0b',
                 },
               ]}
             />
 
             <DonutPieChart
-              title="Top Companies Share"
-              subtitle="Share of verified Q&As across top hiring & assessment banks"
-              centerValue={`${APTITUDE_COMPANY_INDEX.length}`}
-              centerLabel="Companies"
+              title="Most Practiced Companies (Solved)"
+              subtitle="Share of your solved Q&As across company assessment banks"
+              centerValue={(
+                aptitudeCharts.solvedPlacement + aptitudeCharts.solvedTechnical
+              ).toLocaleString()}
+              centerLabel="Solved"
               slices={[
-                ...aptitudeCharts.top5.map((c, idx) => ({
+                ...aptitudeCharts.top5Solved.map((c, idx) => ({
                   label: c.name,
-                  value: c.totalCount,
+                  value: c.solved,
                   color: ['#10b981', '#06b6d4', '#6366f1', '#f59e0b', '#ec4899'][idx],
                 })),
-                ...(aptitudeCharts.restSum > 0
-                  ? [{ label: 'Other Companies', value: aptitudeCharts.restSum, color: '#64748b' }]
+                ...(aptitudeCharts.restSolvedSum > 0
+                  ? [
+                      {
+                        label: 'Other Solved Companies',
+                        value: aptitudeCharts.restSolvedSum,
+                        color: '#64748b',
+                      },
+                    ]
                   : []),
               ]}
             />
 
             <StackedBarChart
-              title="Top 8 Companies: Aptitude vs Technical"
-              subtitle="Section breakdown across the largest company question banks"
-              primaryLabel="Aptitude"
-              secondaryLabel="Technical"
+              title="Top 8 Companies: Solved vs Remaining"
+              subtitle="Direct comparison of completed vs pending questions per company"
+              primaryLabel="Solved"
+              secondaryLabel="Remaining"
               primaryColor="#34d399"
-              secondaryColor="#818cf8"
+              secondaryColor="rgba(255,255,255,0.12)"
               rows={aptitudeCharts.top8.map((c) => ({
                 label: c.name,
-                primary: c.placementCount,
-                secondary: c.technicalCount,
+                primary: c.solved,
+                secondary: Math.max(0, c.totalCount - c.solved),
               }))}
             />
           </div>

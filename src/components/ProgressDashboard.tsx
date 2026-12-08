@@ -161,11 +161,28 @@ export const ProgressDashboard: React.FC<Props> = ({
 
     const sorted = [...categories].filter((c) => c.total > 0).sort((a, b) => b.total - a.total);
     const top8 = sorted.slice(0, 8);
-    const maxTotal = Math.max(1, ...top8.map((c) => c.total));
-    const top5 = sorted.slice(0, 5);
-    const restSum = sorted.slice(5).reduce((acc, c) => acc + c.total, 0);
+    const solvedTotal =
+      diffSolved.Easy + diffSolved.Medium + diffSolved.Hard + diffSolved.PracticeModule;
+    const solvedByTopic = [...categories]
+      .filter((c) => c.solved > 0)
+      .sort((a, b) => b.solved - a.solved);
+    const top5Solved = solvedByTopic.length > 0 ? solvedByTopic.slice(0, 5) : sorted.slice(0, 5);
+    const restSolvedSum =
+      solvedByTopic.length > 5
+        ? solvedByTopic.slice(5).reduce((acc, c) => acc + c.solved, 0)
+        : 0;
 
-    return { easy, medium, hard, practiceModules, categories, top8, maxTotal, top5, restSum };
+    return {
+      easy,
+      medium,
+      hard,
+      practiceModules,
+      solvedTotal,
+      categories,
+      top8,
+      top5Solved,
+      restSolvedSum,
+    };
   }, [catalogData, solvedIds, sqlCompletedIds]);
 
   const handleExport = () => {
@@ -512,19 +529,10 @@ export const ProgressDashboard: React.FC<Props> = ({
       {/* Visual Analytics: Web, Pie, & Category Combination Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <RadarWebChart
-          title="Topic Coverage & Mastery Web (Top 8 Topics)"
-          subtitle={`Compares solved % against topic volume across all ${UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()} coding & SQL items`}
+          title="Topic Mastery Web (Solved % · Top 8 Topics)"
+          subtitle={`Your solved % across the 8 largest topics in the ${UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()}-item catalog`}
           axes={unifiedAnalytics.top8.map((c) => c.name)}
           series={[
-            {
-              name: 'Topic Volume',
-              color: '#818cf8',
-              fill: 'rgba(129, 140, 248, 0.16)',
-              values: unifiedAnalytics.top8.map((c) =>
-                Math.round((c.total / unifiedAnalytics.maxTotal) * 100)
-              ),
-              rawLabels: unifiedAnalytics.top8.map((c) => `${c.total.toLocaleString()} items`),
-            },
             {
               name: 'Solved %',
               color: '#22d3ee',
@@ -538,31 +546,31 @@ export const ProgressDashboard: React.FC<Props> = ({
         />
 
         <DonutPieChart
-          title="Difficulty Mix (All Coding & SQL)"
-          subtitle="Total problem & module distribution across difficulty tiers"
-          centerValue={UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()}
-          centerLabel="Total Items"
+          title="Solved Difficulty Mix"
+          subtitle="Breakdown of problems and modules you have completed"
+          centerValue={unifiedAnalytics.solvedTotal.toLocaleString()}
+          centerLabel="Solved"
           slices={[
-            { label: 'Easy', value: unifiedAnalytics.easy.total, color: '#34d399' },
-            { label: 'Medium', value: unifiedAnalytics.medium.total, color: '#fbbf24' },
-            { label: 'Hard', value: unifiedAnalytics.hard.total, color: '#fb7185' },
-            { label: 'OA & SQL Modules', value: unifiedAnalytics.practiceModules.total, color: '#22d3ee' },
+            { label: 'Easy', value: unifiedAnalytics.easy.solved, color: '#34d399' },
+            { label: 'Medium', value: unifiedAnalytics.medium.solved, color: '#fbbf24' },
+            { label: 'Hard', value: unifiedAnalytics.hard.solved, color: '#fb7185' },
+            { label: 'OA & SQL Modules', value: unifiedAnalytics.practiceModules.solved, color: '#22d3ee' },
           ]}
         />
 
         <DonutPieChart
-          title="Top Topics Share"
-          subtitle="Proportion of items across your largest DSA, OA & SQL topics"
-          centerValue={`${unifiedAnalytics.categories.length}`}
-          centerLabel="Topics"
+          title="Most Practiced Topics (Solved)"
+          subtitle="Share of your solved items across DSA, OA & SQL topics"
+          centerValue={unifiedAnalytics.solvedTotal.toLocaleString()}
+          centerLabel="Solved"
           slices={[
-            ...unifiedAnalytics.top5.map((c, idx) => ({
+            ...unifiedAnalytics.top5Solved.map((c, idx) => ({
               label: c.name,
-              value: c.total,
+              value: c.solved,
               color: ['#6366f1', '#22d3ee', '#a855f7', '#34d399', '#f59e0b'][idx],
             })),
-            ...(unifiedAnalytics.restSum > 0
-              ? [{ label: 'Other Topics', value: unifiedAnalytics.restSum, color: '#64748b' }]
+            ...(unifiedAnalytics.restSolvedSum > 0
+              ? [{ label: 'Other Solved Topics', value: unifiedAnalytics.restSolvedSum, color: '#64748b' }]
               : []),
           ]}
         />
