@@ -1066,7 +1066,7 @@ export const InfosysDashboard: React.FC<Props> = ({
       {/* INFOSYS QUESTION REFERENCE & PLAY CARD MODAL */}
       {selectedItem && (
         <div
-          className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4 bg-black/85"
           onClick={() => setSelectedItem(null)}
         >
           <div
@@ -1114,7 +1114,7 @@ export const InfosysDashboard: React.FC<Props> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 sm:p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-5 text-xs sm:text-sm">
+            <div className="p-5 sm:p-6 flex-1 min-h-0 overflow-y-auto smooth-scroll modal-no-blur transform-gpu space-y-5 text-xs sm:text-sm">
               {/* Play Card / Coming Soon Banner */}
               {selectedItem.linkedProblem ? (
                 <div className="rounded-2xl p-4 border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 to-indigo-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

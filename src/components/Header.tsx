@@ -128,7 +128,7 @@ export const Header: React.FC<Props> = ({
         </button>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-white/[0.03] border border-white/10 rounded-full p-1 backdrop-blur-md shrink-0">
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-white/[0.03] border border-white/10 rounded-full p-1 backdrop-blur-md shrink min-w-0 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -136,7 +136,7 @@ export const Header: React.FC<Props> = ({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 relative cursor-pointer active:scale-95 select-none whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 relative cursor-pointer active:scale-95 select-none whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'

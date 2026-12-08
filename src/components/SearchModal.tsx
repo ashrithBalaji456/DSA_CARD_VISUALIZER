@@ -120,7 +120,7 @@ export const SearchModal: React.FC<Props> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-xl flex items-start justify-center p-3 sm:p-6 lg:p-8 animate-in fade-in duration-150 pt-16 sm:pt-24"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-start justify-center p-3 sm:p-6 lg:p-8 animate-in fade-in duration-150 pt-16 sm:pt-24"
       onClick={onClose}
     >
       <div
@@ -155,7 +155,7 @@ export const SearchModal: React.FC<Props> = ({
         {/* Results List */}
         <div
           ref={listRef}
-          className="p-2 overflow-y-auto max-h-[60vh] space-y-1 divide-y divide-white/[0.03]"
+          className="p-2 overflow-y-auto smooth-scroll transform-gpu max-h-[60vh] space-y-1 divide-y divide-white/[0.03]"
         >
           {filteredProblems.length === 0 ? (
             <div className="py-12 text-center text-slate-400">

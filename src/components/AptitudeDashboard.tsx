@@ -282,7 +282,7 @@ export const AptitudeDashboard: React.FC<Props> = ({
   }, [perCompanyProgress]);
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-8 space-y-6 animate-fade-in">
       {/* Top Mode Banner */}
       <div className="relative overflow-visible rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-[#0b1924] via-[#0b1020] to-[#111827] p-6 sm:p-7 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
@@ -537,25 +537,25 @@ export const AptitudeDashboard: React.FC<Props> = ({
               <table className="w-full text-left border-collapse min-w-[720px]">
                 <thead>
                   <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                    <th className="py-3 px-4">Company</th>
-                    <th className="py-3 px-4 text-center">Aptitude</th>
-                    <th className="py-3 px-4 text-center">Technical</th>
-                    <th className="py-3 px-4 text-center">Solved</th>
-                    <th className="py-3 px-4 w-56">Progress</th>
-                    <th className="py-3 px-4 text-right">Action</th>
+                    <th className="py-3 px-4 w-[28%]">Company</th>
+                    <th className="py-3 px-4 w-[12%] text-center">Aptitude</th>
+                    <th className="py-3 px-4 w-[12%] text-center">Technical</th>
+                    <th className="py-3 px-4 w-[14%] text-center">Solved</th>
+                    <th className="py-3 px-4 w-[22%]">Progress</th>
+                    <th className="py-3 px-4 w-[12%] text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06] text-xs">
                   {perCompanyProgress.map((c) => (
                     <tr key={c.slug} className="hover:bg-white/[0.03] transition-colors">
                       <td className="py-2.5 px-4 font-semibold text-slate-100">{c.name}</td>
-                      <td className="py-2.5 px-4 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-4 text-center font-mono tabular-nums text-slate-300">
                         {c.placementCount}
                       </td>
-                      <td className="py-2.5 px-4 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-4 text-center font-mono tabular-nums text-slate-300">
                         {c.technicalCount}
                       </td>
-                      <td className="py-2.5 px-4 text-center font-mono text-emerald-300">
+                      <td className="py-2.5 px-4 text-center font-mono tabular-nums text-emerald-300">
                         {c.solved} / {c.totalCount}
                       </td>
                       <td className="py-2.5 px-4">

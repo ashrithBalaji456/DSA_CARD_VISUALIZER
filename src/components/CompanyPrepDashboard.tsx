@@ -377,7 +377,7 @@ export const CompanyPrepDashboard: React.FC<Props> = ({
   const [companyMode, setCompanyMode] = useState<'tracker' | 'oa-code'>('tracker');
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-8 space-y-6 animate-fade-in">
       {/* Sub-mode Toggle: LeetCode Company Tracker vs OA Code Bank */}
       <div className="flex flex-wrap items-center gap-2">
         <button
