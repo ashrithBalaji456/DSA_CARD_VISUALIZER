@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   CircleDashed,
@@ -15,9 +15,13 @@ import {
   Code2,
   Database,
 } from 'lucide-react';
-import { CATEGORIES } from '../data/categories';
 import { exportUserData, importUserData } from '../utils/storage';
 import { RadarWebChart, DonutPieChart, StackedBarChart } from './AnalyticsCharts';
+import {
+  UNIFIED_CATEGORIES,
+  UNIFIED_CATALOG_TOTAL_ITEMS,
+  UNIFIED_DIFFICULTY_TOTALS,
+} from '../data/unifiedCatalogSummary';
 
 export interface UnifiedCodingTrack {
   id: 'problems' | 'infosys' | 'companies' | 'oa' | 'sql';
@@ -41,20 +45,21 @@ export interface UnifiedCodingStats {
 }
 
 interface Props {
-  totalCount: number;
-  solvedCount: number;
-  unsolvedCount: number;
-  completionPercentage: number;
-  easyStats: { total: number; solved: number; percentage: number };
-  mediumStats: { total: number; solved: number; percentage: number };
-  hardStats: { total: number; solved: number; percentage: number };
-  getCategoryStats: (catName: string) => { total: number; solved: number; percentage: number };
+  solvedIds: Set<string>;
+  sqlCompletedIds: Set<string>;
   unifiedStats?: UnifiedCodingStats;
   onSelectTab?: (tab: 'problems' | 'infosys' | 'companies' | 'sql') => void;
   onResetProgress: () => void;
   onSelectCategory: (catId: string) => void;
   onRefreshData: () => void;
 }
+
+interface UnifiedCatalogData {
+  categories: string[];
+  items: Record<string, [number, number[]]>;
+}
+
+let cachedCatalogData: UnifiedCatalogData | null = null;
 
 const TRACK_ICONS: Record<UnifiedCodingTrack['id'], React.ElementType> = {
   problems: BookOpen,
@@ -65,14 +70,8 @@ const TRACK_ICONS: Record<UnifiedCodingTrack['id'], React.ElementType> = {
 };
 
 export const ProgressDashboard: React.FC<Props> = ({
-  totalCount,
-  solvedCount,
-  unsolvedCount,
-  completionPercentage,
-  easyStats,
-  mediumStats,
-  hardStats,
-  getCategoryStats,
+  solvedIds,
+  sqlCompletedIds,
   unifiedStats,
   onSelectTab,
   onResetProgress,
@@ -81,20 +80,93 @@ export const ProgressDashboard: React.FC<Props> = ({
 }) => {
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [catalogData, setCatalogData] = useState<UnifiedCatalogData | null>(cachedCatalogData);
 
-  const categoryChartData = React.useMemo(() => {
-    const list = CATEGORIES.map((cat) => ({
-      name: cat.name,
-      ...getCategoryStats(cat.name),
-    }))
-      .filter((c) => c.total > 0)
-      .sort((a, b) => b.total - a.total);
-    const top8 = list.slice(0, 8);
+  useEffect(() => {
+    if (cachedCatalogData) return;
+    let cancelled = false;
+    fetch('/data/unified-coding-catalog.json')
+      .then((res) => (res.ok ? (res.json() as Promise<UnifiedCatalogData>) : null))
+      .then((data) => {
+        if (!cancelled && data) {
+          cachedCatalogData = data;
+          setCatalogData(data);
+        }
+      })
+      .catch(() => {
+        // Fallback to static totals if catalog metadata fails to load
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const unifiedAnalytics = useMemo(() => {
+    const diffSolved = { Easy: 0, Medium: 0, Hard: 0, PracticeModule: 0 };
+    const catSolved = new Array<number>(UNIFIED_CATEGORIES.length).fill(0);
+
+    if (catalogData) {
+      for (const id of solvedIds) {
+        const entry = catalogData.items[id];
+        if (!entry) continue;
+        const [diffCode, catIdxs] = entry;
+        if (diffCode === 0) diffSolved.Easy++;
+        else if (diffCode === 1) diffSolved.Medium++;
+        else if (diffCode === 2) diffSolved.Hard++;
+        else diffSolved.PracticeModule++;
+        for (const ci of catIdxs) {
+          if (ci >= 0 && ci < catSolved.length) catSolved[ci]++;
+        }
+      }
+      for (const slug of sqlCompletedIds) {
+        const entry = catalogData.items[`sql:${slug}`];
+        if (!entry) continue;
+        diffSolved.PracticeModule++;
+        for (const ci of entry[1]) {
+          if (ci >= 0 && ci < catSolved.length) catSolved[ci]++;
+        }
+      }
+    }
+
+    const pct = (done: number, tot: number) => (tot > 0 ? Math.round((done / tot) * 100) : 0);
+    const easy = {
+      solved: diffSolved.Easy,
+      total: UNIFIED_DIFFICULTY_TOTALS.Easy,
+      percentage: pct(diffSolved.Easy, UNIFIED_DIFFICULTY_TOTALS.Easy),
+    };
+    const medium = {
+      solved: diffSolved.Medium,
+      total: UNIFIED_DIFFICULTY_TOTALS.Medium,
+      percentage: pct(diffSolved.Medium, UNIFIED_DIFFICULTY_TOTALS.Medium),
+    };
+    const hard = {
+      solved: diffSolved.Hard,
+      total: UNIFIED_DIFFICULTY_TOTALS.Hard,
+      percentage: pct(diffSolved.Hard, UNIFIED_DIFFICULTY_TOTALS.Hard),
+    };
+    const practiceModules = {
+      solved: diffSolved.PracticeModule,
+      total: UNIFIED_DIFFICULTY_TOTALS.PracticeModule,
+      percentage: pct(diffSolved.PracticeModule, UNIFIED_DIFFICULTY_TOTALS.PracticeModule),
+    };
+
+    const categories = UNIFIED_CATEGORIES.map((c, idx) => {
+      const solved = catSolved[idx] || 0;
+      return {
+        ...c,
+        solved,
+        percentage: pct(solved, c.total),
+      };
+    });
+
+    const sorted = [...categories].filter((c) => c.total > 0).sort((a, b) => b.total - a.total);
+    const top8 = sorted.slice(0, 8);
     const maxTotal = Math.max(1, ...top8.map((c) => c.total));
-    const top5 = list.slice(0, 5);
-    const restSum = list.slice(5).reduce((acc, c) => acc + c.total, 0);
-    return { top8, maxTotal, top5, restSum };
-  }, [getCategoryStats]);
+    const top5 = sorted.slice(0, 5);
+    const restSum = sorted.slice(5).reduce((acc, c) => acc + c.total, 0);
+
+    return { easy, medium, hard, practiceModules, categories, top8, maxTotal, top5, restSum };
+  }, [catalogData, solvedIds, sqlCompletedIds]);
 
   const handleExport = () => {
     const json = exportUserData();
@@ -139,7 +211,7 @@ export const ProgressDashboard: React.FC<Props> = ({
             </h2>
           </div>
           <p className="text-sm text-slate-400">
-            Combined progress across Core DSA Cards ({totalCount}), Infosys Prep, Company Prep, OA Code Bank, and SQL Zero to Hero · Aptitude stays separate in Aptitude → Progress Report.
+            Combined progress across all {UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()} items in Core DSA Cards, Infosys Prep, Company Prep, OA Code Bank, and SQL Zero to Hero · Aptitude stays separate in Aptitude → Progress Report.
           </p>
         </div>
 
@@ -186,7 +258,7 @@ export const ProgressDashboard: React.FC<Props> = ({
       {showResetConfirm && (
         <div className="glass-card rounded-2xl p-4 border border-rose-500/40 bg-rose-950/20 flex items-center justify-between gap-4">
           <span className="text-xs text-rose-200">
-            Are you sure you want to reset all solved status and bookmarks? This cannot be undone.
+            Are you sure you want to reset solved status and bookmarks across Core DSA, Infosys, Company Prep, OA Code Bank, and SQL? (Aptitude stays separate.)
           </span>
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -342,218 +414,167 @@ export const ProgressDashboard: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Core Interactive DSA Overview Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Main Completion Ring / Percentage Card */}
-        <div className="glass-card rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Core Interactive DSA Library
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 font-mono text-xs font-bold border border-indigo-500/20">
-              {solvedCount} / {totalCount} Done
-            </span>
-          </div>
+      {/* Unified Difficulty Mastery Across All Coding & SQL Tracks */}
+      <div className="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            Difficulty Mastery Across All {UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()} Items
+          </span>
+          <span className="text-xs text-slate-400">
+            Combined Core DSA, Infosys, Company Prep, OA &amp; SQL
+          </span>
+        </div>
 
-          <div className="flex items-center gap-6 my-2">
-            {/* Visual Ring Gauge */}
-            <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  stroke="rgba(255,255,255,0.08)"
-                  strokeWidth="8"
-                  fill="transparent"
-                />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  stroke="url(#progress-gradient)"
-                  strokeWidth="8"
-                  fill="transparent"
-                  strokeDasharray="251.2"
-                  strokeDashoffset={251.2 - (251.2 * completionPercentage) / 100}
-                  strokeLinecap="round"
-                  className="transition-all duration-1000 ease-out"
-                />
-                <defs>
-                  <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#6366f1" />
-                    <stop offset="100%" stopColor="#38bdf8" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <div className="absolute text-center">
-                <span className="text-2xl font-black text-white font-mono leading-none">
-                  {completionPercentage}%
-                </span>
-                <span className="text-[10px] text-slate-400 block mt-0.5">Mastered</span>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {/* Easy */}
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold text-emerald-400 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <span>Easy</span>
+              </span>
+              <span className="font-mono text-slate-300">
+                {unifiedAnalytics.easy.solved.toLocaleString()}/{unifiedAnalytics.easy.total.toLocaleString()} ({unifiedAnalytics.easy.percentage}%)
+              </span>
             </div>
-
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center gap-2 text-emerald-400">
-                <CheckCircle2 className="w-4 h-4" />
-                <span className="font-semibold">{solvedCount} Solved</span>
-              </div>
-              <div className="flex items-center gap-2 text-amber-400">
-                <CircleDashed className="w-4 h-4" />
-                <span className="font-semibold">{unsolvedCount} To Solve</span>
-              </div>
-              <div className="text-[11px] text-slate-400 pt-1 border-t border-white/5">
-                Current library capacity: {totalCount}
-              </div>
+            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-emerald-400 h-full rounded-full transition-all duration-700"
+                style={{ width: `${unifiedAnalytics.easy.percentage}%` }}
+              />
             </div>
           </div>
 
-          <div className="text-xs text-slate-400 mt-2">
-            {completionPercentage === 100
-              ? '🎉 Amazing! You have solved every problem in the library!'
-              : `${unsolvedCount} problems remaining to achieve 100% completion.`}
+          {/* Medium */}
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold text-amber-400 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-400" />
+                <span>Medium</span>
+              </span>
+              <span className="font-mono text-slate-300">
+                {unifiedAnalytics.medium.solved.toLocaleString()}/{unifiedAnalytics.medium.total.toLocaleString()} ({unifiedAnalytics.medium.percentage}%)
+              </span>
+            </div>
+            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-amber-400 h-full rounded-full transition-all duration-700"
+                style={{ width: `${unifiedAnalytics.medium.percentage}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Hard */}
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold text-rose-400 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-rose-400" />
+                <span>Hard</span>
+              </span>
+              <span className="font-mono text-slate-300">
+                {unifiedAnalytics.hard.solved.toLocaleString()}/{unifiedAnalytics.hard.total.toLocaleString()} ({unifiedAnalytics.hard.percentage}%)
+              </span>
+            </div>
+            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-rose-400 h-full rounded-full transition-all duration-700"
+                style={{ width: `${unifiedAnalytics.hard.percentage}%` }}
+              />
+            </div>
+          </div>
+
+          {/* OA & SQL Modules */}
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold text-cyan-300 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-cyan-400" />
+                <span>OA &amp; SQL Modules</span>
+              </span>
+              <span className="font-mono text-slate-300">
+                {unifiedAnalytics.practiceModules.solved.toLocaleString()}/{unifiedAnalytics.practiceModules.total.toLocaleString()} ({unifiedAnalytics.practiceModules.percentage}%)
+              </span>
+            </div>
+            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-cyan-400 h-full rounded-full transition-all duration-700"
+                style={{ width: `${unifiedAnalytics.practiceModules.percentage}%` }}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Difficulty Breakdown Card */}
-        <div className="md:col-span-2 glass-card rounded-3xl p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Difficulty Mastery
-            </span>
-            <span className="text-xs text-slate-400">Breakdown by tier</span>
-          </div>
-
-          <div className="space-y-4">
-            {/* Easy Progress */}
-            <div>
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-emerald-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span>Easy</span>
-                </span>
-                <span className="font-mono text-slate-300">
-                  {easyStats.solved}/{easyStats.total} ({easyStats.percentage}%)
-                </span>
-              </div>
-              <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
-                <div
-                  className="bg-emerald-400 h-full rounded-full transition-all duration-700"
-                  style={{ width: `${easyStats.percentage}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Medium Progress */}
-            <div>
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-amber-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-400" />
-                  <span>Medium</span>
-                </span>
-                <span className="font-mono text-slate-300">
-                  {mediumStats.solved}/{mediumStats.total} ({mediumStats.percentage}%)
-                </span>
-              </div>
-              <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
-                <div
-                  className="bg-amber-400 h-full rounded-full transition-all duration-700"
-                  style={{ width: `${mediumStats.percentage}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Hard Progress */}
-            <div>
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-rose-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-rose-400" />
-                  <span>Hard</span>
-                </span>
-                <span className="font-mono text-slate-300">
-                  {hardStats.solved}/{hardStats.total} ({hardStats.percentage}%)
-                </span>
-              </div>
-              <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
-                <div
-                  className="bg-rose-400 h-full rounded-full transition-all duration-700"
-                  style={{ width: `${hardStats.percentage}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-white/5 text-[11px] text-slate-400 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Focus on mastering Medium patterns for real-world interview success.</span>
-          </div>
+        <div className="pt-2 border-t border-white/5 text-[11px] text-slate-400 flex items-center gap-1">
+          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+          <span>Every problem you solve in Core DSA, Infosys, Company Prep, OA Code Bank, or SQL updates these charts automatically.</span>
         </div>
       </div>
 
       {/* Visual Analytics: Web, Pie, & Category Combination Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <RadarWebChart
-          title="Topic Coverage & Mastery Web (Top 8 Categories)"
-          subtitle="Compares your solved % against category size across top DSA topics"
-          axes={categoryChartData.top8.map((c) => c.name)}
+          title="Topic Coverage & Mastery Web (Top 8 Topics)"
+          subtitle={`Compares solved % against topic volume across all ${UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()} coding & SQL items`}
+          axes={unifiedAnalytics.top8.map((c) => c.name)}
           series={[
             {
               name: 'Topic Volume',
               color: '#818cf8',
               fill: 'rgba(129, 140, 248, 0.16)',
-              values: categoryChartData.top8.map((c) =>
-                Math.round((c.total / categoryChartData.maxTotal) * 100)
+              values: unifiedAnalytics.top8.map((c) =>
+                Math.round((c.total / unifiedAnalytics.maxTotal) * 100)
               ),
-              rawLabels: categoryChartData.top8.map((c) => `${c.total} probs`),
+              rawLabels: unifiedAnalytics.top8.map((c) => `${c.total.toLocaleString()} items`),
             },
             {
               name: 'Solved %',
               color: '#22d3ee',
               fill: 'rgba(34, 211, 238, 0.25)',
-              values: categoryChartData.top8.map((c) => c.percentage),
-              rawLabels: categoryChartData.top8.map((c) => `${c.solved}/${c.total} (${c.percentage}%)`),
+              values: unifiedAnalytics.top8.map((c) => c.percentage),
+              rawLabels: unifiedAnalytics.top8.map(
+                (c) => `${c.solved.toLocaleString()}/${c.total.toLocaleString()} (${c.percentage}%)`,
+              ),
             },
           ]}
         />
 
         <DonutPieChart
-          title="Difficulty Mix (Easy · Medium · Hard)"
-          subtitle="Total problem distribution across difficulty tiers"
-          centerValue={`${totalCount}`}
-          centerLabel="Problems"
+          title="Difficulty Mix (All Coding & SQL)"
+          subtitle="Total problem & module distribution across difficulty tiers"
+          centerValue={UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()}
+          centerLabel="Total Items"
           slices={[
-            { label: 'Easy', value: easyStats.total, color: '#34d399' },
-            { label: 'Medium', value: mediumStats.total, color: '#fbbf24' },
-            { label: 'Hard', value: hardStats.total, color: '#fb7185' },
+            { label: 'Easy', value: unifiedAnalytics.easy.total, color: '#34d399' },
+            { label: 'Medium', value: unifiedAnalytics.medium.total, color: '#fbbf24' },
+            { label: 'Hard', value: unifiedAnalytics.hard.total, color: '#fb7185' },
+            { label: 'OA & SQL Modules', value: unifiedAnalytics.practiceModules.total, color: '#22d3ee' },
           ]}
         />
 
         <DonutPieChart
-          title="Top Categories Share"
-          subtitle="Proportion of problems across your largest DSA topics"
-          centerValue={`${CATEGORIES.length}`}
-          centerLabel="Categories"
+          title="Top Topics Share"
+          subtitle="Proportion of items across your largest DSA, OA & SQL topics"
+          centerValue={`${unifiedAnalytics.categories.length}`}
+          centerLabel="Topics"
           slices={[
-            ...categoryChartData.top5.map((c, idx) => ({
+            ...unifiedAnalytics.top5.map((c, idx) => ({
               label: c.name,
               value: c.total,
               color: ['#6366f1', '#22d3ee', '#a855f7', '#34d399', '#f59e0b'][idx],
             })),
-            ...(categoryChartData.restSum > 0
-              ? [{ label: 'Other Topics', value: categoryChartData.restSum, color: '#64748b' }]
+            ...(unifiedAnalytics.restSum > 0
+              ? [{ label: 'Other Topics', value: unifiedAnalytics.restSum, color: '#64748b' }]
               : []),
           ]}
         />
 
         <StackedBarChart
-          title="Top 8 Categories: Solved vs Remaining"
-          subtitle="Direct comparison of completed vs pending problems per category"
+          title="Top 8 Topics: Solved vs Remaining"
+          subtitle={`Combined progress across all ${UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()} coding & SQL items`}
           primaryLabel="Solved"
           secondaryLabel="Remaining"
           primaryColor="#34d399"
           secondaryColor="rgba(255,255,255,0.12)"
-          rows={categoryChartData.top8.map((c) => ({
+          rows={unifiedAnalytics.top8.map((c) => ({
             label: c.name,
             primary: c.solved,
             secondary: Math.max(0, c.total - c.solved),
@@ -567,47 +588,50 @@ export const ProgressDashboard: React.FC<Props> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-indigo-400" />
             <div>
-              <h3 className="text-lg font-bold text-white">Category Completion Breakdown</h3>
-              <p className="text-xs text-slate-400">Track coverage across all 20 DSA categories</p>
+              <h3 className="text-lg font-bold text-white">Unified Topic &amp; Category Completion</h3>
+              <p className="text-xs text-slate-400">
+                Track coverage across all {unifiedAnalytics.categories.length} DSA, SQL, and OA topics ({UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()} unique items)
+              </p>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {CATEGORIES.map((cat) => {
-            const stats = getCategoryStats(cat.name);
-            return (
-              <div
-                key={cat.id}
-                onClick={() => onSelectCategory(cat.id)}
-                className="glass-card rounded-2xl p-4 cursor-pointer hover:border-indigo-500/40 transition-all group"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-white group-hover:text-indigo-300 transition-colors">
-                    {cat.name}
-                  </span>
-                  <span className="text-[11px] font-mono text-slate-400">
-                    {stats.solved}/{stats.total}
-                  </span>
-                </div>
-                <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden mb-2">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${stats.percentage}%`,
-                      backgroundColor: stats.percentage === 100 && stats.total > 0 ? '#10b981' : cat.color,
-                    }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-slate-400">
-                  <span>{stats.percentage}% solved</span>
-                  <span className="flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform text-indigo-400">
-                    View <ArrowRight className="w-2.5 h-2.5" />
-                  </span>
-                </div>
+          {unifiedAnalytics.categories.map((cat) => (
+            <div
+              key={cat.id}
+              onClick={() => {
+                if (cat.id === 'sql-databases') onSelectTab?.('sql');
+                else if (cat.id === 'online-assessments') onSelectTab?.('companies');
+                else onSelectCategory(cat.id);
+              }}
+              className="glass-card rounded-2xl p-4 cursor-pointer hover:border-indigo-500/40 transition-all group"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold text-white group-hover:text-indigo-300 transition-colors">
+                  {cat.name}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">
+                  {cat.solved.toLocaleString()}/{cat.total.toLocaleString()}
+                </span>
               </div>
-            );
-          })}
+              <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden mb-2">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${cat.percentage}%`,
+                    backgroundColor: cat.percentage === 100 && cat.total > 0 ? '#10b981' : cat.color,
+                  }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[10px] text-slate-400">
+                <span>{cat.percentage}% solved</span>
+                <span className="flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform text-indigo-400">
+                  View <ArrowRight className="w-2.5 h-2.5" />
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

@@ -23,6 +23,7 @@ import { CompanyPrepDashboard } from './components/CompanyPrepDashboard';
 import { COMPANY_INDEX, COMPANY_UNIQUE_PROBLEMS } from './data/companyIndex';
 import { COMPANY_LINKED_PROBLEM_IDS } from './data/companyProblems';
 import { OA_CODE_TOTAL } from './data/oaCodeIndex';
+import { UNIFIED_CATALOG_TOTAL_ITEMS } from './data/unifiedCatalogSummary';
 import { AptitudeDashboard } from './components/AptitudeDashboard';
 import { APTITUDE_COMPANY_INDEX } from './data/aptitudeIndex';
 import { SqlZeroToHeroDashboard } from './components/SqlZeroToHeroDashboard';
@@ -256,9 +257,6 @@ export function App() {
     solvedCount,
     unsolvedCount,
     completionPercentage,
-    easyStats,
-    mediumStats,
-    hardStats,
     getCategoryStats,
     resetProgress,
     setSolvedIds,
@@ -314,19 +312,7 @@ export function App() {
     }
 
     const companySolved = lcOnlySolved + companyLinkedSolved;
-    const unlinkedInfosysCount = new Set(
-      resolvedInfosys.filter((it) => !it.linkedProblem).map((it) => it.storageId),
-    ).size;
-    const unlinkedCompanyCount = Math.max(
-      0,
-      COMPANY_UNIQUE_PROBLEMS - COMPANY_LINKED_PROBLEM_IDS.length,
-    );
-    const totalItems =
-      PROBLEMS.length +
-      unlinkedInfosysCount +
-      unlinkedCompanyCount +
-      OA_CODE_TOTAL +
-      SQL_COURSE_INDEX.length;
+    const totalItems = UNIFIED_CATALOG_TOTAL_ITEMS;
     const totalSolved = uniqueCodingSolved + sqlCompletedCount;
     const pct = (done: number, tot: number) => (tot > 0 ? Math.round((done / tot) * 100) : 0);
 
@@ -866,14 +852,8 @@ export function App() {
         {/* TAB: PROGRESS DASHBOARD */}
         {activeTab === 'progress' && (
           <ProgressDashboard
-            totalCount={totalCount}
-            solvedCount={solvedCount}
-            unsolvedCount={unsolvedCount}
-            completionPercentage={completionPercentage}
-            easyStats={easyStats}
-            mediumStats={mediumStats}
-            hardStats={hardStats}
-            getCategoryStats={getCategoryStats}
+            solvedIds={solvedIds}
+            sqlCompletedIds={sqlCompletedSet}
             unifiedStats={unifiedCodingStats}
             onSelectTab={(tab) => setActiveTab(tab)}
             onResetProgress={() => {
