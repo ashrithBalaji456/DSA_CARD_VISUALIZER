@@ -5,7 +5,6 @@ import {
   Download,
   Upload,
   RotateCcw,
-  Sparkles,
   Trophy,
   Layers,
   ArrowRight,
@@ -16,12 +15,46 @@ import {
   Database,
 } from 'lucide-react';
 import { exportUserData, importUserData } from '../utils/storage';
-import { RadarWebChart, DonutPieChart, StackedBarChart } from './AnalyticsCharts';
+import { RadarWebChart, DonutPieChart } from './AnalyticsCharts';
 import {
   UNIFIED_CATEGORIES,
   UNIFIED_CATALOG_TOTAL_ITEMS,
   UNIFIED_DIFFICULTY_TOTALS,
 } from '../data/unifiedCatalogSummary';
+
+const UNIQUE_CATEGORY_COLORS: Record<string, string> = {
+  arrays: '#38bdf8',
+  strings: '#a855f7',
+  hashing: '#ec4899',
+  'two-pointers': '#06b6d4',
+  'sliding-window': '#10b981',
+  'binary-search': '#6366f1',
+  sorting: '#f59e0b',
+  'linked-lists': '#14b8a6',
+  stacks: '#f97316',
+  queues: '#84cc16',
+  trees: '#22c55e',
+  'binary-search-trees': '#34d399',
+  graphs: '#3b82f6',
+  'dynamic-programming': '#8b5cf6',
+  greedy: '#eab308',
+  backtracking: '#f43f5e',
+  heaps: '#d946ef',
+  tries: '#2dd4bf',
+  'bit-manipulation': '#c084fc',
+  math: '#fb7185',
+  'sql-databases': '#0ea5e9',
+  'online-assessments': '#facc15',
+};
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return hex;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
 
 export interface UnifiedCodingTrack {
   id: 'problems' | 'infosys' | 'companies' | 'oa' | 'sql';
@@ -167,23 +200,17 @@ export const ProgressDashboard: React.FC<Props> = ({
       const solved = catSolved[idx] || 0;
       return {
         ...c,
+        color: UNIQUE_CATEGORY_COLORS[c.id] || c.color,
         solved,
         percentage: pct(solved, c.total),
       };
     });
 
-    const sorted = [...categories].filter((c) => c.total > 0).sort((a, b) => b.total - a.total);
-    const top8 = sorted.slice(0, 8);
     const solvedTotal =
       diffSolved.Easy + diffSolved.Medium + diffSolved.Hard + diffSolved.PracticeModule;
-    const solvedByTopic = [...categories]
-      .filter((c) => c.solved > 0)
-      .sort((a, b) => b.solved - a.solved);
-    const top5Solved = solvedByTopic.length > 0 ? solvedByTopic.slice(0, 5) : sorted.slice(0, 5);
-    const restSolvedSum =
-      solvedByTopic.length > 5
-        ? solvedByTopic.slice(5).reduce((acc, c) => acc + c.solved, 0)
-        : 0;
+    const pieCategories = [...categories].sort((a, b) =>
+      b.solved !== a.solved ? b.solved - a.solved : b.total - a.total,
+    );
 
     return {
       easy,
@@ -192,9 +219,7 @@ export const ProgressDashboard: React.FC<Props> = ({
       practiceModules,
       solvedTotal,
       categories,
-      top8,
-      top5Solved,
-      restSolvedSum,
+      pieCategories,
     };
   }, [catalogData, solvedIds, sqlCompletedIds]);
 
@@ -323,36 +348,36 @@ export const ProgressDashboard: React.FC<Props> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-6 my-2">
-              <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+            <div className="flex flex-col sm:flex-row items-center gap-6 my-2">
+              <div className="relative w-44 h-44 shrink-0 flex items-center justify-center rounded-full bg-white/[0.025] border border-white/10 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.45)]">
+                <svg className="w-full h-full transform -rotate-90 p-1.5" viewBox="0 0 120 120">
                   <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
+                    cx="60"
+                    cy="60"
+                    r="48"
                     stroke="rgba(255,255,255,0.08)"
-                    strokeWidth="8"
-                    fill="transparent"
+                    strokeWidth="10"
+                    fill="rgba(255,255,255,0.015)"
                   />
                   <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
+                    cx="60"
+                    cy="60"
+                    r="48"
                     stroke="url(#unified-progress-gradient)"
-                    strokeWidth="8"
+                    strokeWidth="10"
                     fill="transparent"
-                    strokeDasharray="251.2"
+                    strokeDasharray="301.59"
                     strokeDashoffset={
-                      251.2 -
-                      (251.2 * visualPctWidth(unifiedStats.totalSolved, unifiedStats.totalItems)) / 100
+                      301.59 -
+                      (301.59 * visualPctWidth(unifiedStats.totalSolved, unifiedStats.totalItems)) / 100
                     }
                     strokeLinecap="round"
                     className="transition-all duration-1000 ease-out"
                   />
                   <defs>
                     <linearGradient id="unified-progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#22d3ee" />
+                      <stop offset="0%" stopColor="rgba(16, 185, 129, 0.85)" />
+                      <stop offset="100%" stopColor="rgba(34, 211, 238, 0.72)" />
                     </linearGradient>
                   </defs>
                 </svg>
@@ -360,13 +385,15 @@ export const ProgressDashboard: React.FC<Props> = ({
                   <span
                     className={`${
                       unifiedStats.totalSolved > 0 && unifiedStats.completionPercentage < 1
-                        ? 'text-lg'
-                        : 'text-2xl'
+                        ? 'text-2xl'
+                        : 'text-3xl'
                     } font-black text-white font-mono leading-none`}
                   >
                     {formatPctLabel(unifiedStats.totalSolved, unifiedStats.totalItems)}
                   </span>
-                  <span className="text-[10px] text-slate-400 block mt-0.5">Unified</span>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mt-1">
+                    Unified
+                  </span>
                 </div>
               </div>
 
@@ -436,10 +463,35 @@ export const ProgressDashboard: React.FC<Props> = ({
                           {formatPctLabel(track.solved, track.total)}
                         </span>
                       </div>
-                      <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+                      <div className="w-full bg-white/[0.05] border border-white/[0.08] rounded-full h-2 overflow-hidden p-[1px]">
                         <div
-                          className={`h-full rounded-full transition-all duration-700 ${track.barClass}`}
-                          style={{ width: `${visualPctWidth(track.solved, track.total)}%` }}
+                          className="h-full rounded-full transition-all duration-700"
+                          style={{
+                            width: `${visualPctWidth(track.solved, track.total)}%`,
+                            background: `linear-gradient(90deg, ${hexToRgba(
+                              track.id === 'problems'
+                                ? '#818cf8'
+                                : track.id === 'infosys'
+                                ? '#38bdf8'
+                                : track.id === 'companies'
+                                ? '#34d399'
+                                : track.id === 'oa'
+                                ? '#fbbf24'
+                                : '#22d3ee',
+                              0.82,
+                            )}, ${hexToRgba(
+                              track.id === 'problems'
+                                ? '#6366f1'
+                                : track.id === 'infosys'
+                                ? '#0284c7'
+                                : track.id === 'companies'
+                                ? '#10b981'
+                                : track.id === 'oa'
+                                ? '#f59e0b'
+                                : '#06b6d4',
+                              0.45,
+                            )})`,
+                          }}
                         />
                       </div>
                     </div>
@@ -451,115 +503,20 @@ export const ProgressDashboard: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Unified Difficulty Mastery Across All Coding & SQL Tracks */}
-      <div className="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Difficulty Mastery Across All {UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()} Items
-          </span>
-          <span className="text-xs text-slate-400">
-            Combined Core DSA, Infosys, Company Prep, OA &amp; SQL
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Easy */}
-          <div>
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-emerald-400 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                <span>Easy</span>
-              </span>
-              <span className="font-mono text-slate-300">
-                {unifiedAnalytics.easy.solved.toLocaleString()}/{unifiedAnalytics.easy.total.toLocaleString()} ({formatPctLabel(unifiedAnalytics.easy.solved, unifiedAnalytics.easy.total)})
-              </span>
-            </div>
-            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-emerald-400 h-full rounded-full transition-all duration-700"
-                style={{ width: `${visualPctWidth(unifiedAnalytics.easy.solved, unifiedAnalytics.easy.total)}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Medium */}
-          <div>
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-amber-400 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-400" />
-                <span>Medium</span>
-              </span>
-              <span className="font-mono text-slate-300">
-                {unifiedAnalytics.medium.solved.toLocaleString()}/{unifiedAnalytics.medium.total.toLocaleString()} ({formatPctLabel(unifiedAnalytics.medium.solved, unifiedAnalytics.medium.total)})
-              </span>
-            </div>
-            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-amber-400 h-full rounded-full transition-all duration-700"
-                style={{ width: `${visualPctWidth(unifiedAnalytics.medium.solved, unifiedAnalytics.medium.total)}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Hard */}
-          <div>
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-rose-400 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-rose-400" />
-                <span>Hard</span>
-              </span>
-              <span className="font-mono text-slate-300">
-                {unifiedAnalytics.hard.solved.toLocaleString()}/{unifiedAnalytics.hard.total.toLocaleString()} ({formatPctLabel(unifiedAnalytics.hard.solved, unifiedAnalytics.hard.total)})
-              </span>
-            </div>
-            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-rose-400 h-full rounded-full transition-all duration-700"
-                style={{ width: `${visualPctWidth(unifiedAnalytics.hard.solved, unifiedAnalytics.hard.total)}%` }}
-              />
-            </div>
-          </div>
-
-          {/* OA & SQL Modules */}
-          <div>
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-cyan-300 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-cyan-400" />
-                <span>OA &amp; SQL Modules</span>
-              </span>
-              <span className="font-mono text-slate-300">
-                {unifiedAnalytics.practiceModules.solved.toLocaleString()}/{unifiedAnalytics.practiceModules.total.toLocaleString()} ({formatPctLabel(unifiedAnalytics.practiceModules.solved, unifiedAnalytics.practiceModules.total)})
-              </span>
-            </div>
-            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-cyan-400 h-full rounded-full transition-all duration-700"
-                style={{ width: `${visualPctWidth(unifiedAnalytics.practiceModules.solved, unifiedAnalytics.practiceModules.total)}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-2 border-t border-white/5 text-[11px] text-slate-400 flex items-center gap-1">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-          <span>Every problem you solve in Core DSA, Infosys, Company Prep, OA Code Bank, or SQL updates these charts automatically.</span>
-        </div>
-      </div>
-
-      {/* Visual Analytics: Web, Pie, & Category Combination Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Visual Analytics: Large Liquid-Glass Pop-Out Pie & All-22-Topics Mastery Web */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <RadarWebChart
-          title="Topic Mastery Web (Solved % · Top 8 Topics)"
-          subtitle={`Your solved % across the 8 largest topics in the ${UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()}-item catalog`}
-          axes={unifiedAnalytics.top8.map((c) => c.name)}
+          title={`All ${unifiedAnalytics.categories.length} Topics Mastery Web (Solved %)`}
+          subtitle={`Your solved % across every DSA, SQL & OA topic in the ${UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()}-item catalog`}
+          axes={unifiedAnalytics.categories.map((c) => c.name)}
           series={[
             {
               name: 'Solved %',
               color: '#22d3ee',
               fill: 'rgba(34, 211, 238, 0.25)',
-              values: unifiedAnalytics.top8.map((c) => c.percentage),
-              rawLabels: unifiedAnalytics.top8.map(
-                (c) => `${c.solved.toLocaleString()}/${c.total.toLocaleString()} (${c.percentage}%)`,
+              values: unifiedAnalytics.categories.map((c) => c.percentage),
+              rawLabels: unifiedAnalytics.categories.map(
+                (c) => `${c.solved.toLocaleString()}/${c.total.toLocaleString()} (${formatPctLabel(c.solved, c.total)})`,
               ),
             },
           ]}
@@ -567,48 +524,53 @@ export const ProgressDashboard: React.FC<Props> = ({
 
         <DonutPieChart
           title="Solved Difficulty Mix"
-          subtitle="Breakdown of problems and modules you have completed"
+          subtitle="Liquid-glass pie breakdown of problems & modules you completed · Hover any slice"
           centerValue={unifiedAnalytics.solvedTotal.toLocaleString()}
           centerLabel="Solved"
+          large
           slices={[
-            { label: 'Easy', value: unifiedAnalytics.easy.solved, color: '#34d399' },
-            { label: 'Medium', value: unifiedAnalytics.medium.solved, color: '#fbbf24' },
-            { label: 'Hard', value: unifiedAnalytics.hard.solved, color: '#fb7185' },
-            { label: 'OA & SQL Modules', value: unifiedAnalytics.practiceModules.solved, color: '#22d3ee' },
+            {
+              label: 'Easy',
+              value: unifiedAnalytics.easy.solved,
+              totalHint: unifiedAnalytics.easy.total,
+              color: '#34d399',
+            },
+            {
+              label: 'Medium',
+              value: unifiedAnalytics.medium.solved,
+              totalHint: unifiedAnalytics.medium.total,
+              color: '#fbbf24',
+            },
+            {
+              label: 'Hard',
+              value: unifiedAnalytics.hard.solved,
+              totalHint: unifiedAnalytics.hard.total,
+              color: '#fb7185',
+            },
+            {
+              label: 'OA & SQL Modules',
+              value: unifiedAnalytics.practiceModules.solved,
+              totalHint: unifiedAnalytics.practiceModules.total,
+              color: '#22d3ee',
+            },
           ]}
-        />
-
-        <DonutPieChart
-          title="Most Practiced Topics (Solved)"
-          subtitle="Share of your solved items across DSA, OA & SQL topics"
-          centerValue={unifiedAnalytics.solvedTotal.toLocaleString()}
-          centerLabel="Solved"
-          slices={[
-            ...unifiedAnalytics.top5Solved.map((c, idx) => ({
-              label: c.name,
-              value: c.solved,
-              color: ['#6366f1', '#22d3ee', '#a855f7', '#34d399', '#f59e0b'][idx],
-            })),
-            ...(unifiedAnalytics.restSolvedSum > 0
-              ? [{ label: 'Other Solved Topics', value: unifiedAnalytics.restSolvedSum, color: '#64748b' }]
-              : []),
-          ]}
-        />
-
-        <StackedBarChart
-          title="Top 8 Topics: Solved vs Remaining"
-          subtitle={`Combined progress across all ${UNIFIED_CATALOG_TOTAL_ITEMS.toLocaleString()} coding & SQL items`}
-          primaryLabel="Solved"
-          secondaryLabel="Remaining"
-          primaryColor="#34d399"
-          secondaryColor="rgba(255,255,255,0.12)"
-          rows={unifiedAnalytics.top8.map((c) => ({
-            label: c.name,
-            primary: c.solved,
-            secondary: Math.max(0, c.total - c.solved),
-          }))}
         />
       </div>
+
+      {/* All 22 Categories & Topics Solved Interactive Liquid-Glass Pie Chart */}
+      <DonutPieChart
+        title={`All ${unifiedAnalytics.categories.length} Categories & Topics Solved (Pie Breakdown)`}
+        subtitle="Each category has a unique translucent liquid-glass hue · Hover any slice or topic row to pop it out"
+        centerValue={unifiedAnalytics.solvedTotal.toLocaleString()}
+        centerLabel="Solved"
+        large
+        slices={unifiedAnalytics.pieCategories.map((c) => ({
+          label: c.name,
+          value: c.solved,
+          totalHint: c.total,
+          color: c.color,
+        }))}
+      />
 
       {/* Category Mastery Grid */}
       <div className="glass-panel rounded-3xl p-6 sm:p-8">
@@ -636,19 +598,33 @@ export const ProgressDashboard: React.FC<Props> = ({
               className="glass-card rounded-2xl p-4 cursor-pointer hover:border-indigo-500/40 transition-all group"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-white group-hover:text-indigo-300 transition-colors">
-                  {cat.name}
+                <span className="text-xs font-semibold text-white group-hover:text-indigo-300 transition-colors flex items-center gap-2">
+                  <span
+                    className="w-2 h-2 rounded-full border border-white/30"
+                    style={{
+                      backgroundColor: hexToRgba(cat.color, 0.72),
+                      boxShadow: `0 0 8px ${hexToRgba(cat.color, 0.5)}`,
+                    }}
+                  />
+                  <span>{cat.name}</span>
                 </span>
                 <span className="text-[11px] font-mono text-slate-400">
                   {cat.solved.toLocaleString()}/{cat.total.toLocaleString()}
                 </span>
               </div>
-              <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden mb-2">
+              <div className="w-full bg-white/[0.05] border border-white/[0.08] rounded-full h-2 overflow-hidden mb-2 p-[1px]">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
                     width: `${visualPctWidth(cat.solved, cat.total)}%`,
-                    backgroundColor: cat.solved === cat.total && cat.total > 0 ? '#10b981' : cat.color,
+                    background: `linear-gradient(90deg, ${hexToRgba(
+                      cat.solved === cat.total && cat.total > 0 ? '#10b981' : cat.color,
+                      0.82,
+                    )}, ${hexToRgba(
+                      cat.solved === cat.total && cat.total > 0 ? '#34d399' : cat.color,
+                      0.42,
+                    )})`,
+                    boxShadow: cat.solved > 0 ? `0 0 10px ${hexToRgba(cat.color, 0.45)}` : undefined,
                   }}
                 />
               </div>

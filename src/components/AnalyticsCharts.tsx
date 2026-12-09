@@ -34,12 +34,12 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
 }) => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const uid = useId().replace(/:/g, '');
-  const size = 280;
+  const n = Math.max(axes.length, 3);
+  const size = n > 12 ? 420 : 350;
   const cx = size / 2;
   const cy = size / 2;
-  const radius = 92;
+  const radius = n > 12 ? 124 : 114;
   const levels = [25, 50, 75, 100];
-  const n = Math.max(axes.length, 3);
 
   const getPoint = (idx: number, pct: number, rScale = 1) => {
     const angle = (Math.PI * 2 * idx) / n - Math.PI / 2;
@@ -51,16 +51,17 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl p-5 border border-white/12 bg-gradient-to-br from-white/[0.045] via-[#0b1020]/75 to-indigo-950/20 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_-15px_rgba(0,0,0,0.6)] flex flex-col justify-between">
-      <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-cyan-500/10 blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl p-6 border border-white/15 bg-gradient-to-br from-white/[0.06] via-[#0b1020]/70 to-indigo-950/25 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_50px_-15px_rgba(0,0,0,0.65)] flex flex-col justify-between">
+      <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-cyan-500/12 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 -left-20 w-48 h-48 rounded-full bg-indigo-500/12 blur-3xl" />
 
       <div className="mb-3 relative z-10">
         <h3 className="text-sm font-bold text-white">{title}</h3>
         {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
       </div>
 
-      <div className="flex flex-col items-center justify-center relative z-10">
-        <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[280px] h-auto overflow-visible">
+      <div className="flex flex-col items-center justify-center relative z-10 my-auto">
+        <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[390px] h-auto overflow-visible">
           <defs>
             <filter id={`glow-${uid}`} x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="3" result="blur" />
@@ -97,26 +98,46 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
           {/* Radial spokes & axis labels */}
           {axes.map((label, i) => {
             const outer = getPoint(i, 100);
-            const lbl = getPoint(i, 123);
+            const lblRadius = n > 12 ? (i % 2 === 0 ? 116 : 131) : 119;
+            const lbl = getPoint(i, lblRadius);
             const anchor =
-              Math.abs(lbl.x - cx) < 10 ? 'middle' : lbl.x > cx ? 'start' : 'end';
+              Math.abs(lbl.x - cx) < 12 ? 'middle' : lbl.x > cx ? 'start' : 'end';
+            const shortLabel =
+              n > 12
+                ? label
+                    .replace('Dynamic Programming', 'DP')
+                    .replace('Binary Search Trees', 'BST')
+                    .replace('Binary Search', 'Bin Search')
+                    .replace('Heaps / Priority Queues', 'Heaps')
+                    .replace('Online Assessments (OA)', 'OA Bank')
+                    .replace('SQL / Databases', 'SQL / DB')
+                    .replace('Sliding Window', 'Slid Win')
+                    .replace('Bit Manipulation', 'Bits')
+                : label;
             return (
-              <g key={label}>
+              <g
+                key={label}
+                className="cursor-pointer"
+                onMouseEnter={() => setHoveredIdx(i)}
+                onMouseLeave={() => setHoveredIdx(null)}
+              >
                 <line
                   x1={cx}
                   y1={cy}
                   x2={outer.x}
                   y2={outer.y}
-                  stroke="rgba(148,163,184,0.14)"
-                  strokeWidth="1"
+                  stroke={hoveredIdx === i ? 'rgba(34,211,238,0.45)' : 'rgba(148,163,184,0.16)'}
+                  strokeWidth={hoveredIdx === i ? '1.5' : '1'}
                 />
                 <text
                   x={lbl.x}
                   y={lbl.y + 3}
                   textAnchor={anchor}
-                  className="fill-slate-300/80 text-[9.5px] font-mono"
+                  className={`font-mono transition-colors ${
+                    n > 12 ? 'text-[8.5px]' : 'text-[10px]'
+                  } ${hoveredIdx === i ? 'fill-cyan-300 font-bold' : 'fill-slate-300/85'}`}
                 >
-                  {label.length > 13 ? `${label.slice(0, 12)}…` : label}
+                  {shortLabel.length > 13 ? `${shortLabel.slice(0, 12)}…` : shortLabel}
                 </text>
               </g>
             );
@@ -205,6 +226,7 @@ export interface PieSlice {
   label: string;
   value: number;
   color: string;
+  totalHint?: number;
 }
 
 export interface DonutPieChartProps {
@@ -213,6 +235,27 @@ export interface DonutPieChartProps {
   slices: PieSlice[];
   centerValue: string;
   centerLabel: string;
+  large?: boolean;
+}
+
+function polarToCartesian(cx: number, cy: number, r: number, angleRad: number) {
+  return {
+    x: cx + r * Math.cos(angleRad),
+    y: cy + r * Math.sin(angleRad),
+  };
+}
+
+function buildPieSectorPath(
+  cx: number,
+  cy: number,
+  r: number,
+  startAngle: number,
+  endAngle: number,
+): string {
+  const start = polarToCartesian(cx, cy, r, startAngle);
+  const end = polarToCartesian(cx, cy, r, endAngle);
+  const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
+  return `M ${cx} ${cy} L ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)} Z`;
 }
 
 export const DonutPieChart: React.FC<DonutPieChartProps> = ({
@@ -221,123 +264,260 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
   slices,
   centerValue,
   centerLabel,
+  large = false,
 }) => {
   const [hovered, setHovered] = useState<number | null>(null);
   const uid = useId().replace(/:/g, '');
-  const total = slices.reduce((acc, s) => acc + Math.max(0, s.value), 0);
-  const size = 180;
+  const totalSolved = slices.reduce((acc, s) => acc + Math.max(0, s.value), 0);
+  const isPreviewMode = totalSolved === 0;
+  const manySlices = slices.length > 6;
+
+  // Use generous canvas padding so hovered wedges can pop outward cleanly without clipping
+  const size = large || manySlices ? 290 : 256;
   const cx = size / 2;
   const cy = size / 2;
-  const r = 64;
-  const circumference = 2 * Math.PI * r;
+  const r = large || manySlices ? 112 : 98;
 
-  let cumulative = 0;
+  // Compute angles: if >0 solved, use solved share; if 0 solved, render subtle translucent equal wedges
+  const displayWeights = slices.map((s) => (isPreviewMode ? 1 : Math.max(0, s.value)));
+  const weightSum = displayWeights.reduce((a, b) => a + b, 0);
+
+  const sectors = slices.reduce<
+    {
+      slice: PieSlice;
+      idx: number;
+      startAngle: number;
+      endAngle: number;
+      midAngle: number;
+      angleSpan: number;
+    }[]
+  >((acc, s, idx) => {
+    const startAngle = acc.length === 0 ? -Math.PI / 2 : acc[acc.length - 1].endAngle;
+    const weight = displayWeights[idx];
+    const angleSpan = weightSum > 0 ? (weight / weightSum) * Math.PI * 2 : 0;
+    const endAngle = startAngle + angleSpan;
+    acc.push({
+      slice: s,
+      idx,
+      startAngle,
+      endAngle,
+      midAngle: startAngle + angleSpan / 2,
+      angleSpan,
+    });
+    return acc;
+  }, []);
+
+  const hoveredSector = hovered !== null ? sectors[hovered] : null;
+  const activeSectors = sectors.filter((sec) => sec.angleSpan > 0.0001);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl p-5 border border-white/12 bg-gradient-to-br from-white/[0.045] via-[#0b1020]/75 to-purple-950/20 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_-15px_rgba(0,0,0,0.6)] flex flex-col justify-between">
-      <div className="pointer-events-none absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-indigo-500/10 blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl p-6 border border-white/15 bg-gradient-to-br from-white/[0.06] via-[#0b1020]/70 to-purple-950/25 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_50px_-15px_rgba(0,0,0,0.65)] flex flex-col justify-between">
+      <div className="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-indigo-500/12 blur-3xl" />
+      <div className="pointer-events-none absolute -top-20 -right-16 w-48 h-48 rounded-full bg-cyan-500/10 blur-3xl" />
 
-      <div className="mb-3 relative z-10">
-        <h3 className="text-sm font-bold text-white">{title}</h3>
-        {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
+      <div className="mb-4 relative z-10 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-bold text-white">{title}</h3>
+          {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
+        </div>
+        <span className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/15 text-[11px] font-mono text-cyan-300 backdrop-blur-md">
+          {hoveredSector
+            ? `${hoveredSector.slice.label}: ${hoveredSector.slice.value.toLocaleString()} ${centerLabel.toLowerCase()}`
+            : `${centerValue} ${centerLabel}`}
+        </span>
       </div>
 
-      <div className="relative z-10 flex flex-col sm:flex-row items-center gap-5 my-auto">
-        <div className="relative shrink-0">
-          <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <div className="relative z-10 flex flex-col lg:flex-row items-center gap-6 my-auto">
+        <div className="relative shrink-0 flex flex-col items-center">
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            className="overflow-visible drop-shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
+          >
             <defs>
-              <filter id={`pie-glow-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
-                <feGaussianBlur stdDeviation="2.5" result="blur" />
+              <filter id={`pie-glow-${uid}`} x="-35%" y="-35%" width="170%" height="170%">
+                <feGaussianBlur stdDeviation="4.5" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
-            </defs>
-
-            {/* Frosted glass base ring */}
-            <circle
-              cx={cx}
-              cy={cy}
-              r={r}
-              fill="rgba(255,255,255,0.015)"
-              stroke="rgba(255,255,255,0.07)"
-              strokeWidth="22"
-            />
-            {total > 0 &&
-              slices.map((s, idx) => {
-                const frac = Math.max(0, s.value) / total;
-                const dash = frac * circumference;
-                const gap = circumference - dash;
-                const offset = -cumulative * circumference;
-                cumulative += frac;
-                if (s.value <= 0) return null;
+              {slices.map((s, idx) => {
+                const baseAlpha = isPreviewMode ? 0.24 : 0.44;
+                const rimAlpha = isPreviewMode ? 0.46 : 0.78;
+                const hovBase = isPreviewMode ? 0.48 : 0.62;
+                const hovRim = 0.94;
                 const isHov = hovered === idx;
                 return (
-                  <circle
-                    key={s.label}
-                    cx={cx}
-                    cy={cy}
-                    r={r}
-                    fill="none"
-                    stroke={toTranslucent(s.color, isHov ? 0.88 : 0.62)}
-                    strokeWidth={isHov ? 25 : 21}
-                    strokeDasharray={`${dash} ${gap}`}
-                    strokeDashoffset={offset}
-                    transform={`rotate(-90 ${cx} ${cy})`}
-                    filter={isHov ? `url(#pie-glow-${uid})` : undefined}
-                    className="transition-all duration-200 cursor-pointer"
-                    onMouseEnter={() => setHovered(idx)}
-                    onMouseLeave={() => setHovered(null)}
-                  />
+                  <radialGradient
+                    key={`${s.label}-${idx}`}
+                    id={`pie-glass-${uid}-${idx}`}
+                    cx="38%"
+                    cy="34%"
+                    r="72%"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor={toTranslucent(s.color, isHov ? hovRim : rimAlpha)}
+                    />
+                    <stop
+                      offset="65%"
+                      stopColor={toTranslucent(s.color, isHov ? hovBase : baseAlpha)}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={toTranslucent(s.color, isHov ? 0.76 : baseAlpha * 0.75)}
+                    />
+                  </radialGradient>
                 );
               })}
-            {/* Inner specular glass ring */}
+              <linearGradient id={`glass-sheen-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="rgba(255,255,255,0.22)" />
+                <stop offset="45%" stopColor="rgba(255,255,255,0.04)" />
+                <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+              </linearGradient>
+            </defs>
+
+            {/* Translucent backdrop disc */}
             <circle
               cx={cx}
               cy={cy}
-              r={r - 11}
-              fill="none"
+              r={r + 4}
+              fill="rgba(255,255,255,0.025)"
               stroke="rgba(255,255,255,0.12)"
               strokeWidth="1"
             />
+
+            {activeSectors.length === 1 ? (
+              <g
+                className="cursor-pointer transition-transform duration-200 ease-out"
+                style={{
+                  transform: hovered === activeSectors[0].idx ? 'scale(1.04)' : 'scale(1)',
+                  transformOrigin: `${cx}px ${cy}px`,
+                }}
+                onMouseEnter={() => setHovered(activeSectors[0].idx)}
+                onMouseLeave={() => setHovered(null)}
+              >
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={r}
+                  fill={`url(#pie-glass-${uid}-${activeSectors[0].idx})`}
+                  stroke="rgba(255,255,255,0.34)"
+                  strokeWidth="1.5"
+                  filter={hovered === activeSectors[0].idx ? `url(#pie-glow-${uid})` : undefined}
+                />
+              </g>
+            ) : (
+              activeSectors.map((sec) => {
+                const isHov = hovered === sec.idx;
+                const popDist = isHov ? 13 : 0;
+                const dx = Math.cos(sec.midAngle) * popDist;
+                const dy = Math.sin(sec.midAngle) * popDist;
+                const d = buildPieSectorPath(cx, cy, r, sec.startAngle, sec.endAngle);
+                return (
+                  <g
+                    key={sec.slice.label}
+                    className="cursor-pointer transition-transform duration-200 ease-out"
+                    style={{
+                      transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) ${
+                        isHov ? 'scale(1.03)' : 'scale(1)'
+                      }`,
+                      transformOrigin: `${cx}px ${cy}px`,
+                    }}
+                    onMouseEnter={() => setHovered(sec.idx)}
+                    onMouseLeave={() => setHovered(null)}
+                  >
+                    <path
+                      d={d}
+                      fill={`url(#pie-glass-${uid}-${sec.idx})`}
+                      stroke={isHov ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.24)'}
+                      strokeWidth={isHov ? 1.8 : 1}
+                      filter={isHov ? `url(#pie-glow-${uid})` : undefined}
+                    />
+                  </g>
+                );
+              })
+            )}
+
+            {/* Liquid-glass top specular sheen overlay */}
+            <circle
+              cx={cx}
+              cy={cy}
+              r={r - 2}
+              fill={`url(#glass-sheen-${uid})`}
+              className="pointer-events-none"
+            />
           </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-xl font-extrabold font-mono text-white">
-              {hovered !== null ? slices[hovered].value.toLocaleString() : centerValue}
-            </span>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 max-w-[85px] text-center truncate">
-              {hovered !== null ? slices[hovered].label : centerLabel}
-            </span>
+
+          <div className="mt-2 h-5 text-[11px] font-mono text-center">
+            {hoveredSector ? (
+              <span className="text-white font-semibold">
+                {hoveredSector.slice.label}:{' '}
+                <span className="text-cyan-300">
+                  {hoveredSector.slice.value.toLocaleString()}
+                </span>
+                {hoveredSector.slice.totalHint !== undefined && (
+                  <span className="text-slate-400">
+                    {' '}
+                    / {hoveredSector.slice.totalHint.toLocaleString()}
+                  </span>
+                )}{' '}
+                <span className="text-slate-400">
+                  (
+                  {totalSolved > 0
+                    ? `${Math.round((hoveredSector.slice.value / totalSolved) * 100)}% of solved`
+                    : '0% solved'}
+                  )
+                </span>
+              </span>
+            ) : (
+              <span className="text-slate-400">
+                {isPreviewMode
+                  ? 'Hover any glass slice to pop it out · Fills proportionally as you solve'
+                  : 'Hover any pie slice to pop it out'}
+              </span>
+            )}
           </div>
         </div>
 
-        <div className="flex-1 w-full space-y-1.5">
+        <div
+          className={`flex-1 w-full gap-1.5 ${
+            manySlices
+              ? 'grid grid-cols-1 sm:grid-cols-2 max-h-[320px] overflow-y-auto pr-1'
+              : 'flex flex-col space-y-1'
+          }`}
+        >
           {slices.map((s, idx) => {
-            const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
+            const pct = totalSolved > 0 ? Math.round((s.value / totalSolved) * 100) : 0;
+            const isHov = hovered === idx;
             return (
               <div
                 key={s.label}
                 onMouseEnter={() => setHovered(idx)}
                 onMouseLeave={() => setHovered(null)}
-                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer text-xs ${
-                  hovered === idx
-                    ? 'bg-white/[0.08] border-white/15'
-                    : 'bg-white/[0.02] border-transparent'
+                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all cursor-pointer text-xs ${
+                  isHov
+                    ? 'bg-white/[0.11] border-white/25 scale-[1.01] shadow-sm'
+                    : 'bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.06]'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30"
+                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/40"
                     style={{
-                      backgroundColor: toTranslucent(s.color, 0.7),
-                      boxShadow: `0 0 8px ${toTranslucent(s.color, 0.5)}`,
+                      backgroundColor: toTranslucent(s.color, isHov ? 0.9 : 0.65),
+                      boxShadow: `0 0 10px ${toTranslucent(s.color, 0.55)}`,
                     }}
                   />
                   <span className="text-slate-200 truncate">{s.label}</span>
                 </div>
                 <div className="font-mono text-[11px] text-slate-400 shrink-0">
-                  <span className="text-white font-semibold">{s.value.toLocaleString()}</span>{' '}
+                  <span className="text-white font-semibold">{s.value.toLocaleString()}</span>
+                  {s.totalHint !== undefined ? (
+                    <span className="text-slate-500">/{s.totalHint.toLocaleString()}</span>
+                  ) : null}{' '}
                   <span>({pct}%)</span>
                 </div>
               </div>
