@@ -186,9 +186,9 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
         </svg>
 
         {/* Hover readout */}
-        <div className="h-5 text-[11px] font-mono text-slate-300 text-center">
+        <div className="h-6 w-full flex items-center justify-center text-[11px] font-mono text-slate-300 text-center overflow-hidden">
           {hoveredIdx !== null ? (
-            <span>
+            <span className="truncate px-2">
               <strong className="text-white">{axes[hoveredIdx]}</strong>:{' '}
               {series
                 .map(
@@ -198,7 +198,7 @@ export const RadarWebChart: React.FC<RadarWebChartProps> = ({
                 .join(' · ')}
             </span>
           ) : (
-            <span className="text-slate-500">Hover any web vertex for details</span>
+            <span className="text-slate-500 truncate px-2">Hover any web vertex for details</span>
           )}
         </div>
       </div>
@@ -315,61 +315,51 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
       <div className="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-indigo-500/12 blur-3xl" />
       <div className="pointer-events-none absolute -top-20 -right-16 w-48 h-48 rounded-full bg-cyan-500/10 blur-3xl" />
 
-      <div className="mb-4 relative z-10 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-bold text-white">{title}</h3>
-          {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
+      <div className="mb-4 relative z-10 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-white truncate">{title}</h3>
+          {subtitle && <p className="text-[11px] text-slate-400 mt-0.5 truncate">{subtitle}</p>}
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/15 text-[11px] font-mono text-cyan-300 backdrop-blur-md">
-          {hoveredSector
-            ? `${hoveredSector.slice.label}: ${hoveredSector.slice.value.toLocaleString()} ${centerLabel.toLowerCase()}`
-            : `${centerValue} ${centerLabel}`}
+        <span className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/15 text-[11px] font-mono text-cyan-300 backdrop-blur-md">
+          {centerValue} {centerLabel}
         </span>
       </div>
 
       <div className="relative z-10 flex flex-col lg:flex-row items-center gap-6 my-auto">
-        <div className="relative shrink-0 flex flex-col items-center">
+        <div className="relative shrink-0 flex flex-col items-center w-full lg:w-auto">
           <svg
             width={size}
             height={size}
             viewBox={`0 0 ${size} ${size}`}
-            className="overflow-visible drop-shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
+            className="overflow-visible select-none"
           >
             <defs>
-              <filter id={`pie-glow-${uid}`} x="-35%" y="-35%" width="170%" height="170%">
-                <feGaussianBlur stdDeviation="4.5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
               {slices.map((s, idx) => {
                 const baseAlpha = isPreviewMode ? 0.24 : 0.44;
                 const rimAlpha = isPreviewMode ? 0.46 : 0.78;
-                const hovBase = isPreviewMode ? 0.48 : 0.62;
-                const hovRim = 0.94;
-                const isHov = hovered === idx;
                 return (
-                  <radialGradient
-                    key={`${s.label}-${idx}`}
-                    id={`pie-glass-${uid}-${idx}`}
-                    cx="38%"
-                    cy="34%"
-                    r="72%"
-                  >
-                    <stop
-                      offset="0%"
-                      stopColor={toTranslucent(s.color, isHov ? hovRim : rimAlpha)}
-                    />
-                    <stop
-                      offset="65%"
-                      stopColor={toTranslucent(s.color, isHov ? hovBase : baseAlpha)}
-                    />
-                    <stop
-                      offset="100%"
-                      stopColor={toTranslucent(s.color, isHov ? 0.76 : baseAlpha * 0.75)}
-                    />
-                  </radialGradient>
+                  <React.Fragment key={`${s.label}-${idx}`}>
+                    <radialGradient
+                      id={`pie-glass-${uid}-${idx}`}
+                      cx="38%"
+                      cy="34%"
+                      r="72%"
+                    >
+                      <stop offset="0%" stopColor={toTranslucent(s.color, rimAlpha)} />
+                      <stop offset="65%" stopColor={toTranslucent(s.color, baseAlpha)} />
+                      <stop offset="100%" stopColor={toTranslucent(s.color, baseAlpha * 0.75)} />
+                    </radialGradient>
+                    <radialGradient
+                      id={`pie-glass-hov-${uid}-${idx}`}
+                      cx="38%"
+                      cy="34%"
+                      r="72%"
+                    >
+                      <stop offset="0%" stopColor={toTranslucent(s.color, 0.94)} />
+                      <stop offset="65%" stopColor={toTranslucent(s.color, isPreviewMode ? 0.54 : 0.68)} />
+                      <stop offset="100%" stopColor={toTranslucent(s.color, 0.8)} />
+                    </radialGradient>
+                  </React.Fragment>
                 );
               })}
               <linearGradient id={`glass-sheen-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -387,73 +377,103 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
               fill="rgba(255,255,255,0.025)"
               stroke="rgba(255,255,255,0.12)"
               strokeWidth="1"
+              className="pointer-events-none"
             />
 
-            {activeSectors.length === 1 ? (
-              <g
-                className="cursor-pointer transition-transform duration-200 ease-out"
-                style={{
-                  transform: hovered === activeSectors[0].idx ? 'scale(1.04)' : 'scale(1)',
-                  transformOrigin: `${cx}px ${cy}px`,
-                }}
-                onMouseEnter={() => setHovered(activeSectors[0].idx)}
-                onMouseLeave={() => setHovered(null)}
-              >
+            {/* Layer 1: Animated Visual Pie Wedges (pointer-events-none so animation never shifts hit-target) */}
+            <g className="pointer-events-none">
+              {activeSectors.length === 1 ? (
                 <circle
                   cx={cx}
                   cy={cy}
                   r={r}
-                  fill={`url(#pie-glass-${uid}-${activeSectors[0].idx})`}
-                  stroke="rgba(255,255,255,0.34)"
+                  fill={
+                    hovered === activeSectors[0].idx
+                      ? `url(#pie-glass-hov-${uid}-${activeSectors[0].idx})`
+                      : `url(#pie-glass-${uid}-${activeSectors[0].idx})`
+                  }
+                  stroke={
+                    hovered === activeSectors[0].idx
+                      ? 'rgba(255,255,255,0.75)'
+                      : 'rgba(255,255,255,0.34)'
+                  }
                   strokeWidth="1.5"
-                  filter={hovered === activeSectors[0].idx ? `url(#pie-glow-${uid})` : undefined}
+                  style={{
+                    transform: hovered === activeSectors[0].idx ? 'scale(1.04)' : 'scale(1)',
+                    transformOrigin: `${cx}px ${cy}px`,
+                    transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
                 />
-              </g>
-            ) : (
-              activeSectors.map((sec) => {
-                const isHov = hovered === sec.idx;
-                const popDist = isHov ? 13 : 0;
-                const dx = Math.cos(sec.midAngle) * popDist;
-                const dy = Math.sin(sec.midAngle) * popDist;
-                const d = buildPieSectorPath(cx, cy, r, sec.startAngle, sec.endAngle);
-                return (
-                  <g
-                    key={sec.slice.label}
-                    className="cursor-pointer transition-transform duration-200 ease-out"
-                    style={{
-                      transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) ${
-                        isHov ? 'scale(1.03)' : 'scale(1)'
-                      }`,
-                      transformOrigin: `${cx}px ${cy}px`,
-                    }}
-                    onMouseEnter={() => setHovered(sec.idx)}
-                    onMouseLeave={() => setHovered(null)}
-                  >
-                    <path
-                      d={d}
-                      fill={`url(#pie-glass-${uid}-${sec.idx})`}
-                      stroke={isHov ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.24)'}
-                      strokeWidth={isHov ? 1.8 : 1}
-                      filter={isHov ? `url(#pie-glow-${uid})` : undefined}
-                    />
-                  </g>
-                );
-              })
-            )}
+              ) : (
+                activeSectors.map((sec) => {
+                  const isHov = hovered === sec.idx;
+                  const popDist = isHov ? 12 : 0;
+                  const dx = Math.cos(sec.midAngle) * popDist;
+                  const dy = Math.sin(sec.midAngle) * popDist;
+                  const d = buildPieSectorPath(cx, cy, r, sec.startAngle, sec.endAngle);
+                  return (
+                    <g
+                      key={sec.slice.label}
+                      style={{
+                        transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) ${
+                          isHov ? 'scale(1.03)' : 'scale(1)'
+                        }`,
+                        transformOrigin: `${cx}px ${cy}px`,
+                        transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                    >
+                      <path
+                        d={d}
+                        fill={
+                          isHov
+                            ? `url(#pie-glass-hov-${uid}-${sec.idx})`
+                            : `url(#pie-glass-${uid}-${sec.idx})`
+                        }
+                        stroke={isHov ? 'rgba(255,255,255,0.78)' : 'rgba(255,255,255,0.24)'}
+                        strokeWidth={isHov ? 1.8 : 1}
+                      />
+                    </g>
+                  );
+                })
+              )}
 
-            {/* Liquid-glass top specular sheen overlay */}
-            <circle
-              cx={cx}
-              cy={cy}
-              r={r - 2}
-              fill={`url(#glass-sheen-${uid})`}
-              className="pointer-events-none"
-            />
+              {/* Liquid-glass top specular sheen overlay */}
+              <circle
+                cx={cx}
+                cy={cy}
+                r={r - 2}
+                fill={`url(#glass-sheen-${uid})`}
+              />
+            </g>
+
+            {/* Layer 2: Stationary Invisible Hit-Target Sectors (prevents cursor-edge hover flicker) */}
+            <g onMouseLeave={() => setHovered(null)}>
+              {activeSectors.length === 1 ? (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={r}
+                  fill="transparent"
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHovered(activeSectors[0].idx)}
+                />
+              ) : (
+                activeSectors.map((sec) => (
+                  <path
+                    key={`hit-${sec.slice.label}`}
+                    d={buildPieSectorPath(cx, cy, r, sec.startAngle, sec.endAngle)}
+                    fill="transparent"
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHovered(sec.idx)}
+                  />
+                ))
+              )}
+            </g>
           </svg>
 
-          <div className="mt-2 h-5 text-[11px] font-mono text-center">
+          <div className="mt-2 h-6 w-full max-w-[320px] flex items-center justify-center text-[11px] font-mono text-center overflow-hidden">
             {hoveredSector ? (
-              <span className="text-white font-semibold">
+              <span className="text-white font-semibold truncate px-2">
                 {hoveredSector.slice.label}:{' '}
                 <span className="text-cyan-300">
                   {hoveredSector.slice.value.toLocaleString()}
@@ -473,9 +493,9 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
                 </span>
               </span>
             ) : (
-              <span className="text-slate-400">
+              <span className="text-slate-400 truncate px-2">
                 {isPreviewMode
-                  ? 'Hover any glass slice to pop it out · Fills proportionally as you solve'
+                  ? 'Hover any glass slice to pop it out'
                   : 'Hover any pie slice to pop it out'}
               </span>
             )}
@@ -483,6 +503,7 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
         </div>
 
         <div
+          onMouseLeave={() => setHovered(null)}
           className={`flex-1 w-full gap-1.5 ${
             manySlices
               ? 'grid grid-cols-1 sm:grid-cols-2 max-h-[320px] overflow-y-auto pr-1'
@@ -496,10 +517,9 @@ export const DonutPieChart: React.FC<DonutPieChartProps> = ({
               <div
                 key={s.label}
                 onMouseEnter={() => setHovered(idx)}
-                onMouseLeave={() => setHovered(null)}
-                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all cursor-pointer text-xs ${
+                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-colors duration-150 cursor-pointer text-xs ${
                   isHov
-                    ? 'bg-white/[0.11] border-white/25 scale-[1.01] shadow-sm'
+                    ? 'bg-white/[0.11] border-white/25'
                     : 'bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.06]'
                 }`}
               >
