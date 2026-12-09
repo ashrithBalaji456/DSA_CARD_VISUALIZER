@@ -18,6 +18,7 @@ import { SearchModal } from './components/SearchModal';
 import { LatestAdditionsNotification } from './components/LatestAdditionsNotification';
 import { InfosysDashboard } from './components/InfosysDashboard';
 import { INFOSYS_PLAN, INFOSYS_QUESTIONS } from './data/infosysBank';
+import { INFOSYS_DEC6_QUESTIONS } from './data/infosysDec6Bank';
 import { resolveInfosysItems } from './data/infosysProblems';
 import { CompanyPrepDashboard } from './components/CompanyPrepDashboard';
 import { COMPANY_INDEX, COMPANY_UNIQUE_PROBLEMS } from './data/companyIndex';
@@ -43,7 +44,7 @@ interface NavState {
   tab: TabId;
   cat: string;
   problemId: string | null;
-  isub: 'bank' | 'plan';
+  isub: 'bank' | 'dec6' | 'plan';
   iq: string;
   iitem: string | null;
   company: string;
@@ -90,7 +91,9 @@ function parseHashState(): NavState {
   const tab: TabId = rawTab && VALID_TABS.has(rawTab) ? rawTab : 'dashboard';
   const cat = params.get('cat') || 'all';
   const problemId = params.get('problem') || null;
-  const isub = params.get('isub') === 'plan' ? 'plan' : 'bank';
+  const rawIsub = params.get('isub');
+  const isub: 'bank' | 'dec6' | 'plan' =
+    rawIsub === 'plan' ? 'plan' : rawIsub === 'dec6' ? 'dec6' : 'bank';
   const iq = params.get('iq') || '';
   const iitem = params.get('iitem') || null;
   const company = params.get('company') || COMPANY_INDEX[0]?.slug || 'google';
@@ -113,7 +116,7 @@ function buildHash(state: NavState): string {
   if (state.cat && state.cat !== 'all') params.set('cat', state.cat);
   if (state.problemId) params.set('problem', state.problemId);
   if (state.tab === 'infosys') {
-    if (state.isub === 'plan') params.set('isub', 'plan');
+    if (state.isub !== 'bank') params.set('isub', state.isub);
     if (state.iq) params.set('iq', state.iq);
     if (state.iitem) params.set('iitem', state.iitem);
   }
@@ -151,7 +154,7 @@ export function App() {
   );
 
   // Infosys Prep navigation state (synced to URL hash for Back button support)
-  const [infosysSubTab, setInfosysSubTabState] = useState<'bank' | 'plan'>(initialNav.isub);
+  const [infosysSubTab, setInfosysSubTabState] = useState<'bank' | 'dec6' | 'plan'>(initialNav.isub);
   const [infosysSearchQuery, setInfosysSearchQueryState] = useState<string>(initialNav.iq);
   const [infosysSelectedSlug, setInfosysSelectedSlugState] = useState<string | null>(initialNav.iitem);
 
@@ -281,7 +284,9 @@ export function App() {
 
   const unifiedCodingStats: UnifiedCodingStats = useMemo(() => {
     const resolvedInfosys = resolveInfosysItems(PROBLEMS);
-    const infosysSolved = resolvedInfosys.filter((it) => solvedIds.has(it.storageId)).length;
+    const dec6Solved = INFOSYS_DEC6_QUESTIONS.filter((q) => solvedIds.has(q.id)).length;
+    const infosysTotalCount = INFOSYS_QUESTIONS.length + INFOSYS_DEC6_QUESTIONS.length;
+    const infosysSolved = resolvedInfosys.filter((it) => solvedIds.has(it.storageId)).length + dec6Solved;
     const infosysBySlug = new Map(resolvedInfosys.map((it) => [it.question.slug, it]));
     let infosysPlanTotal = 0;
     let infosysPlanSolved = 0;
@@ -300,6 +305,7 @@ export function App() {
     const validCodingIds = new Set<string>([
       ...PROBLEMS.map((p) => p.id),
       ...resolvedInfosys.map((it) => it.storageId),
+      ...INFOSYS_DEC6_QUESTIONS.map((q) => q.id),
     ]);
     let uniqueCodingSolved = 0;
     for (const id of solvedIds) {
@@ -337,10 +343,10 @@ export function App() {
         {
           id: 'infosys',
           label: 'Infosys Prep',
-          subtitle: `DSE / SP / SE · 30-Day Plan: ${infosysPlanSolved}/${infosysPlanTotal}`,
+          subtitle: `Bank + Dec 6 Exam · 30-Day Plan: ${infosysPlanSolved}/${infosysPlanTotal}`,
           solved: infosysSolved,
-          total: INFOSYS_QUESTIONS.length,
-          percentage: pct(infosysSolved, INFOSYS_QUESTIONS.length),
+          total: infosysTotalCount,
+          percentage: pct(infosysSolved, infosysTotalCount),
           barClass: 'bg-sky-400',
           badgeClass: 'bg-sky-500/15 border-sky-400/30 text-sky-300',
           targetTab: 'infosys',
@@ -512,9 +518,9 @@ export function App() {
         totalCount={totalCount}
         unifiedSolved={unifiedCodingStats.totalSolved}
         unifiedTotal={unifiedCodingStats.totalItems}
-        unifiedTitle={`Unified Coding & SQL Progress — Core DSA: ${solvedCount}/${totalCount} · Infosys: ${unifiedCodingStats.tracks[1].solved}/${INFOSYS_QUESTIONS.length} · Company: ${unifiedCodingStats.tracks[2].solved}/${COMPANY_UNIQUE_PROBLEMS} · OA: ${unifiedCodingStats.tracks[3].solved}/${OA_CODE_TOTAL} · SQL: ${sqlCompletedCount}/${SQL_COURSE_INDEX.length}`}
+        unifiedTitle={`Unified Coding & SQL Progress — Core DSA: ${solvedCount}/${totalCount} · Infosys: ${unifiedCodingStats.tracks[1].solved}/${INFOSYS_QUESTIONS.length + INFOSYS_DEC6_QUESTIONS.length} · Company: ${unifiedCodingStats.tracks[2].solved}/${COMPANY_UNIQUE_PROBLEMS} · OA: ${unifiedCodingStats.tracks[3].solved}/${OA_CODE_TOTAL} · SQL: ${sqlCompletedCount}/${SQL_COURSE_INDEX.length}`}
         bookmarkedCount={bookmarkedCount}
-        infosysCount={INFOSYS_QUESTIONS.length}
+        infosysCount={INFOSYS_QUESTIONS.length + INFOSYS_DEC6_QUESTIONS.length}
         companyCount={COMPANY_INDEX.length}
         aptitudeCount={APTITUDE_COMPANY_INDEX.length}
         sqlCourseCount={SQL_COURSE_INDEX.length}

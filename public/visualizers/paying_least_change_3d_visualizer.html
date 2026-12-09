@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paying with the Least Change (3D Currency Exchange) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.15), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(56, 189, 248, 0.14), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.36), rgba(245, 158, 11, 0.3));
+            border: 1px solid rgba(110, 231, 183, 0.8);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        /* 3D Canvas Viewport */
+        #market3DWrap {
+            position: relative;
+            width: 100%;
+            height: 365px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 20%, #162442 0%, #070d1d 70%, #03060f 100%);
+            border: 1px solid rgba(110, 231, 183, 0.24);
+            cursor: grab;
+            touch-action: none;
+        }
+        #market3DWrap:active { cursor: grabbing; }
+        #market3DCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Synchronized 2D Remainder Bucket Chips */
+        .bucket-card {
+            border-radius: 11px;
+            padding: 6px 8px;
+            border: 1.5px solid rgba(148, 163, 184, 0.22);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.52), rgba(15, 23, 42, 0.78));
+            transition: transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .bucket-card.is-active-bucket {
+            outline: 2px solid #38bdf8;
+            outline-offset: 1px;
+            border-color: rgba(56, 189, 248, 0.85);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+            transform: translateY(-3px);
+        }
+        .bucket-card.is-greedy-pick {
+            outline: 2px solid #fbbf24;
+            outline-offset: 1px;
+            border-color: rgba(251, 191, 36, 0.9);
+            background: linear-gradient(160deg, rgba(245, 158, 11, 0.28), rgba(120, 53, 15, 0.55));
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+            transform: translateY(-3px);
+        }
+
+        .price-chip {
+            min-width: 54px;
+            border-radius: 10px;
+            padding: 4px 6px;
+            border: 1.5px solid rgba(148, 163, 184, 0.22);
+            background: rgba(15, 23, 42, 0.72);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .price-chip.is-scanning {
+            border-color: #38bdf8;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+            transform: translateY(-3px);
+        }
+        .price-chip.is-overpaid {
+            border-color: #fbbf24;
+            background: linear-gradient(160deg, rgba(245, 158, 11, 0.25), rgba(120, 53, 15, 0.5));
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 575px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 2px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 12px;
+            line-height: 1.56;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(245, 158, 11, 0.14));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #6ee7b7; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #fbbf24);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #fbbf24);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-amber-400 to-sky-400 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 shrink-0">
+                        ₹5
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-amber-200 bg-clip-text text-transparent truncate">
+                            Paying with the Least Change — 3D Currency &amp; Shopkeeper Exchange
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>Bucket Remainders (price % 5) • Pay ₹5 Notes to Shopkeeper • Receive Minimum ₹1 Gold Coins • O(N) Time • O(1) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    minimumChange() Start
+                </span>
+                <span id="badgeDeficitTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    Rem: 0 | C: 4
+                </span>
+                <span id="badgeChangeTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    Change: 0 ₹1 coins
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[270px]">
+                        <option value="0">1: Example 1 ([9, 21, 6, 11, 16], C=4 → 1 coin)</option>
+                        <option value="1">2: Example 2 ([12, 7, 20], C=0 → 3 coins)</option>
+                        <option value="2">3: Example 3 ([10, 15], C=0 → 0 coins, exact notes)</option>
+                        <option value="3">4: Multi-Bucket Greedy ([9, 8, 7, 6], C=0 → 3 coins)</option>
+                        <option value="4">5: Edge — Enough Initial Coins ([9, 14, 18], C=15 → 0)</option>
+                        <option value="5">6: Edge — All r=1 Stalls ([6, 11, 16, 21], C=0 → 4)</option>
+                        <option value="6">7: Edge — Single Stall ([13], C=0 → 2 coins)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">prices (1–8):</span>
+                    <input id="customPrices" type="text" value="9, 21, 6, 11, 16" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-36 sm:w-44 outline-none focus:border-sky-400" aria-label="Prices array" />
+                    <span class="text-amber-300 font-semibold">C (₹1 coins):</span>
+                    <input id="customC" type="number" min="0" max="100000" value="4" class="glass-pill rounded-xl px-1.5 py-1 text-xs text-slate-100 w-16 text-center outline-none focus:border-amber-400" aria-label="Initial coins C" />
+                    <button id="btnLoadCustom" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Open Market
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>PRICE / r</span>
+                            <span class="text-sky-400 text-xs">%5</span>
+                        </div>
+                        <div id="kpiPriceR" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiPriceSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">r = price % 5</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>TOTAL REM</span>
+                            <span class="text-purple-300 text-xs">Σr</span>
+                        </div>
+                        <div id="kpiTotRem" class="font-mono-code text-base font-bold text-purple-200 mt-1 truncate">0</div>
+                        <div id="kpiTotRemSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">vs C = 4 coins</div>
+                    </div>
+
+                    <div id="kpiNeedCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>OVERPAYS</span>
+                            <span class="text-amber-400 text-xs">₹5</span>
+                        </div>
+                        <div id="kpiNeeded" class="font-mono-code text-base font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiNeededSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Extra ₹5 notes</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-teal-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>GREEDY r</span>
+                            <span class="text-teal-300 text-xs">4→1</span>
+                        </div>
+                        <div id="kpiGreedyR" class="font-mono-code text-sm font-bold text-teal-200 mt-1 truncate">—</div>
+                        <div id="kpiGreedySub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">take · (5 − r)</div>
+                    </div>
+
+                    <div id="kpiChangeCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>CHANGE ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">₹1</span>
+                        </div>
+                        <div id="kpiChange" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0</div>
+                        <div id="kpiChangeSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Min ₹1 coins back</div>
+                    </div>
+                </div>
+
+                <!-- MAIN 3D MARKET CURRENCY EXCHANGE PANEL -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-300 text-sm">₹5⇄₹1</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                3D Market Stall — Shopkeeper Counter, ₹5 Banknotes &amp; ₹1 Gold Coin Exchange
+                            </h2>
+                        </div>
+                        <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                            <button data-cam="iso" class="cam-btn px-2 py-1 rounded-lg transition glass-btn-active">Iso Market</button>
+                            <button data-cam="counter" class="cam-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Counter View</button>
+                            <button data-cam="top" class="cam-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Top View</button>
+                        </div>
+                    </div>
+
+                    <!-- THREE.JS 3D VIEWPORT -->
+                    <div id="market3DWrap">
+                        <canvas id="market3DCanvas"></canvas>
+
+                        <!-- Floating HUD Overlays -->
+                        <div class="absolute top-2.5 left-2.5 pointer-events-none flex flex-wrap items-center gap-1.5 font-mono-code text-[10px]">
+                            <span class="px-2 py-1 rounded-lg bg-slate-950/75 border border-sky-400/40 text-sky-200 font-bold backdrop-blur-md">
+                                Drag to orbit · Scroll to zoom
+                            </span>
+                            <span id="hudExchangePill" class="px-2 py-1 rounded-lg bg-slate-950/75 border border-emerald-400/50 text-emerald-200 font-bold backdrop-blur-md">
+                                Market Open — Ready to count remainders
+                            </span>
+                        </div>
+
+                        <div class="absolute bottom-2.5 left-2.5 right-2.5 pointer-events-none flex flex-wrap items-center justify-between gap-2 font-mono-code text-[9.5px]">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/70 text-emerald-100 font-bold">Green Bills: ₹5 Notes (Pay →)</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400/70 text-amber-100 font-bold">Gold Coins: ₹1 Change (← Return)</span>
+                                <span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/60 text-sky-100">Trays r=4..1: Stall Buckets</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SYNCHRONIZED 2D REMAINDER BUCKETS count[1..4] & PRICES STRIP -->
+                    <div class="glass-subcard rounded-2xl p-3 border border-emerald-400/25 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                            <span class="text-emerald-300 font-bold uppercase tracking-wider">Remainder Buckets count[1..4] (Greedy Order: r = 4 → 3 → 2 → 1)</span>
+                            <span id="gateVerdictBadge" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold">Ready</span>
+                        </div>
+
+                        <div id="bucketsHost" class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-code"></div>
+
+                        <div class="stream-scroll py-0.5">
+                            <div id="pricesChipsHost" class="flex items-center gap-1.5 mx-auto w-max font-mono-code"></div>
+                        </div>
+
+                        <div id="gateFormulaRow" class="px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 font-mono-code text-[11px] text-center text-slate-300">
+                            Overpaying at a stall with remainder r costs <strong>(5 − r)</strong> change &amp; cuts coin deficit by 5 → pick r = 4 first!
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Method Input &amp; Return</span>
+                                <span class="text-slate-500 text-[9.5px]">minimumChange()</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">prices=[9,21,6,11,16], C=4</div>
+                            <div id="ioReturn" class="text-[10px] text-emerald-300 truncate">return: pending</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to sort stall prices into remainder buckets (price % 5), pay extra ₹5 notes to the 3D shopkeeper at the largest remainders first, and collect the minimum ₹1 gold coins back!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Solution.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Line 4
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: minimumChange()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered minimumChange(prices, C).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE LOGICAL MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — Call Stack Frame &amp; Fixed Heap int[5] count
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture and array object headers). Because <code class="font-mono-code text-emerald-300">int[5] count</code> always has fixed length 5 regardless of <code class="font-mono-code">N</code>, auxiliary space is strictly <code class="font-mono-code text-emerald-300">O(1)</code>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">2</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Aux Array Size: <strong id="memAuxElems" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">1</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(N) — int[5] prices</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — fixed int[5] count</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — iterative</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — single int</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[195px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-indigo-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Call Stack · minimumChange()</span>
+                        <span id="stackStatusPill" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">ACTIVE</span>
+                    </div>
+                    <div id="stackVarsList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code"></div>
+                </div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">prices[] &amp; count[5]</span>
+                    </div>
+                    <div id="heapObjectsList" class="flex flex-col gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Greedy Math &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Paying with the Least Change</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Greedy Bucket Counting • O(N) Time • O(1) Space</span>
+                    </div>
+                    <p>
+                        A market has <code class="font-mono-code text-sky-300">N</code> stalls and you must buy one item at every stall, in any order you like. The item at stall <code class="font-mono-code">i</code> costs <code class="font-mono-code text-sky-300">prices[i]</code> rupees.
+                    </p>
+                    <p>
+                        You carry an unlimited number of <strong class="text-emerald-300">₹5 notes</strong> and <code class="font-mono-code text-amber-300">C</code> coins of <strong class="text-amber-300">₹1</strong>. At a stall you pay with any notes and coins you have. If you pay more than the price, the shopkeeper returns the difference in ₹1 coins, and you can use those coins at later stalls. Return the <strong>smallest total number of coins you receive as change</strong> from all the stalls.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-1.5 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>• <strong>Ex 1:</strong> prices=[9, 21, 6, 11, 16], C=4 → <span class="text-emerald-300 font-bold">1</span> (overpay ₹9 with two ₹5 notes → get 1 coin → 5 coins cover four ₹1 remainders)</div>
+                        <div>• <strong>Ex 2:</strong> prices=[12, 7, 20], C=0 → <span class="text-emerald-300 font-bold">3</span> (pay ₹15 for ₹12 → get 3 coins → pay ₹7 with ₹5+2 coins, ₹20 with notes)</div>
+                        <div>• <strong>Ex 3:</strong> prices=[10, 15], C=0 → <span class="text-emerald-300 font-bold">0</span> (both paid exactly with ₹5 notes)</div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="space-y-1 text-slate-300 list-disc list-inside font-mono-code text-[11px]">
+                            <li><code class="text-white">1 &le; N &le; 20000</code> (<code class="text-white">N = prices.length</code>)</li>
+                            <li><code class="text-white">1 &le; prices[i] &le; 10⁴</code></li>
+                            <li><code class="text-white">0 &le; C &le; 10⁵</code></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Complexity</div>
+                        <div class="font-mono-code text-slate-300 space-y-0.5 text-[11px]">
+                            <div>• Time: <code class="text-emerald-300">O(N)</code> (single pass + 4-bucket loop)</div>
+                            <div>• Auxiliary Space: <code class="text-emerald-300">O(1)</code> (<code class="text-white">int[5] count</code>)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Why Every Overpay Reduces Coin Deficit by Exactly 5</h3>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong>Exact Payment Baseline:</strong> At stall <code class="font-mono-code">i</code> with <code class="font-mono-code">r = prices[i] % 5</code>, paying exactly with <code class="font-mono-code">⌊p/5⌋</code> notes + <code class="font-mono-code">r</code> coins uses <code class="font-mono-code">r</code> coins and produces <code class="font-mono-code">0</code> change. Total coins needed across all stalls is <code class="font-mono-code text-purple-300">totalRemainder = Σ r</code>.</li>
+                        <li><strong>Overpaying with One Extra ₹5 Note:</strong> Instead of spending <code class="font-mono-code">r</code> coins, we pay one extra ₹5 note and receive <code class="font-mono-code text-amber-300">(5 - r)</code> coins back! Compared to exact payment, our net coin balance improves by <code class="font-mono-code">r + (5 - r) = +5</code> coins!</li>
+                        <li><strong>Minimum Overpays Needed:</strong> To cover the deficit <code class="font-mono-code">totalRemainder - C</code>, we need <code class="font-mono-code text-amber-300">neededOverpays = ceil((totalRemainder - C) / 5) = (totalRemainder - C + 4) / 5</code> overpaid stalls.</li>
+                        <li><strong>Greedy Choice (<code class="font-mono-code">r = 4 → 1</code>):</strong> Every overpaid stall gives the exact same <code class="font-mono-code">+5</code> deficit reduction, but costs <code class="font-mono-code">5 - r</code> change received (<code class="font-mono-code">1</code> coin for <code class="font-mono-code">r=4</code>, <code class="font-mono-code">2</code> for <code class="font-mono-code">r=3</code>, <code class="font-mono-code">3</code> for <code class="font-mono-code">r=2</code>, <code class="font-mono-code">4</code> for <code class="font-mono-code">r=1</code>)—so always overpay at the largest <code class="font-mono-code">r</code> first!</li>
+                    </ol>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Walkthrough (Example 1: [9, 21, 6, 11, 16], C = 4)</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">Remainders: 9%5=<strong>4</strong>, 21%5=<strong>1</strong>, 6%5=<strong>1</strong>, 11%5=<strong>1</strong>, 16%5=<strong>1</strong></div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-purple-400/35">count = [0, 4, 0, 0, 1] | totalRemainder = <strong>8</strong> &gt; C (4)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-amber-400/35">neededOverpays = (8 − 4 + 4) / 5 = <strong>1</strong> extra ₹5 note needed</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/45">r = 4: take = min(1, 1) = 1 → totalChange = 1 × (5 − 4) = <strong class="text-emerald-300">1 coin ★</strong>!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Bucket Counting vs. Sorting</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-emerald-300">5-Bucket Counting (Used here):</strong> Because <code class="font-mono-code">price % 5</code> only has 5 possible values (<code class="font-mono-code">0..4</code>), bucket counting achieves optimal <code class="font-mono-code">O(N)</code> time and <code class="font-mono-code">O(1)</code> space!</li>
+                        <li><strong class="text-sky-300">Sorting by <code class="font-mono-code">price % 5</code>:</strong> Works too, but costs <code class="font-mono-code">O(N log N)</code> time unnecessarily when keys are bounded by 5.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(N)</div>
+                            <p class="text-slate-400 mt-0.5">Single loop over <code class="font-mono-code">N</code> prices + at most 4 iterations (<code class="font-mono-code">r = 4..1</code>).</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">Fixed <code class="font-mono-code">int[5] count</code> array + 4 scalar integers.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Order Freedom &amp; Exchange Proof)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        Visiting all overpaid stalls first guarantees we collect every change coin before spending coins at exact-payment stalls.
+                    </p>
+                    <p class="text-slate-300">
+                        Let <code class="font-mono-code">m</code> be the number of overpaid stalls. Total coin conservation requires <code class="font-mono-code">C + Σ(5 - r_j) &ge; Σ(r_k)</code>, which simplifies identically to <code class="font-mono-code">5m &ge; totalRemainder - C</code>, so <code class="font-mono-code">m &ge; ⌈(totalRemainder - C)/5⌉</code>. Since every overpaid stall contributes the same <code class="font-mono-code">+5</code> to the left-hand side while adding <code class="font-mono-code">5 - r</code> to total change, choosing <code class="font-mono-code">m = neededOverpays</code> stalls with the largest <code class="font-mono-code">r</code> strictly minimizes <code class="font-mono-code">totalChange</code>!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (32 LINES, 4-SPACE INDENTATION)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'class Solution {',
+            '    public int minimumChange(int[] prices, int C) {',
+            '        int[] count = new int[5];',
+            '        int totalRemainder = 0;',
+            '',
+            '        for (int price : prices) {',
+            '            int r = price % 5;',
+            '            if (r > 0) {',
+            '                count[r]++;',
+            '                totalRemainder += r;',
+            '            }',
+            '        }',
+            '',
+            '        if (totalRemainder <= C) {',
+            '            return 0;',
+            '        }',
+            '',
+            '        // Each stall where we overpay with a ₹5 note instead of paying r coins',
+            '        // reduces our coin deficit by 5 at a cost of (5 - r) change received.',
+            '        int neededOverpays = (totalRemainder - C + 4) / 5;',
+            '        int totalChange = 0;',
+            '',
+            '        // Greedily overpay at stalls with the largest remainders first (r = 4 down to 1)',
+            '        for (int r = 4; r >= 1 && neededOverpays > 0; r--) {',
+            '            int take = Math.min(neededOverpays, count[r]);',
+            '            totalChange += take * (5 - r);',
+            '            neededOverpays -= take;',
+            '        }',
+            '',
+            '        return totalChange;',
+            '    }',
+            '}'
+        ];
+
+        const BUCKET_COLORS = {
+            1: { hex: 0xfb7185, css: '#fb7185', name: 'r=1 (4₹ chg)' },
+            2: { hex: 0xfb923c, css: '#fb923c', name: 'r=2 (3₹ chg)' },
+            3: { hex: 0x38bdf8, css: '#38bdf8', name: 'r=3 (2₹ chg)' },
+            4: { hex: 0x34d399, css: '#34d399', name: 'r=4 (1₹ chg)' }
+        };
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. Example 1 ([9, 21, 6, 11, 16], C=4 → 1)',
+                prices: [9, 21, 6, 11, 16], C: 4,
+                expected: 1,
+                why: 'totalRemainder = 8 > C(4) → need 1 overpay → pick stall ₹9 (r=4) → pay ₹5 note, receive only 1 ₹1 gold coin back!',
+                how: '4 initial coins + 1 change coin = 5 coins, covering the four ₹1 remainders.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. Example 2 ([12, 7, 20], C=0 → 3)',
+                prices: [12, 7, 20], C: 0,
+                expected: 3,
+                why: 'totalRemainder = 4 > C(0) → need 1 overpay → r=4 and r=3 are empty, so pick r=2 (₹12) → pay extra ₹5 note, get 3 ₹1 coins back!',
+                how: '3 change coins cover ₹7 (needs 2) with 1 coin to spare.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 3',
+                title: '3. Example 3 ([10, 15], C=0 → 0)',
+                prices: [10, 15], C: 0,
+                expected: 0,
+                why: 'Both prices are exact multiples of 5 (r = 0) → totalRemainder = 0 <= C(0) → immediate return 0!',
+                how: 'Paid purely with ₹5 notes; 0 change received.'
+            },
+            {
+                id: 3,
+                badge: 'Multi-Bucket Greedy',
+                title: '4. Multi-Bucket ([9, 8, 7, 6], C=0 → 3)',
+                prices: [9, 8, 7, 6], C: 0,
+                expected: 3,
+                why: 'Has 1 stall in each bucket r=4,3,2,1 (totalRemainder = 10 → 2 overpays). Greedily picks r=4 (1 coin) + r=3 (2 coins) = 3 coins!',
+                how: 'Demonstrates 2 separate ₹5-for-₹1 exchanges across buckets 4 & 3.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. Enough Coins ([9, 14, 18], C=15 → 0)',
+                prices: [9, 14, 18], C: 15,
+                expected: 0,
+                why: 'totalRemainder = 4 + 4 + 3 = 11 <= C(15) → buyer already has enough ₹1 coins, so 0 overpays needed!',
+                how: 'Returns 0 on Line 17.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. All r=1 Stalls ([6, 11, 16, 21], C=0 → 4)',
+                prices: [6, 11, 16, 21], C: 0,
+                expected: 4,
+                why: 'Only bucket r=1 is non-empty (totalRemainder = 4 → 1 overpay). Must overpay at an r=1 stall for 4 ₹1 coins back.',
+                how: 'Returns 4.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Single Stall ([13], C=0 → 2)',
+                prices: [13], C: 0,
+                expected: 2,
+                why: 'Minimum N = 1 with C = 0: price ₹13 (r = 3) requires paying ₹15 (three ₹5 notes) and receiving 2 ₹1 coins back.',
+                how: 'Returns 2.'
+            }
+        ];
+
+        let cfg = { prices: [...PRESETS[0].prices], C: PRESETS[0].C };
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeDeficitTop: document.getElementById('badgeDeficitTop'),
+            badgeChangeTop: document.getElementById('badgeChangeTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customPrices: document.getElementById('customPrices'),
+            customC: document.getElementById('customC'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiPriceR: document.getElementById('kpiPriceR'),
+            kpiPriceSub: document.getElementById('kpiPriceSub'),
+            kpiTotRem: document.getElementById('kpiTotRem'),
+            kpiTotRemSub: document.getElementById('kpiTotRemSub'),
+            kpiNeedCard: document.getElementById('kpiNeedCard'),
+            kpiNeeded: document.getElementById('kpiNeeded'),
+            kpiNeededSub: document.getElementById('kpiNeededSub'),
+            kpiGreedyR: document.getElementById('kpiGreedyR'),
+            kpiGreedySub: document.getElementById('kpiGreedySub'),
+            kpiChangeCard: document.getElementById('kpiChangeCard'),
+            kpiChange: document.getElementById('kpiChange'),
+            kpiChangeSub: document.getElementById('kpiChangeSub'),
+
+            market3DWrap: document.getElementById('market3DWrap'),
+            market3DCanvas: document.getElementById('market3DCanvas'),
+            hudExchangePill: document.getElementById('hudExchangePill'),
+            gateVerdictBadge: document.getElementById('gateVerdictBadge'),
+            bucketsHost: document.getElementById('bucketsHost'),
+            pricesChipsHost: document.getElementById('pricesChipsHost'),
+            gateFormulaRow: document.getElementById('gateFormulaRow'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioReturn: document.getElementById('ioReturn'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memAuxElems: document.getElementById('memAuxElems'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackStatusPill: document.getElementById('stackStatusPill'),
+            stackVarsList: document.getElementById('stackVarsList'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =========================================================================
+           2. THREE.JS 3D INDIAN MARKET, SHOPKEEPER, ₹5 NOTES & ₹1 GOLD COINS ENGINE
+           ========================================================================= */
+        const stage3D = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            rootGroup: null,
+            dynamicGroup: null,
+            flyingItems: [], // [{ mesh, startPos, endPos, arcH, t, speed, rotSpeed }]
+            trayMeshes: {},  // r (1..4) -> { baseMat, countSprite, lastCount, pos }
+            changeStackGroup: null,
+            buyerCoinsGroup: null,
+            paidNotesGroup: null,
+            shopkeeperArmR: null,
+            buyerArmR: null,
+            lastAnimStep: -1,
+            orbitYaw: 0.34,
+            orbitPitch: 0.42,
+            orbitDist: 10.6,
+            targetYaw: 0.34,
+            targetPitch: 0.42,
+            targetDist: 10.6,
+            lookTarget: new THREE.Vector3(0, 1.05, 0.1),
+            dragging: false,
+            lastX: 0,
+            lastY: 0,
+            clock: new THREE.Clock(),
+            noteTexture: null,
+            coinTexture: null,
+            ready: false
+        };
+
+        function createBanknoteTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            // Emerald-mint banknote base
+            const grad = ctx.createLinearGradient(0, 0, 256, 128);
+            grad.addColorStop(0, '#059669');
+            grad.addColorStop(0.5, '#10b981');
+            grad.addColorStop(1, '#047857');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 128);
+
+            // Ornamental border
+            ctx.strokeStyle = '#a7f3d0';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(10, 10, 236, 108);
+
+            // Center medallion
+            ctx.fillStyle = 'rgba(255,255,255,0.16)';
+            ctx.beginPath();
+            ctx.arc(128, 64, 38, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ₹5 text
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 46px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('₹5', 128, 66);
+
+            // Corner denominations
+            ctx.font = 'bold 20px JetBrains Mono, monospace';
+            ctx.fillText('5', 28, 30);
+            ctx.fillText('5', 228, 30);
+            ctx.fillText('5', 28, 98);
+            ctx.fillText('5', 228, 98);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createCoinTexture() {
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            const grad = ctx.createRadialGradient(54, 48, 8, 64, 64, 62);
+            grad.addColorStop(0, '#fef08a');
+            grad.addColorStop(0.6, '#f59e0b');
+            grad.addColorStop(1, '#b45309');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 128, 128);
+
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(64, 64, 52, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#451a03';
+            ctx.font = 'bold 52px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('₹1', 64, 66);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createTextSprite(text, bgHex = 'rgba(7,13,28,0.9)', borderHex = '#38bdf8', textHex = '#f8fafc', w = 200) {
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = 56;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = bgHex;
+            ctx.strokeStyle = borderHex;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(6, 6, w - 12, 44, 13);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = textHex;
+            ctx.font = 'bold 22px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, w / 2, 29);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            const mat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(w / 130, 0.42, 1);
+            return sprite;
+        }
+
+        function create3DBanknote() {
+            const topMat = new THREE.MeshStandardMaterial({ map: stage3D.noteTexture, roughness: 0.45, metalness: 0.08 });
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.6 });
+            const mats = [sideMat, sideMat, topMat, topMat, sideMat, sideMat];
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.028, 0.44), mats);
+            mesh.castShadow = true;
+            return mesh;
+        }
+
+        function create3DCoin() {
+            const faceMat = new THREE.MeshStandardMaterial({ map: stage3D.coinTexture, roughness: 0.25, metalness: 0.72 });
+            const rimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.85 });
+            const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.048, 20), [rimMat, faceMat, faceMat]);
+            mesh.castShadow = true;
+            return mesh;
+        }
+
+        function createStylizedPerson(shirtColor, apronColor = null, labelTxt = '') {
+            const g = new THREE.Group();
+            const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.45, metalness: 0.1 });
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.55 });
+            const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.8 });
+
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.92, 16), shirtMat);
+            torso.position.y = 0.86;
+            torso.castShadow = true;
+            g.add(torso);
+
+            if (apronColor !== null) {
+                const apron = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.46, 0.68, 0.06),
+                    new THREE.MeshStandardMaterial({ color: apronColor, roughness: 0.6 })
+                );
+                apron.position.set(0, 0.78, 0.31);
+                g.add(apron);
+            }
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), skinMat);
+            head.position.y = 1.56;
+            head.castShadow = true;
+            g.add(head);
+
+            const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+            hair.position.set(0, 1.59, -0.02);
+            g.add(hair);
+
+            // Right arm pivot (waves when exchanging currency!)
+            const armPivot = new THREE.Group();
+            armPivot.position.set(0.36, 1.2, 0);
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.62, 10), shirtMat);
+            arm.position.set(0, -0.28, 0.14);
+            arm.rotation.x = -0.55;
+            armPivot.add(arm);
+            g.add(armPivot);
+
+            const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.62, 10), shirtMat);
+            leftArm.position.set(-0.36, 0.94, 0.1);
+            leftArm.rotation.x = -0.35;
+            g.add(leftArm);
+
+            if (labelTxt) {
+                const sp = createTextSprite(labelTxt, 'rgba(7,13,28,0.88)', `#${shirtColor.toString(16).padStart(6, '0')}`, '#ffffff', 200);
+                sp.position.set(0, 2.18, 0);
+                g.add(sp);
+            }
+            return { group: g, armPivot };
+        }
+
+        function init3DScene() {
+            const canvas = el.market3DCanvas;
+            const wrap = el.market3DWrap;
+            if (!canvas || !wrap || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050914, 0.026);
+
+            const w = Math.max(200, wrap.clientWidth);
+            const h = Math.max(200, wrap.clientHeight);
+            const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(w, h, false);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            const hemi = new THREE.HemisphereLight(0xfef3c7, 0x0f172a, 0.92);
+            scene.add(hemi);
+
+            const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+            keyLight.position.set(6, 12, 8);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            scene.add(keyLight);
+
+            const fillLight = new THREE.PointLight(0x38bdf8, 0.85, 22);
+            fillLight.position.set(-7, 5, 4);
+            scene.add(fillLight);
+
+            stage3D.noteTexture = createBanknoteTexture();
+            stage3D.coinTexture = createCoinTexture();
+
+            // Market Floor
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(34, 24),
+                new THREE.MeshStandardMaterial({ color: 0x070d1c, roughness: 0.88 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+            const dynamicGroup = new THREE.Group();
+            scene.add(dynamicGroup);
+
+            stage3D.scene = scene;
+            stage3D.camera = camera;
+            stage3D.renderer = renderer;
+            stage3D.rootGroup = rootGroup;
+            stage3D.dynamicGroup = dynamicGroup;
+            stage3D.ready = true;
+
+            buildStaticMarketStall();
+            bind3DOrbitEvents(wrap);
+            resize3D();
+        }
+
+        function buildStaticMarketStall() {
+            const root = stage3D.rootGroup;
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.72, metalness: 0.08 });
+            const counterTopMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.55, metalness: 0.1 });
+            const postMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.8 });
+
+            // 1. Wooden Market Counter (center of stage)
+            const counterBase = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.05, 1.65), woodMat);
+            counterBase.position.set(0, 0.525, -0.35);
+            counterBase.castShadow = true;
+            counterBase.receiveShadow = true;
+            root.add(counterBase);
+
+            const counterTop = new THREE.Mesh(new THREE.BoxGeometry(7.1, 0.12, 1.88), counterTopMat);
+            counterTop.position.set(0, 1.11, -0.35);
+            counterTop.castShadow = true;
+            counterTop.receiveShadow = true;
+            root.add(counterTop);
+
+            // 2. Market Stall Posts & Striped Canopy Awning
+            [[-3.3, -1.1], [3.3, -1.1], [-3.3, 0.4], [3.3, 0.4]].forEach(([px, pz]) => {
+                const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.85, 10), postMat);
+                post.position.set(px, 1.425, pz);
+                root.add(post);
+            });
+
+            // Alternating colored awning stripes
+            for (let s = 0; s < 7; s++) {
+                const stripeColor = s % 2 === 0 ? 0x0ea5e9 : 0xf59e0b;
+                const stripe = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.02, 0.08, 2.15),
+                    new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.6 })
+                );
+                stripe.position.set(-3.06 + s * 1.02, 2.95, -0.35);
+                stripe.rotation.x = 0.14;
+                stripe.castShadow = true;
+                root.add(stripe);
+            }
+
+            // 3. Shopkeeper behind the counter (z = -1.48)
+            const sk = createStylizedPerson(0x0284c7, 0xf59e0b, 'Shopkeeper');
+            sk.group.position.set(0.35, 0.0, -1.48);
+            root.add(sk.group);
+            stage3D.shopkeeperArmR = sk.armPivot;
+
+            // Shopkeeper's Brass Cash Register Box on right side of counter
+            const regMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.65 });
+            const reg = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.62), regMat);
+            reg.position.set(2.55, 1.38, -0.62);
+            reg.castShadow = true;
+            root.add(reg);
+
+            // 4. Buyer (Customer) in front left (z = 1.65)
+            const buyer = createStylizedPerson(0x10b981, null, 'You (Buyer)');
+            buyer.group.position.set(-2.2, 0.0, 1.65);
+            buyer.group.rotation.y = Math.PI - 0.35;
+            root.add(buyer.group);
+            stage3D.buyerArmR = buyer.armPivot;
+
+            // 5. Buyer's Unlimited ₹5 Notes Stack on Left End of Counter
+            for (let k = 0; k < 7; k++) {
+                const note = create3DBanknote();
+                note.position.set(-2.55, 1.185 + k * 0.032, 0.12);
+                note.rotation.y = 0.08 + (k % 2) * 0.04;
+                root.add(note);
+            }
+            const noteLbl = createTextSprite('₹5 Notes (∞)', 'rgba(6,78,59,0.9)', '#34d399', '#a7f3d0', 190);
+            noteLbl.position.set(-2.55, 1.72, 0.12);
+            root.add(noteLbl);
+
+            // 6. 4 Remainder Bucket Trays (r = 4, 3, 2, 1) along center of counter!
+            const trayOrder = [4, 3, 2, 1];
+            trayOrder.forEach((r, idx) => {
+                const tx = -1.25 + idx * 1.02;
+                const tz = -0.35;
+                const colInfo = BUCKET_COLORS[r];
+                const trayMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.2 });
+                const tray = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.07, 0.72), trayMat);
+                tray.position.set(tx, 1.205, tz);
+                tray.receiveShadow = true;
+                root.add(tray);
+
+                const rim = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.9, 0.04, 0.76),
+                    new THREE.MeshBasicMaterial({ color: colInfo.hex, wireframe: true })
+                );
+                rim.position.set(tx, 1.22, tz);
+                root.add(rim);
+
+                const lbl = createTextSprite(`r=${r}: 0`, 'rgba(7,13,28,0.9)', colInfo.css, '#ffffff', 140);
+                lbl.scale.set(0.92, 0.34, 1);
+                lbl.position.set(tx, 1.68, tz - 0.12);
+                root.add(lbl);
+
+                stage3D.trayMeshes[r] = {
+                    baseMat: trayMat,
+                    countSprite: lbl,
+                    lastCount: -1,
+                    pos: new THREE.Vector3(tx, 1.25, tz),
+                    colorHex: colInfo.hex,
+                    colorCss: colInfo.css
+                };
+            });
+
+            // 7. Dynamic Currency Stack Holders
+            stage3D.buyerCoinsGroup = new THREE.Group();
+            stage3D.buyerCoinsGroup.position.set(-2.55, 1.18, -0.58);
+            root.add(stage3D.buyerCoinsGroup);
+
+            const cLbl = createTextSprite('Your ₹1 Coins', 'rgba(120,53,15,0.9)', '#fbbf24', '#fef08a', 190);
+            cLbl.position.set(-2.55, 1.78, -0.58);
+            root.add(cLbl);
+
+            stage3D.changeStackGroup = new THREE.Group();
+            stage3D.changeStackGroup.position.set(2.55, 1.18, 0.16);
+            root.add(stage3D.changeStackGroup);
+
+            const chgLbl = createTextSprite('Change Back', 'rgba(120,53,15,0.92)', '#fde047', '#fef08a', 190);
+            chgLbl.position.set(2.55, 1.88, 0.16);
+            root.add(chgLbl);
+
+            stage3D.paidNotesGroup = new THREE.Group();
+            stage3D.paidNotesGroup.position.set(1.5, 1.18, -0.92);
+            root.add(stage3D.paidNotesGroup);
+        }
+
+        function spawnFlyingCurrency(isNote, startPos, endPos, delayMs = 0) {
+            setTimeout(() => {
+                if (!stage3D.ready) return;
+                const mesh = isNote ? create3DBanknote() : create3DCoin();
+                mesh.position.copy(startPos);
+                stage3D.dynamicGroup.add(mesh);
+                stage3D.flyingItems.push({
+                    mesh,
+                    startPos: startPos.clone(),
+                    endPos: endPos.clone(),
+                    arcH: isNote ? 1.15 : 1.35,
+                    t: 0,
+                    speed: 1.55 * Math.max(1, speedMultiplier * 0.7),
+                    rotSpeed: isNote ? 3.2 : 8.5
+                });
+            }, delayMs);
+        }
+
+        function rebuildCoinStack(group, count, maxVisual = 16) {
+            while (group.children.length) group.remove(group.children[0]);
+            const shown = Math.min(count, maxVisual);
+            for (let k = 0; k < shown; k++) {
+                const col = k % 2;
+                const row = Math.floor(k / 2);
+                const coin = create3DCoin();
+                coin.position.set((col - 0.5) * 0.4, row * 0.056 + 0.024, 0);
+                group.add(coin);
+            }
+        }
+
+        function rebuildPaidNotesStack(group, count, maxVisual = 8) {
+            while (group.children.length) group.remove(group.children[0]);
+            const shown = Math.min(count, maxVisual);
+            for (let k = 0; k < shown; k++) {
+                const note = create3DBanknote();
+                note.position.set(0, k * 0.032 + 0.015, 0);
+                note.rotation.y = (k % 2) * 0.06;
+                group.add(note);
+            }
+        }
+
+        function sync3DToStep(step, triggerFlights = false) {
+            if (!stage3D.ready) return;
+
+            // Update 4 Remainder Tray counts & highlight
+            [1, 2, 3, 4].forEach((r) => {
+                const tr = stage3D.trayMeshes[r];
+                if (!tr) return;
+                const cnt = step.countArr ? step.countArr[r] : 0;
+                const isAct = step.activeBucketR === r;
+                tr.baseMat.color.setHex(isAct ? tr.colorHex : (cnt > 0 ? 0x1e3a5f : 0x1e293b));
+                tr.baseMat.emissive.setHex(isAct ? tr.colorHex : 0x000000);
+                tr.baseMat.emissiveIntensity = isAct ? 0.35 : 0;
+
+                if (tr.lastCount !== cnt) {
+                    tr.lastCount = cnt;
+                    const fresh = createTextSprite(`r=${r}: ${cnt}`, 'rgba(7,13,28,0.9)', tr.colorCss, '#ffffff', 140);
+                    tr.countSprite.material.map.dispose();
+                    tr.countSprite.material.map = fresh.material.map;
+                    tr.countSprite.material.needsUpdate = true;
+                }
+            });
+
+            // Rebuild Buyer's initial C coins stack & Change Received stack & Paid Extra ₹5 Notes stack
+            rebuildCoinStack(stage3D.buyerCoinsGroup, step.C, 12);
+            rebuildCoinStack(stage3D.changeStackGroup, step.totalChange ?? 0, 16);
+            rebuildPaidNotesStack(stage3D.paidNotesGroup, step.overpaysUsed, 8);
+
+            // Trigger 3D flying currency exchange animation when overpaying at bucket r!
+            if (triggerFlights && step.exchangeEvent) {
+                const { take, changePerStall } = step.exchangeEvent;
+                const noteStart = new THREE.Vector3(-2.55, 1.45, 0.12);
+                const noteEnd = new THREE.Vector3(1.5, 1.35, -0.92);
+                const coinStart = new THREE.Vector3(2.35, 1.55, -0.55);
+                const coinEnd = new THREE.Vector3(2.55, 1.35, 0.16);
+
+                const notesToFly = Math.min(take, 4);
+                for (let k = 0; k < notesToFly; k++) {
+                    spawnFlyingCurrency(true, noteStart, noteEnd, k * 110);
+                }
+                const coinsToFly = Math.min(take * changePerStall, 8);
+                for (let k = 0; k < coinsToFly; k++) {
+                    spawnFlyingCurrency(false, coinStart, coinEnd, 220 + k * 75);
+                }
+            }
+
+            el.hudExchangePill.textContent = step.exchangeEvent
+                ? `Paid ${step.exchangeEvent.take}× ₹5 note → Shopkeeper returned ${step.exchangeEvent.addedChange}× ₹1 coin!`
+                : (step.totalChange !== undefined
+                    ? `Overpays used: ${step.overpaysUsed}× ₹5 | Total Change: ${step.totalChange}× ₹1`
+                    : `Scanning prices → totalRemainder = ${step.totalRemainder}`);
+        }
+
+        function bind3DOrbitEvents(wrap) {
+            const onDown = (clientX, clientY) => {
+                stage3D.dragging = true;
+                stage3D.lastX = clientX;
+                stage3D.lastY = clientY;
+            };
+            const onMove = (clientX, clientY) => {
+                if (!stage3D.dragging) return;
+                const dx = clientX - stage3D.lastX;
+                const dy = clientY - stage3D.lastY;
+                stage3D.lastX = clientX;
+                stage3D.lastY = clientY;
+                stage3D.targetYaw -= dx * 0.0075;
+                stage3D.targetPitch = Math.max(0.14, Math.min(1.28, stage3D.targetPitch + dy * 0.0065));
+            };
+            const onUp = () => { stage3D.dragging = false; };
+
+            wrap.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onUp);
+
+            wrap.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            wrap.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            wrap.addEventListener('touchend', onUp);
+
+            wrap.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                stage3D.targetDist = Math.max(6.2, Math.min(18, stage3D.targetDist + e.deltaY * 0.008));
+            }, { passive: false });
+        }
+
+        function resize3D() {
+            if (!stage3D.ready) return;
+            const wrap = el.market3DWrap;
+            const w = Math.max(200, wrap.clientWidth);
+            const h = Math.max(200, wrap.clientHeight);
+            stage3D.camera.aspect = w / h;
+            stage3D.camera.updateProjectionMatrix();
+            stage3D.renderer.setSize(w, h, false);
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (!stage3D.ready) return;
+
+            const dt = Math.min(0.05, stage3D.clock.getDelta());
+            const elapsed = stage3D.clock.elapsedTime;
+
+            // Smooth camera orbit
+            stage3D.orbitYaw += (stage3D.targetYaw - stage3D.orbitYaw) * 0.1;
+            stage3D.orbitPitch += (stage3D.targetPitch - stage3D.orbitPitch) * 0.1;
+            stage3D.orbitDist += (stage3D.targetDist - stage3D.orbitDist) * 0.1;
+
+            const camX = stage3D.lookTarget.x + stage3D.orbitDist * Math.cos(stage3D.orbitPitch) * Math.sin(stage3D.orbitYaw);
+            const camY = stage3D.lookTarget.y + stage3D.orbitDist * Math.sin(stage3D.orbitPitch);
+            const camZ = stage3D.lookTarget.z + stage3D.orbitDist * Math.cos(stage3D.orbitPitch) * Math.cos(stage3D.orbitYaw);
+            stage3D.camera.position.set(camX, camY, camZ);
+            stage3D.camera.lookAt(stage3D.lookTarget);
+
+            // Subtle breathing/hand gestures for Shopkeeper & Buyer
+            const hasActiveExchange = stage3D.flyingItems.length > 0;
+            if (stage3D.shopkeeperArmR) {
+                stage3D.shopkeeperArmR.rotation.x = hasActiveExchange ? -0.4 + Math.sin(elapsed * 12) * 0.25 : Math.sin(elapsed * 2) * 0.05;
+            }
+            if (stage3D.buyerArmR) {
+                stage3D.buyerArmR.rotation.x = hasActiveExchange ? -0.35 + Math.cos(elapsed * 12) * 0.22 : Math.cos(elapsed * 2) * 0.05;
+            }
+
+            // Animate flying ₹5 notes & ₹1 gold coins along smooth parabolic arcs
+            for (let idx = stage3D.flyingItems.length - 1; idx >= 0; idx--) {
+                const f = stage3D.flyingItems[idx];
+                f.t += dt * f.speed;
+                if (f.t >= 1) {
+                    stage3D.dynamicGroup.remove(f.mesh);
+                    stage3D.flyingItems.splice(idx, 1);
+                } else {
+                    const p = f.t;
+                    f.mesh.position.lerpVectors(f.startPos, f.endPos, p);
+                    f.mesh.position.y += Math.sin(p * Math.PI) * f.arcH;
+                    f.mesh.rotation.y += dt * f.rotSpeed;
+                    f.mesh.rotation.z = Math.sin(p * Math.PI) * 0.35;
+                }
+            }
+
+            stage3D.renderer.render(stage3D.scene, stage3D.camera);
+        }
+
+        /* =========================================================================
+           3. AUDIO, HAPTICS & SYNTAX HIGHLIGHTING
+           ========================================================================= */
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.exchangeEvent) {
+                playTone(880, 0.14, 'triangle', 0.15);
+                triggerHaptic([18, 12, 24]);
+            } else if (step.isDone) {
+                playTone(900, 0.18, 'sine', 0.16);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(440, 0.055, 'sine', 0.075);
+                triggerHaptic(8);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(import|public|class|int|if|for|return|new)\b|\b(Solution|Math)\b|\b(minimumChange|min)\b(?=\()|\b(\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =========================================================================
+           4. COMPLETE STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ========================================================================= */
+        function generateSteps({ prices, C }) {
+            const trace = [];
+            const n = prices.length;
+
+            let countArr = null;
+            let totalRemainder = undefined;
+            let priceIdx = -1;
+            let curPrice = undefined;
+            let rVal = undefined;
+            let neededOverpays = undefined;
+            let totalChange = undefined;
+            let greedyR = undefined;
+            let takeVal = undefined;
+            let overpaysUsed = 0;
+            let takenByR = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            let returnVal = null;
+            let frameActive = true;
+
+            function snapshotMemory() {
+                const stackVars = [];
+                if (frameActive) {
+                    stackVars.push({ name: 'prices', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-prices' });
+                    stackVars.push({ name: 'C', type: 'int', value: String(C), isRef: false });
+                    if (countArr !== null) stackVars.push({ name: 'count', type: 'int[]', value: 'int[5]', isRef: true, targetId: 'heap-count' });
+                    if (totalRemainder !== undefined) stackVars.push({ name: 'totalRem', type: 'int', value: String(totalRemainder), isRef: false, tone: 'purple' });
+                    if (curPrice !== undefined) stackVars.push({ name: 'price', type: 'int', value: String(curPrice), isRef: false, tone: 'sky' });
+                    if (rVal !== undefined) stackVars.push({ name: 'r', type: 'int', value: String(rVal), isRef: false });
+                    if (neededOverpays !== undefined) stackVars.push({ name: 'needed', type: 'int', value: String(neededOverpays), isRef: false, tone: 'amber' });
+                    if (totalChange !== undefined) stackVars.push({ name: 'change', type: 'int', value: String(totalChange), isRef: false, tone: 'emerald' });
+                    if (takeVal !== undefined) stackVars.push({ name: 'take', type: 'int', value: String(takeVal), isRef: false });
+                }
+
+                const heapObjs = [
+                    { id: 'heap-prices', title: `int[${n}] prices`, status: 'INPUT', detail: `[${prices.join(', ')}]`, reachable: true }
+                ];
+                if (countArr !== null) {
+                    heapObjs.push({
+                        id: 'heap-count',
+                        title: 'int[5] count (O(1) Buckets)',
+                        status: 'AUX',
+                        detail: `[0:${countArr[0]}, 1:${countArr[1]}, 2:${countArr[2]}, 3:${countArr[3]}, 4:${countArr[4]}]`,
+                        isAux: true,
+                        reachable: frameActive
+                    });
+                }
+
+                return {
+                    framesActive: frameActive ? 1 : 0,
+                    stackVars,
+                    heapObjs,
+                    auxElems: countArr ? 5 : 0,
+                    activeRefs: frameActive ? stackVars.filter((v) => v.isRef).length : 0
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                gateVerdict = 'Ready',
+                gateTone = 'neutral',
+                gateHtml = null,
+                activeBucketR = -1,
+                greedyBucketR = -1,
+                exchangeEvent = null, // { r, take, changePerStall, addedChange }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    gateVerdict,
+                    gateTone,
+                    gateHtml,
+                    activeBucketR,
+                    greedyBucketR,
+                    exchangeEvent: exchangeEvent ? { ...exchangeEvent } : null,
+                    isDone,
+                    prices: [...prices],
+                    C,
+                    countArr: countArr ? [...countArr] : null,
+                    totalRemainder: totalRemainder ?? 0,
+                    priceIdx,
+                    curPrice,
+                    rVal,
+                    neededOverpays,
+                    totalChange,
+                    greedyR,
+                    takeVal,
+                    overpaysUsed,
+                    takenByR: { ...takenByR },
+                    returnVal,
+                    frameActive,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 4: method entry
+            pushStep({
+                line: 4,
+                phase: 'Enter minimumChange()',
+                narration: `Invokes minimumChange(prices=[${prices.join(',')}], C=${C}). You arrive at the market with unlimited ₹5 notes and ${C} ₹1 gold coin${C === 1 ? '' : 's'}!`
+            });
+
+            // Line 5: int[] count = new int[5];
+            countArr = [0, 0, 0, 0, 0];
+            pushStep({
+                line: 5,
+                phase: 'Alloc count[5]',
+                narration: 'Allocates fixed int[5] count on the Heap to bucket stalls by remainder price % 5 (O(1) space!).'
+            });
+
+            // Line 6: int totalRemainder = 0;
+            totalRemainder = 0;
+            pushStep({
+                line: 6,
+                phase: 'totalRemainder = 0',
+                narration: 'Initializes totalRemainder = 0 (total ₹1 coins needed if paying every stall with exact notes + coins).'
+            });
+
+            // Lines 8-14: Bucket stalls by price % 5
+            for (let idx = 0; idx < n; idx++) {
+                priceIdx = idx;
+                curPrice = prices[idx];
+                rVal = undefined;
+
+                pushStep({
+                    line: 8,
+                    phase: `Stall #${idx + 1}: ₹${curPrice}`,
+                    narration: `Checks Stall #${idx + 1} with price = ₹${curPrice}.`
+                });
+
+                const r = curPrice % 5;
+                rVal = r;
+                pushStep({
+                    line: 9,
+                    phase: `r = ${curPrice} % 5 = ${r}`,
+                    narration: `Computes remainder r = ${curPrice} % 5 = ${r} (${Math.floor(curPrice / 5)} × ₹5 notes + ${r} × ₹1 coins).`,
+                    activeBucketR: r > 0 ? r : -1,
+                    gateVerdict: `₹${curPrice} % 5 = ${r}`,
+                    gateTone: r > 0 ? 'sky' : 'emerald',
+                    gateHtml: `₹${curPrice} = ${Math.floor(curPrice / 5)} × ₹5 + <strong class="text-sky-300">₹${r}</strong>`
+                });
+
+                pushStep({
+                    line: 10,
+                    phase: r > 0 ? `r(${r}) > 0 (True)` : 'r(0) > 0 (Exact ₹5 notes!)',
+                    narration: r > 0
+                        ? `if (r > 0) is TRUE → stall needs ${r} coin${r === 1 ? '' : 's'} (or 1 extra ₹5 note for ${5 - r} change).`
+                        : `if (r > 0) is FALSE → ₹${curPrice} is an exact multiple of ₹5! Needs 0 coins and 0 change.`,
+                    activeBucketR: r > 0 ? r : -1
+                });
+
+                if (r > 0) {
+                    countArr[r]++;
+                    pushStep({
+                        line: 11,
+                        phase: `count[${r}]++ → ${countArr[r]}`,
+                        narration: `Adds Stall #${idx + 1} (₹${curPrice}) into bucket count[${r}] → now ${countArr[r]} stall${countArr[r] === 1 ? '' : 's'}.`,
+                        activeBucketR: r
+                    });
+
+                    totalRemainder += r;
+                    pushStep({
+                        line: 12,
+                        phase: `totalRemainder += ${r} → ${totalRemainder}`,
+                        narration: `Adds ${r} to totalRemainder → now ${totalRemainder} total ₹1 coins needed across all stalls.`,
+                        activeBucketR: r,
+                        gateVerdict: `Total Rem = ${totalRemainder}`,
+                        gateTone: 'sky',
+                        gateHtml: `Running coin demand: <strong class="text-purple-200">totalRemainder = ${totalRemainder}</strong> (you have C = ${C})`
+                    });
+                }
+            }
+            priceIdx = -1;
+            curPrice = undefined;
+            rVal = undefined;
+
+            // Line 16: if (totalRemainder <= C)
+            const noChangeNeeded = totalRemainder <= C;
+            pushStep({
+                line: 16,
+                phase: noChangeNeeded ? `${totalRemainder} <= ${C} (0 Change!)` : `${totalRemainder} <= ${C} (Deficit!)`,
+                narration: noChangeNeeded
+                    ? `totalRemainder (${totalRemainder}) <= C (${C}) is TRUE! Your initial ${C} coins cover all remainders — 0 change needed!`
+                    : `totalRemainder (${totalRemainder}) > C (${C})! Short by ${totalRemainder - C} coin${totalRemainder - C === 1 ? '' : 's'} — must overpay with extra ₹5 notes!`,
+                gateVerdict: noChangeNeeded ? 'EXACT PAYMENT ✓' : `DEFICIT: ${totalRemainder - C} ₹1`,
+                gateTone: noChangeNeeded ? 'emerald' : 'amber',
+                gateHtml: noChangeNeeded
+                    ? `<strong class="text-emerald-300">totalRemainder (${totalRemainder}) &le; C (${C})</strong> → pay every stall exactly, 0 change!`
+                    : `Short by <strong class="text-amber-300">${totalRemainder - C} ₹1 coins</strong> → each extra ₹5 note reduces deficit by 5!`
+            });
+
+            if (noChangeNeeded) {
+                returnVal = 0;
+                totalChange = 0;
+                pushStep({
+                    line: 17,
+                    phase: 'return 0 ★',
+                    narration: 'Returns 0 immediately — zero change coins received!',
+                    gateVerdict: 'Returned 0 ★',
+                    gateTone: 'emerald'
+                });
+
+                frameActive = false;
+                pushStep({
+                    line: 33,
+                    phase: 'Completed ✓',
+                    narration: 'minimumChange() finishes and pops its stack frame. Returned: 0.',
+                    gateVerdict: 'Done: 0 ★',
+                    gateTone: 'emerald',
+                    isDone: true
+                });
+                return trace;
+            }
+
+            // Line 22: int neededOverpays = (totalRemainder - C + 4) / 5;
+            neededOverpays = Math.floor((totalRemainder - C + 4) / 5);
+            pushStep({
+                line: 22,
+                phase: `neededOverpays = ${neededOverpays}`,
+                narration: `Computes neededOverpays = ceil((${totalRemainder} - ${C}) / 5) = (${totalRemainder - C} + 4) / 5 = ${neededOverpays} extra ₹5 note${neededOverpays === 1 ? '' : 's'}!`,
+                gateVerdict: `Need ${neededOverpays} Overpay${neededOverpays === 1 ? '' : 's'}`,
+                gateTone: 'amber',
+                gateHtml: `neededOverpays = (${totalRemainder} − ${C} + 4) / 5 = <strong class="text-amber-300">${neededOverpays}</strong> (each gives +5 coin swing)`
+            });
+
+            // Line 23: int totalChange = 0;
+            totalChange = 0;
+            pushStep({
+                line: 23,
+                phase: 'totalChange = 0',
+                narration: 'Initializes totalChange = 0. Now greedily overpay from r = 4 (cheapest change: 1 coin) down to r = 1!'
+            });
+
+            // Lines 26-30: Greedy overpay from r = 4 down to 1
+            for (let r = 4; r >= 1 && neededOverpays > 0; r--) {
+                greedyR = r;
+                takeVal = undefined;
+                const chgPer = 5 - r;
+
+                pushStep({
+                    line: 26,
+                    phase: `Greedy r = ${r} (cost: ${chgPer} coin${chgPer === 1 ? '' : 's'})`,
+                    narration: `Loop check: r = ${r} >= 1 && neededOverpays (${neededOverpays}) > 0 is TRUE → inspect bucket count[${r}] = ${countArr[r]}.`,
+                    greedyBucketR: r,
+                    gateVerdict: `Bucket r=${r} (chg ${chgPer}₹)`,
+                    gateTone: 'amber',
+                    gateHtml: `Bucket <strong>r = ${r}</strong> has ${countArr[r]} stall${countArr[r] === 1 ? '' : 's'}; each overpay returns <strong>${chgPer} ₹1 coin${chgPer === 1 ? '' : 's'}</strong>`
+                });
+
+                const take = Math.min(neededOverpays, countArr[r]);
+                takeVal = take;
+                pushStep({
+                    line: 27,
+                    phase: `take = min(${neededOverpays}, ${countArr[r]}) = ${take}`,
+                    narration: take > 0
+                        ? `Can overpay at ${take} stall${take === 1 ? '' : 's'} in bucket r = ${r} (giving ${take}× ₹5 notes to shopkeeper)!`
+                        : `Bucket count[${r}] is 0 — no stalls with remainder ${r}; move down to r = ${r - 1}.`,
+                    greedyBucketR: r
+                });
+
+                const added = take * chgPer;
+                totalChange += added;
+                overpaysUsed += take;
+                takenByR[r] += take;
+
+                pushStep({
+                    line: 28,
+                    phase: take > 0 ? `totalChange += ${take}×${chgPer} → ${totalChange} ★` : `totalChange stays ${totalChange}`,
+                    narration: take > 0
+                        ? `EXCHANGE! Buyer hands ${take} extra ₹5 note${take === 1 ? '' : 's'} to the Shopkeeper and receives ${added} ₹1 gold coin${added === 1 ? '' : 's'} back → totalChange = ${totalChange}!`
+                        : `Adds 0 × ${chgPer} = 0 to totalChange (stays ${totalChange}).`,
+                    greedyBucketR: r,
+                    gateVerdict: take > 0 ? `+${added} ₹1 Change!` : '0 stalls here',
+                    gateTone: take > 0 ? 'emerald' : 'neutral',
+                    gateHtml: take > 0
+                        ? `Paid <strong class="text-emerald-300">${take}× ₹5 note</strong> at r=${r} → Shopkeeper returns <strong class="text-amber-300">${added}× ₹1 coin</strong> (totalChange = ${totalChange})`
+                        : `No stalls in bucket r=${r} → totalChange stays ${totalChange}`,
+                    exchangeEvent: take > 0 ? { r, take, changePerStall: chgPer, addedChange: added } : null
+                });
+
+                neededOverpays -= take;
+                pushStep({
+                    line: 29,
+                    phase: `neededOverpays -= ${take} → ${neededOverpays}`,
+                    narration: `Remaining overpays needed: ${neededOverpays}${neededOverpays === 0 ? ' — coin deficit completely covered!' : ''}.`,
+                    greedyBucketR: r
+                });
+            }
+
+            // Line 26: loop exit
+            takeVal = undefined;
+            pushStep({
+                line: 26,
+                phase: 'Greedy loop exit (needed = 0)',
+                narration: `Loop ends (neededOverpays = ${neededOverpays}). Minimum total change received = ${totalChange} ₹1 coin${totalChange === 1 ? '' : 's'}!`,
+                gateVerdict: `Min Change = ${totalChange} ★`,
+                gateTone: 'emerald',
+                gateHtml: `Minimum total ₹1 coins received as change = <strong class="text-emerald-300">${totalChange} ★</strong>`
+            });
+            greedyR = undefined;
+
+            // Line 32: return totalChange;
+            returnVal = totalChange;
+            pushStep({
+                line: 32,
+                phase: `return ${totalChange} ★`,
+                narration: `Returns totalChange = ${totalChange}!`,
+                gateVerdict: `Returned ${totalChange} ★`,
+                gateTone: 'emerald'
+            });
+
+            // Line 33: method completes
+            frameActive = false;
+            pushStep({
+                line: 33,
+                phase: 'Completed ✓',
+                narration: `minimumChange() finishes and pops its stack frame. Final answer: ${totalChange}.`,
+                gateVerdict: `Done: ${totalChange} ★`,
+                gateTone: 'emerald',
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function render2DBucketsAndPrices(step) {
+            el.gateVerdictBadge.textContent = step.gateVerdict;
+            el.gateVerdictBadge.className = step.gateTone === 'emerald'
+                ? 'px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-100 font-bold'
+                : (step.gateTone === 'amber'
+                    ? 'px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400 text-amber-100 font-bold'
+                    : (step.gateTone === 'sky'
+                        ? 'px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-100 font-bold'
+                        : 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold'));
+
+            if (step.gateHtml) el.gateFormulaRow.innerHTML = step.gateHtml;
+
+            // 4 Remainder Buckets (4 -> 3 -> 2 -> 1 in greedy priority order!)
+            el.bucketsHost.innerHTML = [4, 3, 2, 1].map((r) => {
+                const cnt = step.countArr ? step.countArr[r] : 0;
+                const used = step.takenByR[r] || 0;
+                const chg = 5 - r;
+                const isAct = step.activeBucketR === r;
+                const isGreedy = step.greedyBucketR === r;
+                const col = BUCKET_COLORS[r].css;
+                return `
+                    <div class="bucket-card ${isGreedy ? 'is-greedy-pick' : (isAct ? 'is-active-bucket' : '')} flex flex-col gap-0.5">
+                        <div class="flex items-center justify-between text-[9.5px]">
+                            <span class="font-bold" style="color:${col};">count[${r}]</span>
+                            <span class="text-amber-200 font-bold">chg: ${chg}₹</span>
+                        </div>
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-sm font-extrabold text-white">${cnt}</span>
+                            <span class="text-[8.5px] ${used > 0 ? 'text-emerald-300 font-bold' : 'text-slate-400'}">${used > 0 ? `overpaid ${used}` : 'stalls'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Synchronized prices[] chips showing which stalls are overpaid
+            const remainTake = { ...step.takenByR };
+            el.pricesChipsHost.innerHTML = step.prices.map((p, idx) => {
+                const r = p % 5;
+                let overpaid = false;
+                if (r > 0 && remainTake[r] > 0) {
+                    overpaid = true;
+                    remainTake[r]--;
+                }
+                const isScan = step.priceIdx === idx;
+                return `
+                    <div class="price-chip ${isScan ? 'is-scanning' : (overpaid ? 'is-overpaid' : '')} flex flex-col items-center justify-center shrink-0">
+                        <span class="text-[11px] font-extrabold text-white">₹${p}</span>
+                        <span class="text-[8.5px] ${overpaid ? 'text-amber-200 font-bold' : 'text-slate-400'}">r=${r}${overpaid ? ` → +${5 - r}₹` : ''}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMemoryPanel(mem) {
+            el.memFrames.textContent = mem.framesActive;
+            el.memVars.textContent = mem.stackVars.length;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memAuxElems.textContent = mem.auxElems;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(N) — int[${cfg.prices.length}] prices`;
+
+            el.stackStatusPill.textContent = mem.framesActive ? 'ACTIVE' : 'POPPED';
+            el.stackStatusPill.className = mem.framesActive
+                ? 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
+                : 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+
+            if (!mem.stackVars.length) {
+                el.stackVarsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">minimumChange() stack frame popped. 0 active frames.</div>`;
+            } else {
+                el.stackVarsList.innerHTML = mem.stackVars.map((v) => {
+                    const bCls = v.tone === 'emerald'
+                        ? 'border-emerald-400/70 bg-emerald-500/12'
+                        : (v.tone === 'amber'
+                            ? 'border-amber-400/65 bg-amber-500/10'
+                            : (v.tone === 'purple'
+                                ? 'border-purple-400/65 bg-purple-500/10'
+                                : (v.isRef ? 'border-sky-400/45' : 'border-white/10')));
+                    return `
+                        <div data-stack-target="${v.targetId || ''}"
+                             class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                            <span class="text-[10px] font-bold text-indigo-300 truncate">${v.name}</span>
+                            <span class="text-[10px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${v.value}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                <div id="${obj.id}" class="rounded-lg border p-2.5 ${obj.isAux ? 'border-emerald-400/45 bg-emerald-500/10' : 'border-sky-400/35 bg-sky-500/10'}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-100 text-[10.5px]">${obj.title}</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-950/70 text-emerald-300">${obj.status}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-300 mt-1 break-all">${obj.detail}</div>
+                </div>
+            `).join('');
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isCnt = targetId === 'heap-count';
+                const color = isCnt ? '#34d399' : '#38bdf8';
+                const marker = isCnt ? 'memArrowEmerald' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 2,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.5, fill: color }));
+            });
+        }
+
+        function renderStep(idx, withCue = false, triggerFlights = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeDeficitTop.textContent = `Rem: ${s.totalRemainder} | C: ${s.C}`;
+            el.badgeChangeTop.textContent = `Change: ${s.totalChange ?? 0} ₹1 coins`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiPriceR.textContent = s.curPrice !== undefined
+                ? `₹${s.curPrice}${s.rVal !== undefined ? ` (r=${s.rVal})` : ''}`
+                : '—';
+            el.kpiPriceSub.textContent = 'r = price % 5';
+
+            el.kpiTotRem.textContent = `${s.totalRemainder}`;
+            el.kpiTotRemSub.textContent = `vs C = ${s.C} coins`;
+
+            el.kpiNeeded.textContent = s.neededOverpays !== undefined ? `${s.neededOverpays}` : '—';
+            el.kpiNeededSub.textContent = 'Extra ₹5 notes';
+
+            el.kpiGreedyR.textContent = s.greedyR !== undefined ? `r = ${s.greedyR}` : '—';
+            el.kpiGreedySub.textContent = s.takeVal !== undefined ? `take ${s.takeVal} × ${5 - s.greedyR}₹` : 'take · (5 − r)';
+
+            el.kpiChange.textContent = `${s.totalChange ?? 0}`;
+            el.kpiChangeSub.textContent = s.returnVal !== null ? 'Returned ✓' : 'Min ₹1 coins back';
+            if (s.exchangeEvent || s.isDone) {
+                el.kpiChangeCard.classList.remove('flash-pop');
+                void el.kpiChangeCard.offsetWidth;
+                el.kpiChangeCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = s.frameActive ? 'Frame: minimumChange()' : 'Frame: popped';
+            el.ioInput.textContent = `prices=[${cfg.prices.join(',')}], C=${cfg.C}`;
+            el.ioReturn.textContent = `return: ${s.returnVal !== null ? s.returnVal : 'pending'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            render2DBucketsAndPrices(s);
+            sync3DToStep(s, triggerFlights);
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.exchangeEvent ? 920 : 400;
+            const delay = Math.max(70, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, true, false);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            hideError();
+            cfg = { prices: [...nextCfg.prices], C: nextCfg.C };
+            el.customPrices.value = cfg.prices.join(', ');
+            el.customC.value = String(cfg.C);
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(cfg);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>prices=[${p.prices.join(', ')}], C=${p.C}</div>
+                            <div class="text-emerald-300 font-bold">Out: ${p.expected} coin${p.expected === 1 ? '' : 's'}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-200 self-start">
+                        Load in 3D Market →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, true, false);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, true, false);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), cue, false);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.cam-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.dataset.cam;
+                    document.querySelectorAll('.cam-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+
+                    if (mode === 'iso') {
+                        stage3D.targetYaw = 0.34;
+                        stage3D.targetPitch = 0.42;
+                        stage3D.targetDist = 10.6;
+                    } else if (mode === 'counter') {
+                        stage3D.targetYaw = 0.0;
+                        stage3D.targetPitch = 0.28;
+                        stage3D.targetDist = 8.4;
+                    } else if (mode === 'top') {
+                        stage3D.targetYaw = 0.0;
+                        stage3D.targetPitch = 1.18;
+                        stage3D.targetDist = 10.4;
+                    }
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const tokens = el.customPrices.value.trim().split(/[\s,]+/).filter(Boolean);
+                const parsed = tokens.map(Number);
+                const C = Number(el.customC.value.trim());
+                if (!parsed.length || parsed.length > 8 || parsed.some((v) => !Number.isInteger(v) || v < 1 || v > 10000)) {
+                    showError('Please enter 1 to 8 positive integer prices (1 to 10,000).');
+                    return;
+                }
+                if (!Number.isInteger(C) || C < 0 || C > 100000) {
+                    showError('Initial coins C must be an integer between 0 and 100,000.');
+                    return;
+                }
+                loadDataset({ prices: parsed, C });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, true, false);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                resize3D();
+                if (steps.length) drawMemoryConnectors();
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.onload = function () {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            init3DScene();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+            animate3D();
+        };
+    </script>
+</body>
+</html>

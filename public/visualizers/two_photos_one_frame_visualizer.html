@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Two Photos in One Frame (Sort + Prefix Max + Binary Search) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.15), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.14), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(16, 185, 129, 0.3));
+            border: 1px solid rgba(125, 211, 252, 0.8);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Liquid-Glass Photo Card */
+        .photo-card {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(170%);
+            -webkit-backdrop-filter: blur(16px) saturate(170%);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.48), rgba(15, 23, 42, 0.74));
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.22s ease;
+        }
+        .photo-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.03) 42%, transparent 65%);
+            pointer-events: none;
+        }
+        .photo-card.is-anchor-i {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.5) !important;
+            transform: translateY(-5px) scale(1.06);
+            z-index: 26;
+        }
+        .photo-card.is-bs-mid {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.5) !important;
+            transform: translateY(-5px) scale(1.06);
+            z-index: 25;
+        }
+        .photo-card.is-best-partner {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.56) !important;
+            transform: translateY(-4px) scale(1.05);
+            z-index: 25;
+        }
+        .photo-card.is-bs-out {
+            opacity: 0.34;
+            filter: saturate(0.5);
+        }
+        .photo-card.is-unloaded {
+            opacity: 0.42;
+            border-style: dashed !important;
+        }
+
+        .pref-pill {
+            width: 100%;
+            height: 24px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9.5px;
+            font-weight: 800;
+            border: 1.5px solid rgba(148, 163, 184, 0.2);
+            background: rgba(15, 23, 42, 0.72);
+            color: #64748b;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+        .pref-pill.is-filled {
+            border-color: rgba(192, 132, 252, 0.52);
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(15, 23, 42, 0.82));
+            color: #e9d5ff;
+        }
+        .pref-pill.is-active-pref {
+            outline: 2px solid #34d399;
+            border-color: #34d399;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(6, 78, 59, 0.65));
+            color: #ffffff;
+            transform: scale(1.08);
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+        }
+
+        .liquid-bar {
+            position: relative;
+            border-radius: 7px;
+            overflow: hidden;
+            transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+        }
+        .liquid-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3));
+        }
+
+        /* Smoothly Gliding Pointer Pills */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 580px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.7px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.7px;
+            line-height: 1.5;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(16, 185, 129, 0.14));
+            border-left-color: #38bdf8;
+            box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #7dd3fc; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-purple-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-sky-500/20 shrink-0">
+                        2🖼
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-emerald-200 bg-clip-text text-transparent truncate">
+                            Two Photos in One Frame — Sort + Prefix Max + Binary Search
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                            <span>Sort by Width ↑ • Build prefMax[] • Binary Search width &le; L − w[i] • O(n log n) Time • O(n) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    maxTotalScore() Start
+                </span>
+                <span id="badgeRemTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    L=9 | rem: —
+                </span>
+                <span id="badgeAnsTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    ans: -1
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-sky-400 min-w-[270px]">
+                        <option value="0">1: Example 1 (s=[7,10,4,6], w=[5,6,3,4], L=9 → 14)</option>
+                        <option value="1">2: Example 2 (s=[7,10,4,6], w=[5,6,3,4], L=6 → -1)</option>
+                        <option value="2">3: Example 3 (s=[8,8,1], w=[2,2,2], L=4 → 16)</option>
+                        <option value="3">4: Why prefMax[] Matters (s=[20,3,15], w=[2,5,6], L=11 → 35)</option>
+                        <option value="4">5: Edge — Min N=2 Exact Fit (s=[12,9], w=[4,6], L=10 → 21)</option>
+                        <option value="5">6: Edge — Min N=2 Too Wide (s=[12,9], w=[5,6], L=10 → -1)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-emerald-300 font-semibold">score:</span>
+                    <input id="customScore" type="text" value="7, 10, 4, 6" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-28 sm:w-32 outline-none focus:border-emerald-400" aria-label="Scores array" />
+                    <span class="text-sky-300 font-semibold">width:</span>
+                    <input id="customWidth" type="text" value="5, 6, 3, 4" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-28 sm:w-32 outline-none focus:border-sky-400" aria-label="Widths array" />
+                    <span class="text-amber-300 font-semibold">L:</span>
+                    <input id="customL" type="number" min="1" max="2000000" value="9" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-16 text-center outline-none focus:border-amber-400" aria-label="Frame width L" />
+                    <button id="btnLoadCustom" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Fit Photos
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>PHOTO i</span>
+                            <span class="text-sky-400 text-xs">i</span>
+                        </div>
+                        <div id="kpiI" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiISub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">photos[i] = [w, s]</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>REM WIDTH</span>
+                            <span class="text-amber-400 text-xs">L−w</span>
+                        </div>
+                        <div id="kpiRem" class="font-mono-code text-base font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiRemSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">L − photos[i][0]</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>BS [lo..hi]</span>
+                            <span class="text-purple-300 text-xs">÷2</span>
+                        </div>
+                        <div id="kpiBS" class="font-mono-code text-xs sm:text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiBSSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">mid = —</div>
+                    </div>
+
+                    <div id="kpiBestCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-teal-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>BEST PARTNER</span>
+                            <span class="text-teal-300 text-xs">max</span>
+                        </div>
+                        <div id="kpiBestIdx" class="font-mono-code text-sm font-bold text-teal-200 mt-1 truncate">—</div>
+                        <div id="kpiBestSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">prefMax[bestIdx]</div>
+                    </div>
+
+                    <div id="kpiAnsCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>BEST ANS ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">★</span>
+                        </div>
+                        <div id="kpiAns" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">-1</div>
+                        <div id="kpiAnsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Max total score</div>
+                    </div>
+                </div>
+
+                <!-- MAIN STAGE: 4-PHASE PIPELINE + PHOTO GALLERY / PREFMAX + LIVE PICTURE FRAME METER -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sky-300 text-sm">2🖼</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Photo Gallery (photos[n][2]), Prefix Max (prefMax[]) &amp; Live Frame Capacity (L)
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3.5">
+
+                            <!-- PART A: 4-STAGE ALGORITHM PIPELINE -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono-code text-[9.5px]">
+                                <div id="pipe1" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">1. Pack [w, s]</div>
+                                <div id="pipe2" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">2. Sort Width ↑</div>
+                                <div id="pipe3" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">3. Build prefMax</div>
+                                <div id="pipe4" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">4. Binary Search</div>
+                            </div>
+
+                            <!-- PART B: SYNCHRONIZED PHOTO CARDS (photos[i] = [w, s]) + prefMax[i] -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="galleryTitle">photos[4][2] (width, score) &amp; prefMax[4]</span>
+                                    </span>
+                                    <span id="galleryStatusBadge" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div id="galleryStrip" class="stream-scroll px-3 py-2.5 rounded-xl bg-slate-950/50 border border-sky-400/20 min-h-[214px] flex items-center">
+                                    <div id="galleryInnerWrap" class="relative mx-auto w-max pt-8 pb-8 px-2">
+                                        <!-- Persistent Smoothly Gliding Pointers -->
+                                        <div id="ptrI" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">i ↓</div>
+                                        <div id="ptrMid" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-amber-500/30 border border-amber-300 text-amber-100 shadow-lg shadow-amber-500/30">mid ↓</div>
+                                        <div id="ptrLow" class="ptr-pill opacity-0 px-1.5 py-0.5 rounded-md font-mono-code text-[8.5px] font-extrabold bg-purple-500/30 border border-purple-300 text-purple-100">↑ lo</div>
+                                        <div id="ptrHigh" class="ptr-pill opacity-0 px-1.5 py-0.5 rounded-md font-mono-code text-[8.5px] font-extrabold bg-rose-500/30 border border-rose-300 text-rose-100">↑ hi</div>
+                                        <div id="ptrBest" class="ptr-pill opacity-0 px-1.5 py-0.5 rounded-md font-mono-code text-[8.5px] font-extrabold bg-emerald-500/30 border border-emerald-300 text-emerald-100">↑ best</div>
+
+                                        <div id="galleryCardsHost" class="flex items-end gap-2.5 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: LIVE PICTURE FRAME CAPACITY METER (WIDTH LIMIT = L) -->
+                            <div id="frameChamber" class="glass-subcard rounded-2xl p-3 border border-emerald-400/35 space-y-2 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider">Live Picture Frame (Max Width L = <span id="frameLimitVal">9</span>)</span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span id="frameCapacityBadge" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold">0 / 9 used</span>
+                                        <span id="frameVerdictBadge" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold">Waiting</span>
+                                    </div>
+                                </div>
+
+                                <!-- Visual Frame Bar with Live L-Limit Marker -->
+                                <div id="frameTrack" class="w-full h-11 rounded-xl bg-slate-950/75 border-2 border-dashed border-slate-600/80 p-1 flex items-center gap-0.5 overflow-hidden relative">
+                                    <div id="framePartnerBar" class="h-full shrink-0 rounded-lg transition-all duration-300 flex items-center justify-center text-[10px] font-extrabold text-white overflow-hidden whitespace-nowrap px-1" style="width:0%;opacity:0;"></div>
+                                    <div id="frameAnchorBar" class="h-full shrink-0 rounded-lg transition-all duration-300 flex items-center justify-center text-[10px] font-extrabold text-white overflow-hidden whitespace-nowrap px-1" style="width:0%;opacity:0;"></div>
+                                    <div id="frameEmptyLabel" class="flex-1 min-w-0 text-center text-[10px] text-slate-400 truncate px-1">Two photos must fit side-by-side within width L</div>
+                                    <!-- Actual Frame Limit L Marker (shown when w1 + w2 > L) -->
+                                    <div id="frameLimitLine" class="hidden absolute top-0 bottom-0 z-20 pointer-events-none border-l-2 border-dashed border-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.9)]" style="left:100%;">
+                                        <span id="frameLimitTag" class="absolute top-0.5 -translate-x-1/2 px-1 rounded bg-rose-600 text-[8.5px] font-extrabold text-white shadow whitespace-nowrap">L=9</span>
+                                    </div>
+                                </div>
+
+                                <div id="frameFormulaRow" class="px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 text-[11px] text-center text-slate-300">
+                                    rem = L − photos[i][0] &nbsp;→&nbsp; Binary search rightmost width &le; rem &nbsp;→&nbsp; ans = max(ans, score[i] + prefMax[bestIdx])
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Method Input &amp; Return</span>
+                                <span class="text-slate-500 text-[9.5px]">maxTotalScore()</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">s=[7,10,4,6], w=[5,6,3,4], L=9</div>
+                            <div id="ioReturn" class="text-[10px] text-emerald-300 truncate">return: pending</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to pack (width, score) pairs, sort photos by width ascending, build prefMax[], and binary-search the best fitting partner for each photo!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Solution.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Line 4
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Frame: maxTotalScore()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered maxTotalScore(score, width, L).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE LOGICAL MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — Call Stack Frame &amp; Heap Arrays (photos[][], prefMax[])
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture and 2D array row headers). Auxiliary space is <code class="font-mono-code text-purple-300">O(n)</code> for <code class="font-mono-code">int[n][2] photos</code> and <code class="font-mono-code">int[n] prefMax</code>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">3</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">2</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Aux Cells: <strong id="memAuxCells" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">2</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — score[], width[]</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-purple-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span id="memAuxSpace" class="text-purple-300 font-bold">O(n) — photos[][], prefMax[]</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/30">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — iterative</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — single int</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[210px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-indigo-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Call Stack · maxTotalScore()</span>
+                        <span id="stackStatusPill" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">ACTIVE</span>
+                    </div>
+                    <div id="stackVarsList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code"></div>
+                </div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Input &amp; Auxiliary Arrays</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Algorithm &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Two Photos in One Frame</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Sorting + Prefix Max + Binary Search • O(n log n)</span>
+                    </div>
+                    <p>
+                        You have <code class="font-mono-code text-sky-300">N</code> photographs of the same height. Photograph <code class="font-mono-code">i</code> has a score <code class="font-mono-code text-emerald-300">score[i]</code> and a width <code class="font-mono-code text-sky-300">width[i]</code>. A frame can hold photographs side by side with a total width of at most <code class="font-mono-code text-amber-300">L</code>.
+                    </p>
+                    <p>
+                        Choose <strong>exactly two different photographs</strong> that fit in the frame together. Return the largest total score of the two. If no two photographs fit, return <code class="font-mono-code text-rose-300">-1</code>.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-1.5 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>• <strong>Ex 1:</strong> score=[7,10,4,6], width=[5,6,3,4], L=9 → <span class="text-emerald-300 font-bold">14</span> (widths 6+3=9, scores 10+4=14)</div>
+                        <div>• <strong>Ex 2:</strong> score=[7,10,4,6], width=[5,6,3,4], L=6 → <span class="text-rose-300 font-bold">-1</span> (two narrowest need 3+4=7 &gt; 6)</div>
+                        <div>• <strong>Ex 3:</strong> score=[8,8,1], width=[2,2,2], L=4 → <span class="text-emerald-300 font-bold">16</span> (two photos with score 8 fit exactly)</div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="space-y-1 text-slate-300 list-disc list-inside font-mono-code text-[11px]">
+                            <li><code class="text-white">2 &le; N &le; 20000</code> (<code class="text-white">N = score.length = width.length</code>)</li>
+                            <li><code class="text-white">1 &le; score[i], width[i] &le; 10⁶</code></li>
+                            <li><code class="text-white">1 &le; L &le; 2 × 10⁶</code></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Complexity</div>
+                        <div class="font-mono-code text-slate-300 space-y-0.5 text-[11px]">
+                            <div>• Time: <code class="text-emerald-300">O(n log n)</code></div>
+                            <div>• Auxiliary Space: <code class="text-purple-300">O(n)</code> (<code class="text-white">photos[][]</code> + <code class="text-white">prefMax[]</code>)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Why Sorting + <code class="font-mono-code">prefMax[]</code> + Binary Search Works</h3>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong>Sort by width ascending:</strong> Now for any fixed right-hand photo <code class="font-mono-code">i</code>, all valid partners in <code class="font-mono-code">[0 .. i - 1]</code> with <code class="font-mono-code">width &le; rem</code> form a <strong>contiguous prefix</strong> <code class="font-mono-code">[0 .. bestIdx]</code>!</li>
+                        <li><strong>Binary search finds <code class="font-mono-code">bestIdx</code> in <code class="font-mono-code">O(log n)</code>:</strong> Because widths are sorted, we find the rightmost index <code class="font-mono-code">bestIdx &lt; i</code> whose width is <code class="font-mono-code">&le; L - photos[i][0]</code>.</li>
+                        <li><strong>Why <code class="font-mono-code text-purple-300">prefMax[bestIdx]</code> instead of <code class="font-mono-code">photos[bestIdx][1]</code>?</strong> The widest fitting partner isn't necessarily the highest-scoring one! <code class="font-mono-code">prefMax[bestIdx]</code> gives the <strong>maximum score across ALL fitting photos in <code class="font-mono-code">[0 .. bestIdx]</code></strong> in <code class="font-mono-code">O(1)</code>!</li>
+                    </ol>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Walkthrough (Example 1: L = 9)</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">Sorted by width: [0](w=3,s=4), [1](w=4,s=6), [2](w=5,s=7), [3](w=6,s=10)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-purple-400/35">prefMax[]: [4, 6, 7, 10]</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">i=1 (w=4,s=6): rem=5 → bestIdx=0 → 6 + prefMax[0](4) = <strong>10</strong></div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">i=2 (w=5,s=7): rem=4 → bestIdx=1 → 7 + prefMax[1](6) = <strong>13</strong></div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/45">i=3 (w=6,s=10): rem=3 → bestIdx=0 → 10 + prefMax[0](4) = <strong class="text-emerald-300">14 ★</strong>!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Why This Beats Brute Force &amp; Alternatives</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-rose-300">Brute Force (<code class="font-mono-code">O(n²)</code>):</strong> With <code class="font-mono-code">N = 20,000</code>, checking all pairs takes ~2×10⁸ iterations (slow / risky).</li>
+                        <li><strong class="text-emerald-300">Sort + Prefix Max + Binary Search (Used here):</strong> <code class="font-mono-code">O(n log n)</code> (~2.8×10⁵ ops for <code class="font-mono-code">N = 20,000</code>), crystal-clear and bug-resistant.</li>
+                        <li><strong class="text-sky-300">Sort + Two Pointers:</strong> Also <code class="font-mono-code">O(n log n)</code> (dominated by sorting); linear second pass, same asymptotic complexity.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(n log n)</div>
+                            <p class="text-slate-400 mt-0.5"><code class="font-mono-code">Arrays.sort</code> is <code class="font-mono-code">O(n log n)</code>, <code class="font-mono-code">prefMax</code> is <code class="font-mono-code">O(n)</code>, and <code class="font-mono-code">n - 1</code> binary searches each take <code class="font-mono-code">O(log n)</code>.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-purple-300">O(n)</div>
+                            <p class="text-slate-400 mt-0.5">Stores <code class="font-mono-code">photos[n][2]</code> and <code class="font-mono-code">prefMax[n]</code> on the Heap.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Partition by Larger Index)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        Every unordered pair of distinct photos {p, q} in sorted order has a unique larger index i = max(p, q) ∈ [1..n-1] and smaller index p ∈ [0..i-1].
+                    </p>
+                    <p class="text-slate-300">
+                        Since <code class="font-mono-code">photos</code> is sorted by width, <code class="font-mono-code">p ∈ [0..i-1]</code> satisfies <code class="font-mono-code">width[p] + width[i] &le; L</code> iff <code class="font-mono-code">p &le; bestIdx</code>. Because <code class="font-mono-code">prefMax[bestIdx] = max_{0 &le; p &le; bestIdx} score[p]</code>, each iteration <code class="font-mono-code">i</code> finds the exact best valid partner <code class="font-mono-code">p &lt; i</code>. Taking the max over all <code class="font-mono-code">i = 1..n-1</code> guarantees the global maximum (or <code class="font-mono-code">-1</code> if no pair fits)!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (44 LINES, 4-SPACE INDENTATION)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'class Solution {',
+            '    public int maxTotalScore(int[] score, int[] width, int L) {',
+            '        int n = score.length;',
+            '        int[][] photos = new int[n][2];',
+            '        for (int i = 0; i < n; i++) {',
+            '            photos[i][0] = width[i];',
+            '            photos[i][1] = score[i];',
+            '        }',
+            '',
+            '        // Sort photos by width ascending',
+            '        Arrays.sort(photos, (a, b) -> Integer.compare(a[0], b[0]));',
+            '',
+            '        // Prefix maximum of scores up to index i',
+            '        int[] prefMax = new int[n];',
+            '        prefMax[0] = photos[0][1];',
+            '        for (int i = 1; i < n; i++) {',
+            '            prefMax[i] = Math.max(prefMax[i - 1], photos[i][1]);',
+            '        }',
+            '',
+            '        int ans = -1;',
+            '        for (int i = 1; i < n; i++) {',
+            '            int rem = L - photos[i][0];',
+            '            // Binary search in [0, i - 1] for the rightmost photo with width <= rem',
+            '            int low = 0, high = i - 1, bestIdx = -1;',
+            '            while (low <= high) {',
+            '                int mid = low + (high - low) / 2;',
+            '                if (photos[mid][0] <= rem) {',
+            '                    bestIdx = mid;',
+            '                    low = mid + 1;',
+            '                } else {',
+            '                    high = mid - 1;',
+            '                }',
+            '            }',
+            '',
+            '            if (bestIdx != -1) {',
+            '                ans = Math.max(ans, photos[i][1] + prefMax[bestIdx]);',
+            '            }',
+            '        }',
+            '',
+            '        return ans;',
+            '    }',
+            '}'
+        ];
+
+        const LIQUID_PALETTE = [
+            { bg: 'linear-gradient(160deg, rgba(56,189,248,0.34), rgba(14,116,144,0.18) 55%, rgba(8,47,73,0.48))', border: 'rgba(125,211,252,0.75)', bar: 'linear-gradient(180deg, rgba(125,211,252,0.92), rgba(14,165,233,0.76) 55%, rgba(3,105,161,0.92))', glow: 'rgba(56,189,248,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(167,139,250,0.34), rgba(109,40,217,0.18) 55%, rgba(46,16,101,0.48))', border: 'rgba(196,181,253,0.75)', bar: 'linear-gradient(180deg, rgba(196,181,253,0.92), rgba(139,92,246,0.76) 55%, rgba(91,33,182,0.92))', glow: 'rgba(167,139,250,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(16,185,129,0.34), rgba(6,95,70,0.18) 55%, rgba(6,78,59,0.48))', border: 'rgba(110,231,183,0.75)', bar: 'linear-gradient(180deg, rgba(110,231,183,0.92), rgba(16,185,129,0.76) 55%, rgba(4,120,87,0.92))', glow: 'rgba(16,185,129,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(251,191,36,0.34), rgba(180,83,9,0.18) 55%, rgba(69,26,3,0.48))', border: 'rgba(253,224,71,0.75)', bar: 'linear-gradient(180deg, rgba(253,224,71,0.92), rgba(245,158,11,0.76) 55%, rgba(180,83,9,0.92))', glow: 'rgba(251,191,36,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(244,63,94,0.34), rgba(159,18,57,0.18) 55%, rgba(76,5,25,0.48))', border: 'rgba(253,164,175,0.75)', bar: 'linear-gradient(180deg, rgba(253,164,175,0.92), rgba(244,63,94,0.76) 55%, rgba(159,18,57,0.92))', glow: 'rgba(244,63,94,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(232,121,249,0.34), rgba(162,28,175,0.18) 55%, rgba(74,4,78,0.48))', border: 'rgba(245,208,254,0.75)', bar: 'linear-gradient(180deg, rgba(245,208,254,0.92), rgba(217,70,239,0.76) 55%, rgba(134,25,143,0.92))', glow: 'rgba(232,121,249,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(45,212,191,0.34), rgba(15,118,110,0.18) 55%, rgba(4,47,46,0.48))', border: 'rgba(153,246,228,0.75)', bar: 'linear-gradient(180deg, rgba(153,246,228,0.92), rgba(20,184,166,0.76) 55%, rgba(15,118,110,0.92))', glow: 'rgba(45,212,191,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(251,146,60,0.34), rgba(194,65,12,0.18) 55%, rgba(67,20,7,0.48))', border: 'rgba(254,215,170,0.75)', bar: 'linear-gradient(180deg, rgba(254,215,170,0.92), rgba(249,115,22,0.76) 55%, rgba(154,52,18,0.92))', glow: 'rgba(251,146,60,0.28)' }
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. Example 1 (L = 9 → 14)',
+                score: [7, 10, 4, 6],
+                width: [5, 6, 3, 4],
+                L: 9,
+                expected: 14,
+                why: 'Directly verifies Example 1: after sorting by width [3,4,5,6], photo (w=6,s=10) pairs with (w=3,s=4) for width 9 and score 14!',
+                how: 'ans updates 10 → 13 → 14.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. Example 2 (L = 6 → -1)',
+                score: [7, 10, 4, 6],
+                width: [5, 6, 3, 4],
+                L: 6,
+                expected: -1,
+                why: 'Directly verifies Example 2: even the two narrowest photos need 3 + 4 = 7 > 6, so bestIdx stays -1 for every i.',
+                how: 'Returns -1.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 3',
+                title: '3. Example 3 (Equal Widths → 16)',
+                score: [8, 8, 1],
+                width: [2, 2, 2],
+                L: 4,
+                expected: 16,
+                why: 'All photos share width 2; binary search finds rightmost index i - 1 and prefMax picks the highest-scoring partner (8 + 8 = 16)!',
+                how: 'Returns 16.'
+            },
+            {
+                id: 3,
+                badge: 'Why prefMax[] Matters',
+                title: '4. Narrower Partner Has Higher Score (L = 11 → 35)',
+                score: [20, 3, 15],
+                width: [2, 5, 6],
+                L: 11,
+                expected: 35,
+                why: 'At i=2 (w=6,s=15), rem=5 → binary search lands on bestIdx=1 (w=5,s=3), but prefMax[1]=20 picks photo #0 (w=2,s=20) → 15+20=35!',
+                how: 'Proves why prefMax[bestIdx] beats photos[bestIdx][1].'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. Min N = 2 Exact Fit (L = 10 → 21)',
+                score: [12, 9],
+                width: [4, 6],
+                L: 10,
+                expected: 21,
+                why: 'Minimum constraint N = 2: single outer iteration i = 1 with exact width 4 + 6 == 10.',
+                how: 'Returns 21.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Min N = 2 Too Wide (L = 10 → -1)',
+                score: [12, 9],
+                width: [5, 6],
+                L: 10,
+                expected: -1,
+                why: 'Minimum constraint N = 2 where 5 + 6 = 11 > 10.',
+                how: 'bestIdx = -1 → returns -1.'
+            }
+        ];
+
+        let cfg = { score: [...PRESETS[0].score], width: [...PRESETS[0].width], L: PRESETS[0].L };
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeRemTop: document.getElementById('badgeRemTop'),
+            badgeAnsTop: document.getElementById('badgeAnsTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customScore: document.getElementById('customScore'),
+            customWidth: document.getElementById('customWidth'),
+            customL: document.getElementById('customL'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiI: document.getElementById('kpiI'),
+            kpiISub: document.getElementById('kpiISub'),
+            kpiRem: document.getElementById('kpiRem'),
+            kpiRemSub: document.getElementById('kpiRemSub'),
+            kpiBS: document.getElementById('kpiBS'),
+            kpiBSSub: document.getElementById('kpiBSSub'),
+            kpiBestCard: document.getElementById('kpiBestCard'),
+            kpiBestIdx: document.getElementById('kpiBestIdx'),
+            kpiBestSub: document.getElementById('kpiBestSub'),
+            kpiAnsCard: document.getElementById('kpiAnsCard'),
+            kpiAns: document.getElementById('kpiAns'),
+            kpiAnsSub: document.getElementById('kpiAnsSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            pipe1: document.getElementById('pipe1'),
+            pipe2: document.getElementById('pipe2'),
+            pipe3: document.getElementById('pipe3'),
+            pipe4: document.getElementById('pipe4'),
+            galleryTitle: document.getElementById('galleryTitle'),
+            galleryStatusBadge: document.getElementById('galleryStatusBadge'),
+            galleryInnerWrap: document.getElementById('galleryInnerWrap'),
+            ptrI: document.getElementById('ptrI'),
+            ptrMid: document.getElementById('ptrMid'),
+            ptrLow: document.getElementById('ptrLow'),
+            ptrHigh: document.getElementById('ptrHigh'),
+            ptrBest: document.getElementById('ptrBest'),
+            galleryCardsHost: document.getElementById('galleryCardsHost'),
+            frameChamber: document.getElementById('frameChamber'),
+            frameLimitVal: document.getElementById('frameLimitVal'),
+            frameCapacityBadge: document.getElementById('frameCapacityBadge'),
+            frameVerdictBadge: document.getElementById('frameVerdictBadge'),
+            frameTrack: document.getElementById('frameTrack'),
+            framePartnerBar: document.getElementById('framePartnerBar'),
+            frameAnchorBar: document.getElementById('frameAnchorBar'),
+            frameEmptyLabel: document.getElementById('frameEmptyLabel'),
+            frameLimitLine: document.getElementById('frameLimitLine'),
+            frameLimitTag: document.getElementById('frameLimitTag'),
+            frameFormulaRow: document.getElementById('frameFormulaRow'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioReturn: document.getElementById('ioReturn'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memAuxCells: document.getElementById('memAuxCells'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            memAuxSpace: document.getElementById('memAuxSpace'),
+            stackStatusPill: document.getElementById('stackStatusPill'),
+            stackVarsList: document.getElementById('stackVarsList'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.ansImproved) {
+                playTone(880, 0.15, 'triangle', 0.16);
+                triggerHaptic([18, 12, 26]);
+            } else if (step.sortAnimation) {
+                playTone(640, 0.12, 'triangle', 0.14);
+                triggerHaptic(16);
+            } else if (step.isDone) {
+                playTone(900, 0.18, 'sine', 0.16);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(430, 0.05, 'sine', 0.07);
+                triggerHaptic(8);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(import|public|class|int|if|else|for|while|return|new)\b|\b(Solution|Arrays|Integer|Math)\b|\b(maxTotalScore|sort|compare|max)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =========================================================================
+           COMPLETE STEP-BY-STEP EXECUTION TRACE (EVERY EXECUTABLE LINE TRACED)
+           ========================================================================= */
+        function generateSteps({ score, width, L }) {
+            const trace = [];
+            const n = score.length;
+
+            let nVal = undefined;
+            let photos = null;      // [{ origIdx, w, s, wLoaded, sLoaded }]
+            let prefMax = null;     // [val | null]
+            let prefOwner = null;   // index in sorted photos[] that achieved prefMax[k]
+            let stagePipe = 1;      // 1=pack, 2=sort, 3=prefMax, 4=binarySearch
+            let iPtr = undefined;
+            let remVal = undefined;
+            let lowPtr = undefined;
+            let highPtr = undefined;
+            let midPtr = undefined;
+            let bestIdx = undefined;
+            let ansVal = undefined;
+            let bestPair = null;    // { partnerIdx, anchorIdx, totalScore, totalWidth }
+            let returnVal = null;
+            let frameActive = true;
+            let currentFrameView = null;
+
+            function snapshotMemory() {
+                const stackVars = [];
+                if (frameActive) {
+                    stackVars.push({ name: 'score', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-score' });
+                    stackVars.push({ name: 'width', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-width' });
+                    stackVars.push({ name: 'L', type: 'int', value: String(L), isRef: false });
+                    if (nVal !== undefined) stackVars.push({ name: 'n', type: 'int', value: String(nVal), isRef: false });
+                    if (photos !== null) stackVars.push({ name: 'photos', type: 'int[][]', value: `int[${n}][2]`, isRef: true, targetId: 'heap-photos' });
+                    if (prefMax !== null) stackVars.push({ name: 'prefMax', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-pref' });
+                    if (ansVal !== undefined) stackVars.push({ name: 'ans', type: 'int', value: String(ansVal), isRef: false, tone: 'emerald' });
+                    if (iPtr !== undefined) stackVars.push({ name: 'i', type: 'int', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (remVal !== undefined) stackVars.push({ name: 'rem', type: 'int', value: String(remVal), isRef: false, tone: 'amber' });
+                    if (lowPtr !== undefined) stackVars.push({ name: 'low', type: 'int', value: String(lowPtr), isRef: false });
+                    if (highPtr !== undefined) stackVars.push({ name: 'high', type: 'int', value: String(highPtr), isRef: false });
+                    if (midPtr !== undefined) stackVars.push({ name: 'mid', type: 'int', value: String(midPtr), isRef: false });
+                    if (bestIdx !== undefined) stackVars.push({ name: 'bestIdx', type: 'int', value: String(bestIdx), isRef: false, tone: 'emerald' });
+                }
+
+                const heapObjs = [
+                    { id: 'heap-score', title: `int[${n}] score`, status: 'INPUT', detail: `[${score.join(', ')}]`, reachable: true },
+                    { id: 'heap-width', title: `int[${n}] width`, status: 'INPUT', detail: `[${width.join(', ')}]`, reachable: true }
+                ];
+                if (photos !== null) {
+                    heapObjs.push({
+                        id: 'heap-photos',
+                        title: `int[${n}][2] photos`,
+                        status: stagePipe >= 2 ? 'SORTED ↑' : 'AUX',
+                        detail: photos.map((p) => `[${p.wLoaded ? p.w : 0},${p.sLoaded ? p.s : 0}]`).join(' '),
+                        isAux: true,
+                        reachable: frameActive
+                    });
+                }
+                if (prefMax !== null) {
+                    heapObjs.push({
+                        id: 'heap-pref',
+                        title: `int[${n}] prefMax`,
+                        status: 'AUX',
+                        detail: `[${prefMax.map((v) => v === null ? '0' : v).join(', ')}]`,
+                        isAux: true,
+                        reachable: frameActive
+                    });
+                }
+
+                const auxCells = (photos ? n * 2 : 0) + (prefMax ? n : 0);
+                return {
+                    framesActive: frameActive ? 1 : 0,
+                    stackVars,
+                    heapObjs,
+                    auxCells,
+                    activeRefs: frameActive ? stackVars.filter((v) => v.isRef).length : 0
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                galleryStatus = 'Ready',
+                sortAnimation = null, // { oldOrder: [origIdx...], newOrder: [origIdx...] }
+                activePrefIdx = -1,
+                frameView = undefined, // undefined = keep previous frame bars; null = clear
+                ansImproved = false,
+                isDone = false
+            }) {
+                if (frameView !== undefined) {
+                    currentFrameView = frameView ? { ...frameView } : null;
+                }
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    galleryStatus,
+                    sortAnimation: sortAnimation ? { ...sortAnimation } : null,
+                    activePrefIdx,
+                    frameView: currentFrameView ? { ...currentFrameView } : null,
+                    ansImproved,
+                    isDone,
+                    n, L,
+                    stagePipe,
+                    photos: photos ? photos.map((p) => ({ ...p })) : null,
+                    prefMax: prefMax ? [...prefMax] : null,
+                    prefOwner: prefOwner ? [...prefOwner] : null,
+                    iPtr,
+                    remVal,
+                    lowPtr,
+                    highPtr,
+                    midPtr,
+                    bestIdx,
+                    ansVal,
+                    bestPair: bestPair ? { ...bestPair } : null,
+                    returnVal,
+                    frameActive,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 4: method entry
+            pushStep({
+                line: 4,
+                phase: 'Enter maxTotalScore()',
+                narration: `Invokes maxTotalScore(score=[${score.join(',')}], width=[${width.join(',')}], L=${L}).`
+            });
+
+            // Line 5: int n = score.length;
+            nVal = n;
+            pushStep({
+                line: 5,
+                phase: `n = ${n}`,
+                narration: `Reads n = score.length = ${n} photographs.`
+            });
+
+            // Line 6: int[][] photos = new int[n][2];
+            photos = Array.from({ length: n }, (_, k) => ({ origIdx: k, w: 0, s: 0, wLoaded: false, sLoaded: false }));
+            pushStep({
+                line: 6,
+                phase: `Alloc photos[${n}][2]`,
+                narration: `Allocates int[${n}][2] photos to pair each photograph's width and score together before sorting.`,
+                galleryStatus: `Allocated photos[${n}][2]`
+            });
+
+            // Lines 7-10: Pack width & score into photos[][]
+            for (let i = 0; i < n; i++) {
+                iPtr = i;
+                pushStep({
+                    line: 7,
+                    phase: `Pack loop i = ${i} (< ${n})`,
+                    narration: `Pack loop check: i = ${i} < ${n} is TRUE.`,
+                    galleryStatus: `Packing Photo #${i + 1}`
+                });
+
+                photos[i].w = width[i];
+                photos[i].wLoaded = true;
+                pushStep({
+                    line: 8,
+                    phase: `photos[${i}][0] = ${width[i]} (w)`,
+                    narration: `Stores width[${i}] = ${width[i]} into photos[${i}][0].`,
+                    galleryStatus: `Photo #${i + 1}: w = ${width[i]}`
+                });
+
+                photos[i].s = score[i];
+                photos[i].sLoaded = true;
+                pushStep({
+                    line: 9,
+                    phase: `photos[${i}][1] = ${score[i]} (s)`,
+                    narration: `Stores score[${i}] = ${score[i]} into photos[${i}][1].`,
+                    galleryStatus: `Photo #${i + 1}: (w=${width[i]}, s=${score[i]})`
+                });
+            }
+            iPtr = n;
+            pushStep({
+                line: 7,
+                phase: `Pack exit (i = ${n})`,
+                narration: `Pack loop ends (i = ${n} < ${n} is FALSE). All ${n} photos paired as [width, score].`
+            });
+            iPtr = undefined;
+
+            // Line 13: Arrays.sort(photos, (a, b) -> Integer.compare(a[0], b[0]));
+            stagePipe = 2;
+            const oldOrder = photos.map((p) => p.origIdx);
+            photos.sort((a, b) => a.w - b.w);
+            const newOrder = photos.map((p) => p.origIdx);
+            pushStep({
+                line: 13,
+                phase: 'Sort photos by width ↑',
+                narration: `Sorts photos ascending by width: [${photos.map((p) => `(w=${p.w},s=${p.s})`).join(', ')}]. Now all photos fitting with photo i form a contiguous prefix!`,
+                galleryStatus: 'Sorted by width ascending ↑',
+                sortAnimation: { oldOrder, newOrder }
+            });
+
+            // Lines 16-20: Build prefMax[]
+            stagePipe = 3;
+            prefMax = Array(n).fill(null);
+            prefOwner = Array(n).fill(-1);
+            pushStep({
+                line: 16,
+                phase: `Alloc prefMax[${n}]`,
+                narration: `Allocates int[${n}] prefMax to store the highest photo score among indices [0 .. i].`,
+                galleryStatus: 'Building prefix maximums...'
+            });
+
+            prefMax[0] = photos[0].s;
+            prefOwner[0] = 0;
+            pushStep({
+                line: 17,
+                phase: `prefMax[0] = ${prefMax[0]}`,
+                narration: `Base prefix max: prefMax[0] = photos[0][1] = ${prefMax[0]}.`,
+                activePrefIdx: 0
+            });
+
+            for (let i = 1; i < n; i++) {
+                iPtr = i;
+                pushStep({
+                    line: 18,
+                    phase: `PrefMax loop i = ${i} (< ${n})`,
+                    narration: `Prefix-max loop check: i = ${i} < ${n} is TRUE.`
+                });
+
+                if (photos[i].s > prefMax[i - 1]) {
+                    prefMax[i] = photos[i].s;
+                    prefOwner[i] = i;
+                } else {
+                    prefMax[i] = prefMax[i - 1];
+                    prefOwner[i] = prefOwner[i - 1];
+                }
+                pushStep({
+                    line: 19,
+                    phase: `prefMax[${i}] = ${prefMax[i]}`,
+                    narration: `prefMax[${i}] = Math.max(prefMax[${i - 1}]=${prefMax[i - 1]}, score=${photos[i].s}) = ${prefMax[i]}.`,
+                    activePrefIdx: i
+                });
+            }
+            iPtr = n;
+            pushStep({
+                line: 18,
+                phase: `PrefMax exit (i = ${n})`,
+                narration: `Prefix-max array complete: prefMax = [${prefMax.join(', ')}].`
+            });
+            iPtr = undefined;
+
+            // Line 22: int ans = -1;
+            stagePipe = 4;
+            ansVal = -1;
+            pushStep({
+                line: 22,
+                phase: 'int ans = -1',
+                narration: 'Initializes ans = -1 (returned if no two photos fit within width L).'
+            });
+
+            // Lines 23-40: Main loop + Binary Search
+            for (let i = 1; i < n; i++) {
+                iPtr = i;
+                remVal = undefined;
+                lowPtr = undefined;
+                highPtr = undefined;
+                midPtr = undefined;
+                bestIdx = undefined;
+
+                pushStep({
+                    line: 23,
+                    phase: `Fix photo i = ${i} (w=${photos[i].w}, s=${photos[i].s})`,
+                    narration: `Outer loop: i = ${i} < ${n} is TRUE → fixing right-hand photo [${i}] (width=${photos[i].w}, score=${photos[i].s}) and searching [0..${i - 1}] for best partner.`,
+                    galleryStatus: `Anchored photo [${i}]: w=${photos[i].w}, s=${photos[i].s}`,
+                    frameView: {
+                        anchorIdx: i,
+                        partnerIdx: -1,
+                        rem: L - photos[i].w,
+                        verdict: `Anchor w=${photos[i].w} / ${L}`,
+                        tone: 'sky',
+                        formulaHtml: `Testing photo [${i}] (w=${photos[i].w}, s=${photos[i].s}) inside frame of width ${L}`
+                    }
+                });
+
+                // Line 24: int rem = L - photos[i][0];
+                const rem = L - photos[i].w;
+                remVal = rem;
+                pushStep({
+                    line: 24,
+                    phase: `rem = ${L} − ${photos[i].w} = ${rem}`,
+                    narration: `Computes remaining frame width rem = L - photos[${i}][0] = ${L} - ${photos[i].w} = ${rem}. Any partner in [0..${i - 1}] must have width <= ${rem}.`,
+                    frameView: {
+                        anchorIdx: i,
+                        partnerIdx: -1,
+                        rem,
+                        verdict: rem >= 0 ? `Remaining: ${rem}` : `Too wide! (${rem})`,
+                        tone: rem >= 0 ? 'amber' : 'rose',
+                        formulaHtml: `rem = ${L} − ${photos[i].w} = <strong class="${rem >= 0 ? 'text-amber-300' : 'text-rose-300'}">${rem}</strong> → need partner with width &le; ${rem}`
+                    }
+                });
+
+                // Line 26: int low = 0, high = i - 1, bestIdx = -1;
+                lowPtr = 0;
+                highPtr = i - 1;
+                bestIdx = -1;
+                pushStep({
+                    line: 26,
+                    phase: `low=0, high=${i - 1}, bestIdx=-1`,
+                    narration: `Initializes binary search bounds [0 .. ${i - 1}] and bestIdx = -1.`,
+                    frameView: {
+                        anchorIdx: i,
+                        partnerIdx: -1,
+                        rem,
+                        verdict: `Search [0 .. ${i - 1}]`,
+                        tone: 'sky',
+                        formulaHtml: `Binary searching [0 .. ${i - 1}] for rightmost photo with width &le; ${rem}`
+                    }
+                });
+
+                // Lines 27-35: Binary Search
+                while (lowPtr <= highPtr) {
+                    pushStep({
+                        line: 27,
+                        phase: `while (${lowPtr} <= ${highPtr}) True`,
+                        narration: `Binary search check: low (${lowPtr}) <= high (${highPtr}) is TRUE.`
+                    });
+
+                    midPtr = lowPtr + Math.floor((highPtr - lowPtr) / 2);
+                    pushStep({
+                        line: 28,
+                        phase: `mid = ${midPtr} (w=${photos[midPtr].w})`,
+                        narration: `Computes mid = ${lowPtr} + (${highPtr} - ${lowPtr}) / 2 = ${midPtr} → photos[${midPtr}] has width ${photos[midPtr].w}.`,
+                        frameView: {
+                            anchorIdx: i,
+                            partnerIdx: midPtr,
+                            rem,
+                            verdict: `Check mid=${midPtr} (w=${photos[midPtr].w})`,
+                            tone: photos[midPtr].w <= rem ? 'emerald' : 'rose',
+                            formulaHtml: `Check photos[${midPtr}][0] (${photos[midPtr].w}) &le; rem (${rem}) ?`
+                        }
+                    });
+
+                    const fits = photos[midPtr].w <= rem;
+                    pushStep({
+                        line: 29,
+                        phase: fits ? `w(${photos[midPtr].w}) <= rem(${rem}) ✓` : `w(${photos[midPtr].w}) > rem(${rem}) ✗`,
+                        narration: fits
+                            ? `if (photos[${midPtr}][0] <= ${rem}) → ${photos[midPtr].w} <= ${rem} is TRUE! Index ${midPtr} fits — record bestIdx and search right for an even wider fitting prefix.`
+                            : `if (photos[${midPtr}][0] <= ${rem}) → ${photos[midPtr].w} <= ${rem} is FALSE! Too wide — discard right half.`,
+                        frameView: {
+                            anchorIdx: i,
+                            partnerIdx: midPtr,
+                            rem,
+                            verdict: fits ? 'FITS ✓' : 'TOO WIDE ✗',
+                            tone: fits ? 'emerald' : 'rose',
+                            formulaHtml: `photos[${midPtr}][0] (${photos[midPtr].w}) ${fits ? '&le;' : '&gt;'} rem (${rem}) ⇒ ${fits ? 'record bestIdx &amp; go right' : 'go left'}`
+                        }
+                    });
+
+                    if (fits) {
+                        bestIdx = midPtr;
+                        pushStep({
+                            line: 30,
+                            phase: `bestIdx = ${bestIdx}`,
+                            narration: `Updates bestIdx = ${bestIdx} (all photos in [0 .. ${bestIdx}] fit with photo ${i}!).`
+                        });
+
+                        lowPtr = midPtr + 1;
+                        pushStep({
+                            line: 31,
+                            phase: `low = ${lowPtr}`,
+                            narration: `Moves low = mid + 1 = ${lowPtr} to see if any wider photo still fits.`
+                        });
+                    } else {
+                        pushStep({
+                            line: 32,
+                            phase: 'Enter else branch',
+                            narration: `Enters else branch because width ${photos[midPtr].w} exceeds rem (${rem}).`
+                        });
+
+                        highPtr = midPtr - 1;
+                        pushStep({
+                            line: 33,
+                            phase: `high = ${highPtr}`,
+                            narration: `Moves high = mid - 1 = ${highPtr} to search narrower photos.`
+                        });
+                    }
+                }
+
+                // Line 27: while exit
+                midPtr = undefined;
+                pushStep({
+                    line: 27,
+                    phase: `BS exit (${lowPtr} <= ${highPtr} False)`,
+                    narration: `Binary search ends (low=${lowPtr} > high=${highPtr}). Rightmost fitting partner index is bestIdx = ${bestIdx}.`,
+                    frameView: bestIdx !== -1
+                        ? {
+                            anchorIdx: i,
+                            partnerIdx: prefOwner[bestIdx],
+                            rem,
+                            verdict: `BS Done → bestIdx = ${bestIdx}`,
+                            tone: 'emerald',
+                            formulaHtml: `Binary search ended with <strong class="text-emerald-300">bestIdx = ${bestIdx}</strong> → best score in [0..${bestIdx}] is prefMax[${bestIdx}] = ${prefMax[bestIdx]}`
+                        }
+                        : {
+                            anchorIdx: i,
+                            partnerIdx: -1,
+                            rem,
+                            verdict: 'BS Done → No fit',
+                            tone: 'rose',
+                            formulaHtml: `Binary search ended with <strong class="text-rose-300">bestIdx = -1</strong> (no photo in [0..${i - 1}] has width &le; ${rem})`
+                        }
+                });
+
+                // Line 37: if (bestIdx != -1)
+                const hasPartner = bestIdx !== -1;
+                pushStep({
+                    line: 37,
+                    phase: hasPartner ? `bestIdx (${bestIdx}) != -1 ✓` : 'bestIdx == -1 (No fit)',
+                    narration: hasPartner
+                        ? `if (bestIdx != -1) is TRUE → best partner in [0..${bestIdx}] has score prefMax[${bestIdx}] = ${prefMax[bestIdx]} (Photo #${photos[prefOwner[bestIdx]].origIdx + 1})!`
+                        : `if (bestIdx != -1) is FALSE → no photo in [0..${i - 1}] fits with photo [${i}] (width ${photos[i].w}).`,
+                    activePrefIdx: hasPartner ? bestIdx : -1,
+                    frameView: hasPartner
+                        ? {
+                            anchorIdx: i,
+                            partnerIdx: prefOwner[bestIdx],
+                            rem,
+                            verdict: `Best Pair: ${photos[i].s} + ${prefMax[bestIdx]} = ${photos[i].s + prefMax[bestIdx]}`,
+                            tone: 'emerald',
+                            formulaHtml: `photo[${i}](s=${photos[i].s}) + prefMax[${bestIdx}](s=${prefMax[bestIdx]}) = <strong class="text-emerald-300">${photos[i].s + prefMax[bestIdx]}</strong> (width ${photos[i].w + photos[prefOwner[bestIdx]].w} &le; ${L})`
+                        }
+                        : {
+                            anchorIdx: i,
+                            partnerIdx: -1,
+                            rem,
+                            verdict: 'NO PARTNER FITS ✗',
+                            tone: 'rose',
+                            formulaHtml: `No photo in [0..${i - 1}] has width &le; ${rem}`
+                        }
+                });
+
+                if (hasPartner) {
+                    const candScore = photos[i].s + prefMax[bestIdx];
+                    const improved = candScore > ansVal;
+                    const prevAns = ansVal;
+                    ansVal = Math.max(ansVal, candScore);
+                    if (improved) {
+                        bestPair = {
+                            partnerIdx: prefOwner[bestIdx],
+                            anchorIdx: i,
+                            totalScore: candScore,
+                            totalWidth: photos[i].w + photos[prefOwner[bestIdx]].w
+                        };
+                    }
+                    pushStep({
+                        line: 38,
+                        phase: improved ? `ans = ${ansVal} ★ (NEW BEST!)` : `ans stays ${ansVal}`,
+                        narration: improved
+                            ? `ans = Math.max(${prevAns}, ${photos[i].s} + ${prefMax[bestIdx]}) = ${ansVal} ★! New best pair found!`
+                            : `ans = Math.max(${prevAns}, ${candScore}) remains ${ansVal}.`,
+                        activePrefIdx: bestIdx,
+                        ansImproved: improved,
+                        frameView: {
+                            anchorIdx: i,
+                            partnerIdx: prefOwner[bestIdx],
+                            rem,
+                            verdict: improved ? `NEW BEST: ${ansVal} ★` : `Candidate: ${candScore} (Best: ${ansVal})`,
+                            tone: 'emerald',
+                            formulaHtml: `ans = Math.max(${prevAns}, ${photos[i].s} + ${prefMax[bestIdx]}[${candScore}]) = <strong class="text-emerald-300">${ansVal}</strong>`
+                        }
+                    });
+                }
+            }
+
+            // Line 23: Outer loop exit
+            iPtr = n;
+            remVal = undefined;
+            lowPtr = undefined;
+            highPtr = undefined;
+            midPtr = undefined;
+            bestIdx = undefined;
+            pushStep({
+                line: 23,
+                phase: `Outer exit (i = ${n})`,
+                narration: `Outer loop ends (i = ${n} < ${n} is FALSE). All pairs checked in O(n log n) → final answer = ${ansVal}.`
+            });
+            iPtr = undefined;
+
+            // Line 42: return ans;
+            returnVal = ansVal;
+            pushStep({
+                line: 42,
+                phase: `return ${ansVal} ${ansVal >= 0 ? '★' : '✗'}`,
+                narration: `Returns ${ansVal}${bestPair ? ` (widths ${photos[bestPair.partnerIdx].w} + ${photos[bestPair.anchorIdx].w} = ${bestPair.totalWidth} <= ${L})` : ' (no two photographs fit within width L)'}!`,
+                frameView: bestPair
+                    ? {
+                        anchorIdx: bestPair.anchorIdx,
+                        partnerIdx: bestPair.partnerIdx,
+                        rem: L - photos[bestPair.anchorIdx].w,
+                        verdict: `FINAL WINNER: ${ansVal} ★`,
+                        tone: 'emerald',
+                        formulaHtml: `Best pair: Photo #${photos[bestPair.partnerIdx].origIdx + 1} (w=${photos[bestPair.partnerIdx].w}, s=${photos[bestPair.partnerIdx].s}) + Photo #${photos[bestPair.anchorIdx].origIdx + 1} (w=${photos[bestPair.anchorIdx].w}, s=${photos[bestPair.anchorIdx].s}) = <strong class="text-emerald-300">${ansVal} ★</strong>`
+                    }
+                    : {
+                        anchorIdx: -1,
+                        partnerIdx: -1,
+                        rem: 0,
+                        verdict: 'RETURN -1 (NO FIT)',
+                        tone: 'rose',
+                        formulaHtml: `No two photographs fit side-by-side within width L = ${L} → returns <strong class="text-rose-300">-1</strong>`
+                    }
+            });
+
+            // Line 43: method completes
+            frameActive = false;
+            pushStep({
+                line: 43,
+                phase: 'Completed ✓',
+                narration: `maxTotalScore() finishes and pops its stack frame. Returned: ${ansVal}.`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndEffects(step, animate) {
+            cancelActiveAnimations();
+            const wrap = el.galleryInnerWrap;
+            const getCard = (idx) => el.galleryCardsHost.querySelector(`[data-pidx="${idx}"]`);
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+            const place = (pill, idx, pos, text, offsetY = 0) => {
+                if (!pill || idx === undefined || idx < 0 || idx >= step.n) { hide(pill); return; }
+                const rC = getRelRect(getCard(idx), wrap);
+                if (!rC) { hide(pill); return; }
+                pill.textContent = text;
+                const pw = pill.offsetWidth || 40;
+                const x = rC.cx - pw / 2;
+                const y = pos === 'top' ? rC.top - 24 + offsetY : rC.bottom + 42 + offsetY;
+                pill.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+                pill.style.opacity = '1';
+            };
+
+            if (!step.isDone && step.photos) {
+                place(el.ptrI, step.iPtr, 'top', `i=${step.iPtr} ↓`, 0);
+                place(el.ptrMid, step.midPtr, 'top', `mid=${step.midPtr} ↓`, 0);
+
+                const loOk = step.lowPtr !== undefined && step.lowPtr >= 0 && step.lowPtr < step.n;
+                const hiOk = step.highPtr !== undefined && step.highPtr >= 0 && step.highPtr < step.n;
+                const bOk = step.bestIdx !== undefined && step.bestIdx >= 0 && step.bestIdx < step.n;
+
+                const sameLoHi = loOk && hiOk && step.lowPtr === step.highPtr;
+                const sameBestLo = bOk && loOk && step.bestIdx === step.lowPtr;
+                const sameBestHi = bOk && hiOk && step.bestIdx === step.highPtr;
+
+                place(el.ptrLow, loOk ? step.lowPtr : -1, 'bottom', '↑ lo', 0);
+                place(el.ptrHigh, hiOk ? step.highPtr : -1, 'bottom', '↑ hi', sameLoHi ? 17 : 0);
+                place(el.ptrBest, bOk ? step.bestIdx : -1, 'bottom', '↑ best', (sameBestLo || sameBestHi) ? (sameLoHi ? 34 : 17) : 0);
+            } else {
+                hide(el.ptrI);
+                hide(el.ptrMid);
+                hide(el.ptrLow);
+                hide(el.ptrHigh);
+                hide(el.ptrBest);
+            }
+
+            // Physical FLIP card-reorder animation when Arrays.sort() runs on Line 13!
+            if (step.sortAnimation && animate) {
+                const { oldOrder, newOrder } = step.sortAnimation;
+                const cards = Array.from(el.galleryCardsHost.querySelectorAll('[data-pidx]'));
+                if (cards.length >= 2) {
+                    const slotLefts = cards.map((c) => c.getBoundingClientRect().left);
+                    const dur = Math.max(260, Math.round(620 / Math.min(speedMultiplier, 2.5)));
+                    newOrder.forEach((origId, newIdx) => {
+                        const oldIdx = oldOrder.indexOf(origId);
+                        if (oldIdx !== -1 && oldIdx !== newIdx && cards[newIdx]) {
+                            const dx = slotLefts[oldIdx] - slotLefts[newIdx];
+                            const lift = newIdx % 2 === 0 ? -18 : -10;
+                            const wa = cards[newIdx].animate([
+                                { transform: `translate(${dx}px, 0px) scale(1)` },
+                                { transform: `translate(${dx * 0.5}px, ${lift}px) scale(1.07)`, offset: 0.5 },
+                                { transform: 'translate(0px, 0px) scale(1)' }
+                            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                            activeAnimations.push(wa);
+                        }
+                    });
+                }
+            }
+
+            // Flying score winner badge on Line 38 when ans improves
+            if (step.ansImproved && animate && step.bestPair) {
+                const rAnchor = getRelRect(getCard(step.bestPair.anchorIdx), el.visualCanvas);
+                const rFrame = getRelRect(el.frameChamber, el.visualCanvas);
+                if (rAnchor && rFrame) {
+                    const token = document.createElement('div');
+                    token.className = 'flying-token px-2.5 py-0.5 rounded-full font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 to-sky-200 border-2 border-white shadow-xl whitespace-nowrap';
+                    token.textContent = `NEW BEST: ${step.ansVal} ★`;
+                    token.style.left = '0px';
+                    token.style.top = '0px';
+                    el.ghostLayer.appendChild(token);
+
+                    const hw = token.offsetWidth / 2;
+                    const hh = token.offsetHeight / 2;
+                    const mx = (rAnchor.cx + rFrame.cx) / 2;
+                    const my = (rAnchor.bottom + rFrame.top) / 2;
+                    const dur = Math.max(200, Math.round(500 / Math.min(speedMultiplier, 2.5)));
+                    const wa = token.animate([
+                        { transform: `translate(${rAnchor.cx - hw}px, ${rAnchor.bottom - hh}px) scale(0.92)`, opacity: 0.96 },
+                        { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.14)`, opacity: 1, offset: 0.5 },
+                        { transform: `translate(${rFrame.cx - hw}px, ${rFrame.top - hh}px) scale(1)`, opacity: 1 }
+                    ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                    wa.onfinish = () => {
+                        const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+                        fade.onfinish = () => token.remove();
+                    };
+                    activeAnimations.push(wa);
+                }
+            }
+        }
+
+        function renderStage(step) {
+            // 1. 4-Stage Pipeline Indicator
+            [el.pipe1, el.pipe2, el.pipe3, el.pipe4].forEach((node, idx) => {
+                const pNum = idx + 1;
+                if (step.stagePipe === pNum && !step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-sky-400 bg-sky-500/20 text-sky-100 font-bold transition-all';
+                } else if (step.stagePipe > pNum || step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-emerald-400/50 bg-emerald-500/12 text-emerald-200 font-semibold transition-all';
+                } else {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all';
+                }
+            });
+
+            // 2. Synchronized Photo Cards + prefMax Row
+            if (!step.photos) {
+                el.galleryCardsHost.innerHTML = `<div class="text-xs text-slate-500 italic py-10">photos[][] not yet allocated...</div>`;
+            } else {
+                const maxScore = Math.max(1, ...cfg.score);
+                const tileH = viewMode === 'boxes' ? 'h-16' : 'h-[108px]';
+                const inBS = step.stagePipe === 4 && step.lowPtr !== undefined && step.highPtr !== undefined && step.lowPtr <= step.highPtr;
+
+                el.galleryCardsHost.innerHTML = step.photos.map((p, idx) => {
+                    const pal = LIQUID_PALETTE[p.origIdx % LIQUID_PALETTE.length];
+                    const isUnloaded = !p.wLoaded && !p.sLoaded;
+                    const isAnchor = !step.isDone && step.stagePipe === 4 && step.iPtr === idx;
+                    const isMid = !step.isDone && step.midPtr === idx;
+                    const isBestPartner = step.frameView && step.frameView.partnerIdx === idx && step.frameView.tone === 'emerald';
+                    const isBsOut = inBS && idx < step.iPtr && (idx < step.lowPtr || idx > step.highPtr);
+                    const barPct = !p.sLoaded ? 12 : Math.max(18, Math.round((p.s / maxScore) * 94));
+
+                    let cls = '';
+                    if (isUnloaded) cls += ' is-unloaded';
+                    else if (isMid) cls += ' is-bs-mid';
+                    else if (isAnchor) cls += ' is-anchor-i';
+                    else if (isBestPartner) cls += ' is-best-partner';
+                    else if (isBsOut) cls += ' is-bs-out';
+
+                    const wTxt = p.wLoaded ? `w:${p.w}` : 'w:0';
+                    const sTxt = p.sLoaded ? `s:${p.s}` : 's:0';
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-sm font-extrabold text-white">${sTxt}</span><span class="text-[9px] font-bold text-sky-200 mt-0.5">${wTxt}</span><span class="text-[7px] text-slate-300 mt-0.5">#${p.origIdx + 1}</span></div>`
+                        : `<div class="h-[30px] shrink-0 flex flex-col items-center justify-center leading-tight"><span class="text-[11px] font-extrabold text-white">${sTxt}</span><span class="text-[8.5px] font-bold text-sky-200">${wTxt} <span class="text-slate-300 font-normal">#${p.origIdx + 1}</span></span></div><div class="w-full h-[60px] shrink-0 flex items-end px-0.5"><div class="liquid-bar w-full" style="height:${barPct}%;background:${pal.bar};"></div></div>`;
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : (isUnloaded
+                            ? 'background:linear-gradient(160deg,rgba(30,41,59,0.35),rgba(15,23,42,0.65));border-color:rgba(148,163,184,0.35);'
+                            : `background:${pal.bg};border-color:${pal.border};box-shadow:0 8px 18px ${pal.glow};`);
+
+                    const pmVal = step.prefMax ? step.prefMax[idx] : null;
+                    const isActivePref = step.activePrefIdx === idx;
+                    const prefHtml = step.prefMax
+                        ? `<div class="pref-pill ${pmVal !== null ? 'is-filled' : ''} ${isActivePref ? 'is-active-pref' : ''}" title="prefMax[${idx}]">pm:${pmVal !== null ? pmVal : '·'}</div>`
+                        : `<div class="pref-pill opacity-25">pm:—</div>`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-1 shrink-0 w-16 sm:w-[68px]">
+                            <div data-pidx="${idx}" class="photo-card ${cls} w-full ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${boxStyle}">${inner}</div>
+                            <span class="text-[9px] ${isAnchor ? 'text-sky-300 font-bold' : (isMid ? 'text-amber-300 font-bold' : 'text-slate-400')}">[${idx}]</span>
+                            ${prefHtml}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Live Picture Frame Capacity Meter (Width Limit = L)
+            el.frameLimitVal.textContent = String(step.L);
+            const fv = step.frameView;
+            if (!fv || !step.photos) {
+                el.frameCapacityBadge.textContent = `0 / ${step.L} used`;
+                el.frameCapacityBadge.className = 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold';
+                el.frameVerdictBadge.textContent = step.isDone ? `Returned ${step.returnVal}` : 'Waiting';
+                el.frameVerdictBadge.className = 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold';
+                el.framePartnerBar.style.width = '0%';
+                el.framePartnerBar.style.opacity = '0';
+                el.framePartnerBar.style.display = 'none';
+                el.frameAnchorBar.style.width = '0%';
+                el.frameAnchorBar.style.opacity = '0';
+                el.frameAnchorBar.style.display = 'none';
+                el.frameLimitLine.classList.add('hidden');
+                el.frameTrack.className = 'w-full h-11 rounded-xl bg-slate-950/75 border-2 border-dashed border-slate-600/80 p-1 flex items-center gap-0.5 overflow-hidden relative';
+                el.frameEmptyLabel.style.display = '';
+                el.frameEmptyLabel.textContent = `Frame capacity = ${step.L} (two photos must satisfy w1 + w2 ≤ ${step.L})`;
+                el.frameEmptyLabel.className = 'flex-1 min-w-0 text-center text-[10px] text-slate-400 truncate px-1';
+                el.frameFormulaRow.innerHTML = 'rem = L − photos[i][0] &nbsp;→&nbsp; Binary search rightmost width &le; rem &nbsp;→&nbsp; ans = max(ans, score[i] + prefMax[bestIdx])';
+                el.frameChamber.className = 'glass-subcard rounded-2xl p-3 border border-emerald-400/35 space-y-2 font-mono-code transition-all';
+            } else {
+                el.frameVerdictBadge.textContent = fv.verdict;
+                el.frameFormulaRow.innerHTML = fv.formulaHtml;
+                if (fv.tone === 'emerald') {
+                    el.frameChamber.className = 'glass-subcard rounded-2xl p-3 border border-emerald-400/70 bg-emerald-500/12 space-y-2 font-mono-code transition-all';
+                    el.frameVerdictBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-100 font-bold';
+                } else if (fv.tone === 'rose') {
+                    el.frameChamber.className = 'glass-subcard rounded-2xl p-3 border border-rose-400/65 bg-rose-500/10 space-y-2 font-mono-code transition-all';
+                    el.frameVerdictBadge.className = 'px-2 py-0.5 rounded bg-rose-500/25 border border-rose-400 text-rose-100 font-bold';
+                } else {
+                    el.frameChamber.className = 'glass-subcard rounded-2xl p-3 border border-sky-400/50 bg-sky-500/8 space-y-2 font-mono-code transition-all';
+                    el.frameVerdictBadge.className = 'px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-100 font-bold';
+                }
+
+                const aObj = fv.anchorIdx >= 0 ? step.photos[fv.anchorIdx] : null;
+                const pObj = fv.partnerIdx >= 0 ? step.photos[fv.partnerIdx] : null;
+                const usedW = (aObj ? aObj.w : 0) + (pObj ? pObj.w : 0);
+                const leftW = step.L - usedW;
+                const isOverflow = usedW > step.L;
+                const scaleMax = Math.max(step.L, usedW, 1);
+
+                if (pObj) {
+                    const pctP = (pObj.w / scaleMax) * 100;
+                    const palP = LIQUID_PALETTE[pObj.origIdx % LIQUID_PALETTE.length];
+                    el.framePartnerBar.style.display = 'flex';
+                    el.framePartnerBar.style.width = `${pctP.toFixed(2)}%`;
+                    el.framePartnerBar.style.opacity = '1';
+                    el.framePartnerBar.style.background = palP.bar;
+                    el.framePartnerBar.textContent = `#${pObj.origIdx + 1} w=${pObj.w},s=${pObj.s}`;
+                } else {
+                    el.framePartnerBar.style.width = '0%';
+                    el.framePartnerBar.style.opacity = '0';
+                    el.framePartnerBar.style.display = 'none';
+                }
+
+                if (aObj) {
+                    const pctA = (aObj.w / scaleMax) * 100;
+                    const palA = LIQUID_PALETTE[aObj.origIdx % LIQUID_PALETTE.length];
+                    el.frameAnchorBar.style.display = 'flex';
+                    el.frameAnchorBar.style.width = `${pctA.toFixed(2)}%`;
+                    el.frameAnchorBar.style.opacity = '1';
+                    el.frameAnchorBar.style.background = palA.bar;
+                    el.frameAnchorBar.textContent = `#${aObj.origIdx + 1} w=${aObj.w},s=${aObj.s}`;
+                } else {
+                    el.frameAnchorBar.style.width = '0%';
+                    el.frameAnchorBar.style.opacity = '0';
+                    el.frameAnchorBar.style.display = 'none';
+                }
+
+                // Visual L-limit marker when two photos overflow past L
+                if (isOverflow) {
+                    const limitPct = (step.L / scaleMax) * 100;
+                    el.frameLimitLine.style.left = `${limitPct.toFixed(2)}%`;
+                    el.frameLimitTag.textContent = `L=${step.L} limit`;
+                    el.frameLimitLine.classList.remove('hidden');
+                    el.frameTrack.className = 'w-full h-11 rounded-xl bg-rose-950/45 border-2 border-solid border-rose-400/80 p-1 flex items-center gap-0.5 overflow-hidden relative';
+                } else {
+                    el.frameLimitLine.classList.add('hidden');
+                    el.frameTrack.className = leftW === 0 && usedW > 0
+                        ? 'w-full h-11 rounded-xl bg-emerald-950/35 border-2 border-solid border-emerald-400/80 p-1 flex items-center gap-0.5 overflow-hidden relative'
+                        : 'w-full h-11 rounded-xl bg-slate-950/75 border-2 border-dashed border-slate-600/80 p-1 flex items-center gap-0.5 overflow-hidden relative';
+                }
+
+                // Clear, unclipped capacity badge in header
+                if (isOverflow) {
+                    el.frameCapacityBadge.textContent = `Used ${usedW} / ${step.L} · OVERFLOW +${-leftW} ✗`;
+                    el.frameCapacityBadge.className = 'px-2 py-0.5 rounded bg-rose-500/25 border border-rose-400 text-rose-100 font-bold';
+                } else if (leftW === 0 && usedW > 0) {
+                    el.frameCapacityBadge.textContent = `Used ${usedW} / ${step.L} · EXACT FIT ★`;
+                    el.frameCapacityBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-100 font-bold';
+                } else {
+                    el.frameCapacityBadge.textContent = `Used ${usedW} / ${step.L} · +${leftW} free`;
+                    el.frameCapacityBadge.className = 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-200 font-bold';
+                }
+
+                // Only show inline empty-space label when there is enough free width so it never clips
+                if (usedW === 0) {
+                    el.frameEmptyLabel.style.display = '';
+                    el.frameEmptyLabel.textContent = `No fitting pair within L = ${step.L}`;
+                    el.frameEmptyLabel.className = 'flex-1 min-w-0 text-center text-[10px] text-rose-300 font-bold truncate px-1';
+                } else if (!isOverflow && (leftW / scaleMax) >= 0.16) {
+                    el.frameEmptyLabel.style.display = '';
+                    el.frameEmptyLabel.textContent = `+${leftW} free`;
+                    el.frameEmptyLabel.className = 'flex-1 min-w-0 text-center text-[10px] text-slate-400 truncate px-1';
+                } else {
+                    el.frameEmptyLabel.style.display = 'none';
+                }
+            }
+        }
+
+        function renderMemoryPanel(mem) {
+            el.memFrames.textContent = mem.framesActive;
+            el.memVars.textContent = mem.stackVars.length;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memAuxCells.textContent = mem.auxCells;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — score[${cfg.score.length}], width[${cfg.width.length}]`;
+            el.memAuxSpace.textContent = `O(n) — photos[${cfg.score.length}][2], prefMax[${cfg.score.length}]`;
+
+            el.stackStatusPill.textContent = mem.framesActive ? 'ACTIVE' : 'POPPED';
+            el.stackStatusPill.className = mem.framesActive
+                ? 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
+                : 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+
+            if (!mem.stackVars.length) {
+                el.stackVarsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">maxTotalScore() stack frame popped. 0 active frames.</div>`;
+            } else {
+                el.stackVarsList.innerHTML = mem.stackVars.map((v) => {
+                    const bCls = v.tone === 'emerald'
+                        ? 'border-emerald-400/70 bg-emerald-500/12'
+                        : (v.tone === 'amber'
+                            ? 'border-amber-400/65 bg-amber-500/10'
+                            : (v.tone === 'sky'
+                                ? 'border-sky-400/65 bg-sky-500/10'
+                                : (v.isRef ? 'border-sky-400/45' : 'border-white/10')));
+                    return `
+                        <div data-stack-target="${v.targetId || ''}"
+                             class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                            <span class="text-[10px] font-bold text-indigo-300 truncate">${v.name}</span>
+                            <span class="text-[10px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${v.value}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => {
+                const cls = !obj.reachable
+                    ? 'opacity-60 border-slate-700 bg-slate-900/50'
+                    : (obj.isAux ? 'border-purple-400/45 bg-purple-500/10' : 'border-emerald-400/35 bg-emerald-500/10');
+                return `
+                    <div id="${obj.id}" class="rounded-lg border p-2 ${cls}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                            <span class="text-[8.5px] px-1 py-0.5 rounded bg-slate-950/70 text-slate-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[9.5px] text-slate-300 mt-0.5 break-all">${obj.detail}</div>
+                    </div>
+                `;
+            }).join('');
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowPurple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#c084fc" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isAux = targetId === 'heap-photos' || targetId === 'heap-pref';
+                const color = isAux ? '#c084fc' : '#38bdf8';
+                const marker = isAux ? 'memArrowPurple' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.8,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.2, fill: color }));
+            });
+        }
+
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeRemTop.textContent = `L=${s.L} | rem: ${s.remVal !== undefined ? s.remVal : '—'}`;
+            el.badgeAnsTop.textContent = `ans: ${s.ansVal !== undefined ? s.ansVal : -1}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiI.textContent = s.iPtr !== undefined && s.iPtr < s.n && s.photos
+                ? `[${s.iPtr}] w:${s.photos[s.iPtr].w},s:${s.photos[s.iPtr].s}`
+                : '—';
+            el.kpiISub.textContent = 'photos[i] = [w, s]';
+
+            el.kpiRem.textContent = s.remVal !== undefined ? `${s.remVal}` : '—';
+            el.kpiRemSub.textContent = `L(${s.L}) − w[i]`;
+
+            el.kpiBS.textContent = s.lowPtr !== undefined && s.highPtr !== undefined
+                ? `[${s.lowPtr} .. ${s.highPtr}]`
+                : '—';
+            el.kpiBSSub.textContent = s.midPtr !== undefined ? `mid = ${s.midPtr}` : 'mid = —';
+
+            el.kpiBestIdx.textContent = s.bestIdx !== undefined ? (s.bestIdx >= 0 ? `idx ${s.bestIdx} (pm:${s.prefMax[s.bestIdx]})` : '-1 (none)') : '—';
+            el.kpiBestSub.textContent = 'prefMax[bestIdx]';
+
+            el.kpiAns.textContent = s.ansVal !== undefined ? `${s.ansVal}` : '-1';
+            el.kpiAnsSub.textContent = s.returnVal !== null ? 'Returned ✓' : 'Max total score';
+            if (s.ansImproved || s.isDone) {
+                el.kpiAnsCard.classList.remove('flash-pop');
+                void el.kpiAnsCard.offsetWidth;
+                el.kpiAnsCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = s.frameActive ? 'Frame: maxTotalScore()' : 'Frame: popped';
+            el.galleryTitle.textContent = `photos[${s.n}][2] (width, score) & prefMax[${s.n}]`;
+            el.galleryStatusBadge.textContent = s.galleryStatus;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `s=[${cfg.score.join(',')}], w=[${cfg.width.join(',')}], L=${cfg.L}`;
+            el.ioReturn.textContent = `return: ${s.returnVal !== null ? s.returnVal : 'pending'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndEffects(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = (curr?.sortAnimation || curr?.ansImproved) ? 680 : 300;
+            const delay = Math.max(60, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            cfg = { score: [...nextCfg.score], width: [...nextCfg.width], L: nextCfg.L };
+            el.customScore.value = cfg.score.join(', ');
+            el.customWidth.value = cfg.width.join(', ');
+            el.customL.value = String(cfg.L);
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(cfg);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>s=[${p.score.join(',')}], w=[${p.width.join(',')}], L=${p.L}</div>
+                            <div class="${p.expected >= 0 ? 'text-emerald-300' : 'text-rose-300'} font-bold">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-sky-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function parsePosIntList(raw) {
+            const tokens = raw.trim().split(/[\s,]+/).filter(Boolean);
+            const nums = tokens.map(Number);
+            if (!nums.length || nums.some((v) => Number.isNaN(v) || !Number.isInteger(v) || v < 1 || v > 1000000)) return null;
+            return nums;
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const sc = parsePosIntList(el.customScore.value);
+                const wd = parsePosIntList(el.customWidth.value);
+                const L = Number(el.customL.value.trim());
+                if (!sc || !wd) {
+                    showError('Please enter positive integers (1 to 1,000,000) for both score[] and width[].');
+                    return;
+                }
+                if (sc.length !== wd.length) {
+                    showError(`score[] (${sc.length}) and width[] (${wd.length}) must have the exact same length.`);
+                    return;
+                }
+                if (sc.length < 2 || sc.length > 8) {
+                    showError('Please enter between 2 and 8 photographs so the gallery and binary search stay crisp.');
+                    return;
+                }
+                if (!Number.isInteger(L) || L < 1 || L > 2000000) {
+                    showError('Frame width L must be an integer between 1 and 2,000,000.');
+                    return;
+                }
+                loadDataset({ score: sc, width: wd, L });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+        });
+    </script>
+</body>
+</html>

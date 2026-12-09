@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spacing the Street Lamps (3D Street, Lamps &amp; Houses) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.14), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.14), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(56, 189, 248, 0.3));
+            border: 1px solid rgba(253, 224, 71, 0.8);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        /* 3D Canvas Viewport */
+        #street3DWrap {
+            position: relative;
+            width: 100%;
+            height: 375px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 20%, #162445 0%, #070d1d 70%, #03060f 100%);
+            border: 1px solid rgba(253, 224, 71, 0.26);
+            cursor: grab;
+            touch-action: none;
+        }
+        #street3DWrap:active { cursor: grabbing; }
+        #street3DCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Synchronized 2D Array Chips */
+        .val-chip {
+            min-width: 64px;
+            border-radius: 11px;
+            padding: 5px 7px;
+            border: 1.5px solid rgba(148, 163, 184, 0.24);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.52), rgba(15, 23, 42, 0.78));
+            transition: transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .val-chip.is-active {
+            outline: 2px solid #38bdf8;
+            outline-offset: 1px;
+            border-color: rgba(56, 189, 248, 0.85);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+            transform: translateY(-3px);
+        }
+        .val-chip.is-median {
+            outline: 2px solid #fbbf24;
+            outline-offset: 1px;
+            border-color: rgba(251, 191, 36, 0.9);
+            background: linear-gradient(160deg, rgba(245, 158, 11, 0.3), rgba(120, 53, 15, 0.55));
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.48);
+        }
+        .val-chip.is-costed {
+            border-color: rgba(52, 211, 153, 0.78);
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.52));
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(251, 191, 36, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 575px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(251, 191, 36, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 2.2px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 12px;
+            line-height: 1.62;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.24), rgba(56, 189, 248, 0.14));
+            border-left-color: #fbbf24;
+            box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #fde047; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fbbf24, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fbbf24, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 via-sky-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 shrink-0">
+                        💡3D
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-amber-100 to-sky-200 bg-clip-text text-transparent truncate">
+                            Spacing the Street Lamps — 3D Street, Lamps &amp; Houses (Median Transform)
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                            <span>Sort positions • Transform a[i] = pos[i] − i·G • Optimal x = Median(a) • O(N log N) Time • O(N) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    minLampMoves() Start
+                </span>
+                <span id="badgeMedianTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    x (median): —
+                </span>
+                <span id="badgeCostTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    Cost: 0
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-amber-400 min-w-[270px]">
+                        <option value="0">1: Example 2 ([1, 2, 3], G=2 → cost 2, targets 0, 2, 4)</option>
+                        <option value="1">2: Example 1 ([0, 5], G=3 → cost 2, targets 2, 5)</option>
+                        <option value="2">3: Example 3 ([4, 16, 10], G=6 → cost 0, already spaced!)</option>
+                        <option value="3">4: Clustered Unsorted ([10, 2, 3, 9], G=3 → cost 4)</option>
+                        <option value="4">5: Edge — Negative x ([0, 0, 0], G=2 → x=-2, cost 4)</option>
+                        <option value="5">6: Edge — Single Lamp ([5], G=4 → cost 0)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">positions (1–6):</span>
+                    <input id="customPos" type="text" value="1, 2, 3" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-36 sm:w-40 outline-none focus:border-sky-400" aria-label="Lamp positions" />
+                    <span class="text-amber-300 font-semibold">G (1–10):</span>
+                    <input id="customG" type="number" min="1" max="10" value="2" class="glass-pill rounded-xl px-1.5 py-1 text-xs text-slate-100 w-14 text-center outline-none focus:border-amber-400" aria-label="Target gap G" />
+                    <button id="btnLoadCustom" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-200">
+                        Space 3D Lamps
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>LAMP i</span>
+                            <span class="text-sky-400 text-xs">i</span>
+                        </div>
+                        <div id="kpiI" class="font-mono-code text-base font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiISub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">positions[i]</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>SHIFT a[i]</span>
+                            <span class="text-purple-300 text-xs">−iG</span>
+                        </div>
+                        <div id="kpiAi" class="font-mono-code text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiAiSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">pos[i] − i·G</div>
+                    </div>
+
+                    <div id="kpiMedCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>MEDIAN x</span>
+                            <span class="text-amber-400 text-xs">x★</span>
+                        </div>
+                        <div id="kpiMed" class="font-mono-code text-base font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiMedSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">a[n / 2] (best start)</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-teal-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>STEP MOVE</span>
+                            <span class="text-teal-300 text-xs">|Δ|</span>
+                        </div>
+                        <div id="kpiMove" class="font-mono-code text-sm font-bold text-teal-200 mt-1 truncate">—</div>
+                        <div id="kpiMoveSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">|val − median|</div>
+                    </div>
+
+                    <div id="kpiCostCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>TOTAL COST ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">Σ</span>
+                        </div>
+                        <div id="kpiCost" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0</div>
+                        <div id="kpiCostSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Min lamp moves</div>
+                    </div>
+                </div>
+
+                <!-- MAIN 3D TWILIGHT STREET PANEL (3D HOUSES + 3D STREET LAMPS + RULER) -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-amber-300 text-sm">💡3D</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                3D Twilight Residential Street — Realistic 3D Houses, Glowing Street Lamps &amp; Target Sockets (x + i·G)
+                            </h2>
+                        </div>
+                        <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                            <button data-cam="iso" class="cam-btn px-2 py-1 rounded-lg transition glass-btn-active">Iso Street</button>
+                            <button data-cam="front" class="cam-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Road Front</button>
+                            <button data-cam="top" class="cam-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Overhead</button>
+                        </div>
+                    </div>
+
+                    <!-- THREE.JS 3D VIEWPORT -->
+                    <div id="street3DWrap">
+                        <canvas id="street3DCanvas"></canvas>
+
+                        <!-- Floating HUD Overlays -->
+                        <div class="absolute top-2.5 left-2.5 pointer-events-none flex flex-wrap items-center gap-1.5 font-mono-code text-[10px]">
+                            <span class="px-2 py-1 rounded-lg bg-slate-950/75 border border-sky-400/40 text-sky-200 font-bold backdrop-blur-md">
+                                Drag to orbit · Scroll to zoom
+                            </span>
+                            <span id="hudLampPill" class="px-2 py-1 rounded-lg bg-slate-950/75 border border-amber-400/50 text-amber-200 font-bold backdrop-blur-md">
+                                Ready — Lamps at initial coordinates
+                            </span>
+                        </div>
+
+                        <div class="absolute bottom-2.5 left-2.5 right-2.5 pointer-events-none flex flex-wrap items-center justify-between gap-2 font-mono-code text-[9.5px]">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400/70 text-amber-100 font-bold">Warm Lanterns: 3D Street Lamps</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/70 text-emerald-100 font-bold">Green Pads: Target Slots x + i·G</span>
+                                <span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/60 text-sky-100">Curb Ticks: Exact Road Coordinates</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SYNCHRONIZED 2D positions[] & TRANSFORMED a[] ARRAYS -->
+                    <div class="glass-subcard rounded-2xl p-3 border border-amber-400/25 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                            <span class="text-amber-300 font-bold uppercase tracking-wider">Synchronized positions[i] &amp; Transformed a[i] = positions[i] − i·G</span>
+                            <span id="gateVerdictBadge" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold">Ready</span>
+                        </div>
+
+                        <div class="stream-scroll py-1">
+                            <div id="chipsHost" class="flex items-center gap-2 mx-auto w-max font-mono-code"></div>
+                        </div>
+
+                        <div id="gateFormulaRow" class="px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 font-mono-code text-[11px] text-center text-slate-300">
+                            Minimizing Σ |positions[i] − (x + i·G)| ≡ minimizing Σ |a[i] − x| → optimal x = <strong>median(a)</strong>!
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Method Input &amp; Return</span>
+                                <span class="text-slate-500 text-[9.5px]">minLampMoves()</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">positions=[1,2,3], G=2</div>
+                            <div id="ioReturn" class="text-[10px] text-emerald-300 truncate">return: pending</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to sort lamp positions, compute transformed array a[i] = positions[i] − i·G, find the optimal median x, and watch the 3D lamps glide along the residential street!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Solution.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-amber-500/15 text-amber-300 border border-amber-400/35">
+                                Line 4
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: minLampMoves()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered minLampMoves(positions, G).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE LOGICAL MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — Call Stack Frame &amp; Heap Arrays (positions[], a[])
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture and Dual-Pivot Quicksort stack). Auxiliary space is <code class="font-mono-code text-purple-300">O(N)</code> for <code class="font-mono-code">int[n] a</code>, while <code class="font-mono-code text-emerald-300">long totalCost</code> prevents 32-bit overflow before casting back to <code class="font-mono-code">int</code>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">2</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Aux Elements: <strong id="memAuxElems" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">1</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(N) — int[3] positions</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-purple-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span id="memAuxSpace" class="text-purple-300 font-bold">O(N) — int[3] a</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(log N) sort stack</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — single int</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[195px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-indigo-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Call Stack · minLampMoves()</span>
+                        <span id="stackStatusPill" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">ACTIVE</span>
+                    </div>
+                    <div id="stackVarsList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code"></div>
+                </div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">positions[] &amp; a[]</span>
+                    </div>
+                    <div id="heapObjectsList" class="flex flex-col gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Median Trick &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Spacing the Street Lamps</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Sorting + Coordinate Shift + Median • O(N log N)</span>
+                    </div>
+                    <p>
+                        There are <code class="font-mono-code text-sky-300">N</code> lamps on a straight road, and lamp <code class="font-mono-code">i</code> stands at <code class="font-mono-code text-sky-300">positions[i]</code>. They must be moved so that their final places are <code class="font-mono-code text-emerald-300">x, x + G, x + 2G, ..., x + (N - 1)G</code> for some integer <code class="font-mono-code text-amber-300">x</code> of your choice (<code class="font-mono-code">x</code> may be negative).
+                    </p>
+                    <p>
+                        Moving a lamp by one unit costs <code class="font-mono-code">1</code>. Lamps may pass each other, and any lamp may take any of the final places. Return the <strong>minimum total cost</strong>.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-1.5 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>• <strong>Ex 1:</strong> positions=[0, 5], G=3 → <span class="text-emerald-300 font-bold">2</span> (move to 1 &amp; 4, or 2 &amp; 5: total cost 2)</div>
+                        <div>• <strong>Ex 2:</strong> positions=[1, 2, 3], G=2 → <span class="text-emerald-300 font-bold">2</span> (move to 0, 2, 4: cost 1 + 0 + 1 = 2)</div>
+                        <div>• <strong>Ex 3:</strong> positions=[4, 16, 10], G=6 → <span class="text-emerald-300 font-bold">0</span> (already 6 apart: 4, 10, 16)</div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="space-y-1 text-slate-300 list-disc list-inside font-mono-code text-[11px]">
+                            <li><code class="text-white">1 &le; N &le; 10⁴</code> (<code class="text-white">N = positions.length</code>)</li>
+                            <li><code class="text-white">0 &le; positions[i] &le; 10⁴</code></li>
+                            <li><code class="text-white">1 &le; G &le; 10</code></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Complexity</div>
+                        <div class="font-mono-code text-slate-300 space-y-0.5 text-[11px]">
+                            <div>• Time: <code class="text-emerald-300">O(N log N)</code> (two sorts)</div>
+                            <div>• Auxiliary Space: <code class="text-purple-300">O(N)</code> (<code class="text-white">int[n] a</code>)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. The Two-Step Mathematical Reduction</h3>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong>No Crossing Optimal Order:</strong> Sort <code class="font-mono-code">positions[]</code> ascending. It is never better for two lamps to cross paths when heading to <code class="font-mono-code">x, x+G, …, x+(N-1)G</code>, so sorted lamp <code class="font-mono-code">i</code> always goes to <code class="font-mono-code">x + i·G</code>!</li>
+                        <li><strong>Coordinate Shift (<code class="font-mono-code text-purple-300">a[i] = positions[i] - i * G</code>):</strong> Rewriting the total cost gives:
+                            <code class="font-mono-code text-amber-300 block mt-1">Σ |positions[i] − (x + i·G)| = Σ |(positions[i] − i·G) − x| = Σ |a[i] − x|</code>
+                        </li>
+                        <li><strong>L1 Median Theorem:</strong> The sum of absolute distances <code class="font-mono-code">Σ |a[i] - x|</code> is uniquely minimized when <code class="font-mono-code text-emerald-300">x = median(a) = a[n / 2]</code>!</li>
+                    </ol>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Walkthrough (Example 2: positions = [1, 2, 3], G = 2)</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">1. Sort positions → [1, 2, 3]</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-purple-400/35">2. Transform a[i] = pos[i] − i·2 → [1−0, 2−2, 3−4] = <strong>[1, 0, -1]</strong></div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-amber-400/35">3. Sort a → [-1, <strong>0</strong>, 1] ⇒ median x = a[1] = <strong>0</strong> (targets: 0, 2, 4)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/45">4. Cost = |-1−0| + |0−0| + |1−0| = 1 + 0 + 1 = <strong class="text-emerald-300">2 ★</strong>!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Median Formula vs. Brute Force Search over x</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-emerald-300">Sort + Median (Used here):</strong> Finds the exact optimal <code class="font-mono-code">x</code> directly in <code class="font-mono-code">O(N log N)</code> without searching candidate values of <code class="font-mono-code">x</code>!</li>
+                        <li><strong class="text-sky-300">Ternary Search on <code class="font-mono-code">x</code>:</strong> Works since <code class="font-mono-code">f(x)</code> is convex, also <code class="font-mono-code">O(N log Range)</code>, but median is exact, faster, and handles arbitrary negative/large <code class="font-mono-code">x</code> effortlessly.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(N log N)</div>
+                            <p class="text-slate-400 mt-0.5">Two <code class="font-mono-code">Arrays.sort</code> calls (<code class="font-mono-code">positions</code> and <code class="font-mono-code">a</code>) + two linear <code class="font-mono-code">O(N)</code> passes.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-purple-300">O(N)</div>
+                            <p class="text-slate-400 mt-0.5">Stores transformed array <code class="font-mono-code">int[n] a</code> on the Heap.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Exchange &amp; Median Proof)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        If p₁ &le; p₂ and t₁ &le; t₂, then |p₁ − t₁| + |p₂ − t₂| &le; |p₁ − t₂| + |p₂ − t₁|.
+                    </p>
+                    <p class="text-slate-300">
+                        Thus matching the <code class="font-mono-code">i</code>-th smallest lamp to target <code class="font-mono-code">x + i·G</code> is always optimal. Substituting <code class="font-mono-code">a[i] = positions[i] - i·G</code> reduces the objective to <code class="font-mono-code">Σ |a[i] - x|</code>. Moving <code class="font-mono-code">x</code> right by 1 changes the sum by <code class="font-mono-code">(# ≤ x) − (# &gt; x)</code>, which crosses 0 precisely at the median <code class="font-mono-code text-emerald-300">a[n / 2]</code>!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (25 LINES, 4-SPACE INDENTATION)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'class Solution {',
+            '    public int minLampMoves(int[] positions, int G) {',
+            '        int n = positions.length;',
+            '        Arrays.sort(positions);',
+            '',
+            '        // Transform positions[i] to a[i] = positions[i] - i * G',
+            '        // Minimizing sum(|positions[i] - (x + i * G)|) is equivalent to',
+            '        // minimizing sum(|a[i] - x|), which is achieved when x is the median of a.',
+            '        int[] a = new int[n];',
+            '        for (int i = 0; i < n; i++) {',
+            '            a[i] = positions[i] - i * G;',
+            '        }',
+            '',
+            '        Arrays.sort(a);',
+            '        int median = a[n / 2];',
+            '',
+            '        long totalCost = 0;',
+            '        for (int val : a) {',
+            '            totalCost += Math.abs(val - median);',
+            '        }',
+            '',
+            '        return (int) totalCost;',
+            '    }',
+            '}'
+        ];
+
+        const HOUSE_PALETTE = [
+            { wall: 0x3b82f6, roof: 0x1e3a8a }, // twilight blue
+            { wall: 0x14b8a6, roof: 0x115e59 }, // teal cottage
+            { wall: 0xf97316, roof: 0x7c2d12 }, // warm terracotta
+            { wall: 0x8b5cf6, roof: 0x4c1d95 }, // lavender dusk
+            { wall: 0xec4899, roof: 0x831843 }, // rose manor
+            { wall: 0x10b981, roof: 0x064e3b }  // sage green
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 2',
+                title: '1. Example 2 ([1, 2, 3], G=2 → 2)',
+                positions: [1, 2, 3], G: 2,
+                expected: 2,
+                why: 'a = [1, 0, -1] → median x = 0 → lamps glide from [1, 2, 3] to [0, 2, 4] for cost 1 + 0 + 1 = 2!',
+                how: 'Middle lamp stays at 2; outer lamps move outward by 1 each.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 1',
+                title: '2. Example 1 ([0, 5], G=3 → 2)',
+                positions: [0, 5], G: 3,
+                expected: 2,
+                why: 'a = [0, 2] → median a[1] = 2 → target sockets [2, 5] (cost 2 + 0 = 2, identical optimal cost to [1, 4])!',
+                how: 'Lamp 1 glides from 0 → 2 (cost 2), Lamp 2 stays at 5.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 3',
+                title: '3. Example 3 ([4, 16, 10], G=6 → 0)',
+                positions: [4, 16, 10], G: 6,
+                expected: 0,
+                why: 'After sorting [4, 10, 16], a = [4, 4, 4] → median = 4 → every lamp is already at its target socket!',
+                how: '0 total moves required.'
+            },
+            {
+                id: 3,
+                badge: 'Clustered Unsorted',
+                title: '4. Clustered ([10, 2, 3, 9], G=3 → 4)',
+                positions: [10, 2, 3, 9], G: 3,
+                expected: 4,
+                why: 'Sorted [2, 3, 9, 10] → a = [2, 0, 3, 1] → sorted a = [0, 1, 2, 3] → median = 2 → targets [2, 5, 8, 11] (cost 4)!',
+                how: 'Watch 4 lamps spread evenly across the 3D neighborhood.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. Negative x ([0, 0, 0], G=2 → 4)',
+                positions: [0, 0, 0], G: 2,
+                expected: 4,
+                why: 'Proves why x can be negative: a = [0, -2, -4] → median x = -2 → lamps fan out from 0 to [-2, 0, 2]!',
+                how: 'Cost = |-4 - (-2)| + 0 + |0 - (-2)| = 4.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Single Lamp ([5], G=4 → 0)',
+                positions: [5], G: 4,
+                expected: 0,
+                why: 'Minimum N = 1: single lamp stays at x = 5 with 0 cost.',
+                how: 'Returns 0.'
+            }
+        ];
+
+        let cfg = { positions: [...PRESETS[0].positions], G: PRESETS[0].G };
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeMedianTop: document.getElementById('badgeMedianTop'),
+            badgeCostTop: document.getElementById('badgeCostTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customPos: document.getElementById('customPos'),
+            customG: document.getElementById('customG'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiI: document.getElementById('kpiI'),
+            kpiISub: document.getElementById('kpiISub'),
+            kpiAi: document.getElementById('kpiAi'),
+            kpiAiSub: document.getElementById('kpiAiSub'),
+            kpiMedCard: document.getElementById('kpiMedCard'),
+            kpiMed: document.getElementById('kpiMed'),
+            kpiMedSub: document.getElementById('kpiMedSub'),
+            kpiMove: document.getElementById('kpiMove'),
+            kpiMoveSub: document.getElementById('kpiMoveSub'),
+            kpiCostCard: document.getElementById('kpiCostCard'),
+            kpiCost: document.getElementById('kpiCost'),
+            kpiCostSub: document.getElementById('kpiCostSub'),
+
+            street3DWrap: document.getElementById('street3DWrap'),
+            street3DCanvas: document.getElementById('street3DCanvas'),
+            hudLampPill: document.getElementById('hudLampPill'),
+            gateVerdictBadge: document.getElementById('gateVerdictBadge'),
+            chipsHost: document.getElementById('chipsHost'),
+            gateFormulaRow: document.getElementById('gateFormulaRow'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioReturn: document.getElementById('ioReturn'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memAuxElems: document.getElementById('memAuxElems'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            memAuxSpace: document.getElementById('memAuxSpace'),
+            stackStatusPill: document.getElementById('stackStatusPill'),
+            stackVarsList: document.getElementById('stackVarsList'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =========================================================================
+           2. THREE.JS 3D TWILIGHT STREET WITH REALISTIC 3D HOUSES & 3D LAMPS
+           ========================================================================= */
+        const stage3D = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            rootGroup: null,
+            lamps: [],         // [{ group, targetX, bulbMat, coneMat, poolMat, labelSprite, lastLbl, origIdx }]
+            targetSockets: [], // [{ group, padMat, labelSprite }]
+            coordMin: 0,
+            coordMax: 10,
+            streetWidth: 14,
+            orbitYaw: 0.24,
+            orbitPitch: 0.34,
+            orbitDist: 13.8,
+            targetYaw: 0.24,
+            targetPitch: 0.34,
+            targetDist: 13.8,
+            lookTarget: new THREE.Vector3(0, 1.05, 0.2),
+            dragging: false,
+            lastX: 0,
+            lastY: 0,
+            clock: new THREE.Clock(),
+            ready: false
+        };
+
+        function coordToWorldX(coordVal) {
+            const span = Math.max(1, stage3D.coordMax - stage3D.coordMin);
+            const norm = (coordVal - stage3D.coordMin) / span; // 0..1
+            return (norm - 0.5) * (stage3D.streetWidth - 2.6);
+        }
+
+        function createTextSprite(text, bgHex = 'rgba(7,13,28,0.9)', borderHex = '#fbbf24', textHex = '#ffffff', w = 170) {
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = 54;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = bgHex;
+            ctx.strokeStyle = borderHex;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(6, 6, w - 12, 42, 12);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = textHex;
+            ctx.font = 'bold 22px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, w / 2, 28);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            const mat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(w / 145, 0.38, 1);
+            return sprite;
+        }
+
+        // Realistic 3D Suburban House along the back of the street
+        function createBackdropHouse3D(palIdx) {
+            const group = new THREE.Group();
+            const pal = HOUSE_PALETTE[palIdx % HOUSE_PALETTE.length];
+
+            const stoneMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+            const wallMat = new THREE.MeshStandardMaterial({ color: pal.wall, roughness: 0.58, metalness: 0.08 });
+            const roofMat = new THREE.MeshStandardMaterial({ color: pal.roof, roughness: 0.65, metalness: 0.14 });
+            const trimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 });
+            const doorMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.65 });
+            const brickMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.85 });
+            const winMat = new THREE.MeshStandardMaterial({
+                color: 0xfef3c7,
+                emissive: 0xf59e0b,
+                emissiveIntensity: 0.55,
+                roughness: 0.2
+            });
+
+            const baseW = 1.65;
+            const baseD = 1.35;
+            const wallH = 1.15;
+
+            // Foundation plinth
+            const plinth = new THREE.Mesh(new THREE.BoxGeometry(baseW + 0.1, 0.18, baseD + 0.1), stoneMat);
+            plinth.position.set(0, 0.09, 0);
+            plinth.receiveShadow = true;
+            group.add(plinth);
+
+            // Walls
+            const walls = new THREE.Mesh(new THREE.BoxGeometry(baseW, wallH, baseD), wallMat);
+            walls.position.set(0, 0.18 + wallH / 2, 0);
+            walls.castShadow = true;
+            walls.receiveShadow = true;
+            group.add(walls);
+
+            // Pitched Gable Roof (extruded prism)
+            const roofW = baseW + 0.24;
+            const roofD = baseD + 0.24;
+            const roofShape = new THREE.Shape();
+            roofShape.moveTo(-roofW / 2, 0);
+            roofShape.lineTo(0, 0.72);
+            roofShape.lineTo(roofW / 2, 0);
+            roofShape.closePath();
+            const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: roofD, bevelEnabled: false });
+            roofGeo.translate(0, 0, -roofD / 2);
+            const roof = new THREE.Mesh(roofGeo, roofMat);
+            roof.position.set(0, 0.18 + wallH - 0.01, 0);
+            roof.castShadow = true;
+            group.add(roof);
+
+            // Chimney
+            const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.5, 0.22), brickMat);
+            chimney.position.set(0.45, 0.18 + wallH + 0.38, -0.2);
+            chimney.castShadow = true;
+            group.add(chimney);
+
+            // Front Door & Porch
+            const frontZ = baseD / 2;
+            const porch = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.34), stoneMat);
+            porch.position.set(0, 0.06, frontZ + 0.17);
+            group.add(porch);
+
+            const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.62, 0.04), trimMat);
+            doorFrame.position.set(0, 0.18 + 0.31, frontZ + 0.01);
+            group.add(doorFrame);
+
+            const door = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.56, 0.05), doorMat);
+            door.position.set(0, 0.18 + 0.29, frontZ + 0.016);
+            group.add(door);
+
+            // Warm Glowing Windows with Mullions
+            [-0.48, 0.48].forEach((wx) => {
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.38, 0.04), trimMat);
+                frame.position.set(wx, 0.18 + 0.62, frontZ + 0.01);
+                group.add(frame);
+
+                const pane = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.048), winMat);
+                pane.position.set(wx, 0.18 + 0.62, frontZ + 0.014);
+                group.add(pane);
+
+                const vM = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.32, 0.055), trimMat);
+                vM.position.set(wx, 0.18 + 0.62, frontZ + 0.016);
+                const hM = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.055), trimMat);
+                hM.position.set(wx, 0.18 + 0.62, frontZ + 0.016);
+                group.add(vM, hM);
+            });
+
+            return group;
+        }
+
+        function createPineTree3D() {
+            const t = new THREE.Group();
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.08, 0.48, 8),
+                new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
+            );
+            trunk.position.y = 0.24;
+            t.add(trunk);
+
+            const folMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+            const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.66, 10), folMat);
+            c1.position.y = 0.68;
+            c1.castShadow = true;
+            const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.54, 10), folMat);
+            c2.position.y = 1.04;
+            c2.castShadow = true;
+            t.add(c1, c2);
+            return t;
+        }
+
+        // Realistic Ornate 3D Street Lamp with Glowing Lantern & Volumetric Light Cone!
+        function createStreetLamp3D(origIdx, initPosVal) {
+            const group = new THREE.Group();
+            const ironMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.82 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.78 });
+
+            // Stepped cast-iron pedestal base
+            const base1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 0.16, 12), ironMat);
+            base1.position.y = 0.08;
+            base1.castShadow = true;
+            group.add(base1);
+
+            const base2 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.26, 12), ironMat);
+            base2.position.y = 0.29;
+            group.add(base2);
+
+            // Tall fluted lamppost pole
+            const poleH = 2.05;
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.072, poleH, 12), ironMat);
+            pole.position.y = 0.42 + poleH / 2;
+            pole.castShadow = true;
+            group.add(pole);
+
+            // Decorative collar ring
+            const collar = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.02, 8, 16), brassMat);
+            collar.rotation.x = Math.PI / 2;
+            collar.position.y = 0.42 + poleH - 0.18;
+            group.add(collar);
+
+            // Forward lamp bracket arm extending over the road (+z)
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.52), ironMat);
+            arm.position.set(0, 0.42 + poleH - 0.04, 0.24);
+            group.add(arm);
+
+            // Lantern Cap
+            const lanternCap = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.15, 8), ironMat);
+            lanternCap.position.set(0, 0.42 + poleH - 0.06, 0.46);
+            group.add(lanternCap);
+
+            // Glowing Glass Lantern Bulb
+            const bulbMat = new THREE.MeshStandardMaterial({
+                color: 0xfef08a,
+                emissive: 0xf59e0b,
+                emissiveIntensity: 1.25,
+                roughness: 0.15
+            });
+            const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.22, 8), bulbMat);
+            bulb.position.set(0, 0.42 + poleH - 0.22, 0.46);
+            group.add(bulb);
+
+            // Translucent Soft Light-Cone Beam shining down onto the street
+            const coneMat = new THREE.MeshBasicMaterial({
+                color: 0xfef08a,
+                transparent: true,
+                opacity: 0.14,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.2, 20, 1, true), coneMat);
+            cone.position.set(0, 1.12, 0.46);
+            group.add(cone);
+
+            // Glowing Ground Light Pool on the street/sidewalk
+            const poolMat = new THREE.MeshBasicMaterial({
+                color: 0xfde047,
+                transparent: true,
+                opacity: 0.26,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const pool = new THREE.Mesh(new THREE.CircleGeometry(0.86, 22), poolMat);
+            pool.rotation.x = -Math.PI / 2;
+            pool.position.set(0, 0.065, 0.46);
+            group.add(pool);
+
+            // Floating Lamp Coordinate Badge above lantern
+            const labelSprite = createTextSprite(`L${origIdx + 1} @${initPosVal}`, 'rgba(7,13,28,0.9)', '#fbbf24', '#fef08a', 170);
+            labelSprite.position.set(0, 0.42 + poleH + 0.36, 0.18);
+            group.add(labelSprite);
+
+            return {
+                group,
+                bulbMat,
+                coneMat,
+                poolMat,
+                labelSprite,
+                lastLbl: '',
+                origIdx,
+                targetX: 0
+            };
+        }
+
+        function init3DScene() {
+            const canvas = el.street3DCanvas;
+            const wrap = el.street3DWrap;
+            if (!canvas || !wrap || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050914, 0.022);
+
+            const w = Math.max(200, wrap.clientWidth);
+            const h = Math.max(200, wrap.clientHeight);
+            const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(w, h, false);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            const hemi = new THREE.HemisphereLight(0xbae6fd, 0x0f172a, 0.85);
+            scene.add(hemi);
+
+            const moonLight = new THREE.DirectionalLight(0xe0f2fe, 0.95);
+            moonLight.position.set(8, 14, 10);
+            moonLight.castShadow = true;
+            moonLight.shadow.mapSize.width = 1024;
+            moonLight.shadow.mapSize.height = 1024;
+            scene.add(moonLight);
+
+            const warmFill = new THREE.PointLight(0xf59e0b, 0.75, 28);
+            warmFill.position.set(0, 5.5, 2.5);
+            scene.add(warmFill);
+
+            // Ground Plane
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(46, 30),
+                new THREE.MeshStandardMaterial({ color: 0x060c1a, roughness: 0.92 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            stage3D.scene = scene;
+            stage3D.camera = camera;
+            stage3D.renderer = renderer;
+            stage3D.rootGroup = rootGroup;
+            stage3D.ready = true;
+
+            bind3DOrbitEvents(wrap);
+            resize3D();
+        }
+
+        function bind3DOrbitEvents(wrap) {
+            const onDown = (clientX, clientY) => {
+                stage3D.dragging = true;
+                stage3D.lastX = clientX;
+                stage3D.lastY = clientY;
+            };
+            const onMove = (clientX, clientY) => {
+                if (!stage3D.dragging) return;
+                const dx = clientX - stage3D.lastX;
+                const dy = clientY - stage3D.lastY;
+                stage3D.lastX = clientX;
+                stage3D.lastY = clientY;
+                stage3D.targetYaw -= dx * 0.0075;
+                stage3D.targetPitch = Math.max(0.12, Math.min(1.32, stage3D.targetPitch + dy * 0.0065));
+            };
+            const onUp = () => { stage3D.dragging = false; };
+
+            wrap.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onUp);
+
+            wrap.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            wrap.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            wrap.addEventListener('touchend', onUp);
+
+            wrap.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                stage3D.targetDist = Math.max(6.8, Math.min(24, stage3D.targetDist + e.deltaY * 0.009));
+            }, { passive: false });
+        }
+
+        function resize3D() {
+            if (!stage3D.ready) return;
+            const wrap = el.street3DWrap;
+            const w = Math.max(200, wrap.clientWidth);
+            const h = Math.max(200, wrap.clientHeight);
+            stage3D.camera.aspect = w / h;
+            stage3D.camera.updateProjectionMatrix();
+            stage3D.renderer.setSize(w, h, false);
+        }
+
+        function rebuild3DStreet({ positions, G }) {
+            if (!stage3D.ready) return;
+            const root = stage3D.rootGroup;
+            while (root.children.length) root.remove(root.children[0]);
+            stage3D.lamps = [];
+            stage3D.targetSockets = [];
+
+            const n = positions.length;
+            const sortedPos = [...positions].sort((a, b) => a - b);
+            const aArr = sortedPos.map((p, idx) => p - idx * G).sort((a, b) => a - b);
+            const median = aArr[Math.floor(n / 2)];
+            const finalTargets = sortedPos.map((_, idx) => median + idx * G);
+
+            const allCoords = [...positions, ...finalTargets];
+            const minC = Math.min(...allCoords) - 1;
+            const maxC = Math.max(...allCoords) + 1;
+            stage3D.coordMin = minC;
+            stage3D.coordMax = Math.max(minC + 2, maxC);
+            stage3D.streetWidth = 14.5;
+
+            const streetLen = stage3D.streetWidth;
+
+            // 1. Paved Asphalt Road (z = 1.65)
+            const road = new THREE.Mesh(
+                new THREE.BoxGeometry(streetLen, 0.04, 2.35),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.14 })
+            );
+            road.position.set(0, 0.02, 1.65);
+            road.receiveShadow = true;
+            root.add(road);
+
+            // Road Center Dashed Markings
+            const dashMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+            const numDashes = 11;
+            for (let d = 0; d < numDashes; d++) {
+                const dx = (d - (numDashes - 1) / 2) * 1.2;
+                const dash = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.01, 0.07), dashMat);
+                dash.position.set(dx, 0.045, 1.65);
+                root.add(dash);
+            }
+
+            // Raised Concrete Sidewalk (z = 0.15) where 3D Lamps stand
+            const sidewalk = new THREE.Mesh(
+                new THREE.BoxGeometry(streetLen, 0.08, 0.85),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78 })
+            );
+            sidewalk.position.set(0, 0.04, 0.15);
+            sidewalk.receiveShadow = true;
+            root.add(sidewalk);
+
+            // Lawn Strip behind sidewalk (z = -1.6)
+            const lawn = new THREE.Mesh(
+                new THREE.BoxGeometry(streetLen, 0.05, 2.7),
+                new THREE.MeshStandardMaterial({ color: 0x0b2419, roughness: 0.92 })
+            );
+            lawn.position.set(0, 0.025, -1.6);
+            lawn.receiveShadow = true;
+            root.add(lawn);
+
+            // 2. Row of 5 Realistic 3D Houses + Pine Trees lining the street!
+            const houseCount = 5;
+            for (let hIdx = 0; hIdx < houseCount; hIdx++) {
+                const hx = (hIdx - (houseCount - 1) / 2) * 2.62;
+                const house = createBackdropHouse3D(hIdx);
+                house.position.set(hx, 0.05, -1.65);
+                root.add(house);
+
+                if (hIdx < houseCount - 1) {
+                    const tree = createPineTree3D();
+                    tree.position.set(hx + 1.31, 0.05, -1.55);
+                    root.add(tree);
+                }
+            }
+
+            // 3. Numbered Coordinate Ruler Ticks along the front curb (z = 0.56)
+            const span = stage3D.coordMax - stage3D.coordMin;
+            const tickStep = span <= 12 ? 1 : (span <= 24 ? 2 : Math.ceil(span / 10));
+            for (let c = stage3D.coordMin; c <= stage3D.coordMax; c += tickStep) {
+                const wx = coordToWorldX(c);
+                const tick = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.05, 0.03, 0.22),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                );
+                tick.position.set(wx, 0.085, 0.52);
+                root.add(tick);
+
+                const lbl = createTextSprite(String(c), 'rgba(7,13,28,0.86)', '#38bdf8', '#bae6fd', 92);
+                lbl.scale.set(0.55, 0.28, 1);
+                lbl.position.set(wx, 0.24, 0.82);
+                root.add(lbl);
+            }
+
+            // 4. Target Socket Pads (x + i*G) — hidden until median x is computed!
+            finalTargets.forEach((tCoord, idx) => {
+                const gSocket = new THREE.Group();
+                const tx = coordToWorldX(tCoord);
+                gSocket.position.set(tx, 0.085, 0.25);
+
+                const padMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+                const pad = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.34, 20), padMat);
+                pad.rotation.x = -Math.PI / 2;
+                gSocket.add(pad);
+
+                const tLbl = createTextSprite(`→${tCoord}`, 'rgba(6,78,59,0.92)', '#34d399', '#a7f3d0', 110);
+                tLbl.scale.set(0.68, 0.28, 1);
+                tLbl.position.set(0, 0.24, -0.32);
+                gSocket.add(tLbl);
+
+                gSocket.visible = false;
+                root.add(gSocket);
+                stage3D.targetSockets.push({ group: gSocket, padMat });
+            });
+
+            // 5. Build N Realistic 3D Street Lamps at their actual initial positions!
+            positions.forEach((pVal, origIdx) => {
+                const lamp = createStreetLamp3D(origIdx, pVal);
+                // Slight Z stagger if multiple lamps start at identical coordinates (like [0, 0, 0])
+                const dupOffset = positions.slice(0, origIdx).filter((v) => v === pVal).length;
+                const wx = coordToWorldX(pVal);
+                lamp.group.position.set(wx, 0.08, 0.25 - dupOffset * 0.22);
+                lamp.targetX = wx;
+                lamp.baseZ = 0.25;
+                root.add(lamp.group);
+                stage3D.lamps.push(lamp);
+            });
+        }
+
+        function sync3DToStep(step) {
+            if (!stage3D.ready) return;
+
+            // Show/hide green target sockets once median is computed
+            const showTargets = step.median !== undefined;
+            stage3D.targetSockets.forEach((sock) => {
+                sock.group.visible = showTargets;
+            });
+
+            // Move each 3D Street Lamp smoothly to its current logical road coordinate!
+            step.lampsState.forEach((ls) => {
+                const lampObj = stage3D.lamps[ls.origIdx];
+                if (!lampObj) return;
+
+                lampObj.targetX = coordToWorldX(ls.curPos);
+                // Fan out Z slightly only if two lamps still sit on the exact same spot
+                const sameCountBefore = step.lampsState.filter((other) => other.origIdx < ls.origIdx && other.curPos === ls.curPos).length;
+                lampObj.targetZ = 0.25 - sameCountBefore * 0.22;
+
+                // Highlight lamp glow when active or arrived at target!
+                if (ls.movedToTarget) {
+                    lampObj.bulbMat.emissive.setHex(0x34d399);
+                    lampObj.bulbMat.emissiveIntensity = 1.5;
+                    lampObj.coneMat.color.setHex(0x6ee7b7);
+                    lampObj.poolMat.color.setHex(0x34d399);
+                } else if (ls.isActive) {
+                    lampObj.bulbMat.emissive.setHex(0x38bdf8);
+                    lampObj.bulbMat.emissiveIntensity = 1.6;
+                    lampObj.coneMat.color.setHex(0x7dd3fc);
+                    lampObj.poolMat.color.setHex(0x38bdf8);
+                } else {
+                    lampObj.bulbMat.emissive.setHex(0xf59e0b);
+                    lampObj.bulbMat.emissiveIntensity = 1.15;
+                    lampObj.coneMat.color.setHex(0xfef08a);
+                    lampObj.poolMat.color.setHex(0xfde047);
+                }
+
+                const lblTxt = ls.movedToTarget ? `L${ls.origIdx + 1} @${ls.curPos} ★` : `L${ls.origIdx + 1} @${ls.curPos}`;
+                if (lampObj.lastLbl !== lblTxt) {
+                    lampObj.lastLbl = lblTxt;
+                    const border = ls.movedToTarget ? '#34d399' : (ls.isActive ? '#38bdf8' : '#fbbf24');
+                    const fresh = createTextSprite(lblTxt, 'rgba(7,13,28,0.9)', border, '#ffffff', 170);
+                    lampObj.labelSprite.material.map.dispose();
+                    lampObj.labelSprite.material.map = fresh.material.map;
+                    lampObj.labelSprite.material.needsUpdate = true;
+                }
+            });
+
+            el.hudLampPill.textContent = step.median !== undefined
+                ? `Optimal x = ${step.median} → Target Slots: [${step.targetCoords.join(', ')}] · Cost = ${step.totalCost ?? 0}`
+                : `Gap G = ${step.G} · Current Lamp Positions: [${step.lampsState.map((l) => l.curPos).join(', ')}]`;
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (!stage3D.ready) return;
+
+            stage3D.clock.getDelta();
+
+            stage3D.orbitYaw += (stage3D.targetYaw - stage3D.orbitYaw) * 0.1;
+            stage3D.orbitPitch += (stage3D.targetPitch - stage3D.orbitPitch) * 0.1;
+            stage3D.orbitDist += (stage3D.targetDist - stage3D.orbitDist) * 0.1;
+
+            const camX = stage3D.lookTarget.x + stage3D.orbitDist * Math.cos(stage3D.orbitPitch) * Math.sin(stage3D.orbitYaw);
+            const camY = stage3D.lookTarget.y + stage3D.orbitDist * Math.sin(stage3D.orbitPitch);
+            const camZ = stage3D.lookTarget.z + stage3D.orbitDist * Math.cos(stage3D.orbitPitch) * Math.cos(stage3D.orbitYaw);
+            stage3D.camera.position.set(camX, camY, camZ);
+            stage3D.camera.lookAt(stage3D.lookTarget);
+
+            // Smoothly glide each 3D street lamp along the sidewalk to its target position
+            stage3D.lamps.forEach((lampObj) => {
+                const dx = lampObj.targetX - lampObj.group.position.x;
+                const dz = (lampObj.targetZ ?? 0.25) - lampObj.group.position.z;
+                lampObj.group.position.x += dx * 0.14;
+                lampObj.group.position.z += dz * 0.16;
+                // Gentle vertical hover lift while sliding
+                const lift = Math.min(0.22, Math.abs(dx) * 0.12);
+                lampObj.group.position.y += ((0.08 + lift) - lampObj.group.position.y) * 0.2;
+            });
+
+            stage3D.renderer.render(stage3D.scene, stage3D.camera);
+        }
+
+        /* =========================================================================
+           3. AUDIO, HAPTICS & SYNTAX HIGHLIGHTING
+           ========================================================================= */
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.lampMovedNow) {
+                playTone(780, 0.12, 'triangle', 0.14);
+                triggerHaptic([14, 10, 20]);
+            } else if (step.medianFoundNow) {
+                playTone(860, 0.14, 'triangle', 0.15);
+                triggerHaptic(18);
+            } else if (step.isDone) {
+                playTone(900, 0.18, 'sine', 0.16);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(430, 0.05, 'sine', 0.07);
+                triggerHaptic(8);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(import|public|class|int|long|for|return|new)\b|\b(Solution|Arrays|Math)\b|\b(minLampMoves|sort|abs)\b(?=\()|\b(\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =========================================================================
+           4. COMPLETE STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ========================================================================= */
+        function generateSteps({ positions, G }) {
+            const trace = [];
+            const n = positions.length;
+
+            // Track each lamp's identity + current coordinate on the 3D street
+            let lampItems = positions.map((pos, origIdx) => ({ origIdx, pos, curPos: pos, movedToTarget: false }));
+            let posSorted = false;
+            let nVal = undefined;
+            let aObjs = null; // [{ val, origIdx, sortedPosIdx, filled, costed }]
+            let aSorted = false;
+            let iPtr = undefined;
+            let medianVal = undefined;
+            let targetCoords = [];
+            let totalCost = undefined;
+            let curCostVal = undefined;
+            let curStepMove = undefined;
+            let activeCostIdx = -1;
+            let returnVal = null;
+            let frameActive = true;
+
+            function snapshotMemory() {
+                const stackVars = [];
+                if (frameActive) {
+                    stackVars.push({ name: 'positions', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-pos' });
+                    stackVars.push({ name: 'G', type: 'int', value: String(G), isRef: false });
+                    if (nVal !== undefined) stackVars.push({ name: 'n', type: 'int', value: String(nVal), isRef: false });
+                    if (aObjs !== null) stackVars.push({ name: 'a', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-a' });
+                    if (iPtr !== undefined) stackVars.push({ name: 'i', type: 'int', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (medianVal !== undefined) stackVars.push({ name: 'median', type: 'int', value: String(medianVal), isRef: false, tone: 'amber' });
+                    if (totalCost !== undefined) stackVars.push({ name: 'totalCost', type: 'long', value: String(totalCost), isRef: false, tone: 'emerald' });
+                    if (curCostVal !== undefined) stackVars.push({ name: 'val', type: 'int', value: String(curCostVal), isRef: false });
+                }
+
+                const heapObjs = [
+                    {
+                        id: 'heap-pos',
+                        title: `int[${n}] positions`,
+                        status: posSorted ? 'SORTED ↑' : 'INPUT',
+                        detail: `[${lampItems.map((l) => l.pos).join(', ')}]`,
+                        reachable: true
+                    }
+                ];
+                if (aObjs !== null) {
+                    heapObjs.push({
+                        id: 'heap-a',
+                        title: `int[${n}] a (Shifted)`,
+                        status: aSorted ? 'SORTED ↑' : 'AUX',
+                        detail: `[${aObjs.map((x) => x.filled ? x.val : '0').join(', ')}]`,
+                        isAux: true,
+                        reachable: frameActive
+                    });
+                }
+
+                return {
+                    framesActive: frameActive ? 1 : 0,
+                    stackVars,
+                    heapObjs,
+                    auxElems: aObjs ? n : 0,
+                    activeRefs: frameActive ? stackVars.filter((v) => v.isRef).length : 0
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                gateVerdict = 'Ready',
+                gateTone = 'neutral',
+                gateHtml = null,
+                activeLampOrigIdx = -1,
+                medianFoundNow = false,
+                lampMovedNow = false,
+                isDone = false
+            }) {
+                // Build lampsState indexed by origIdx
+                const lampsState = Array(n);
+                lampItems.forEach((l) => {
+                    lampsState[l.origIdx] = {
+                        origIdx: l.origIdx,
+                        curPos: l.curPos,
+                        movedToTarget: l.movedToTarget,
+                        isActive: l.origIdx === activeLampOrigIdx
+                    };
+                });
+
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    gateVerdict,
+                    gateTone,
+                    gateHtml,
+                    medianFoundNow,
+                    lampMovedNow,
+                    isDone,
+                    n, G,
+                    lampItems: lampItems.map((l) => ({ ...l })),
+                    lampsState,
+                    aObjs: aObjs ? aObjs.map((x) => ({ ...x })) : null,
+                    aSorted,
+                    iPtr,
+                    median: medianVal,
+                    targetCoords: [...targetCoords],
+                    totalCost,
+                    curStepMove,
+                    activeCostIdx,
+                    returnVal,
+                    frameActive,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 4: method entry
+            pushStep({
+                line: 4,
+                phase: 'Enter minLampMoves()',
+                narration: `Invokes minLampMoves(positions=[${positions.join(',')}], G=${G}). All ${n} 3D street lamps stand at their initial road coordinates!`
+            });
+
+            // Line 5: int n = positions.length;
+            nVal = n;
+            pushStep({
+                line: 5,
+                phase: `n = ${n}`,
+                narration: `Reads n = positions.length = ${n} lamps.`
+            });
+
+            // Line 6: Arrays.sort(positions);
+            lampItems.sort((x, y) => x.pos - y.pos);
+            posSorted = true;
+            pushStep({
+                line: 6,
+                phase: 'Arrays.sort(positions) ↑',
+                narration: `Sorts positions ascending: [${lampItems.map((l) => l.pos).join(', ')}] so lamp i maps cleanly to target slot x + i·G without lamps crossing!`,
+                gateVerdict: 'Sorted positions ↑',
+                gateTone: 'sky',
+                gateHtml: `Sorted positions: <strong class="text-sky-200">[${lampItems.map((l) => l.pos).join(', ')}]</strong>`
+            });
+
+            // Line 11: int[] a = new int[n];
+            aObjs = Array.from({ length: n }, (_, k) => ({ val: 0, origIdx: lampItems[k].origIdx, sortedPosIdx: k, filled: false, costed: false }));
+            pushStep({
+                line: 11,
+                phase: `Alloc int[${n}] a`,
+                narration: `Allocates auxiliary array int[${n}] a to store transformed coordinates a[i] = positions[i] - i * G.`
+            });
+
+            // Lines 12-14: Transform positions[i] -> a[i]
+            for (let i = 0; i < n; i++) {
+                iPtr = i;
+                pushStep({
+                    line: 12,
+                    phase: `Transform i = ${i} (< ${n})`,
+                    narration: `Transform loop check: i = ${i} < ${n} is TRUE → transforming Lamp at positions[${i}] = ${lampItems[i].pos}.`,
+                    activeLampOrigIdx: lampItems[i].origIdx
+                });
+
+                const shifted = lampItems[i].pos - i * G;
+                aObjs[i].val = shifted;
+                aObjs[i].filled = true;
+                pushStep({
+                    line: 13,
+                    phase: `a[${i}] = ${lampItems[i].pos} − ${i}×${G} = ${shifted}`,
+                    narration: `Computes a[${i}] = positions[${i}] - ${i} * ${G} = ${lampItems[i].pos} - ${i * G} = ${shifted}.`,
+                    gateVerdict: `a[${i}] = ${shifted}`,
+                    gateTone: 'sky',
+                    gateHtml: `a[${i}] = ${lampItems[i].pos} − ${i} × ${G} = <strong class="text-purple-200">${shifted}</strong>`,
+                    activeLampOrigIdx: lampItems[i].origIdx
+                });
+            }
+            iPtr = n;
+            pushStep({
+                line: 12,
+                phase: `Transform exit (i = ${n})`,
+                narration: `Transform loop ends (i = ${n} < ${n} is FALSE). Shifted array a = [${aObjs.map((x) => x.val).join(', ')}].`
+            });
+            iPtr = undefined;
+
+            // Line 16: Arrays.sort(a);
+            aObjs.sort((x, y) => x.val - y.val);
+            aSorted = true;
+            pushStep({
+                line: 16,
+                phase: 'Arrays.sort(a) ↑',
+                narration: `Sorts transformed array a ascending: [${aObjs.map((x) => x.val).join(', ')}] so the exact L1 median sits at index n / 2 = ${Math.floor(n / 2)}!`,
+                gateVerdict: 'Sorted a[] ↑',
+                gateTone: 'sky',
+                gateHtml: `Sorted a[] = <strong class="text-purple-200">[${aObjs.map((x) => x.val).join(', ')}]</strong>`
+            });
+
+            // Line 17: int median = a[n / 2];
+            medianVal = aObjs[Math.floor(n / 2)].val;
+            targetCoords = lampItems.map((_, idx) => medianVal + idx * G);
+            pushStep({
+                line: 17,
+                phase: `median x = a[${Math.floor(n / 2)}] = ${medianVal} ★`,
+                narration: `Optimal starting coordinate x = median = a[${Math.floor(n / 2)}] = ${medianVal}! Green target sockets illuminate on the 3D street at [${targetCoords.join(', ')}]!`,
+                gateVerdict: `Optimal x = ${medianVal} ★`,
+                gateTone: 'amber',
+                gateHtml: `Optimal x = median = <strong class="text-amber-300">${medianVal}</strong> → final lamp slots: <strong class="text-emerald-300">[${targetCoords.join(', ')}]</strong>`,
+                medianFoundNow: true
+            });
+
+            // Line 19: long totalCost = 0;
+            totalCost = 0;
+            pushStep({
+                line: 19,
+                phase: 'long totalCost = 0',
+                narration: 'Initializes totalCost = 0. Now move each 3D lamp to its target slot and accumulate |val - median|!'
+            });
+
+            // Lines 20-22: Sum |val - median| and physically slide each 3D lamp to its target slot!
+            for (let idx = 0; idx < n; idx++) {
+                activeCostIdx = idx;
+                const itemA = aObjs[idx];
+                curCostVal = itemA.val;
+                const lampRef = lampItems[itemA.sortedPosIdx];
+                const targetSlot = medianVal + itemA.sortedPosIdx * G;
+
+                pushStep({
+                    line: 20,
+                    phase: `for val = ${itemA.val} (a[${idx}])`,
+                    narration: `Inspects a[${idx}] = ${itemA.val} (corresponds to Lamp L${lampRef.origIdx + 1} moving ${lampRef.pos} → ${targetSlot}).`,
+                    activeLampOrigIdx: lampRef.origIdx
+                });
+
+                const delta = Math.abs(itemA.val - medianVal);
+                curStepMove = delta;
+                totalCost += delta;
+                itemA.costed = true;
+                lampRef.curPos = targetSlot;
+                lampRef.movedToTarget = true;
+
+                pushStep({
+                    line: 21,
+                    phase: `totalCost += |${itemA.val} − ${medianVal}| (+${delta} → ${totalCost})`,
+                    narration: `Lamp L${lampRef.origIdx + 1} glides from ${lampRef.pos} → ${targetSlot} (distance = |${itemA.val} - ${medianVal}| = ${delta}) → totalCost = ${totalCost}!`,
+                    gateVerdict: `Move +${delta} (Cost: ${totalCost})`,
+                    gateTone: 'emerald',
+                    gateHtml: `L${lampRef.origIdx + 1}: ${lampRef.pos} → <strong>${targetSlot}</strong> (|${itemA.val} − ${medianVal}| = <strong class="text-emerald-300">+${delta}</strong>) ⇒ totalCost = <strong>${totalCost}</strong>`,
+                    activeLampOrigIdx: lampRef.origIdx,
+                    lampMovedNow: true
+                });
+            }
+
+            activeCostIdx = -1;
+            curCostVal = undefined;
+            curStepMove = undefined;
+
+            // Line 24: return (int) totalCost;
+            returnVal = totalCost;
+            pushStep({
+                line: 24,
+                phase: `return ${totalCost} ★`,
+                narration: `Returns minimum total cost = ${totalCost}! All ${n} 3D street lamps are now evenly spaced by G = ${G} at [${targetCoords.join(', ')}]!`,
+                gateVerdict: `Min Cost = ${totalCost} ★`,
+                gateTone: 'emerald',
+                gateHtml: `All lamps evenly spaced at <strong class="text-emerald-300">[${targetCoords.join(', ')}]</strong> · Minimum Cost = <strong class="text-emerald-300">${totalCost} ★</strong>`
+            });
+
+            // Line 25: method completes
+            frameActive = false;
+            pushStep({
+                line: 25,
+                phase: 'Completed ✓',
+                narration: `minLampMoves() finishes and pops its stack frame. Final answer: ${totalCost}.`,
+                gateVerdict: `Done: ${totalCost} ★`,
+                gateTone: 'emerald',
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function render2DChipsAndGate(step) {
+            el.gateVerdictBadge.textContent = step.gateVerdict;
+            el.gateVerdictBadge.className = step.gateTone === 'emerald'
+                ? 'px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-100 font-bold'
+                : (step.gateTone === 'amber'
+                    ? 'px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400 text-amber-100 font-bold'
+                    : (step.gateTone === 'sky'
+                        ? 'px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-100 font-bold'
+                        : 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold'));
+
+            if (step.gateHtml) el.gateFormulaRow.innerHTML = step.gateHtml;
+
+            const medIdx = Math.floor(step.n / 2);
+            if (!step.aObjs) {
+                el.chipsHost.innerHTML = step.lampItems.map((l, idx) => `
+                    <div class="val-chip flex flex-col items-center justify-center shrink-0">
+                        <span class="text-[9px] text-sky-300 font-bold">pos[${idx}]</span>
+                        <span class="text-xs font-extrabold text-white">${l.pos}</span>
+                        <span class="text-[8px] text-slate-400">L${l.origIdx + 1}</span>
+                    </div>
+                `).join('');
+            } else {
+                el.chipsHost.innerHTML = step.aObjs.map((obj, idx) => {
+                    const isMed = step.median !== undefined && idx === medIdx;
+                    const isAct = step.iPtr === idx || step.activeCostIdx === idx;
+                    let cls = '';
+                    if (isAct) cls = 'is-active';
+                    else if (isMed) cls = 'is-median';
+                    else if (obj.costed) cls = 'is-costed';
+
+                    const delta = step.median !== undefined && obj.costed ? `|+${Math.abs(obj.val - step.median)}|` : `L${obj.origIdx + 1}`;
+                    return `
+                        <div class="val-chip ${cls} flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[8.5px] ${isMed ? 'text-amber-200 font-bold' : 'text-purple-300'}">${isMed ? 'MED ★' : `a[${idx}]`}</span>
+                            <span class="text-xs font-extrabold text-white">${obj.filled ? obj.val : '·'}</span>
+                            <span class="text-[8px] ${obj.costed ? 'text-emerald-300 font-bold' : 'text-slate-400'}">${delta}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderMemoryPanel(mem) {
+            el.memFrames.textContent = mem.framesActive;
+            el.memVars.textContent = mem.stackVars.length;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memAuxElems.textContent = mem.auxElems;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(N) — int[${cfg.positions.length}] positions`;
+            el.memAuxSpace.textContent = `O(N) — int[${cfg.positions.length}] a`;
+
+            el.stackStatusPill.textContent = mem.framesActive ? 'ACTIVE' : 'POPPED';
+            el.stackStatusPill.className = mem.framesActive
+                ? 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
+                : 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+
+            if (!mem.stackVars.length) {
+                el.stackVarsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">minLampMoves() stack frame popped. 0 active frames.</div>`;
+            } else {
+                el.stackVarsList.innerHTML = mem.stackVars.map((v) => {
+                    const bCls = v.tone === 'emerald'
+                        ? 'border-emerald-400/70 bg-emerald-500/12'
+                        : (v.tone === 'amber'
+                            ? 'border-amber-400/65 bg-amber-500/10'
+                            : (v.tone === 'sky'
+                                ? 'border-sky-400/65 bg-sky-500/10'
+                                : (v.isRef ? 'border-sky-400/45' : 'border-white/10')));
+                    return `
+                        <div data-stack-target="${v.targetId || ''}"
+                             class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                            <span class="text-[10px] font-bold text-indigo-300 truncate">${v.name}</span>
+                            <span class="text-[10px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${v.value}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                <div id="${obj.id}" class="rounded-lg border p-2.5 ${obj.isAux ? 'border-purple-400/45 bg-purple-500/10' : 'border-sky-400/35 bg-sky-500/10'}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-100 text-[10.5px]">${obj.title}</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-950/70 text-emerald-300">${obj.status}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-300 mt-1 break-all">${obj.detail}</div>
+                </div>
+            `).join('');
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowPurple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#c084fc" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isA = targetId === 'heap-a';
+                const color = isA ? '#c084fc' : '#38bdf8';
+                const marker = isA ? 'memArrowPurple' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 2,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.5, fill: color }));
+            });
+        }
+
+        function renderStep(idx, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeMedianTop.textContent = `x (median): ${s.median !== undefined ? s.median : '—'}`;
+            el.badgeCostTop.textContent = `Cost: ${s.totalCost ?? 0}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiI.textContent = s.iPtr !== undefined && s.iPtr < s.n ? `${s.iPtr} (@${s.lampItems[s.iPtr].pos})` : '—';
+            el.kpiISub.textContent = 'positions[i]';
+
+            el.kpiAi.textContent = s.iPtr !== undefined && s.iPtr < s.n && s.aObjs && s.aObjs[s.iPtr].filled
+                ? `${s.aObjs[s.iPtr].val}`
+                : '—';
+            el.kpiAiSub.textContent = 'pos[i] − i·G';
+
+            el.kpiMed.textContent = s.median !== undefined ? `${s.median}` : '—';
+            el.kpiMedSub.textContent = `a[${Math.floor(s.n / 2)}] (best start)`;
+            if (s.medianFoundNow) {
+                el.kpiMedCard.classList.remove('flash-pop');
+                void el.kpiMedCard.offsetWidth;
+                el.kpiMedCard.classList.add('flash-pop');
+            }
+
+            el.kpiMove.textContent = s.curStepMove !== undefined ? `+${s.curStepMove}` : '—';
+            el.kpiMoveSub.textContent = '|val − median|';
+
+            el.kpiCost.textContent = `${s.totalCost ?? 0}`;
+            el.kpiCostSub.textContent = s.returnVal !== null ? 'Returned ✓' : 'Min lamp moves';
+            if (s.lampMovedNow || s.isDone) {
+                el.kpiCostCard.classList.remove('flash-pop');
+                void el.kpiCostCard.offsetWidth;
+                el.kpiCostCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = s.frameActive ? 'Frame: minLampMoves()' : 'Frame: popped';
+            el.ioInput.textContent = `positions=[${cfg.positions.join(',')}], G=${cfg.G}`;
+            el.ioReturn.textContent = `return: ${s.returnVal !== null ? s.returnVal : 'pending'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            render2DChipsAndGate(s);
+            sync3DToStep(s);
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = (curr?.lampMovedNow || curr?.medianFoundNow) ? 800 : 420;
+            const delay = Math.max(70, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            hideError();
+            cfg = { positions: [...nextCfg.positions], G: nextCfg.G };
+            el.customPos.value = cfg.positions.join(', ');
+            el.customG.value = String(cfg.G);
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            rebuild3DStreet(cfg);
+            steps = generateSteps(cfg);
+            renderStep(0, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>positions=[${p.positions.join(', ')}], G=${p.G}</div>
+                            <div class="text-emerald-300 font-bold">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-amber-200 self-start">
+                        Load on 3D Street →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.cam-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.dataset.cam;
+                    document.querySelectorAll('.cam-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+
+                    if (mode === 'iso') {
+                        stage3D.targetYaw = 0.24;
+                        stage3D.targetPitch = 0.34;
+                        stage3D.targetDist = 13.8;
+                    } else if (mode === 'front') {
+                        stage3D.targetYaw = 0.0;
+                        stage3D.targetPitch = 0.19;
+                        stage3D.targetDist = 13.0;
+                    } else if (mode === 'top') {
+                        stage3D.targetYaw = 0.0;
+                        stage3D.targetPitch = 1.18;
+                        stage3D.targetDist = 14.2;
+                    }
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const tokens = el.customPos.value.trim().split(/[\s,]+/).filter(Boolean);
+                const parsed = tokens.map(Number);
+                const G = Number(el.customG.value.trim());
+                if (!parsed.length || parsed.length > 6 || parsed.some((v) => !Number.isInteger(v) || v < 0 || v > 10000)) {
+                    showError('Please enter 1 to 6 integer lamp positions (0 to 10,000).');
+                    return;
+                }
+                if (!Number.isInteger(G) || G < 1 || G > 10) {
+                    showError('Gap G must be an integer between 1 and 10.');
+                    return;
+                }
+                loadDataset({ positions: parsed, G });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                resize3D();
+                if (steps.length) drawMemoryConnectors();
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.onload = function () {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            init3DScene();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+            animate3D();
+        };
+    </script>
+</body>
+</html>

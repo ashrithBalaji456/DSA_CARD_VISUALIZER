@@ -17,10 +17,13 @@ import {
   X,
   ChevronDown,
   ChevronUp,
+  Code2,
+  Copy,
 } from 'lucide-react';
 import type { DSAProblem, Difficulty } from '../types/problem';
 import { INFOSYS_PLAN, INFOSYS_TOTAL_CITATIONS } from '../data/infosysBank';
 import { resolveInfosysItems, type InfosysResolvedItem } from '../data/infosysProblems';
+import { INFOSYS_DEC6_QUESTIONS, type InfosysDec6Question } from '../data/infosysDec6Bank';
 import { DifficultyBadge } from './DifficultyBadge';
 import { CurvedSelect } from './CurvedSelect';
 
@@ -31,8 +34,8 @@ interface Props {
   onToggleSolved: (id: string) => void;
   onToggleBookmark: (id: string) => void;
   onExplore: (problem: DSAProblem) => void;
-  subTab?: 'bank' | 'plan';
-  onSubTabChange?: (tab: 'bank' | 'plan') => void;
+  subTab?: 'bank' | 'dec6' | 'plan';
+  onSubTabChange?: (tab: 'bank' | 'dec6' | 'plan') => void;
   searchQuery?: string;
   onSearchQueryChange?: (q: string, push?: boolean) => void;
   selectedSlug?: string | null;
@@ -84,12 +87,15 @@ export const InfosysDashboard: React.FC<Props> = ({
   onSelectSlug,
   onOpenPlanProblemInBank,
 }) => {
-  const [localSubTab, setLocalSubTab] = useState<'bank' | 'plan'>('bank');
+  const [localSubTab, setLocalSubTab] = useState<'bank' | 'dec6' | 'plan'>('bank');
   const subTab = controlledSubTab ?? localSubTab;
-  const setSubTab = (t: 'bank' | 'plan') => {
+  const setSubTab = (t: 'bank' | 'dec6' | 'plan') => {
     if (onSubTabChange) onSubTabChange(t);
     else setLocalSubTab(t);
   };
+
+  const [selectedDec6, setSelectedDec6] = useState<InfosysDec6Question | null>(null);
+  const [copiedDec6Id, setCopiedDec6Id] = useState<string | null>(null);
 
   const [showTopics, setShowTopics] = useState(true);
   const [localSelectedSlug, setLocalSelectedSlug] = useState<string | null>(null);
@@ -116,18 +122,21 @@ export const InfosysDashboard: React.FC<Props> = ({
   const [visibleCount, setVisibleCount] = useState(50);
 
   useEffect(() => {
-    if (!selectedItem) return;
+    if (!selectedItem && !selectedDec6) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedItem(null);
+      if (e.key === 'Escape') {
+        setSelectedItem(null);
+        setSelectedDec6(null);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [selectedItem]);
+  }, [selectedItem, selectedDec6]);
 
   // Filters (persisted in sessionStorage so returning from a visualizer keeps all filters)
   const [savedFilters] = useState<Record<string, unknown>>(() => {
@@ -244,15 +253,21 @@ export const InfosysDashboard: React.FC<Props> = ({
     };
   }, [resolvedItems]);
 
-  // Top-level stats
-  const totalQuestions = resolvedItems.length;
+  // Top-level stats (Historical Question Bank + Dec 6 Exam Section)
+  const bankCount = resolvedItems.length;
+  const dec6Count = INFOSYS_DEC6_QUESTIONS.length;
+  const totalQuestions = bankCount + dec6Count;
+  const dec6SolvedCount = useMemo(
+    () => INFOSYS_DEC6_QUESTIONS.filter((q) => solvedIds.has(q.id)).length,
+    [solvedIds]
+  );
   const solvedCount = useMemo(
-    () => resolvedItems.filter((item) => solvedIds.has(item.storageId)).length,
-    [resolvedItems, solvedIds]
+    () => resolvedItems.filter((item) => solvedIds.has(item.storageId)).length + dec6SolvedCount,
+    [resolvedItems, solvedIds, dec6SolvedCount]
   );
   const livePlayCardCount = useMemo(
-    () => resolvedItems.filter((item) => Boolean(item.linkedProblem)).length,
-    [resolvedItems]
+    () => resolvedItems.filter((item) => Boolean(item.linkedProblem)).length + dec6Count,
+    [resolvedItems, dec6Count]
   );
   const highFreqCount = useMemo(
     () =>
@@ -425,26 +440,39 @@ export const InfosysDashboard: React.FC<Props> = ({
               Infosys OA &amp; Interview Preparation Hub
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
-              Full {totalQuestions}-question Infosys database (SP, DSE, Power Programmer, System Engineer) with {INFOSYS_TOTAL_CITATIONS.toLocaleString()} source citations and a 30-day study plan. Questions with Play Cards launch interactive visualizers; remaining cards show <span className="text-amber-300 font-medium">Coming Soon...</span>
+              Full {bankCount}-question Infosys database + dedicated <span className="text-cyan-300 font-semibold">{dec6Count} Dec 6 Exam</span> visualizers ({INFOSYS_TOTAL_CITATIONS.toLocaleString()} source citations) and a 30-day study plan. Questions with Play Cards launch interactive visualizers; remaining cards show <span className="text-amber-300 font-medium">Coming Soon...</span>
             </p>
           </div>
 
-          {/* Sub-tabs: Question Bank vs 30-Day Plan */}
-          <div className="flex items-center gap-1.5 bg-white/[0.04] border border-white/10 rounded-2xl p-1.5 self-start lg:self-auto shrink-0">
+          {/* Sub-tabs: Question Bank vs Dec 6 Exam vs 30-Day Plan */}
+          <div className="flex flex-wrap items-center gap-1.5 bg-white/[0.04] border border-white/10 rounded-2xl p-1.5 self-start lg:self-auto shrink-0">
             <button
               onClick={() => setSubTab('bank')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 subTab === 'bank'
                   ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Question Bank ({totalQuestions})</span>
+              <span>Question Bank ({bankCount})</span>
+            </button>
+            <button
+              onClick={() => setSubTab('dec6')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                subTab === 'dec6'
+                  ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-lg shadow-cyan-600/30'
+                  : 'text-cyan-300/90 hover:text-white hover:bg-cyan-500/10'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>
+                Dec 6 Exam ({dec6SolvedCount}/{dec6Count})
+              </span>
             </button>
             <button
               onClick={() => setSubTab('plan')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 subTab === 'plan'
                   ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30'
                   : 'text-slate-400 hover:text-white'
@@ -938,6 +966,166 @@ export const InfosysDashboard: React.FC<Props> = ({
             )}
           </div>
         </>
+      ) : subTab === 'dec6' ? (
+        /* 6TH DECEMBER INFOSYS EXAM SECTION */
+        <div className="space-y-6">
+          {/* Dec 6 Exam Summary Strip */}
+          <div className="glass-panel rounded-2xl p-5 border border-cyan-500/25 bg-gradient-to-r from-cyan-950/25 via-[#0b1326]/90 to-indigo-950/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[11px] font-semibold">
+                <Sparkles className="w-3 h-3" />
+                <span>Recent Exam Set · 6th December Infosys Coding OA</span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold text-white">
+                6th December Infosys Exam Questions ({dec6Count})
+              </h2>
+              <p className="text-xs text-slate-400 max-w-3xl">
+                Separate collection of the {dec6Count} coding problems from the 6th December Infosys drive — every question includes its complete problem statement, mathematical proof, Java solution, and an interactive 3D / live Play Card visualizer.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="px-4 py-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-right">
+                <div className="text-[11px] text-slate-400">Dec 6 Solved</div>
+                <div className="text-lg font-bold font-mono text-emerald-400">
+                  {dec6SolvedCount} / {dec6Count}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 5 Interactive Problem Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {INFOSYS_DEC6_QUESTIONS.map((q) => {
+              const isSolved = solvedIds.has(q.id);
+              const isBookmarked = bookmarkedIds.has(q.id);
+
+              return (
+                <div
+                  key={q.id}
+                  className={`glass-panel rounded-3xl p-5 sm:p-6 border transition-all flex flex-col justify-between gap-4 ${
+                    isSolved
+                      ? 'border-emerald-500/35 bg-emerald-950/10'
+                      : 'border-white/10 hover:border-cyan-500/35'
+                  }`}
+                >
+                  <div className="space-y-3.5">
+                    {/* Card Top Row */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-xs font-mono font-bold">
+                          Dec 6 · Q{q.number}
+                        </span>
+                        <DifficultyBadge difficulty={q.difficulty} size="sm" />
+                        <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-[11px] font-medium">
+                          {q.technique}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => onToggleSolved(q.id)}
+                          title={isSolved ? 'Mark unsolved' : 'Mark solved'}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
+                            isSolved
+                              ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                              : 'bg-white/[0.04] border-white/15 text-slate-300 hover:bg-white/[0.08]'
+                          }`}
+                        >
+                          <Check className="w-3 h-3" />
+                          <span>{isSolved ? 'Solved' : 'Mark Solved'}</span>
+                        </button>
+                        <button
+                          onClick={() => onToggleBookmark(q.id)}
+                          title={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
+                          className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                            isBookmarked
+                              ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+                              : 'bg-white/[0.04] border-white/15 text-slate-400 hover:text-amber-300'
+                          }`}
+                        >
+                          <Star
+                            className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-amber-400' : ''}`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Title & Signature */}
+                    <div>
+                      <h3 className="text-lg font-bold text-white leading-snug">{q.title}</h3>
+                      <div className="text-[11px] font-mono text-cyan-300/90 mt-1 truncate">
+                        {q.methodSignature}
+                      </div>
+                    </div>
+
+                    {/* Topic & Complexity Pills */}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {q.topics.map((t) => (
+                        <span
+                          key={t}
+                          className="px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/10 text-[11px] text-slate-300"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-400/25 text-[11px] font-mono text-emerald-300">
+                        Time: {q.timeComplexity}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-400/25 text-[11px] font-mono text-purple-300">
+                        Space: {q.spaceComplexity}
+                      </span>
+                    </div>
+
+                    {/* Statement Summary */}
+                    <p className="text-xs text-slate-300 leading-relaxed">{q.statement[0]}</p>
+
+                    {/* Supplied Examples Preview */}
+                    <div className="rounded-xl bg-[#070a14]/80 border border-white/10 p-3 space-y-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Sample Test Cases
+                      </div>
+                      {q.examples.slice(0, 2).map((ex) => (
+                        <div
+                          key={ex.label}
+                          className="text-[11px] font-mono text-slate-300 flex flex-wrap items-baseline gap-x-2"
+                        >
+                          <span className="text-cyan-400">{ex.input}</span>
+                          <span className="text-slate-500">-&gt;</span>
+                          <span className="text-emerald-400 font-bold">{ex.output}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Card Footer Buttons */}
+                  <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/10">
+                    <button
+                      onClick={() => {
+                        try {
+                          sessionStorage.setItem('dsa_atlas_last_hash', window.location.hash || '#tab=infosys&isub=dec6');
+                        } catch {
+                          // Ignore storage errors
+                        }
+                        window.location.href = q.visualizerUrl;
+                      }}
+                      className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-cyan-600/25 transition-all cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>{q.visualizerLabel}</span>
+                    </button>
+                    <button
+                      onClick={() => setSelectedDec6(q)}
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-slate-200 text-xs font-semibold transition-all cursor-pointer"
+                    >
+                      <Code2 className="w-3.5 h-3.5 text-cyan-300" />
+                      <span>Problem &amp; Java Solution</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : (
         /* 30-DAY STUDY PLAN TAB */
         <div className="space-y-8">
@@ -1300,6 +1488,177 @@ export const InfosysDashboard: React.FC<Props> = ({
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DEC 6 EXAM QUESTION FULL DETAILS & JAVA SOLUTION MODAL */}
+      {selectedDec6 && (
+        <div
+          className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4 bg-black/85"
+          onClick={() => setSelectedDec6(null)}
+        >
+          <div
+            className="w-full max-w-4xl max-h-[90vh] rounded-3xl border border-white/15 bg-[#0b1020] overflow-hidden flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="p-5 sm:p-6 border-b border-white/10 bg-[#101727]/90 flex items-start justify-between gap-4 shrink-0">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                  <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-xs font-mono font-bold">
+                    {selectedDec6.examDate} · Q{selectedDec6.number}
+                  </span>
+                  <DifficultyBadge difficulty={selectedDec6.difficulty} size="sm" />
+                  <span className="px-2 py-0.5 rounded bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-medium">
+                    {selectedDec6.technique}
+                  </span>
+                </div>
+                <h2 className="text-xl font-bold text-white">{selectedDec6.title}</h2>
+                <div className="text-xs font-mono text-cyan-300 mt-1">{selectedDec6.methodSignature}</div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={() => {
+                    try {
+                      sessionStorage.setItem('dsa_atlas_last_hash', window.location.hash || '#tab=infosys&isub=dec6');
+                    } catch {
+                      // Ignore storage errors
+                    }
+                    window.location.href = selectedDec6.visualizerUrl;
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white shadow-lg shadow-cyan-600/25 transition-all cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>{selectedDec6.visualizerLabel}</span>
+                </button>
+                <button
+                  onClick={() => setSelectedDec6(null)}
+                  className="p-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:text-white cursor-pointer shrink-0"
+                  title="Close (Esc)"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-5 sm:p-6 flex-1 min-h-0 overflow-y-auto smooth-scroll modal-no-blur transform-gpu space-y-5 text-xs sm:text-sm">
+              {/* Problem Statement & Constraints */}
+              <div className="rounded-2xl p-4 border border-white/10 bg-white/[0.02] space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  Problem Statement
+                </h3>
+                {selectedDec6.statement.map((para, i) => (
+                  <p key={i} className="text-slate-200 leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+                <div className="pt-2 border-t border-white/10">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                    Constraints
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedDec6.constraints.map((c) => (
+                      <span
+                        key={c}
+                        className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-xs text-amber-300"
+                      >
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Supplied Examples */}
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Supplied Examples
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {selectedDec6.examples.map((ex) => (
+                    <div
+                      key={ex.label}
+                      className="rounded-2xl p-3.5 border border-white/10 bg-[#070a14]/80 space-y-1.5"
+                    >
+                      <div className="text-[11px] font-bold text-indigo-300">{ex.label}</div>
+                      <div className="font-mono text-xs text-cyan-300 break-words">
+                        Input: {ex.input}
+                      </div>
+                      <div className="font-mono text-xs text-emerald-400 font-bold">
+                        Output: {ex.output}
+                      </div>
+                      <p className="text-[11px] text-slate-400 leading-relaxed">{ex.explanation}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Key Insights & Walkthrough */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-2xl p-4 border border-indigo-500/25 bg-indigo-950/15 space-y-2.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                    Key Algorithm Insights
+                  </h3>
+                  <ul className="space-y-2 text-xs text-slate-200 leading-relaxed list-disc list-inside">
+                    {selectedDec6.keyIdea.map((idea, idx) => (
+                      <li key={idx}>{idea}</li>
+                    ))}
+                  </ul>
+                  <div className="pt-2 border-t border-white/10 text-[11px] text-slate-300 leading-relaxed">
+                    <span className="font-bold text-emerald-300">Proof: </span>
+                    {selectedDec6.correctnessProof}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl p-4 border border-cyan-500/25 bg-cyan-950/15 space-y-2.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                    {selectedDec6.walkthrough.title}
+                  </h3>
+                  <div className="space-y-1.5 font-mono text-xs text-slate-200">
+                    {selectedDec6.walkthrough.steps.map((step, idx) => (
+                      <div key={idx} className="p-2 rounded-lg bg-black/25 border border-white/5">
+                        {step}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 font-mono text-xs text-emerald-300">
+                      Time: {selectedDec6.timeComplexity}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/30 font-mono text-xs text-purple-300">
+                      Space: {selectedDec6.spaceComplexity}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Java Solution */}
+              <div className="rounded-2xl border border-white/15 bg-[#060913] overflow-hidden">
+                <div className="px-4 py-2.5 bg-white/[0.04] border-b border-white/10 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
+                    <Code2 className="w-4 h-4 text-amber-300" />
+                    <span>Java Solution</span>
+                  </div>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard?.writeText(selectedDec6.javaCode);
+                      setCopiedDec6Id(selectedDec6.id);
+                      setTimeout(() => setCopiedDec6Id(null), 1800);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs text-slate-200 transition-colors cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>{copiedDec6Id === selectedDec6.id ? 'Copied!' : 'Copy Java'}</span>
+                  </button>
+                </div>
+                <pre className="p-4 overflow-x-auto text-xs font-mono text-slate-200 leading-relaxed">
+                  <code>{selectedDec6.javaCode}</code>
+                </pre>
+              </div>
             </div>
           </div>
         </div>

@@ -15,6 +15,7 @@ function loadMod(file) {
 
 const problems = loadMod('src/data/problems.ts').PROBLEMS;
 const infosysQ = loadMod('src/data/infosysBank.ts').INFOSYS_QUESTIONS;
+const infosysDec6Q = loadMod('src/data/infosysDec6Bank.ts').INFOSYS_DEC6_QUESTIONS;
 const sqlDocs = loadMod('src/data/sqlCourseIndex.ts').SQL_COURSE_INDEX;
 const oaCompanies = loadMod('src/data/oaCodeIndex.ts').OA_CODE_INDEX;
 const baseCats = loadMod('src/data/categories.ts').CATEGORIES;
@@ -113,6 +114,11 @@ for (const q of infosysQ) {
   if (!lp) lp = byTitle.get(q.name.toLowerCase().trim());
   const sid = lp ? lp.id : `infosys:${q.slug}`;
   upsertItem(sid, q.difficulty, [q.topic, ...(q.subtopics || [])]);
+}
+
+// 2b. Infosys Dec 6 Exam (5)
+for (const q of infosysDec6Q) {
+  upsertItem(q.id, q.difficulty, q.topics || []);
 }
 
 // 3. Company Prep 3,883

@@ -6,11 +6,11 @@ export interface UnifiedCategoryMeta {
   total: number;
 }
 
-export const UNIFIED_CATALOG_TOTAL_ITEMS = 4711;
+export const UNIFIED_CATALOG_TOTAL_ITEMS = 4716;
 
 export const UNIFIED_DIFFICULTY_TOTALS = {
   "Easy": 1012,
-  "Medium": 2514,
+  "Medium": 2519,
   "Hard": 933,
   "PracticeModule": 252
 } as const;
@@ -20,7 +20,7 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "arrays",
     "name": "Arrays",
     "color": "#38bdf8",
-    "total": 2220
+    "total": 2224
   },
   {
     "id": "strings",
@@ -50,13 +50,13 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "binary-search",
     "name": "Binary Search",
     "color": "#6366f1",
-    "total": 360
+    "total": 361
   },
   {
     "id": "sorting",
     "name": "Sorting",
     "color": "#f59e0b",
-    "total": 627
+    "total": 630
   },
   {
     "id": "linked-lists",
@@ -104,7 +104,7 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "greedy",
     "name": "Greedy",
     "color": "#eab308",
-    "total": 594
+    "total": 598
   },
   {
     "id": "backtracking",
@@ -134,7 +134,7 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "math",
     "name": "Math",
     "color": "#be123c",
-    "total": 953
+    "total": 956
   },
   {
     "id": "sql-databases",
