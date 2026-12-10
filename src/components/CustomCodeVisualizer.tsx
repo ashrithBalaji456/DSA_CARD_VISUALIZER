@@ -19,8 +19,11 @@ import {
   RotateCcw,
   Sparkles,
   Terminal,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { CUSTOM_CODE_PRESETS } from '../data/customCodePresets';
+import { triggerStepFeedback } from '../utils/stepFeedback';
 import type {
   ArrayDisplayMode,
   JavaHealthStatus,
@@ -79,8 +82,10 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
   const [isPlaying, setIsPlaying] = useState(false);
   const [speedMs, setSpeedMs] = useState(550);
   const [editorMode, setEditorMode] = useState<'edit' | 'trace'>('edit');
+  const [feedbackEnabled, setFeedbackEnabled] = useState(true);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const prevFeedbackKeyRef = useRef<string>('');
 
   const checkBackendHealth = async (baseUrl: string) => {
     setCheckingHealth(true);
@@ -195,6 +200,31 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
     () => steps.slice(Math.max(0, stepIdx - 4), stepIdx + 1),
     [steps, stepIdx]
   );
+
+  // Trigger audio beep + vibration whenever the active trace step advances or changes
+  useEffect(() => {
+    if (!currentStep || steps.length === 0) return;
+    const key = `${trace?.durationMs || 0}-${stepIdx}`;
+    if (prevFeedbackKeyRef.current === key) return;
+    prevFeedbackKeyRef.current = key;
+
+    if (currentStep.error) {
+      triggerStepFeedback('crash', feedbackEnabled);
+    } else if (currentStep.event?.startsWith('RETURN')) {
+      triggerStepFeedback('return', feedbackEnabled);
+    } else if (
+      prevStep &&
+      Object.keys(currentStep.heap || {}).some((hid) => {
+        const curEl = currentStep.heap[hid]?.elements;
+        const prevEl = prevStep.heap[hid]?.elements;
+        return curEl && prevEl && curEl.some((v, idx) => JSON.stringify(v) !== JSON.stringify(prevEl[idx]));
+      })
+    ) {
+      triggerStepFeedback('swap', feedbackEnabled);
+    } else {
+      triggerStepFeedback('step', feedbackEnabled);
+    }
+  }, [currentStep, prevStep, stepIdx, steps.length, trace?.durationMs, feedbackEnabled]);
 
   const compileErrorLines = useMemo(() => {
     const map = new Map<number, string>();
@@ -660,6 +690,20 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                   <option value={260}>2x</option>
                   <option value={110}>4x</option>
                 </select>
+
+                <button
+                  type="button"
+                  onClick={() => setFeedbackEnabled((v) => !v)}
+                  title="Toggle step beep sound & haptic vibration"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
+                    feedbackEnabled
+                      ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
+                      : 'bg-white/[0.04] border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {feedbackEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                  <span className="hidden sm:inline">{feedbackEnabled ? 'Beep + Vibe' : 'Muted'}</span>
+                </button>
               </div>
 
               {/* Global Array Mode Switcher: Boxes | Bars | Bars + Boxes */}

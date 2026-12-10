@@ -823,7 +823,17 @@ public class JavaTracer {
                             }
                             seenMemoCache.put(sigKey, callRec);
 
-                            if (!result.steps.isEmpty()) {
+                            // Allow final System.out lines to flush and capture final closing snapshot
+                            if (callStack.isEmpty() && mxe.location() != null && mxe.location().lineNumber() > 0) {
+                                try { Thread.sleep(15); } catch (InterruptedException ignored) {}
+                                if (result.steps.size() < maxSteps) {
+                                    Map<String, Object> finalSnap = captureStepSnapshot(
+                                            result.steps.size(), mxe.thread(), mxe.location().lineNumber(), cls, callStack,
+                                            sourceLines, stdoutBuf.toString(), userClassNames, baselineInputHeapIds);
+                                    finalSnap.put("event", "RETURN " + ac.methodName + "() -> " + retStr);
+                                    result.steps.add(finalSnap);
+                                }
+                            } else if (!result.steps.isEmpty()) {
                                 Map<String, Object> lastStep = result.steps.get(result.steps.size() - 1);
                                 lastStep.put("event", "RETURN " + ac.methodName + "() -> " + retStr);
                             }
@@ -935,11 +945,10 @@ public class JavaTracer {
 
     private static boolean isUserClass(String cls, Set<String> userClassNames) {
         if (cls.startsWith("java.") || cls.startsWith("javax.") || cls.startsWith("jdk.")
-                || cls.startsWith("sun.") || cls.startsWith("com.sun.")) {
+                || cls.startsWith("sun.") || cls.startsWith("com.sun.") || cls.startsWith("__VisualizerMain__")) {
             return false;
         }
-        String outer = cls.contains("$") ? cls.substring(0, cls.indexOf('$')) : cls;
-        return userClassNames.isEmpty() || userClassNames.contains(outer);
+        return userClassNames != null;
     }
 
     private static String extractArgsSummary(ThreadReference thread) {

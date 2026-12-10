@@ -56,6 +56,48 @@ const POINTER_COLORS = [
   'bg-indigo-500/25 border-indigo-400 text-indigo-200',
 ];
 
+// Unique translucent liquid-glass neon colors for bars, boxes, and structure nodes
+const LIQUID_GLASS_PALETTE: { rgb: string; text: string }[] = [
+  { rgb: '6, 182, 212', text: '#a5f3fc' },     // Cyan
+  { rgb: '99, 102, 241', text: '#c7d2fe' },    // Indigo
+  { rgb: '16, 185, 129', text: '#a7f3d0' },    // Emerald
+  { rgb: '245, 158, 11', text: '#fde68a' },    // Amber
+  { rgb: '236, 72, 153', text: '#fbcfe8' },    // Pink
+  { rgb: '168, 85, 247', text: '#e9d5ff' },    // Violet
+  { rgb: '56, 189, 248', text: '#bae6fd' },    // Sky
+  { rgb: '20, 184, 166', text: '#99f6e4' },    // Teal
+  { rgb: '244, 63, 94', text: '#fecdd3' },     // Rose
+  { rgb: '132, 204, 22', text: '#d9f99d' },    // Lime
+];
+
+function liquidGlassStyle(
+  index: number,
+  state: 'normal' | 'swapped' | 'changed' | 'active' = 'normal'
+): React.CSSProperties {
+  const c =
+    state === 'swapped'
+      ? { rgb: '251, 191, 36', text: '#fef3c7' }
+      : state === 'changed'
+      ? { rgb: '52, 211, 153', text: '#d1fae5' }
+      : LIQUID_GLASS_PALETTE[Math.abs(index) % LIQUID_GLASS_PALETTE.length];
+
+  const glowAlpha = state === 'swapped' || state === 'changed' ? 0.52 : state === 'active' ? 0.42 : 0.25;
+  const fillTop = state === 'swapped' || state === 'changed' ? 0.46 : 0.34;
+  const fillBot = state === 'swapped' || state === 'changed' ? 0.22 : 0.14;
+  const borderAlpha = state === 'swapped' || state === 'changed' ? 0.85 : 0.62;
+
+  return {
+    background: `linear-gradient(180deg, rgba(${c.rgb}, ${fillTop}) 0%, rgba(${c.rgb}, ${fillBot}) 100%)`,
+    borderColor: `rgba(${c.rgb}, ${borderAlpha})`,
+    color: c.text,
+    backdropFilter: 'blur(12px)',
+    WebkitBackdropFilter: 'blur(12px)',
+    boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(${c.rgb}, 0.22), 0 0 ${
+      state === 'swapped' || state === 'changed' ? 24 : 14
+    }px rgba(${c.rgb}, ${glowAlpha})`,
+  };
+}
+
 const POINTER_NAME_REGEX =
   /^(i|j|k|l|r|p|q|idx|index|pos|ptr|low|high|mid|left|right|start|end|slow|fast|top|head|tail|pivot|minIdx|maxIdx|cur|curr|prev|next|front|rear|row|col)$/i;
 
@@ -348,25 +390,15 @@ const LinearArrayView: React.FC<{
             const num = numericValues[idx];
             const barH =
               num !== null ? Math.max(14, Math.round((Math.abs(num) / maxAbs) * 116)) : 14;
-            const isNeg = num !== null && num < 0;
-
-            let tone = 'border-white/15 bg-white/[0.04] text-slate-100';
-            let barTone = isNeg
-              ? 'from-rose-500/80 to-rose-400/50 border-rose-400/60'
-              : 'from-sky-500/80 to-indigo-500/60 border-sky-400/60';
-            if (isSwapped) {
-              tone = 'border-amber-400 bg-amber-500/20 text-amber-100 shadow-lg shadow-amber-500/20 scale-[1.04]';
-              barTone = 'from-amber-400 to-orange-500 border-amber-300 shadow-lg shadow-amber-500/30';
-            } else if (changed) {
-              tone = 'border-emerald-400 bg-emerald-500/20 text-emerald-100 shadow-lg shadow-emerald-500/20';
-              barTone = 'from-emerald-400 to-teal-500 border-emerald-300';
-            } else if (inWindow) {
-              tone = 'border-cyan-400/70 bg-cyan-500/15 text-cyan-100';
-              barTone = 'from-cyan-400 to-sky-500 border-cyan-300';
-            } else if (ptrList.length > 0) {
-              tone = 'border-indigo-400/60 bg-indigo-500/15 text-white';
-              barTone = 'from-indigo-400 to-violet-500 border-indigo-300';
-            }
+            const visualState = isSwapped
+              ? 'swapped'
+              : changed
+              ? 'changed'
+              : inWindow || ptrList.length > 0
+              ? 'active'
+              : 'normal';
+            const colorIdx = num !== null ? Math.abs(Math.round(num)) + idx : idx;
+            const glassStyle = liquidGlassStyle(colorIdx, visualState);
 
             return (
               <div
@@ -374,29 +406,39 @@ const LinearArrayView: React.FC<{
                 style={{ width: colWidth }}
                 className="flex flex-col items-center shrink-0"
               >
-                {/* BARS or BARS+BOXES upper proportional bar */}
+                {/* BARS or BARS+BOXES upper liquid-glass glowing proportional bar */}
                 {(effectiveDisplay === 'bars' || effectiveDisplay === 'bars-boxes') && (
                   <div className="w-full h-[132px] flex flex-col items-center justify-end pb-1">
                     {effectiveDisplay === 'bars' && (
-                      <span className="text-[11px] font-mono font-bold text-slate-200 mb-1">
+                      <span className="text-[11px] font-mono font-bold text-white drop-shadow mb-1">
                         {formatVal(val)}
                       </span>
                     )}
                     <div
-                      style={{ height: barH }}
-                      className={`w-[72%] rounded-t-lg border bg-gradient-to-t transition-[height,transform,box-shadow] duration-500 ease-out ${barTone}`}
+                      style={{
+                        ...glassStyle,
+                        height: barH,
+                      }}
+                      className={`w-[74%] rounded-t-xl border relative overflow-hidden transition-[height,transform,box-shadow] duration-500 ease-out ${
+                        isSwapped ? 'scale-x-105' : ''
+                      }`}
                       title={`[${idx}] = ${formatVal(val)}`}
-                    />
+                    >
+                      <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
+                    </div>
                   </div>
                 )}
 
-                {/* BOXES or BARS+BOXES value cell */}
+                {/* BOXES or BARS+BOXES liquid-glass translucent glowing value cell */}
                 {(effectiveDisplay === 'boxes' || effectiveDisplay === 'bars-boxes') && (
                   <div
-                    className={`w-full rounded-xl border px-1.5 py-2 text-center font-mono transition-all duration-300 ease-out ${tone}`}
+                    style={glassStyle}
+                    className={`w-full rounded-xl border px-1.5 py-2 text-center font-mono transition-all duration-300 ease-out ${
+                      isSwapped ? 'scale-[1.06]' : ''
+                    }`}
                   >
-                    <div className="text-xs font-bold truncate">{formatVal(val)}</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">[{idx}]</div>
+                    <div className="text-xs font-bold truncate drop-shadow-sm">{formatVal(val)}</div>
+                    <div className="text-[10px] text-white/70 mt-0.5">[{idx}]</div>
                   </div>
                 )}
 
@@ -491,15 +533,17 @@ const BinaryHeapTreeView: React.FC<{ elements: HeapValue[]; prevElements?: HeapV
           return (
             <div
               key={i}
-              style={{ left: x - 22, top: y - 22, width: 44, height: 44 }}
-              className={`absolute rounded-full border flex flex-col items-center justify-center font-mono transition-all ${
-                changed
-                  ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-lg shadow-emerald-500/25'
-                  : 'border-sky-400/50 bg-[#0d152a] text-white'
-              }`}
+              style={{
+                ...liquidGlassStyle(i, changed ? 'changed' : 'normal'),
+                left: x - 22,
+                top: y - 22,
+                width: 44,
+                height: 44,
+              }}
+              className="absolute rounded-full border flex flex-col items-center justify-center font-mono transition-all duration-300"
             >
               <span className="text-xs font-bold leading-none">{formatVal(elements[i])}</span>
-              <span className="text-[9px] text-slate-400">[{i}]</span>
+              <span className="text-[9px] text-white/65">[{i}]</span>
             </div>
           );
         })}
@@ -544,8 +588,10 @@ const DsuForestView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => {
                 d={`M ${x1} 82 Q ${(x1 + x2) / 2} ${ctrlY} ${x2} 80`}
                 fill="none"
                 stroke="#a855f7"
-                strokeWidth="2"
-                strokeOpacity="0.75"
+                strokeWidth="2.2"
+                strokeDasharray="6 4"
+                strokeOpacity="0.85"
+                className="animate-dash-flow"
                 markerEnd="url(#dsu-arr)"
               />
             );
@@ -556,15 +602,16 @@ const DsuForestView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => {
           return (
             <div
               key={i}
-              style={{ left: xFor(i) - 22, top: 84, width: 44 }}
-              className={`absolute rounded-xl border py-1.5 text-center font-mono ${
-                isRoot
-                  ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-100'
-                  : 'border-purple-400/50 bg-purple-950/35 text-purple-100'
-              }`}
+              style={{
+                ...liquidGlassStyle(i, isRoot ? 'changed' : 'normal'),
+                left: xFor(i) - 22,
+                top: 84,
+                width: 44,
+              }}
+              className="absolute rounded-xl border py-1.5 text-center font-mono transition-all duration-300"
             >
               <div className="text-xs font-bold">{i}</div>
-              <div className="text-[9px] text-slate-400">
+              <div className="text-[9px] text-white/70">
                 {isRoot ? 'ROOT' : `p=${p}`}
               </div>
             </div>
@@ -583,23 +630,20 @@ const StackVesselView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => (
     <div className="text-[10px] font-mono uppercase tracking-wider text-purple-300 mb-1">
       TOP ({elements.length} {elements.length === 1 ? 'item' : 'items'})
     </div>
-    <div className="min-w-[160px] max-w-[260px] w-full min-h-[120px] rounded-b-2xl border-x-2 border-b-2 border-purple-400/60 bg-purple-950/15 p-2 flex flex-col-reverse gap-1.5">
+    <div className="min-w-[175px] max-w-[270px] w-full min-h-[128px] rounded-b-2xl border-x-2 border-b-2 border-purple-400/60 bg-purple-950/15 backdrop-blur-xl shadow-[0_0_32px_rgba(168,85,247,0.18)] p-2.5 flex flex-col-reverse gap-1.5">
       {elements.length === 0 ? (
-        <div className="text-center text-[11px] font-mono text-slate-500 my-auto">Stack Empty</div>
+        <div className="text-center text-[11px] font-mono text-slate-400 my-auto">Stack Empty</div>
       ) : (
         elements.map((el, i) => {
           const isTop = i === elements.length - 1;
           return (
             <div
               key={i}
-              className={`px-3 py-1.5 rounded-lg border font-mono text-xs flex items-center justify-between ${
-                isTop
-                  ? 'bg-purple-500/25 border-purple-400 text-white font-bold shadow-md shadow-purple-500/20'
-                  : 'bg-white/[0.04] border-white/10 text-slate-200'
-              }`}
+              style={liquidGlassStyle(i, isTop ? 'active' : 'normal')}
+              className="px-3 py-1.5 rounded-xl border font-mono text-xs flex items-center justify-between transition-all duration-300"
             >
-              <span>{formatVal(el)}</span>
-              {isTop && <span className="text-[9px] text-purple-200">TOP</span>}
+              <span className="font-bold">{formatVal(el)}</span>
+              {isTop && <span className="text-[9px] uppercase tracking-wider opacity-90">TOP</span>}
             </div>
           );
         })
@@ -610,27 +654,24 @@ const StackVesselView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => (
 
 const QueueChannelView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => (
   <div className="overflow-x-auto py-2">
-    <div className="inline-flex items-center gap-2 min-w-full px-3 py-3 rounded-xl border-y-2 border-cyan-400/50 bg-cyan-950/15">
-      <span className="text-[10px] font-mono font-bold text-emerald-300 shrink-0 px-2 py-1 rounded bg-emerald-500/15 border border-emerald-400/30">
+    <div className="inline-flex items-center gap-2 min-w-full px-3 py-3 rounded-2xl border-y-2 border-cyan-400/50 bg-cyan-950/15 backdrop-blur-xl shadow-[0_0_28px_rgba(6,182,212,0.16)]">
+      <span className="text-[10px] font-mono font-bold text-emerald-200 shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/45 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
         FRONT -&gt;
       </span>
       {elements.length === 0 ? (
-        <span className="text-xs font-mono text-slate-500 px-4">Queue Empty</span>
+        <span className="text-xs font-mono text-slate-400 px-4">Queue Empty</span>
       ) : (
         elements.map((el, i) => (
           <div
             key={i}
-            className={`px-3 py-1.5 rounded-lg border font-mono text-xs shrink-0 ${
-              i === 0
-                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100 font-bold'
-                : 'bg-white/[0.05] border-white/15 text-slate-100'
-            }`}
+            style={liquidGlassStyle(i, i === 0 ? 'active' : 'normal')}
+            className="px-3 py-1.5 rounded-xl border font-mono text-xs font-bold shrink-0 transition-all duration-300"
           >
             {formatVal(el)}
           </div>
         ))
       )}
-      <span className="text-[10px] font-mono font-bold text-amber-300 shrink-0 px-2 py-1 rounded bg-amber-500/15 border border-amber-400/30 ml-auto">
+      <span className="text-[10px] font-mono font-bold text-amber-200 shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 shadow-[0_0_12px_rgba(245,158,11,0.25)] ml-auto">
         &lt;- REAR
       </span>
     </div>
@@ -710,21 +751,21 @@ const Matrix2DView: React.FC<{
                   ((rIdx === activeR - 1 && cIdx === activeC) ||
                     (rIdx === activeR && cIdx === activeC - 1));
 
-                let cls = 'border-white/10 bg-white/[0.03] text-slate-200';
-                if (lens === 'maze' && String(cell) === '1') {
-                  cls = 'border-amber-400/50 bg-amber-500/20 text-amber-200';
-                }
-                if (changed) {
-                  cls = 'border-emerald-400 bg-emerald-500/25 text-emerald-100 font-bold';
-                } else if (isCursor) {
-                  cls = 'border-cyan-400 bg-cyan-500/20 text-white ring-2 ring-cyan-400/40';
-                } else if (isDep) {
-                  cls = 'border-indigo-400/60 bg-indigo-500/15 text-indigo-200';
-                }
+                const cellState = changed
+                  ? 'changed'
+                  : isCursor
+                  ? 'swapped'
+                  : isDep || (lens === 'maze' && String(cell) === '1')
+                  ? 'active'
+                  : 'normal';
+                const glassCell = liquidGlassStyle(rIdx * 5 + cIdx, cellState);
                 return (
                   <td
                     key={cIdx}
-                    className={`min-w-[44px] h-10 px-2 rounded-lg border text-center transition-all ${cls}`}
+                    style={glassCell}
+                    className={`min-w-[46px] h-10 px-2 rounded-xl border text-center transition-all duration-300 ${
+                      isCursor ? 'scale-[1.06] ring-2 ring-cyan-300/50 font-bold' : ''
+                    }`}
                   >
                     {formatVal(cell)}
                   </td>
@@ -799,12 +840,14 @@ const GraphRingSvg: React.FC<{
           return (
             <div
               key={label}
-              style={{ left: pos[i].x - 19, top: pos[i].y - 19, width: 38, height: 38 }}
-              className={`absolute rounded-full border flex items-center justify-center font-mono text-xs font-bold ${
-                isVisited
-                  ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-lg shadow-emerald-500/25'
-                  : 'border-indigo-400/60 bg-[#0d1428] text-white'
-              }`}
+              style={{
+                ...liquidGlassStyle(i, isVisited ? 'changed' : 'normal'),
+                left: pos[i].x - 19,
+                top: pos[i].y - 19,
+                width: 38,
+                height: 38,
+              }}
+              className="absolute rounded-full border flex items-center justify-center font-mono text-xs font-bold transition-all duration-300"
             >
               {label}
             </div>
@@ -879,14 +922,11 @@ const LinkedListGroupView: React.FC<{
                       </div>
                     )}
                     <div
-                      className={`rounded-xl border px-3.5 py-2 font-mono text-center min-w-[68px] ${
-                        ptrs.length > 0
-                          ? 'border-cyan-400 bg-cyan-950/35 text-white shadow-lg shadow-cyan-500/20'
-                          : 'border-white/15 bg-[#0e162a] text-slate-100'
-                      }`}
+                      style={liquidGlassStyle(idx, ptrs.length > 0 ? 'active' : 'normal')}
+                      className="rounded-xl border px-3.5 py-2 font-mono text-center min-w-[68px] transition-all duration-300"
                     >
                       <div className="text-sm font-bold">{formatVal(valField)}</div>
-                      <div className="text-[9px] text-slate-400">#{node.id}</div>
+                      <div className="text-[9px] text-white/65">#{node.id}</div>
                     </div>
                   </div>
                   {idx < ch.nodes.length - 1 ? (
@@ -994,17 +1034,19 @@ const BinaryTreeSvgView: React.FC<{ step: TraceStep; rootId: string }> = ({ step
             />
           ))}
         </svg>
-        {nodes.map((n) => {
+        {nodes.map((n, nIdx) => {
           const ptrs = ptrMap.get(n.id) || [];
           return (
             <div
               key={n.id}
-              style={{ left: n.x - 21, top: n.y - 21, width: 42, height: 42 }}
-              className={`absolute rounded-full border flex items-center justify-center font-mono text-xs font-bold ${
-                ptrs.length > 0
-                  ? 'border-cyan-400 bg-cyan-500/25 text-white ring-2 ring-cyan-400/40'
-                  : 'border-indigo-400/50 bg-[#0d1428] text-slate-100'
-              }`}
+              style={{
+                ...liquidGlassStyle(nIdx, ptrs.length > 0 ? 'active' : 'normal'),
+                left: n.x - 21,
+                top: n.y - 21,
+                width: 42,
+                height: 42,
+              }}
+              className="absolute rounded-full border flex items-center justify-center font-mono text-xs font-bold transition-all duration-300"
             >
               {n.label}
               {ptrs.length > 0 && (
@@ -1088,7 +1130,7 @@ export const StructureVisualizers: React.FC<Props> = ({
         return (
           <div
             key={obj.id}
-            className="rounded-2xl border border-white/15 bg-[#080d1b]/95 p-4 space-y-3 shadow-lg"
+            className="rounded-2xl border border-white/15 bg-[#091124]/65 backdrop-blur-xl p-4 space-y-3 shadow-[0_12px_36px_rgba(6,182,212,0.08),inset_0_1px_0_rgba(255,255,255,0.08)]"
           >
             {/* Header + Structure Lens & Bars/Boxes Controls */}
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-2.5">
