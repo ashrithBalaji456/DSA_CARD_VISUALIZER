@@ -923,6 +923,81 @@ public class JavaTracer {
 
         result.stdout = stdoutBuf.toString();
         result.stderr = stderrBuf.toString();
+
+        // Convert JDI pre-execution line steps into post-execution steps so every step displays
+        // the exact state AFTER its highlighted line finished executing.
+        if (result.steps.size() >= 2) {
+            List<Map<String, Object>> postSteps = new ArrayList<>();
+            int rawLen = result.steps.size();
+            for (int k = 0; k < rawLen - 1; k++) {
+                Map<String, Object> pre = result.steps.get(k);
+                Map<String, Object> post = result.steps.get(k + 1);
+                Map<String, Object> merged = new LinkedHashMap<>();
+                merged.put("step", k);
+                merged.put("line", pre.get("line"));
+                merged.put("className", pre.get("className"));
+                merged.put("code", pre.get("code"));
+                merged.put("lineHints", pre.get("lineHints"));
+                merged.put("stdout", post.get("stdout"));
+                merged.put("activeCallId", post.get("activeCallId"));
+                merged.put("frames", post.get("frames"));
+                merged.put("heap", post.get("heap"));
+                merged.put("memory", post.get("memory"));
+                if (post.containsKey("event")) merged.put("event", post.get("event"));
+                if (post.containsKey("error")) merged.put("error", post.get("error"));
+                postSteps.add(merged);
+            }
+            // Ensure last step carries complete stdout
+            if (!postSteps.isEmpty() && !result.stdout.isEmpty()) {
+                Map<String, Object> tail = postSteps.get(postSteps.size() - 1);
+                String tailOut = String.valueOf(tail.getOrDefault("stdout", ""));
+                if (tailOut.length() < result.stdout.length()) {
+                    tail.put("stdout", result.stdout);
+                }
+            }
+            result.steps = postSteps;
+
+            // Resync call enteredStep / exitedStep indices with postSteps
+            int maxStepIdx = Math.max(0, result.steps.size() - 1);
+            for (Map<String, Object> cRec : result.calls) {
+                int callId = ((Number) cRec.get("callId")).intValue();
+                int firstSeen = -1;
+                int lastSeen = -1;
+                for (int sIdx = 0; sIdx < result.steps.size(); sIdx++) {
+                    Map<String, Object> st = result.steps.get(sIdx);
+                    @SuppressWarnings("unchecked")
+                    List<Map<String, Object>> frs = (List<Map<String, Object>>) st.get("frames");
+                    boolean inStack = false;
+                    if (frs != null) {
+                        for (Map<String, Object> fr : frs) {
+                            Object fcId = fr.get("callId");
+                            if (fcId instanceof Number n && n.intValue() == callId) {
+                                inStack = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (inStack) {
+                        if (firstSeen == -1) firstSeen = sIdx;
+                        lastSeen = sIdx;
+                    }
+                }
+                if (firstSeen != -1) {
+                    cRec.put("enteredStep", firstSeen);
+                    if (cRec.get("exitedStep") != null) {
+                        cRec.put("exitedStep", Math.min(maxStepIdx, lastSeen));
+                    }
+                } else {
+                    int origIn = ((Number) cRec.get("enteredStep")).intValue();
+                    cRec.put("enteredStep", Math.min(maxStepIdx, Math.max(0, origIn - 1)));
+                    if (cRec.get("exitedStep") != null) {
+                        int origOut = ((Number) cRec.get("exitedStep")).intValue();
+                        cRec.put("exitedStep", Math.min(maxStepIdx, Math.max(0, origOut - 1)));
+                    }
+                }
+            }
+        }
+
         result.summary.put("totalSteps", result.steps.size());
         result.summary.put("totalCalls", result.calls.size());
         result.summary.put("peakStackDepth", peakStackDepth);

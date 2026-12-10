@@ -340,9 +340,61 @@ const LinearArrayView: React.FC<{
     return out;
   }, [elements, prevElements]);
 
-  const showTempStage = Boolean(tempVar || swapPair);
+  // Parse explicit post-line transfer phase from step.code (`temp = arr[j]`, `arr[j] = arr[i]`, `arr[i] = temp`)
+  const transferInfo = useMemo(() => {
+    const lineCode = (step.code || '').trim();
+    const resolveExprIdx = (expr: string): number | null => {
+      const clean = expr.trim();
+      if (/^\d+$/.test(clean)) {
+        const n = Number(clean);
+        return n >= 0 && n < elements.length ? n : null;
+      }
+      const v = topVars.find((tv) => tv.name === clean && tv.kind === 'primitive');
+      const n = v ? Number(v.value) : NaN;
+      return Number.isInteger(n) && n >= 0 && n < elements.length ? n : null;
+    };
+
+    const mLift = lineCode.match(
+      /\b(temp|tmp|hold|swapVal|t)\s*=\s*([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]/
+    );
+    if (mLift) {
+      const srcIdx = resolveExprIdx(mLift[3]);
+      if (srcIdx !== null) {
+        return { phase: 'lift' as const, srcIdx, dstIdx: srcIdx, tempName: mLift[1] };
+      }
+    }
+
+    const mCopy = lineCode.match(
+      /([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*=\s*([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]/
+    );
+    if (mCopy && mCopy[1] === mCopy[3]) {
+      const dstIdx = resolveExprIdx(mCopy[2]);
+      const srcIdx = resolveExprIdx(mCopy[4]);
+      if (dstIdx !== null && srcIdx !== null) {
+        return { phase: 'copy' as const, srcIdx, dstIdx, tempName: tempVar?.name || 'temp' };
+      }
+    }
+
+    const mDrop = lineCode.match(
+      /([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*=\s*(temp|tmp|hold|swapVal|t)\b/
+    );
+    if (mDrop) {
+      const dstIdx = resolveExprIdx(mDrop[2]);
+      if (dstIdx !== null) {
+        return { phase: 'drop' as const, srcIdx: dstIdx, dstIdx, tempName: mDrop[3] };
+      }
+    }
+
+    return null;
+  }, [step.code, topVars, elements.length, tempVar?.name]);
+
+  const showTempStage = Boolean(tempVar || swapPair || transferInfo);
   const tempDisplayValue = tempVar
     ? tempVar.value
+    : transferInfo?.phase === 'lift'
+    ? formatVal(elements[transferInfo.srcIdx])
+    : transferInfo?.phase === 'drop'
+    ? formatVal(elements[transferInfo.dstIdx])
     : swapPair
     ? formatVal(elements[Math.min(swapPair[0], swapPair[1])])
     : '';
@@ -351,28 +403,59 @@ const LinearArrayView: React.FC<{
     Number.isFinite(tempColorNum) ? Math.abs(Math.round(tempColorNum)) : 3,
     'swapped'
   );
-  const tempLabel = tempVar ? tempVar.name : 'temp';
+  const tempLabel = tempVar ? tempVar.name : transferInfo?.tempName || 'temp';
 
-  // Compute safe horizontal anchor X for `temp` pedestal (midpoint of swap or centered above active index)
+  // Compute safe horizontal anchor X for `temp` pedestal (midpoint of swap/copy or directly above lifted/dropped index)
   const tempCenterX = useMemo(() => {
+    if (transferInfo && (transferInfo.phase === 'lift' || transferInfo.phase === 'drop')) {
+      return transferInfo.dstIdx * (colWidth + gap) + colWidth / 2;
+    }
+    if (transferInfo && transferInfo.phase === 'copy') {
+      return ((transferInfo.srcIdx + transferInfo.dstIdx) / 2) * (colWidth + gap) + colWidth / 2;
+    }
     if (swapPair) {
       const i1 = Math.min(swapPair[0], swapPair[1]);
       const i2 = Math.max(swapPair[0], swapPair[1]);
       return ((i1 + i2) / 2) * (colWidth + gap) + colWidth / 2;
     }
     if (changedIndices.length > 0) {
-      const idx = changedIndices[0];
-      return idx * (colWidth + gap) + colWidth / 2;
+      return changedIndices[0] * (colWidth + gap) + colWidth / 2;
     }
     return trackWidth / 2;
-  }, [swapPair, changedIndices, colWidth, gap, trackWidth]);
+  }, [transferInfo, swapPair, changedIndices, colWidth, gap, trackWidth]);
 
   return (
     <div className="space-y-3 overflow-x-auto pb-2">
       {/* Status Chips */}
-      {(swapPair || tempVar) && (
+      {(swapPair || tempVar || transferInfo) && (
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {tempVar && (
+          {transferInfo?.phase === 'lift' && tempDisplayValue !== '' && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-mono">
+              <span>Lifted</span>
+              <strong className="text-white">
+                arr[{transferInfo.srcIdx}] ({tempDisplayValue}) -&gt; {tempLabel}
+              </strong>
+            </div>
+          )}
+          {transferInfo?.phase === 'copy' && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[11px] font-mono">
+              <ArrowRightLeft className="w-3.5 h-3.5" />
+              <span>
+                {transferInfo.srcIdx === transferInfo.dstIdx
+                  ? `Reassigned arr[${transferInfo.dstIdx}] = arr[${transferInfo.srcIdx}] (${formatVal(elements[transferInfo.dstIdx])})`
+                  : `Copied arr[${transferInfo.srcIdx}] (${formatVal(elements[transferInfo.srcIdx])}) -> arr[${transferInfo.dstIdx}]`}
+              </span>
+            </div>
+          )}
+          {transferInfo?.phase === 'drop' && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[11px] font-mono">
+              <span>Placed safely</span>
+              <strong className="text-white">
+                {tempLabel} ({tempDisplayValue}) -&gt; arr[{transferInfo.dstIdx}]
+              </strong>
+            </div>
+          )}
+          {!transferInfo && tempVar && (
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-mono shadow-sm">
               <span>Holding safely in</span>
               <strong className="text-white">
@@ -425,67 +508,93 @@ const LinearArrayView: React.FC<{
                   <marker id={`swap-end-${id}`} markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
                     <path d="M0,0 L7,3.5 L0,7 Z" fill="#fbbf24" />
                   </marker>
+                  <marker id={`copy-end-${id}`} markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                    <path d="M0,0 L7,3.5 L0,7 Z" fill="#38bdf8" />
+                  </marker>
+                  <marker id={`drop-end-${id}`} markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                    <path d="M0,0 L7,3.5 L0,7 Z" fill="#34d399" />
+                  </marker>
                   <marker id={`swap-start-${id}`} markerWidth="7" markerHeight="7" refX="2" refY="3.5" orient="auto-start-reverse">
                     <path d="M0,0 L7,3.5 L0,7 Z" fill="#38bdf8" />
                   </marker>
                 </defs>
-                {swapPair &&
+                {transferInfo?.phase === 'lift' &&
+                  (() => {
+                    const sx = transferInfo.srcIdx * (colWidth + gap) + colWidth / 2;
+                    const tx = Math.max(39, Math.min(trackWidth - 39, tempCenterX));
+                    return (
+                      <path
+                        d={`M ${sx} 82 Q ${(sx + tx) / 2 - 14} 62 ${tx} 48`}
+                        fill="none"
+                        stroke="#fbbf24"
+                        strokeWidth="2.4"
+                        strokeDasharray="6 4"
+                        className="animate-dash-flow"
+                        markerEnd={`url(#swap-end-${id})`}
+                      />
+                    );
+                  })()}
+                {transferInfo?.phase === 'copy' &&
+                  (() => {
+                    const sx = transferInfo.srcIdx * (colWidth + gap) + colWidth / 2;
+                    const dx = transferInfo.dstIdx * (colWidth + gap) + colWidth / 2;
+                    if (sx === dx) {
+                      return (
+                        <path
+                          d={`M ${sx - 12} 80 C ${sx - 24} 52, ${sx + 24} 52, ${sx + 12} 78`}
+                          fill="none"
+                          stroke="#38bdf8"
+                          strokeWidth="2.3"
+                          strokeDasharray="5 4"
+                          className="animate-dash-flow"
+                          markerEnd={`url(#copy-end-${id})`}
+                        />
+                      );
+                    }
+                    return (
+                      <path
+                        d={`M ${sx} 80 Q ${(sx + dx) / 2} 44 ${dx} 78`}
+                        fill="none"
+                        stroke="#38bdf8"
+                        strokeWidth="2.4"
+                        strokeDasharray="6 4"
+                        className="animate-dash-flow"
+                        markerEnd={`url(#copy-end-${id})`}
+                      />
+                    );
+                  })()}
+                {transferInfo?.phase === 'drop' &&
+                  (() => {
+                    const dx = transferInfo.dstIdx * (colWidth + gap) + colWidth / 2;
+                    const tx = Math.max(39, Math.min(trackWidth - 39, tempCenterX));
+                    return (
+                      <path
+                        d={`M ${tx} 46 Q ${(tx + dx) / 2 + 12} 62 ${dx} 78`}
+                        fill="none"
+                        stroke="#34d399"
+                        strokeWidth="2.4"
+                        strokeDasharray="6 4"
+                        className="animate-dash-flow"
+                        markerEnd={`url(#drop-end-${id})`}
+                      />
+                    );
+                  })()}
+                {!transferInfo &&
+                  swapPair &&
                   (() => {
                     const i1 = Math.min(swapPair[0], swapPair[1]);
                     const i2 = Math.max(swapPair[0], swapPair[1]);
                     const x1 = i1 * (colWidth + gap) + colWidth / 2;
                     const x2 = i2 * (colWidth + gap) + colWidth / 2;
-                    const tx = Math.max(39, Math.min(trackWidth - 39, tempCenterX));
-                    return (
-                      <>
-                        {/* Lower glide path: direct element shift across indices */}
-                        <path
-                          d={`M ${x1} 80 Q ${(x1 + x2) / 2} 46 ${x2} 80`}
-                          fill="none"
-                          stroke="#38bdf8"
-                          strokeWidth="2.2"
-                          strokeDasharray="6 4"
-                          className="animate-swap-arc"
-                          markerStart={`url(#swap-start-${id})`}
-                          markerEnd={`url(#swap-end-${id})`}
-                        />
-                        {/* Temp lift + drop arrows connecting `temp` box safely on top */}
-                        <path
-                          d={`M ${x2} 76 Q ${(x2 + tx) / 2} 36 ${tx + 12} 46`}
-                          fill="none"
-                          stroke="#fbbf24"
-                          strokeOpacity="0.85"
-                          strokeWidth="1.9"
-                          strokeDasharray="5 4"
-                          className="animate-dash-flow"
-                          markerEnd={`url(#swap-end-${id})`}
-                        />
-                        <path
-                          d={`M ${tx - 12} 46 Q ${(x1 + tx) / 2} 36 ${x1} 76`}
-                          fill="none"
-                          stroke="#fbbf24"
-                          strokeOpacity="0.85"
-                          strokeWidth="1.9"
-                          strokeDasharray="5 4"
-                          className="animate-dash-flow"
-                          markerEnd={`url(#swap-end-${id})`}
-                        />
-                      </>
-                    );
-                  })()}
-                {!swapPair &&
-                  changedIndices.length === 1 &&
-                  (() => {
-                    const cx = changedIndices[0] * (colWidth + gap) + colWidth / 2;
-                    const tx = Math.max(39, Math.min(trackWidth - 39, tempCenterX));
                     return (
                       <path
-                        d={`M ${tx} 46 Q ${(tx + cx) / 2} 58 ${cx} 78`}
+                        d={`M ${x1} 80 Q ${(x1 + x2) / 2} 46 ${x2} 80`}
                         fill="none"
-                        stroke="#fbbf24"
-                        strokeWidth="2"
-                        strokeDasharray="5 4"
-                        className="animate-dash-flow"
+                        stroke="#38bdf8"
+                        strokeWidth="2.2"
+                        strokeDasharray="6 4"
+                        className="animate-swap-arc"
+                        markerStart={`url(#swap-start-${id})`}
                         markerEnd={`url(#swap-end-${id})`}
                       />
                     );
@@ -499,6 +608,14 @@ const LinearArrayView: React.FC<{
             {elements.map((val, idx) => {
               const changed = prevElements && formatVal(prevElements[idx]) !== formatVal(val);
               const isSwapped = swapPair ? swapPair[0] === idx || swapPair[1] === idx : false;
+              const isTransferTarget =
+                transferInfo &&
+                ((transferInfo.phase === 'copy' && transferInfo.dstIdx === idx) ||
+                  (transferInfo.phase === 'drop' && transferInfo.dstIdx === idx));
+              const isTransferSource =
+                transferInfo &&
+                ((transferInfo.phase === 'lift' && transferInfo.srcIdx === idx) ||
+                  (transferInfo.phase === 'copy' && transferInfo.srcIdx === idx));
               const ptrList = pointers.get(idx) || [];
               const inWindow =
                 lens === 'sliding-window' &&
@@ -510,11 +627,11 @@ const LinearArrayView: React.FC<{
               const num = numericValues[idx];
               const barH =
                 num !== null ? Math.max(14, Math.round((Math.abs(num) / maxAbs) * 116)) : 14;
-              const visualState = isSwapped
+              const visualState = isSwapped || transferInfo?.phase === 'lift' && isTransferSource
                 ? 'swapped'
-                : changed
+                : changed || transferInfo?.phase === 'drop' && isTransferTarget
                 ? 'changed'
-                : inWindow || ptrList.length > 0
+                : isTransferTarget || isTransferSource || inWindow || ptrList.length > 0
                 ? 'active'
                 : 'normal';
               const colorIdx = num !== null ? Math.abs(Math.round(num)) : idx;
@@ -522,10 +639,37 @@ const LinearArrayView: React.FC<{
 
               const otherSwapIdx =
                 isSwapped && swapPair ? (swapPair[0] === idx ? swapPair[1] : swapPair[0]) : null;
+              const copyOffsetPx =
+                transferInfo?.phase === 'copy' &&
+                transferInfo.dstIdx === idx &&
+                transferInfo.srcIdx !== transferInfo.dstIdx
+                  ? (transferInfo.srcIdx - idx) * (colWidth + gap)
+                  : 0;
+              const dropOffsetX =
+                transferInfo?.phase === 'drop' && transferInfo.dstIdx === idx
+                  ? tempCenterX - (idx * (colWidth + gap) + colWidth / 2)
+                  : 0;
               const swapOffsetPx =
                 otherSwapIdx !== null ? (otherSwapIdx - idx) * (colWidth + gap) : 0;
               const isLeftSwap =
                 isSwapped && swapPair ? idx === Math.min(swapPair[0], swapPair[1]) : false;
+
+              let motionInitial: false | { x: number; y: number; scale: number } = false;
+              let motionKey = `col-${idx}`;
+              if (transferInfo?.phase === 'drop' && transferInfo.dstIdx === idx) {
+                motionKey = `drop-${step.step}-${idx}`;
+                motionInitial = { x: dropOffsetX, y: -56, scale: 1.06 };
+              } else if (
+                transferInfo?.phase === 'copy' &&
+                transferInfo.dstIdx === idx &&
+                transferInfo.srcIdx !== transferInfo.dstIdx
+              ) {
+                motionKey = `copy-${step.step}-${idx}`;
+                motionInitial = { x: copyOffsetPx, y: -18, scale: 1.05 };
+              } else if (isSwapped && !transferInfo) {
+                motionKey = `sw-${step.step}-${idx}`;
+                motionInitial = { x: swapOffsetPx, y: isLeftSwap ? -30 : 14, scale: 1.06 };
+              }
 
               return (
                 <div
@@ -534,12 +678,8 @@ const LinearArrayView: React.FC<{
                   className="flex flex-col items-center shrink-0"
                 >
                   <motion.div
-                    key={isSwapped ? `sw-${step.step}-${idx}` : `col-${idx}`}
-                    initial={
-                      isSwapped
-                        ? { x: swapOffsetPx, y: isLeftSwap ? -30 : 14, scale: 1.06 }
-                        : false
-                    }
+                    key={motionKey}
+                    initial={motionInitial}
                     animate={{ x: 0, y: 0, scale: 1 }}
                     transition={{ duration: 0.54, ease: [0.22, 1, 0.36, 1] }}
                     className="w-full flex flex-col items-center"
