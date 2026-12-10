@@ -77,7 +77,6 @@ function getVarNamesForHeapId(step: TraceStep, heapId: string): string[] {
 
 function getIndexPointers(
   step: TraceStep,
-  heapId: string,
   varNames: string[],
   len: number
 ): Map<number, { name: string; colorClass: string }[]> {
@@ -246,7 +245,7 @@ const LinearArrayView: React.FC<{
   displayMode: ArrayDisplayMode;
   lens: StructureLens;
 }> = ({ id, elements, prevElements, recentSteps, step, varNames, displayMode, lens }) => {
-  const pointers = getIndexPointers(step, id, varNames, elements.length);
+  const pointers = getIndexPointers(step, varNames, elements.length);
   const swapPair = detectSwappedIndices(id, elements, recentSteps);
 
   const numericValues = elements.map(numericVal);
@@ -796,10 +795,10 @@ const LinkedListGroupView: React.FC<{
         break;
       }
       seenIdx.set(curId, chain.length);
-      const node = step.heap[curId];
+      const node: HeapObject = step.heap[curId];
       chain.push(node);
       consumed.add(curId);
-      const nextVal = node.fields?.next;
+      const nextVal: HeapValue | undefined = node.fields?.next;
       curId = nextVal && isHeapRef(nextVal) ? nextVal.$ref : null;
     }
     if (chain.length > 0) chains.push({ nodes: chain, cycleTargetIdx: cycleIdx });
@@ -1199,18 +1198,18 @@ export const StructureVisualizers: React.FC<Props> = ({
               const rawEdges: { from: string; to: string }[] = [];
               if (obj.shape === 'graph_node') {
                 const seen = new Set<string>();
-                const queue = [obj.id];
+                const queue: string[] = [obj.id];
                 while (queue.length > 0 && seen.size < 25) {
                   const cid = queue.shift()!;
                   if (seen.has(cid)) continue;
                   seen.add(cid);
-                  const cur = step.heap[cid];
+                  const cur: HeapObject | undefined = step.heap[cid];
                   if (!cur) continue;
                   const lbl = String(cur.fields?.val ?? cur.fields?.data ?? `#${cid}`);
                   nodeSet.add(lbl);
-                  const nbVal = cur.fields?.neighbors ?? cur.fields?.children ?? cur.fields?.adj;
+                  const nbVal: HeapValue | undefined = cur.fields?.neighbors ?? cur.fields?.children ?? cur.fields?.adj;
                   if (nbVal && isHeapRef(nbVal)) {
-                    const listObj = step.heap[nbVal.$ref];
+                    const listObj: HeapObject | undefined = step.heap[nbVal.$ref];
                     for (const childRef of listObj?.elements || []) {
                       if (isHeapRef(childRef) && step.heap[childRef.$ref]) {
                         const childObj = step.heap[childRef.$ref];
