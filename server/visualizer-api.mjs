@@ -22,15 +22,22 @@ let cachedHealth = null;
 let activeTraces = 0;
 const ipHits = new Map();
 
-function applyCors(req, res) {
+const MONITOR_ORIGINS = new Set([
+  'https://uptimerobot.com',
+  'https://dashboard.uptimerobot.com',
+  'https://stats.uptimerobot.com',
+]);
+
+function applyCors(req, res, urlPath = '') {
   const origin = String(req.headers?.origin || '').trim().replace(/\/+$/, '');
-  if (ALLOWED_ORIGINS.includes('*')) {
+  const isHealthEndpoint = urlPath === '/api/java-health' || urlPath === '/healthz';
+  if (ALLOWED_ORIGINS.includes('*') || isHealthEndpoint) {
     res.setHeader('Access-Control-Allow-Origin', '*');
-  } else if (origin && ALLOWED_ORIGINS.includes(origin)) {
+  } else if (origin && (ALLOWED_ORIGINS.includes(origin) || MONITOR_ORIGINS.has(origin))) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
 
@@ -265,7 +272,7 @@ function runJavaTracer(payload) {
 
 export async function handleVisualizerApiRequest(req, res) {
   const url = (req.url || '').split('?')[0];
-  applyCors(req, res);
+  applyCors(req, res, url);
 
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;

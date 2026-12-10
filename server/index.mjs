@@ -31,6 +31,8 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (urlPath === '/healthz') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.statusCode = 200;
     if (req.method === 'HEAD') {
