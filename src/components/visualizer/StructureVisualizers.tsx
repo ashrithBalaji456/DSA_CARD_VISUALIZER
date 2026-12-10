@@ -1,0 +1,1273 @@
+import React, { useMemo } from 'react';
+import {
+  ArrowRightLeft,
+  BarChart3,
+  Columns,
+  Grid3X3,
+  ListTree,
+} from 'lucide-react';
+import type {
+  ArrayDisplayMode,
+  HeapObject,
+  HeapRef,
+  HeapValue,
+  StructureLens,
+  TraceStep,
+  VariableSnapshot,
+} from '../../types/customVisualizer';
+
+interface Props {
+  step: TraceStep;
+  prevStep?: TraceStep | null;
+  recentSteps?: TraceStep[];
+  globalArrayDisplay: ArrayDisplayMode;
+  lensOverrides: Record<string, StructureLens>;
+  displayOverrides: Record<string, ArrayDisplayMode>;
+  onChangeLens: (id: string, lens: StructureLens) => void;
+  onChangeDisplay: (id: string, mode: ArrayDisplayMode) => void;
+}
+
+function isHeapRef(v: HeapValue): v is HeapRef {
+  return Boolean(v && typeof v === 'object' && '$ref' in v);
+}
+
+function formatVal(v: HeapValue): string {
+  if (v === null || v === undefined) return 'null';
+  if (isHeapRef(v)) return `#${v.$ref}`;
+  return String(v);
+}
+
+function numericVal(v: HeapValue): number | null {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v === 'string') {
+    const clean = v.replace(/^'|'$/g, '');
+    if (clean === '') return null;
+    const n = Number(clean);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+const POINTER_COLORS = [
+  'bg-cyan-500/25 border-cyan-400 text-cyan-200',
+  'bg-amber-500/25 border-amber-400 text-amber-200',
+  'bg-emerald-500/25 border-emerald-400 text-emerald-200',
+  'bg-fuchsia-500/25 border-fuchsia-400 text-fuchsia-200',
+  'bg-indigo-500/25 border-indigo-400 text-indigo-200',
+];
+
+const POINTER_NAME_REGEX =
+  /^(i|j|k|l|r|p|q|idx|index|pos|ptr|low|high|mid|left|right|start|end|slow|fast|top|head|tail|pivot|minIdx|maxIdx|cur|curr|prev|next|front|rear|row|col)$/i;
+
+function getTopVars(step: TraceStep): VariableSnapshot[] {
+  return step.frames?.[0]?.vars || [];
+}
+
+function getVarNamesForHeapId(step: TraceStep, heapId: string): string[] {
+  const names: string[] = [];
+  for (const frame of step.frames || []) {
+    for (const v of frame.vars) {
+      if (v.kind === 'ref' && v.heapId === heapId) {
+        names.push(v.name);
+      }
+    }
+  }
+  return names;
+}
+
+function getIndexPointers(
+  step: TraceStep,
+  heapId: string,
+  varNames: string[],
+  len: number
+): Map<number, { name: string; colorClass: string }[]> {
+  const result = new Map<number, { name: string; colorClass: string }[]>();
+  const topVars = getTopVars(step);
+  const hints = step.lineHints || {};
+  const hintedVars = new Set<string>();
+  for (const vn of varNames) {
+    for (const hv of hints[vn] || []) hintedVars.add(hv);
+  }
+
+  let colorIdx = 0;
+  for (const v of topVars) {
+    if (v.kind !== 'primitive') continue;
+    if (!['int', 'long', 'short', 'byte'].includes(v.type)) continue;
+    const num = Number(v.value);
+    if (!Number.isInteger(num) || num < 0 || num >= len) continue;
+    const isRelevant = hintedVars.has(v.name) || POINTER_NAME_REGEX.test(v.name);
+    if (!isRelevant) continue;
+    const list = result.get(num) || [];
+    list.push({ name: v.name, colorClass: POINTER_COLORS[colorIdx % POINTER_COLORS.length] });
+    result.set(num, list);
+    colorIdx++;
+  }
+  return result;
+}
+
+function detectSwappedIndices(
+  heapId: string,
+  curr: HeapValue[],
+  recentSteps: TraceStep[]
+): [number, number] | null {
+  // Look back up to 3 steps in case swap happened in 3 statements (temp = a[i]; a[i] = a[j]; a[j] = temp)
+  for (let offset = recentSteps.length - 2; offset >= Math.max(0, recentSteps.length - 5); offset--) {
+    const pastObj = recentSteps[offset]?.heap?.[heapId];
+    const past = pastObj?.elements;
+    if (!past || past.length !== curr.length) continue;
+    const diffs: number[] = [];
+    for (let i = 0; i < curr.length; i++) {
+      if (formatVal(curr[i]) !== formatVal(past[i])) diffs.push(i);
+    }
+    if (diffs.length === 2) {
+      const [a, b] = diffs;
+      if (formatVal(curr[a]) === formatVal(past[b]) && formatVal(curr[b]) === formatVal(past[a])) {
+        return [a, b];
+      }
+    }
+  }
+  return null;
+}
+
+function resolveDefaultLens(obj: HeapObject, varNames: string[], step: TraceStep): StructureLens {
+  const lowerNames = varNames.join(' ').toLowerCase();
+  if (obj.shape === 'array1d' || obj.shape === 'list') {
+    if (/parent|dsu|uf/.test(lowerNames)) return 'dsu';
+    if (/heap|pq/.test(lowerNames)) return 'heap-tree';
+    const topVars = getTopVars(step).map((v) => v.name.toLowerCase());
+    if (topVars.includes('left') && topVars.includes('right') && !topVars.includes('mid') && (obj.elements?.length || 0) >= 3) {
+      return 'sliding-window';
+    }
+    return 'array';
+  }
+  if (obj.shape === 'array2d') {
+    if (/adj|matrix|dist|graph/.test(lowerNames)) return 'adj-matrix';
+    if (/grid|maze|board/.test(lowerNames)) return 'maze';
+    return 'dp-table';
+  }
+  if (obj.shape === 'stack') return 'stack';
+  if (obj.shape === 'queue') {
+    if (/stack|st\b/.test(lowerNames)) return 'stack';
+    return 'queue';
+  }
+  if (obj.shape === 'priority_queue') return 'heap-tree';
+  if (obj.shape === 'map') {
+    const firstVal = obj.entries?.[0]?.value;
+    if (firstVal && isHeapRef(firstVal)) {
+      const target = step.heap[firstVal.$ref];
+      if (target && (target.shape === 'list' || target.shape === 'array1d' || target.shape === 'set')) {
+        return 'graph';
+      }
+    }
+    return 'map-table';
+  }
+  if (obj.shape === 'set') return 'map-table';
+  if (obj.shape === 'list_node') return 'linked-list';
+  if (obj.shape === 'tree_node') return 'binary-tree';
+  if (obj.shape === 'graph_node') return 'graph';
+  return 'raw';
+}
+
+function lensOptionsFor(obj: HeapObject): { id: StructureLens; label: string }[] {
+  if (obj.shape === 'array1d' || obj.shape === 'list') {
+    return [
+      { id: 'array', label: 'Array' },
+      { id: 'sliding-window', label: 'Sliding Window' },
+      { id: 'heap-tree', label: 'Binary Heap' },
+      { id: 'dsu', label: 'Union-Find (DSU)' },
+      { id: 'stack', label: 'Stack View' },
+    ];
+  }
+  if (obj.shape === 'array2d') {
+    return [
+      { id: 'dp-table', label: 'DP Table' },
+      { id: 'maze', label: '2D Grid / Maze' },
+      { id: 'adj-matrix', label: 'Graph Matrix' },
+    ];
+  }
+  if (obj.shape === 'stack' || obj.shape === 'queue') {
+    return [
+      { id: 'stack', label: 'Stack (LIFO)' },
+      { id: 'queue', label: 'Queue (FIFO)' },
+      { id: 'array', label: 'Array' },
+    ];
+  }
+  if (obj.shape === 'priority_queue') {
+    return [
+      { id: 'heap-tree', label: 'Heap Tree + Array' },
+      { id: 'array', label: 'Backing Array' },
+    ];
+  }
+  if (obj.shape === 'map' || obj.shape === 'set') {
+    return [
+      { id: 'map-table', label: 'Hash Table' },
+      { id: 'graph', label: 'Adjacency Graph' },
+    ];
+  }
+  if (obj.shape === 'list_node') {
+    return [
+      { id: 'linked-list', label: 'Linked List' },
+      { id: 'raw', label: 'Raw Fields' },
+    ];
+  }
+  if (obj.shape === 'tree_node') {
+    return [
+      { id: 'binary-tree', label: 'Binary Tree' },
+      { id: 'raw', label: 'Raw Fields' },
+    ];
+  }
+  if (obj.shape === 'graph_node') {
+    return [
+      { id: 'graph', label: 'Graph' },
+      { id: 'raw', label: 'Raw Fields' },
+    ];
+  }
+  return [{ id: 'raw', label: 'Object Fields' }];
+}
+
+const DISPLAY_SUPPORTS_LINEAR = new Set<HeapObject['shape']>([
+  'array1d',
+  'list',
+  'stack',
+  'queue',
+  'priority_queue',
+]);
+
+// ============================================================================
+// Sub-Renderer: 1D Linear with Boxes | Bars | Bars + Boxes + Swap Arcs
+// ============================================================================
+const LinearArrayView: React.FC<{
+  id: string;
+  elements: HeapValue[];
+  prevElements?: HeapValue[];
+  recentSteps: TraceStep[];
+  step: TraceStep;
+  varNames: string[];
+  displayMode: ArrayDisplayMode;
+  lens: StructureLens;
+}> = ({ id, elements, prevElements, recentSteps, step, varNames, displayMode, lens }) => {
+  const pointers = getIndexPointers(step, id, varNames, elements.length);
+  const swapPair = detectSwappedIndices(id, elements, recentSteps);
+
+  const numericValues = elements.map(numericVal);
+  const allNumeric = numericValues.length > 0 && numericValues.every((n) => n !== null);
+  const effectiveDisplay: ArrayDisplayMode = allNumeric ? displayMode : 'boxes';
+  const maxAbs = allNumeric
+    ? Math.max(1, ...numericValues.map((n) => Math.abs(n as number)))
+    : 1;
+
+  // Sliding window bounds if active
+  const topVars = getTopVars(step);
+  const findBound = (names: string[]) => {
+    const v = topVars.find((tv) => names.includes(tv.name.toLowerCase()) && tv.kind === 'primitive');
+    const n = v ? Number(v.value) : NaN;
+    return Number.isInteger(n) ? n : null;
+  };
+  const winL = findBound(['left', 'l', 'start']);
+  const winR = findBound(['right', 'r', 'end']);
+
+  const colWidth = Math.max(52, Math.min(76, Math.floor(680 / Math.max(1, elements.length))));
+  const gap = 8;
+
+  return (
+    <div className="space-y-2 overflow-x-auto pb-2">
+      {swapPair && (
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-mono">
+          <ArrowRightLeft className="w-3.5 h-3.5" />
+          <span>
+            Swapped indices [{swapPair[0]}] &lt;-&gt; [{swapPair[1]}]
+          </span>
+        </div>
+      )}
+
+      <div className="relative inline-flex flex-col pt-2">
+        {/* Swap Curved Arc SVG */}
+        {swapPair && (
+          <svg
+            width={elements.length * (colWidth + gap)}
+            height={30}
+            className="pointer-events-none overflow-visible"
+          >
+            {(() => {
+              const i1 = Math.min(swapPair[0], swapPair[1]);
+              const i2 = Math.max(swapPair[0], swapPair[1]);
+              const x1 = i1 * (colWidth + gap) + colWidth / 2;
+              const x2 = i2 * (colWidth + gap) + colWidth / 2;
+              const mid = (x1 + x2) / 2;
+              return (
+                <path
+                  d={`M ${x1} 26 Q ${mid} -6 ${x2} 26`}
+                  fill="none"
+                  stroke="#fbbf24"
+                  strokeWidth="2.4"
+                  strokeDasharray="4 2"
+                />
+              );
+            })()}
+          </svg>
+        )}
+
+        <div className="flex items-end" style={{ gap }}>
+          {elements.map((val, idx) => {
+            const changed = prevElements && formatVal(prevElements[idx]) !== formatVal(val);
+            const isSwapped = swapPair ? swapPair[0] === idx || swapPair[1] === idx : false;
+            const ptrList = pointers.get(idx) || [];
+            const inWindow =
+              lens === 'sliding-window' &&
+              winL !== null &&
+              winR !== null &&
+              idx >= Math.min(winL, winR) &&
+              idx <= Math.max(winL, winR);
+
+            const num = numericValues[idx];
+            const barH =
+              num !== null ? Math.max(14, Math.round((Math.abs(num) / maxAbs) * 116)) : 14;
+            const isNeg = num !== null && num < 0;
+
+            let tone = 'border-white/15 bg-white/[0.04] text-slate-100';
+            let barTone = isNeg
+              ? 'from-rose-500/80 to-rose-400/50 border-rose-400/60'
+              : 'from-sky-500/80 to-indigo-500/60 border-sky-400/60';
+            if (isSwapped) {
+              tone = 'border-amber-400 bg-amber-500/20 text-amber-100 shadow-lg shadow-amber-500/20';
+              barTone = 'from-amber-400 to-orange-500 border-amber-300';
+            } else if (changed) {
+              tone = 'border-emerald-400 bg-emerald-500/20 text-emerald-100 shadow-lg shadow-emerald-500/20';
+              barTone = 'from-emerald-400 to-teal-500 border-emerald-300';
+            } else if (inWindow) {
+              tone = 'border-cyan-400/70 bg-cyan-500/15 text-cyan-100';
+              barTone = 'from-cyan-400 to-sky-500 border-cyan-300';
+            } else if (ptrList.length > 0) {
+              tone = 'border-indigo-400/60 bg-indigo-500/15 text-white';
+              barTone = 'from-indigo-400 to-violet-500 border-indigo-300';
+            }
+
+            return (
+              <div
+                key={idx}
+                style={{ width: colWidth }}
+                className="flex flex-col items-center shrink-0"
+              >
+                {/* BARS or BARS+BOXES upper proportional bar */}
+                {(effectiveDisplay === 'bars' || effectiveDisplay === 'bars-boxes') && (
+                  <div className="w-full h-[132px] flex flex-col items-center justify-end pb-1">
+                    {effectiveDisplay === 'bars' && (
+                      <span className="text-[11px] font-mono font-bold text-slate-200 mb-1">
+                        {formatVal(val)}
+                      </span>
+                    )}
+                    <div
+                      style={{ height: barH }}
+                      className={`w-[72%] rounded-t-lg border bg-gradient-to-t transition-all duration-300 ${barTone}`}
+                      title={`[${idx}] = ${formatVal(val)}`}
+                    />
+                  </div>
+                )}
+
+                {/* BOXES or BARS+BOXES value cell */}
+                {(effectiveDisplay === 'boxes' || effectiveDisplay === 'bars-boxes') && (
+                  <div
+                    className={`w-full rounded-xl border px-1.5 py-2 text-center font-mono transition-all duration-200 ${tone}`}
+                  >
+                    <div className="text-xs font-bold truncate">{formatVal(val)}</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">[{idx}]</div>
+                  </div>
+                )}
+
+                {effectiveDisplay === 'bars' && (
+                  <div className="text-[10px] font-mono text-slate-400 mt-1">[{idx}]</div>
+                )}
+
+                {/* Index Pointer Arrow Badges */}
+                <div className="min-h-[26px] flex flex-col items-center gap-0.5 mt-1">
+                  {ptrList.map((p) => (
+                    <span
+                      key={p.name}
+                      className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold leading-none ${p.colorClass}`}
+                    >
+                      ^ {p.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// Sub-Renderer: Binary Heap Tree (for int[] or PriorityQueue)
+// ============================================================================
+const BinaryHeapTreeView: React.FC<{ elements: HeapValue[]; prevElements?: HeapValue[] }> = ({
+  elements,
+  prevElements,
+}) => {
+  const n = Math.min(elements.length, 31);
+  if (n === 0) {
+    return <div className="text-xs font-mono text-slate-500 py-4">Empty Heap</div>;
+  }
+  const levels = Math.floor(Math.log2(n)) + 1;
+  const width = Math.max(340, Math.pow(2, levels - 1) * 68);
+  const height = levels * 76 + 24;
+
+  const coords = new Map<number, { x: number; y: number }>();
+  for (let i = 0; i < n; i++) {
+    const d = Math.floor(Math.log2(i + 1));
+    const offset = i - (Math.pow(2, d) - 1);
+    const countInLevel = Math.pow(2, d);
+    const x = ((offset + 0.5) / countInLevel) * width;
+    const y = 30 + d * 74;
+    coords.set(i, { x, y });
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <div className="relative mx-auto" style={{ width, height }}>
+        <svg width={width} height={height} className="absolute inset-0 pointer-events-none">
+          {Array.from({ length: n }).map((_, i) => {
+            if (i === 0) return null;
+            const p = Math.floor((i - 1) / 2);
+            const c1 = coords.get(p)!;
+            const c2 = coords.get(i)!;
+            return (
+              <line
+                key={`e-${p}-${i}`}
+                x1={c1.x}
+                y1={c1.y}
+                x2={c2.x}
+                y2={c2.y}
+                stroke="#38bdf8"
+                strokeOpacity="0.45"
+                strokeWidth="2"
+              />
+            );
+          })}
+        </svg>
+        {Array.from({ length: n }).map((_, i) => {
+          const { x, y } = coords.get(i)!;
+          const changed = prevElements && formatVal(prevElements[i]) !== formatVal(elements[i]);
+          return (
+            <div
+              key={i}
+              style={{ left: x - 22, top: y - 22, width: 44, height: 44 }}
+              className={`absolute rounded-full border flex flex-col items-center justify-center font-mono transition-all ${
+                changed
+                  ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-lg shadow-emerald-500/25'
+                  : 'border-sky-400/50 bg-[#0d152a] text-white'
+              }`}
+            >
+              <span className="text-xs font-bold leading-none">{formatVal(elements[i])}</span>
+              <span className="text-[9px] text-slate-400">[{i}]</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// Sub-Renderer: Union-Find (DSU) Forest from parent[] array
+// ============================================================================
+const DsuForestView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => {
+  const n = Math.min(elements.length, 24);
+  if (n === 0) return <div className="text-xs text-slate-500">Empty array</div>;
+  const parents = elements.slice(0, n).map((e) => {
+    const v = numericVal(e);
+    return v !== null && v >= 0 && v < n ? v : null;
+  });
+
+  const width = Math.max(360, n * 64);
+  const height = 140;
+  const xFor = (i: number) => 36 + ((i + 0.5) / n) * (width - 72);
+
+  return (
+    <div className="overflow-x-auto">
+      <div className="relative" style={{ width, height }}>
+        <svg width={width} height={height} className="absolute inset-0 pointer-events-none">
+          <defs>
+            <marker id="dsu-arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0 L7,3.5 L0,7 Z" fill="#a855f7" />
+            </marker>
+          </defs>
+          {parents.map((p, i) => {
+            if (p === null || p === i) return null;
+            const x1 = xFor(i);
+            const x2 = xFor(p);
+            const span = Math.abs(x2 - x1);
+            const ctrlY = Math.max(12, 82 - span * 0.25);
+            return (
+              <path
+                key={`dsu-${i}-${p}`}
+                d={`M ${x1} 82 Q ${(x1 + x2) / 2} ${ctrlY} ${x2} 80`}
+                fill="none"
+                stroke="#a855f7"
+                strokeWidth="2"
+                strokeOpacity="0.75"
+                markerEnd="url(#dsu-arr)"
+              />
+            );
+          })}
+        </svg>
+        {parents.map((p, i) => {
+          const isRoot = p === i || p === null;
+          return (
+            <div
+              key={i}
+              style={{ left: xFor(i) - 22, top: 84, width: 44 }}
+              className={`absolute rounded-xl border py-1.5 text-center font-mono ${
+                isRoot
+                  ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-100'
+                  : 'border-purple-400/50 bg-purple-950/35 text-purple-100'
+              }`}
+            >
+              <div className="text-xs font-bold">{i}</div>
+              <div className="text-[9px] text-slate-400">
+                {isRoot ? 'ROOT' : `p=${p}`}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// Sub-Renderer: Stack (LIFO) & Queue (FIFO)
+// ============================================================================
+const StackVesselView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => (
+  <div className="flex flex-col items-center py-2">
+    <div className="text-[10px] font-mono uppercase tracking-wider text-purple-300 mb-1">
+      TOP ({elements.length} {elements.length === 1 ? 'item' : 'items'})
+    </div>
+    <div className="min-w-[160px] max-w-[260px] w-full min-h-[120px] rounded-b-2xl border-x-2 border-b-2 border-purple-400/60 bg-purple-950/15 p-2 flex flex-col-reverse gap-1.5">
+      {elements.length === 0 ? (
+        <div className="text-center text-[11px] font-mono text-slate-500 my-auto">Stack Empty</div>
+      ) : (
+        elements.map((el, i) => {
+          const isTop = i === elements.length - 1;
+          return (
+            <div
+              key={i}
+              className={`px-3 py-1.5 rounded-lg border font-mono text-xs flex items-center justify-between ${
+                isTop
+                  ? 'bg-purple-500/25 border-purple-400 text-white font-bold shadow-md shadow-purple-500/20'
+                  : 'bg-white/[0.04] border-white/10 text-slate-200'
+              }`}
+            >
+              <span>{formatVal(el)}</span>
+              {isTop && <span className="text-[9px] text-purple-200">TOP</span>}
+            </div>
+          );
+        })
+      )}
+    </div>
+  </div>
+);
+
+const QueueChannelView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => (
+  <div className="overflow-x-auto py-2">
+    <div className="inline-flex items-center gap-2 min-w-full px-3 py-3 rounded-xl border-y-2 border-cyan-400/50 bg-cyan-950/15">
+      <span className="text-[10px] font-mono font-bold text-emerald-300 shrink-0 px-2 py-1 rounded bg-emerald-500/15 border border-emerald-400/30">
+        FRONT -&gt;
+      </span>
+      {elements.length === 0 ? (
+        <span className="text-xs font-mono text-slate-500 px-4">Queue Empty</span>
+      ) : (
+        elements.map((el, i) => (
+          <div
+            key={i}
+            className={`px-3 py-1.5 rounded-lg border font-mono text-xs shrink-0 ${
+              i === 0
+                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100 font-bold'
+                : 'bg-white/[0.05] border-white/15 text-slate-100'
+            }`}
+          >
+            {formatVal(el)}
+          </div>
+        ))
+      )}
+      <span className="text-[10px] font-mono font-bold text-amber-300 shrink-0 px-2 py-1 rounded bg-amber-500/15 border border-amber-400/30 ml-auto">
+        &lt;- REAR
+      </span>
+    </div>
+  </div>
+);
+
+// ============================================================================
+// Sub-Renderer: 2D Matrix (DP Table / Maze / Adjacency Matrix Graph)
+// ============================================================================
+const Matrix2DView: React.FC<{
+  rows: HeapValue[][];
+  prevRows?: HeapValue[][];
+  step: TraceStep;
+  lens: StructureLens;
+}> = ({ rows, prevRows, step, lens }) => {
+  const topVars = getTopVars(step);
+  const findInt = (names: string[]) => {
+    const v = topVars.find((tv) => names.includes(tv.name.toLowerCase()) && tv.kind === 'primitive');
+    const n = v ? Number(v.value) : NaN;
+    return Number.isInteger(n) ? n : null;
+  };
+  const activeR = findInt(['i', 'r', 'row']);
+  const activeC = findInt(['j', 'c', 'col']);
+
+  if (lens === 'adj-matrix') {
+    const n = Math.min(rows.length, 10);
+    const edges: { u: number; v: number; w: string }[] = [];
+    for (let u = 0; u < n; u++) {
+      const row = rows[u] || [];
+      for (let v = 0; v < Math.min(row.length, n); v++) {
+        const num = numericVal(row[v]);
+        if (num !== null && num !== 0 && u !== v) {
+          edges.push({ u, v, w: String(num) });
+        }
+      }
+    }
+    return <GraphRingSvg nodeIds={Array.from({ length: n }, (_, i) => String(i))} edges={edges} />;
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="border-separate border-spacing-1.5 font-mono text-xs">
+        <thead>
+          <tr>
+            <th className="w-8 text-[10px] text-slate-500" />
+            {(rows[0] || []).map((_, cIdx) => (
+              <th
+                key={cIdx}
+                className={`px-2 py-0.5 text-[10px] ${
+                  activeC === cIdx ? 'text-cyan-300 font-bold' : 'text-slate-400'
+                }`}
+              >
+                c={cIdx}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rIdx) => (
+            <tr key={rIdx}>
+              <td
+                className={`pr-2 text-[10px] text-right ${
+                  activeR === rIdx ? 'text-cyan-300 font-bold' : 'text-slate-400'
+                }`}
+              >
+                r={rIdx}
+              </td>
+              {row.map((cell, cIdx) => {
+                const changed =
+                  prevRows?.[rIdx]?.[cIdx] !== undefined &&
+                  formatVal(prevRows[rIdx][cIdx]) !== formatVal(cell);
+                const isCursor = activeR === rIdx && activeC === cIdx;
+                const isDep =
+                  lens === 'dp-table' &&
+                  activeR !== null &&
+                  activeC !== null &&
+                  ((rIdx === activeR - 1 && cIdx === activeC) ||
+                    (rIdx === activeR && cIdx === activeC - 1));
+
+                let cls = 'border-white/10 bg-white/[0.03] text-slate-200';
+                if (lens === 'maze' && String(cell) === '1') {
+                  cls = 'border-amber-400/50 bg-amber-500/20 text-amber-200';
+                }
+                if (changed) {
+                  cls = 'border-emerald-400 bg-emerald-500/25 text-emerald-100 font-bold';
+                } else if (isCursor) {
+                  cls = 'border-cyan-400 bg-cyan-500/20 text-white ring-2 ring-cyan-400/40';
+                } else if (isDep) {
+                  cls = 'border-indigo-400/60 bg-indigo-500/15 text-indigo-200';
+                }
+                return (
+                  <td
+                    key={cIdx}
+                    className={`min-w-[44px] h-10 px-2 rounded-lg border text-center transition-all ${cls}`}
+                  >
+                    {formatVal(cell)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+// ============================================================================
+// Sub-Renderer: Linked List + Binary Tree + Graph SVG Builders
+// ============================================================================
+const GraphRingSvg: React.FC<{
+  nodeIds: string[];
+  edges: { u: number; v: number; w?: string }[];
+  visitedNodes?: Set<string>;
+}> = ({ nodeIds, edges, visitedNodes }) => {
+  const n = nodeIds.length;
+  if (n === 0) return <div className="text-xs text-slate-500">Empty Graph</div>;
+  const size = 280;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = Math.min(104, 48 + n * 10);
+
+  const pos = nodeIds.map((_, i) => {
+    const ang = (2 * Math.PI * i) / n - Math.PI / 2;
+    return { x: cx + radius * Math.cos(ang), y: cy + radius * Math.sin(ang) };
+  });
+
+  return (
+    <div className="flex justify-center">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="absolute inset-0 pointer-events-none">
+          <defs>
+            <marker id="gr-arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0 L7,3.5 L0,7 Z" fill="#38bdf8" fillOpacity="0.8" />
+            </marker>
+          </defs>
+          {edges.map((e, idx) => {
+            const p1 = pos[e.u];
+            const p2 = pos[e.v];
+            if (!p1 || !p2) return null;
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const rNode = 20;
+            const x1 = p1.x + (dx / len) * rNode;
+            const y1 = p1.y + (dy / len) * rNode;
+            const x2 = p2.x - (dx / len) * (rNode + 3);
+            const y2 = p2.y - (dy / len) * (rNode + 3);
+            return (
+              <line
+                key={idx}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke="#38bdf8"
+                strokeOpacity="0.55"
+                strokeWidth="1.8"
+                markerEnd="url(#gr-arr)"
+              />
+            );
+          })}
+        </svg>
+        {nodeIds.map((label, i) => {
+          const isVisited = visitedNodes?.has(label);
+          return (
+            <div
+              key={label}
+              style={{ left: pos[i].x - 19, top: pos[i].y - 19, width: 38, height: 38 }}
+              className={`absolute rounded-full border flex items-center justify-center font-mono text-xs font-bold ${
+                isVisited
+                  ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-lg shadow-emerald-500/25'
+                  : 'border-indigo-400/60 bg-[#0d1428] text-white'
+              }`}
+            >
+              {label}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const LinkedListGroupView: React.FC<{
+  step: TraceStep;
+  rootIds: string[];
+}> = ({ step, rootIds }) => {
+  // Collect chains of unique list_node objects
+  const chains: { nodes: HeapObject[]; cycleTargetIdx: number | null }[] = [];
+  const consumed = new Set<string>();
+
+  for (const rid of rootIds) {
+    if (consumed.has(rid)) continue;
+    const chain: HeapObject[] = [];
+    const seenIdx = new Map<string, number>();
+    let curId: string | null = rid;
+    let cycleIdx: number | null = null;
+    while (curId && step.heap[curId] && step.heap[curId].shape === 'list_node' && chain.length < 30) {
+      if (seenIdx.has(curId)) {
+        cycleIdx = seenIdx.get(curId)!;
+        break;
+      }
+      seenIdx.set(curId, chain.length);
+      const node = step.heap[curId];
+      chain.push(node);
+      consumed.add(curId);
+      const nextVal = node.fields?.next;
+      curId = nextVal && isHeapRef(nextVal) ? nextVal.$ref : null;
+    }
+    if (chain.length > 0) chains.push({ nodes: chain, cycleTargetIdx: cycleIdx });
+  }
+
+  // Map heapId -> pointing variable names in top frame
+  const ptrMap = new Map<string, string[]>();
+  for (const v of getTopVars(step)) {
+    if (v.kind === 'ref' && v.heapId) {
+      const list = ptrMap.get(v.heapId) || [];
+      list.push(v.name);
+      ptrMap.set(v.heapId, list);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {chains.map((ch, cIdx) => (
+        <div key={cIdx} className="overflow-x-auto pb-2">
+          <div className="inline-flex items-center gap-3 pt-6 px-2">
+            {ch.nodes.map((node, idx) => {
+              const ptrs = ptrMap.get(node.id) || [];
+              const valField =
+                node.fields?.val ?? node.fields?.data ?? node.fields?.value ?? node.fields?.key ?? `#${node.id}`;
+              return (
+                <React.Fragment key={node.id}>
+                  <div className="relative flex flex-col items-center">
+                    {ptrs.length > 0 && (
+                      <div className="absolute -top-6 flex items-center gap-1 whitespace-nowrap">
+                        {ptrs.map((pn) => (
+                          <span
+                            key={pn}
+                            className="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[10px] font-mono font-bold"
+                          >
+                            {pn}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div
+                      className={`rounded-xl border px-3.5 py-2 font-mono text-center min-w-[68px] ${
+                        ptrs.length > 0
+                          ? 'border-cyan-400 bg-cyan-950/35 text-white shadow-lg shadow-cyan-500/20'
+                          : 'border-white/15 bg-[#0e162a] text-slate-100'
+                      }`}
+                    >
+                      <div className="text-sm font-bold">{formatVal(valField)}</div>
+                      <div className="text-[9px] text-slate-400">#{node.id}</div>
+                    </div>
+                  </div>
+                  {idx < ch.nodes.length - 1 ? (
+                    <span className="text-sky-400 font-mono font-bold text-sm">---&gt;</span>
+                  ) : ch.cycleTargetIdx !== null ? (
+                    <span className="text-amber-300 font-mono text-xs px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40">
+                      cycle -&gt; idx {ch.cycleTargetIdx}
+                    </span>
+                  ) : (
+                    <span className="text-slate-500 font-mono text-xs">-&gt; null</span>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const BinaryTreeSvgView: React.FC<{ step: TraceStep; rootId: string }> = ({ step, rootId }) => {
+  interface TNode {
+    id: string;
+    label: string;
+    x: number;
+    y: number;
+    left: TNode | null;
+    right: TNode | null;
+  }
+
+  const visited = new Set<string>();
+  function build(hid: string, depth: number): TNode | null {
+    if (!hid || visited.has(hid) || depth > 7) return null;
+    const obj = step.heap[hid];
+    if (!obj || !obj.fields) return null;
+    visited.add(hid);
+    const val = obj.fields.val ?? obj.fields.data ?? obj.fields.value ?? obj.fields.key ?? `#${hid}`;
+    const lRef = obj.fields.left && isHeapRef(obj.fields.left) ? obj.fields.left.$ref : null;
+    const rRef = obj.fields.right && isHeapRef(obj.fields.right) ? obj.fields.right.$ref : null;
+    return {
+      id: hid,
+      label: formatVal(val),
+      x: 0,
+      y: 34 + depth * 72,
+      left: lRef ? build(lRef, depth + 1) : null,
+      right: rRef ? build(rRef, depth + 1) : null,
+    };
+  }
+
+  const root = build(rootId, 0);
+  if (!root) return <div className="text-xs text-slate-500">Empty Tree</div>;
+
+  let leafCounter = 0;
+  let maxY = 120;
+  const nodes: TNode[] = [];
+  const edges: { from: TNode; to: TNode; side: 'L' | 'R' }[] = [];
+
+  function assignX(n: TNode): number {
+    maxY = Math.max(maxY, n.y + 42);
+    if (!n.left && !n.right) {
+      n.x = 36 + leafCounter * 68;
+      leafCounter++;
+    } else if (n.left && n.right) {
+      const lx = assignX(n.left);
+      const rx = assignX(n.right);
+      n.x = (lx + rx) / 2;
+      edges.push({ from: n, to: n.left, side: 'L' }, { from: n, to: n.right, side: 'R' });
+    } else if (n.left) {
+      n.x = assignX(n.left) + 28;
+      edges.push({ from: n, to: n.left, side: 'L' });
+    } else if (n.right) {
+      n.x = Math.max(36, assignX(n.right) - 28);
+      edges.push({ from: n, to: n.right, side: 'R' });
+    }
+    nodes.push(n);
+    return n.x;
+  }
+  assignX(root);
+  const width = Math.max(260, ...nodes.map((n) => n.x + 48));
+
+  const ptrMap = new Map<string, string[]>();
+  for (const v of getTopVars(step)) {
+    if (v.kind === 'ref' && v.heapId) {
+      const arr = ptrMap.get(v.heapId) || [];
+      arr.push(v.name);
+      ptrMap.set(v.heapId, arr);
+    }
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <div className="relative mx-auto" style={{ width, height: maxY }}>
+        <svg width={width} height={maxY} className="absolute inset-0 pointer-events-none">
+          {edges.map((e) => (
+            <line
+              key={`${e.from.id}-${e.to.id}-${e.side}`}
+              x1={e.from.x}
+              y1={e.from.y}
+              x2={e.to.x}
+              y2={e.to.y}
+              stroke={e.side === 'L' ? '#38bdf8' : '#a855f7'}
+              strokeOpacity="0.6"
+              strokeWidth="2"
+            />
+          ))}
+        </svg>
+        {nodes.map((n) => {
+          const ptrs = ptrMap.get(n.id) || [];
+          return (
+            <div
+              key={n.id}
+              style={{ left: n.x - 21, top: n.y - 21, width: 42, height: 42 }}
+              className={`absolute rounded-full border flex items-center justify-center font-mono text-xs font-bold ${
+                ptrs.length > 0
+                  ? 'border-cyan-400 bg-cyan-500/25 text-white ring-2 ring-cyan-400/40'
+                  : 'border-indigo-400/50 bg-[#0d1428] text-slate-100'
+              }`}
+            >
+              {n.label}
+              {ptrs.length > 0 && (
+                <span className="absolute -bottom-5 px-1.5 py-0.5 rounded bg-cyan-500/25 border border-cyan-400 text-[9px] text-cyan-200 whitespace-nowrap">
+                  {ptrs.join(',')}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// Main Unified Data Structure Renderer Panel
+// ============================================================================
+export const StructureVisualizers: React.FC<Props> = ({
+  step,
+  prevStep,
+  recentSteps = [],
+  globalArrayDisplay,
+  lensOverrides,
+  displayOverrides,
+  onChangeLens,
+  onChangeDisplay,
+}) => {
+  const heapEntries = useMemo(() => Object.entries(step.heap || {}), [step.heap]);
+
+  // Identify linked list / tree roots so sub-nodes don't duplicate as dozens of noisy cards
+  const { cardsToRender } = useMemo(() => {
+    const childListIds = new Set<string>();
+    const childTreeIds = new Set<string>();
+    for (const [, obj] of heapEntries) {
+      if (obj.shape === 'list_node' && obj.fields?.next && isHeapRef(obj.fields.next)) {
+        childListIds.add(obj.fields.next.$ref);
+      }
+      if (obj.shape === 'tree_node') {
+        if (obj.fields?.left && isHeapRef(obj.fields.left)) childTreeIds.add(obj.fields.left.$ref);
+        if (obj.fields?.right && isHeapRef(obj.fields.right)) childTreeIds.add(obj.fields.right.$ref);
+      }
+    }
+
+    const cards: HeapObject[] = [];
+    for (const [, obj] of heapEntries) {
+      if (obj.shape === 'list_node' && childListIds.has(obj.id)) continue;
+      if (obj.shape === 'tree_node' && childTreeIds.has(obj.id)) continue;
+      cards.push(obj);
+    }
+    return { cardsToRender: cards };
+  }, [heapEntries]);
+
+  if (cardsToRender.length === 0) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-[#070b16]/80 p-6 text-center text-xs text-slate-400">
+        Only primitive local variables exist at this step — check the Call Stack &amp; Memory panel below, or step forward to allocate arrays/objects.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {cardsToRender.map((obj) => {
+        const varNames = getVarNamesForHeapId(step, obj.id);
+        const autoLens = resolveDefaultLens(obj, varNames, step);
+        const activeLens =
+          lensOverrides[obj.id] && lensOverrides[obj.id] !== 'auto'
+            ? lensOverrides[obj.id]
+            : autoLens;
+        const activeDisplay = displayOverrides[obj.id] ?? globalArrayDisplay;
+        const lensOpts = lensOptionsFor(obj);
+        const prevObj = prevStep?.heap?.[obj.id];
+        const canDisplayBars =
+          DISPLAY_SUPPORTS_LINEAR.has(obj.shape) &&
+          (activeLens === 'array' || activeLens === 'sliding-window');
+
+        return (
+          <div
+            key={obj.id}
+            className="rounded-2xl border border-white/15 bg-[#080d1b]/95 p-4 space-y-3 shadow-lg"
+          >
+            {/* Header + Structure Lens & Bars/Boxes Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-2.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/35 text-cyan-200 text-[11px] font-mono font-bold">
+                  {varNames.length > 0 ? varNames.join(', ') : `#${obj.id}`}
+                </span>
+                <span className="text-xs font-bold text-white font-mono">{obj.type}</span>
+                <span className="text-[10px] font-mono text-slate-400">
+                  {obj.elemCount} {obj.elemCount === 1 ? 'item' : 'items'}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Boxes | Bars | Bars + Boxes Selector */}
+                {canDisplayBars && (
+                  <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-white/[0.04] border border-white/10">
+                    {(
+                      [
+                        { id: 'boxes', label: 'Boxes', Icon: Grid3X3 },
+                        { id: 'bars', label: 'Bars', Icon: BarChart3 },
+                        { id: 'bars-boxes', label: 'Bars + Boxes', Icon: Columns },
+                      ] as const
+                    ).map(({ id, label, Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => onChangeDisplay(obj.id, id)}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold transition-all cursor-pointer ${
+                          activeDisplay === id
+                            ? 'bg-cyan-600 text-white shadow'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <Icon className="w-3 h-3" />
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Structure View Lens Selector */}
+                {lensOpts.length > 1 && (
+                  <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-white/[0.04] border border-white/10">
+                    {lensOpts.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onChangeLens(obj.id, opt.id)}
+                        className={`px-2 py-1 rounded-md text-[10px] font-semibold transition-all cursor-pointer ${
+                          activeLens === opt.id
+                            ? 'bg-indigo-600 text-white shadow'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Body by Active Lens */}
+            {(activeLens === 'array' || activeLens === 'sliding-window') && (
+              <LinearArrayView
+                id={obj.id}
+                elements={obj.elements || []}
+                prevElements={prevObj?.elements}
+                recentSteps={recentSteps}
+                step={step}
+                varNames={varNames}
+                displayMode={activeDisplay}
+                lens={activeLens}
+              />
+            )}
+
+            {activeLens === 'heap-tree' && (
+              <div className="space-y-3">
+                <BinaryHeapTreeView elements={obj.elements || []} prevElements={prevObj?.elements} />
+                <div className="pt-2 border-t border-white/10">
+                  <div className="text-[10px] font-mono uppercase text-slate-400 mb-1 flex items-center gap-1">
+                    <ListTree className="w-3 h-3" /> Backing Array
+                  </div>
+                  <LinearArrayView
+                    id={obj.id}
+                    elements={obj.elements || []}
+                    prevElements={prevObj?.elements}
+                    recentSteps={recentSteps}
+                    step={step}
+                    varNames={varNames}
+                    displayMode={activeDisplay}
+                    lens="array"
+                  />
+                </div>
+              </div>
+            )}
+
+            {activeLens === 'dsu' && <DsuForestView elements={obj.elements || []} />}
+
+            {activeLens === 'stack' && <StackVesselView elements={obj.elements || []} />}
+
+            {activeLens === 'queue' && <QueueChannelView elements={obj.elements || []} />}
+
+            {(activeLens === 'dp-table' || activeLens === 'maze' || activeLens === 'adj-matrix') && (
+              <Matrix2DView
+                rows={obj.rows || []}
+                prevRows={prevObj?.rows}
+                step={step}
+                lens={activeLens}
+              />
+            )}
+
+            {activeLens === 'map-table' && (
+              <div className="overflow-x-auto">
+                {obj.shape === 'set' ? (
+                  <div className="flex flex-wrap gap-2">
+                    {(obj.elements || []).map((el, i) => (
+                      <span
+                        key={i}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 font-mono text-xs text-emerald-200"
+                      >
+                        {formatVal(el)}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 font-mono text-xs">
+                    {(obj.entries || []).length === 0 ? (
+                      <div className="text-slate-500 text-[11px]">Empty Map</div>
+                    ) : (
+                      (obj.entries || []).map((en, i) => (
+                        <div
+                          key={i}
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10"
+                        >
+                          <span className="text-cyan-300 font-bold truncate">{formatVal(en.key)}</span>
+                          <span className="text-slate-500">-&gt;</span>
+                          <span className="text-emerald-300 truncate">{formatVal(en.value)}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeLens === 'graph' && (() => {
+              const nodeSet = new Set<string>();
+              const rawEdges: { from: string; to: string }[] = [];
+              if (obj.shape === 'graph_node') {
+                const seen = new Set<string>();
+                const queue = [obj.id];
+                while (queue.length > 0 && seen.size < 25) {
+                  const cid = queue.shift()!;
+                  if (seen.has(cid)) continue;
+                  seen.add(cid);
+                  const cur = step.heap[cid];
+                  if (!cur) continue;
+                  const lbl = String(cur.fields?.val ?? cur.fields?.data ?? `#${cid}`);
+                  nodeSet.add(lbl);
+                  const nbVal = cur.fields?.neighbors ?? cur.fields?.children ?? cur.fields?.adj;
+                  if (nbVal && isHeapRef(nbVal)) {
+                    const listObj = step.heap[nbVal.$ref];
+                    for (const childRef of listObj?.elements || []) {
+                      if (isHeapRef(childRef) && step.heap[childRef.$ref]) {
+                        const childObj = step.heap[childRef.$ref];
+                        const cLbl = String(childObj.fields?.val ?? childObj.fields?.data ?? `#${childRef.$ref}`);
+                        nodeSet.add(cLbl);
+                        rawEdges.push({ from: lbl, to: cLbl });
+                        queue.push(childRef.$ref);
+                      }
+                    }
+                  }
+                }
+              } else {
+                for (const en of obj.entries || []) {
+                  const u = formatVal(en.key);
+                  nodeSet.add(u);
+                  if (en.value && isHeapRef(en.value)) {
+                    const listObj = step.heap[en.value.$ref];
+                    for (const tgt of listObj?.elements || []) {
+                      const v = formatVal(tgt);
+                      nodeSet.add(v);
+                      rawEdges.push({ from: u, to: v });
+                    }
+                  }
+                }
+              }
+              const nodes = Array.from(nodeSet);
+              const idxMap = new Map(nodes.map((id, i) => [id, i]));
+              const edges = rawEdges
+                .filter((e) => idxMap.has(e.from) && idxMap.has(e.to))
+                .map((e) => ({ u: idxMap.get(e.from)!, v: idxMap.get(e.to)! }));
+              return <GraphRingSvg nodeIds={nodes} edges={edges} />;
+            })()}
+
+            {activeLens === 'linked-list' && (
+              <LinkedListGroupView step={step} rootIds={[obj.id]} />
+            )}
+
+            {activeLens === 'binary-tree' && (
+              <BinaryTreeSvgView step={step} rootId={obj.id} />
+            )}
+
+            {activeLens === 'raw' && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs">
+                {Object.entries(obj.fields || {}).map(([k, v]) => (
+                  <div
+                    key={k}
+                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2"
+                  >
+                    <span className="text-slate-400">{k}</span>
+                    <span className="text-sky-300 font-bold truncate">{formatVal(v)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};

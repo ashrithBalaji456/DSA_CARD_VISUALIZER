@@ -29,6 +29,7 @@ import { AptitudeDashboard } from './components/AptitudeDashboard';
 import { APTITUDE_COMPANY_INDEX } from './data/aptitudeIndex';
 import { SqlZeroToHeroDashboard } from './components/SqlZeroToHeroDashboard';
 import { SQL_COURSE_INDEX } from './data/sqlCourseIndex';
+import { CustomCodeVisualizer, type CustomSeedPayload } from './components/CustomCodeVisualizer';
 import { GlossaryModal } from './components/GlossaryModal';
 import {
   Sparkles,
@@ -38,7 +39,7 @@ import {
   Compass,
 } from 'lucide-react';
 
-type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql';
+type TabId = 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql' | 'sandbox';
 
 interface NavState {
   tab: TabId;
@@ -64,6 +65,7 @@ const VALID_TABS = new Set<TabId>([
   'companies',
   'aptitude',
   'sql',
+  'sandbox',
 ]);
 
 const LAST_HASH_STORAGE_KEY = 'dsa_atlas_last_hash';
@@ -251,6 +253,15 @@ export function App() {
   // Search Command Palette Modal state
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
+  const [customSeedPayload, setCustomSeedPayload] = useState<CustomSeedPayload | null>(null);
+
+  const handleOpenInSandbox = useCallback(
+    (payload: CustomSeedPayload) => {
+      setCustomSeedPayload(payload);
+      navigate({ tab: 'sandbox', problemId: null, iitem: null });
+    },
+    [navigate]
+  );
 
   // Custom Hooks
   const {
@@ -814,6 +825,7 @@ export function App() {
             selectedSlug={infosysSelectedSlug}
             onSelectSlug={(iitem) => navigate({ iitem })}
             onOpenPlanProblemInBank={(iq) => navigate({ isub: 'bank', iq, iitem: null })}
+            onVisualizeMyCode={handleOpenInSandbox}
           />
         )}
 
@@ -855,6 +867,14 @@ export function App() {
           />
         )}
 
+        {/* TAB: CUSTOM CODE SANDBOX & VISUALIZER */}
+        {activeTab === 'sandbox' && (
+          <CustomCodeVisualizer
+            seedPayload={customSeedPayload}
+            onClearSeed={() => setCustomSeedPayload(null)}
+          />
+        )}
+
         {/* TAB: PROGRESS DASHBOARD */}
         {activeTab === 'progress' && (
           <ProgressDashboard
@@ -887,6 +907,7 @@ export function App() {
           onToggleBookmark={toggleBookmark}
           onClose={() => setSelectedProblem(null)}
           onSelectRelatedProblem={handleSelectRelatedProblem}
+          onVisualizeMyCode={handleOpenInSandbox}
         />
       )}
 

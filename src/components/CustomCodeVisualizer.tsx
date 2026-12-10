@@ -1,0 +1,840 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  BarChart3,
+  CheckCircle2,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Columns,
+  Cpu,
+  GitFork,
+  Grid3X3,
+  Layers,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Terminal,
+} from 'lucide-react';
+import { CUSTOM_CODE_PRESETS } from '../data/customCodePresets';
+import type {
+  ArrayDisplayMode,
+  JavaHealthStatus,
+  JavaVersionOption,
+  StructureLens,
+  TraceResponse,
+} from '../types/customVisualizer';
+import { StructureVisualizers } from './visualizer/StructureVisualizers';
+import { RecursionTreePanel } from './visualizer/RecursionTreePanel';
+import { MemoryConnectorsPanel } from './visualizer/MemoryConnectorsPanel';
+
+export interface CustomSeedPayload {
+  title?: string;
+  code: string;
+  testArgs?: string;
+}
+
+interface Props {
+  seedPayload?: CustomSeedPayload | null;
+  onClearSeed?: () => void;
+}
+
+type ViewSectionMode = 'all' | 'structures' | 'recursion' | 'memory';
+
+const DEFAULT_API_BASE = (import.meta.env.VITE_JAVA_API_URL || '').replace(/\/+$/, '');
+const STORAGE_API_URL_KEY = 'dsa_atlas_java_api_url';
+
+export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed }) => {
+  const defaultPreset = CUSTOM_CODE_PRESETS[0];
+
+  const [apiBaseInput, setApiBaseInput] = useState<string>(() => {
+    try {
+      return localStorage.getItem(STORAGE_API_URL_KEY) || DEFAULT_API_BASE;
+    } catch {
+      return DEFAULT_API_BASE;
+    }
+  });
+  const activeApiBase = apiBaseInput.trim().replace(/\/+$/, '');
+
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(defaultPreset.id);
+  const [code, setCode] = useState<string>(defaultPreset.code);
+  const [javaVersion, setJavaVersion] = useState<JavaVersionOption>('auto');
+  const [testArgs, setTestArgs] = useState<string>(defaultPreset.testArgs || '');
+  const [globalArrayDisplay, setGlobalArrayDisplay] = useState<ArrayDisplayMode>(
+    defaultPreset.recommendedArrayDisplay
+  );
+  const [lensOverrides, setLensOverrides] = useState<Record<string, StructureLens>>({});
+  const [displayOverrides, setDisplayOverrides] = useState<Record<string, ArrayDisplayMode>>({});
+  const [viewMode, setViewMode] = useState<ViewSectionMode>('all');
+
+  const [health, setHealth] = useState<JavaHealthStatus | null>(null);
+  const [checkingHealth, setCheckingHealth] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [trace, setTrace] = useState<TraceResponse | null>(null);
+  const [stepIdx, setStepIdx] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [speedMs, setSpeedMs] = useState(550);
+  const [editorMode, setEditorMode] = useState<'edit' | 'trace'>('edit');
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const checkBackendHealth = async (baseUrl: string) => {
+    setCheckingHealth(true);
+    try {
+      const resp = await fetch(`${baseUrl}/api/java-health`);
+      const text = await resp.text();
+      const data = JSON.parse(text) as JavaHealthStatus;
+      setHealth(data);
+    } catch {
+      setHealth({
+        ok: false,
+        jdkVersion: null,
+        supportedReleases: [],
+        error: baseUrl
+          ? `Cannot reach Java Tracer backend at ${baseUrl}. Check URL or wait for container wake-up.`
+          : 'No local JDK Tracer running on this origin. Start locally with npm run dev or set VITE_JAVA_API_URL to your hosted Docker backend.',
+      });
+    } finally {
+      setCheckingHealth(false);
+    }
+  };
+
+  // Check Java Tracer health on load
+  useEffect(() => {
+    void checkBackendHealth(activeApiBase);
+  }, [activeApiBase]);
+
+  // Load seeded problem snippet if handed off from a Problem Card
+  useEffect(() => {
+    if (!seedPayload) return;
+    setSelectedPresetId('custom-seed');
+    setCode(seedPayload.code);
+    setTestArgs(seedPayload.testArgs || '');
+    setEditorMode('edit');
+    setTrace(null);
+    setStepIdx(0);
+    setIsPlaying(false);
+    setLensOverrides({});
+    setDisplayOverrides({});
+    if (onClearSeed) onClearSeed();
+  }, [seedPayload, onClearSeed]);
+
+  // Playback timer
+  const steps = useMemo(() => trace?.steps || [], [trace?.steps]);
+  useEffect(() => {
+    if (!isPlaying || steps.length === 0) return;
+    if (stepIdx >= steps.length - 1) {
+      setIsPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setStepIdx((prev) => Math.min(steps.length - 1, prev + 1));
+    }, speedMs);
+    return () => window.clearTimeout(timer);
+  }, [isPlaying, stepIdx, steps.length, speedMs]);
+
+  const runVisualizer = async (overrideCode?: string, overrideVer?: JavaVersionOption, overrideArgs?: string) => {
+    setIsPlaying(false);
+    setLoading(true);
+    try {
+      const resp = await fetch(`${activeApiBase}/api/java-visualize`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: overrideCode ?? code,
+          javaVersion: overrideVer ?? javaVersion,
+          testArgs: overrideArgs ?? testArgs,
+          maxSteps: 1500,
+        }),
+      });
+      const data: TraceResponse = await resp.json();
+      setTrace(data);
+      setStepIdx(0);
+      setLensOverrides({});
+      setDisplayOverrides({});
+      if (data.ok && data.steps && data.steps.length > 0) {
+        setEditorMode('trace');
+      } else {
+        setEditorMode('edit');
+      }
+    } catch (err) {
+      setTrace({
+        ok: false,
+        stage: 'environment',
+        message: err instanceof Error ? err.message : 'Failed to connect to Java Tracer server.',
+        errors: [],
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Run initial preset once when health is OK
+  const didAutoRunRef = useRef(false);
+  useEffect(() => {
+    if (health?.ok && !didAutoRunRef.current && !seedPayload) {
+      didAutoRunRef.current = true;
+      void runVisualizer(defaultPreset.code, defaultPreset.javaVersion, defaultPreset.testArgs || '');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [health?.ok]);
+
+  const handleSelectPreset = (id: string) => {
+    const preset = CUSTOM_CODE_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    setSelectedPresetId(id);
+    setCode(preset.code);
+    setJavaVersion(preset.javaVersion);
+    setTestArgs(preset.testArgs || '');
+    setGlobalArrayDisplay(preset.recommendedArrayDisplay);
+    setIsPlaying(false);
+    setLensOverrides({});
+    setDisplayOverrides({});
+    if (health?.ok) {
+      void runVisualizer(preset.code, preset.javaVersion, preset.testArgs || '');
+    }
+  };
+
+  const currentStep = steps[stepIdx] || null;
+  const prevStep = stepIdx > 0 ? steps[stepIdx - 1] : null;
+  const recentSteps = useMemo(
+    () => steps.slice(Math.max(0, stepIdx - 4), stepIdx + 1),
+    [steps, stepIdx]
+  );
+
+  const compileErrorLines = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const err of trace?.errors || []) {
+      map.set(err.line, err.message);
+    }
+    return map;
+  }, [trace?.errors]);
+
+  const sourceLineCount = Math.max(1, code.split(/\r?\n/).length);
+  const hasRecursionCalls = (trace?.calls?.length || 0) > 1;
+
+  const jumpToLineInEditor = (line: number) => {
+    setEditorMode('edit');
+    setTimeout(() => {
+      const ta = textareaRef.current;
+      if (!ta) return;
+      const lines = code.split(/\r?\n/);
+      let offset = 0;
+      for (let i = 0; i < Math.min(line - 1, lines.length); i++) {
+        offset += lines[i].length + 1;
+      }
+      ta.focus();
+      ta.setSelectionRange(offset, offset + (lines[line - 1]?.length || 0));
+    }, 30);
+  };
+
+  return (
+    <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-8 space-y-6">
+      {/* Header Banner */}
+      <div className="glass-panel rounded-3xl p-5 sm:p-6 border border-cyan-500/25 bg-gradient-to-r from-[#0b1829]/95 via-[#0a1122]/95 to-[#10132a]/95 relative overflow-hidden">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold">
+                <Code2 className="w-3.5 h-3.5" />
+                <span>Custom Java Code Sandbox &amp; Time-Travel Visualizer</span>
+              </span>
+              {health ? (
+                health.ok ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-mono font-semibold">
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span>JDK {health.jdkVersion} + JDI Ready</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 text-[11px] font-mono font-semibold">
+                    <AlertTriangle className="w-3 h-3" />
+                    <span>Tracer Offline</span>
+                  </span>
+                )
+              ) : (
+                <span className="text-[11px] font-mono text-slate-400">Checking JDK...</span>
+              )}
+              {trace?.detectedJavaVersion && (
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[11px] font-mono"
+                  title={trace.versionReason}
+                >
+                  <Cpu className="w-3 h-3" />
+                  <span>
+                    Detected: Java {trace.detectedJavaVersion} · Built --release {trace.compileRelease}
+                  </span>
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              Write, Debug &amp; Visualize Any Java DSA Code
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 max-w-4xl">
+              Separate sandbox (does not affect Unified Progress). Supports Java 8–22 auto-detection, compile &amp; crash time-travel debugging, Recursion Trees, Call Stack -&gt; Heap SVG arrows, Linked Lists, Trees, Graphs, DSU, 2D DP Tables, and switchable <strong className="text-slate-200">Boxes / Bars / Bars + Boxes</strong> array views.
+            </p>
+          </div>
+
+          {/* Preset Selector + Version Selector */}
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <select
+              value={selectedPresetId}
+              onChange={(e) => handleSelectPreset(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-[#0d1527] border border-white/15 text-xs text-white font-medium focus:outline-none focus:border-cyan-400 max-w-[260px] cursor-pointer"
+            >
+              {selectedPresetId === 'custom-seed' && (
+                <option value="custom-seed">Seeded from Problem Card</option>
+              )}
+              {CUSTOM_CODE_PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  [{p.badge}] {p.title}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={javaVersion}
+              onChange={(e) => setJavaVersion(e.target.value as JavaVersionOption)}
+              className="px-3 py-2 rounded-xl bg-[#0d1527] border border-white/15 text-xs text-cyan-200 font-mono focus:outline-none focus:border-cyan-400 cursor-pointer"
+              title="Java Language Release"
+            >
+              <option value="auto">Java: Auto-Detect</option>
+              <option value="8">Java 8</option>
+              <option value="11">Java 11</option>
+              <option value="17">Java 17</option>
+              <option value="21">Java 21</option>
+              <option value="22">Java 22</option>
+            </select>
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void runVisualizer()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-60 text-white text-xs font-bold shadow-lg shadow-cyan-600/25 transition-all cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>{loading ? 'Tracing JVM...' : 'Run & Visualize'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Backend Offline / Separate Vercel-Docker Connection Panel */}
+      {health && !health.ok && (
+        <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-500/35 bg-amber-950/15 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                <AlertTriangle className="w-4 h-4" />
+                <span>Java Tracer Backend Not Connected</span>
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {health.error} Deploy <code className="text-cyan-300 font-mono">Dockerfile</code> (on Render / Railway / Fly.io), then set{' '}
+                <code className="text-cyan-300 font-mono">VITE_JAVA_API_URL</code> on Vercel or paste its URL below:
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={checkingHealth}
+              onClick={() => void checkBackendHealth(activeApiBase)}
+              className="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold transition-all shrink-0 cursor-pointer"
+            >
+              {checkingHealth ? 'Checking...' : 'Retry Connection'}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="url"
+              value={apiBaseInput}
+              onChange={(e) => setApiBaseInput(e.target.value)}
+              placeholder="https://dsa-atlas-java-tracer.onrender.com (leave empty for local npm run dev)"
+              className="flex-1 min-w-[260px] rounded-xl bg-[#070b14] border border-white/15 px-3 py-2 text-xs font-mono text-cyan-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const cleaned = apiBaseInput.trim().replace(/\/+$/, '');
+                try {
+                  if (cleaned) localStorage.setItem(STORAGE_API_URL_KEY, cleaned);
+                  else localStorage.removeItem(STORAGE_API_URL_KEY);
+                } catch {
+                  // Ignore storage errors
+                }
+                setApiBaseInput(cleaned);
+                void checkBackendHealth(cleaned);
+              }}
+              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all cursor-pointer"
+            >
+              Save &amp; Connect
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Split Workspace: Left = Editor / Debugger | Right = Playback & Structures */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* LEFT COLUMN (5 Cols): Java Editor + Line Debugger + Console + Errors */}
+        <div className="xl:col-span-5 space-y-4">
+          <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden bg-[#070b14]">
+            {/* Editor Toolbar */}
+            <div className="px-4 py-2.5 bg-white/[0.04] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setEditorMode('edit')}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    editorMode === 'edit'
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Edit Code
+                </button>
+                <button
+                  type="button"
+                  disabled={steps.length === 0}
+                  onClick={() => setEditorMode('trace')}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-40 ${
+                    editorMode === 'trace'
+                      ? 'bg-cyan-600 text-white'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Step Highlighter ({steps.length})
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleSelectPreset(defaultPreset.id)}
+                className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                title="Reset to default preset"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            </div>
+
+            {/* Snippet Test Inputs Bar (for class Solution methods without main) */}
+            <div className="px-4 py-2 border-b border-white/10 bg-[#0b1120] flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                Method Args (optional):
+              </span>
+              <input
+                type="text"
+                value={testArgs}
+                onChange={(e) => setTestArgs(e.target.value)}
+                placeholder="e.g. nums = [2, 7, 11, 15], target = 9"
+                className="flex-1 min-w-[180px] bg-white/[0.04] border border-white/10 rounded-lg px-2.5 py-1 text-xs font-mono text-cyan-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+              />
+            </div>
+
+            {/* Code Area: Edit vs Live Step Highlight */}
+            {editorMode === 'edit' ? (
+              <div className="flex max-h-[470px] overflow-auto smooth-scroll bg-[#050811] font-mono text-xs">
+                <div className="select-none py-3 px-2.5 text-right text-slate-500 bg-[#080d19] border-r border-white/10 shrink-0">
+                  {Array.from({ length: sourceLineCount }).map((_, idx) => {
+                    const ln = idx + 1;
+                    const hasErr = compileErrorLines.has(ln);
+                    return (
+                      <div
+                        key={ln}
+                        className={`leading-6 px-1 rounded ${
+                          hasErr ? 'bg-rose-500/30 text-rose-200 font-bold' : ''
+                        }`}
+                        title={compileErrorLines.get(ln)}
+                      >
+                        {ln}
+                      </div>
+                    );
+                  })}
+                </div>
+                <textarea
+                  ref={textareaRef}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  spellCheck={false}
+                  rows={Math.max(16, sourceLineCount)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Tab') {
+                      e.preventDefault();
+                      const el = e.currentTarget;
+                      const start = el.selectionStart;
+                      const end = el.selectionEnd;
+                      const next = code.substring(0, start) + '    ' + code.substring(end);
+                      setCode(next);
+                      setTimeout(() => {
+                        el.selectionStart = el.selectionEnd = start + 4;
+                      }, 0);
+                    }
+                  }}
+                  className="flex-1 w-full bg-transparent text-slate-100 p-3 leading-6 resize-none focus:outline-none min-w-0 whitespace-pre overflow-x-auto"
+                />
+              </div>
+            ) : (
+              <div className="max-h-[470px] overflow-auto smooth-scroll bg-[#050811] font-mono text-xs py-2">
+                {(trace?.sourceLines || code.split(/\r?\n/)).map((lineTxt, idx) => {
+                  const ln = idx + 1;
+                  const isActive = currentStep?.line === ln;
+                  const isCrashLine = currentStep?.error?.line === ln;
+                  return (
+                    <div
+                      key={ln}
+                      onClick={() => jumpToLineInEditor(ln)}
+                      title="Click to edit line"
+                      className={`flex items-start px-3 leading-6 cursor-pointer transition-colors ${
+                        isCrashLine
+                          ? 'bg-rose-500/25 border-l-4 border-rose-400 text-rose-100'
+                          : isActive
+                          ? 'bg-cyan-500/20 border-l-4 border-cyan-400 text-white font-semibold'
+                          : 'hover:bg-white/[0.03] text-slate-300 border-l-4 border-transparent'
+                      }`}
+                    >
+                      <span className="w-8 text-right pr-3 text-slate-500 select-none shrink-0">
+                        {ln}
+                      </span>
+                      <span className="whitespace-pre">{lineTxt || ' '}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Wrapper / Auto-Invoke Notice */}
+          {trace?.wrappedSnippet && trace.wrapperNote && (
+            <div className="rounded-xl border border-indigo-400/30 bg-indigo-950/25 px-3.5 py-2.5 text-xs text-indigo-200 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-indigo-300 shrink-0" />
+              <span>{trace.wrapperNote}</span>
+            </div>
+          )}
+
+          {/* Compile Errors Card */}
+          {trace && !trace.ok && (
+            <div className="rounded-2xl border border-rose-500/40 bg-rose-950/25 p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-rose-300 text-xs font-bold uppercase tracking-wider">
+                <AlertCircle className="w-4 h-4" />
+                <span>
+                  {trace.stage === 'compile' ? 'Java Compilation Errors Detected' : 'Tracer Error'}
+                </span>
+              </div>
+              {trace.message && <p className="text-xs text-rose-200 font-mono">{trace.message}</p>}
+              {(trace.errors || []).map((err, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => jumpToLineInEditor(err.line)}
+                  className="w-full text-left rounded-xl bg-black/35 hover:bg-black/50 border border-rose-400/30 p-2.5 text-xs font-mono text-rose-200 transition-colors cursor-pointer"
+                >
+                  <div className="font-bold text-rose-300">
+                    Line {err.line}, Col {err.column}:
+                  </div>
+                  <div className="mt-0.5 text-slate-200">{err.message}</div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Runtime Crash Alert */}
+          {trace?.ok && trace.crash && (
+            <div className="rounded-2xl border border-rose-500/45 bg-rose-950/30 p-4 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-rose-300 text-xs font-bold uppercase tracking-wider">
+                  <AlertTriangle className="w-4 h-4" />
+                  <span>Runtime Exception Caught at Line {trace.crash.line}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setStepIdx(Math.max(0, steps.length - 1))}
+                  className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-[11px] font-mono text-rose-200 hover:bg-rose-500/30 cursor-pointer"
+                >
+                  Jump to Crash Step
+                </button>
+              </div>
+              <div className="text-xs font-mono text-white font-bold">
+                {trace.crash.type}
+                {trace.crash.message ? `: ${trace.crash.message}` : ''}
+              </div>
+              <p className="text-[11px] text-slate-300">
+                All {steps.length} steps leading up to this crash remain inspectable on the timeline.
+              </p>
+            </div>
+          )}
+
+          {/* Live Console Output */}
+          <div className="glass-panel rounded-2xl border border-white/10 p-4 space-y-2 bg-[#070b14]">
+            <div className="flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-300">
+                <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Console Output (at current step)</span>
+              </span>
+              {trace?.durationMs !== undefined && (
+                <span className="text-[11px] font-mono text-slate-400">
+                  Traced in {trace.durationMs}ms
+                </span>
+              )}
+            </div>
+            <pre className="rounded-xl bg-black/45 border border-white/10 p-3 text-xs font-mono text-emerald-300 min-h-[56px] max-h-[140px] overflow-auto whitespace-pre-wrap">
+              {currentStep?.stdout || trace?.stdout || '(no output printed yet)'}
+            </pre>
+            {trace?.stderr && (
+              <pre className="rounded-xl bg-rose-950/30 border border-rose-400/30 p-2.5 text-xs font-mono text-rose-200 overflow-auto whitespace-pre-wrap">
+                {trace.stderr}
+              </pre>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN (7 Cols): Timeline Controls, Structures, Recursion Tree & Memory */}
+        <div className="xl:col-span-7 space-y-4">
+          {/* Playback Bar + Global Array Style + View Selector */}
+          <div className="glass-panel rounded-2xl p-4 border border-white/10 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Step Buttons */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={steps.length === 0 || stepIdx === 0}
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIdx(0);
+                  }}
+                  className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 disabled:opacity-40 cursor-pointer"
+                  title="First Step"
+                >
+                  <ChevronFirst className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={steps.length === 0 || stepIdx === 0}
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIdx((p) => Math.max(0, p - 1));
+                  }}
+                  className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 disabled:opacity-40 cursor-pointer"
+                  title="Previous Step"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={steps.length === 0}
+                  onClick={() => {
+                    if (stepIdx >= steps.length - 1) setStepIdx(0);
+                    setIsPlaying((p) => !p);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
+                >
+                  {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                  <span>{isPlaying ? 'Pause' : 'Play'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={steps.length === 0 || stepIdx >= steps.length - 1}
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIdx((p) => Math.min(steps.length - 1, p + 1));
+                  }}
+                  className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 disabled:opacity-40 cursor-pointer"
+                  title="Next Step"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={steps.length === 0 || stepIdx >= steps.length - 1}
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIdx(steps.length - 1);
+                  }}
+                  className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 disabled:opacity-40 cursor-pointer"
+                  title="Last Step"
+                >
+                  <ChevronLast className="w-4 h-4" />
+                </button>
+
+                <select
+                  value={speedMs}
+                  onChange={(e) => setSpeedMs(Number(e.target.value))}
+                  className="ml-1 px-2.5 py-2 rounded-xl bg-[#0d1527] border border-white/10 text-xs font-mono text-slate-300 cursor-pointer"
+                >
+                  <option value={1000}>0.5x</option>
+                  <option value={550}>1x</option>
+                  <option value={260}>2x</option>
+                  <option value={110}>4x</option>
+                </select>
+              </div>
+
+              {/* Global Array Mode Switcher: Boxes | Bars | Bars + Boxes */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-mono uppercase text-slate-400">Arrays:</span>
+                <div className="inline-flex items-center gap-0.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                  {(
+                    [
+                      { id: 'boxes', label: 'Boxes', Icon: Grid3X3 },
+                      { id: 'bars', label: 'Bars', Icon: BarChart3 },
+                      { id: 'bars-boxes', label: 'Bars + Boxes', Icon: Columns },
+                    ] as const
+                  ).map(({ id, label, Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setGlobalArrayDisplay(id);
+                        setDisplayOverrides({});
+                      }}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                        globalArrayDisplay === id
+                          ? 'bg-cyan-600 text-white shadow'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-3 h-3" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Scrubber Slider */}
+            {steps.length > 0 && (
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={0}
+                    max={Math.max(0, steps.length - 1)}
+                    value={stepIdx}
+                    onChange={(e) => {
+                      setIsPlaying(false);
+                      setStepIdx(Number(e.target.value));
+                    }}
+                    className="flex-1 accent-cyan-400 cursor-pointer"
+                  />
+                  <span className="text-xs font-mono text-cyan-300 font-bold shrink-0">
+                    Step {stepIdx + 1} / {steps.length}
+                  </span>
+                </div>
+
+                {/* Live Line Narration Strip */}
+                {currentStep && (
+                  <div
+                    className={`rounded-xl px-3 py-2 border font-mono text-xs flex flex-wrap items-center justify-between gap-2 ${
+                      currentStep.error
+                        ? 'bg-rose-950/35 border-rose-400/50 text-rose-200'
+                        : 'bg-[#070c1a] border-white/10 text-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 font-bold shrink-0">
+                        L{currentStep.line}
+                      </span>
+                      <span className="truncate">{currentStep.code || '(statement)'}</span>
+                    </div>
+                    {currentStep.event && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[11px] shrink-0">
+                        {currentStep.event}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {trace?.truncated && (
+                  <div className="text-[11px] font-mono text-amber-300">
+                    Note: Execution trace capped at {steps.length} steps for smooth browser rendering.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Section View Switcher: All | Structures | Recursion Tree | Memory */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10">
+              {(
+                [
+                  { id: 'all', label: 'All Visuals (Combined)', Icon: Layers },
+                  { id: 'structures', label: 'Structures Canvas', Icon: Grid3X3 },
+                  {
+                    id: 'recursion',
+                    label: `Recursion Tree (${trace?.calls?.length || 0})`,
+                    Icon: GitFork,
+                  },
+                  { id: 'memory', label: 'Memory & Refs -> Heap', Icon: Cpu },
+                ] as const
+              ).map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setViewMode(id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    viewMode === id
+                      ? 'bg-indigo-600 text-white shadow'
+                      : 'bg-white/[0.04] text-slate-400 hover:text-white border border-white/10'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Empty State Before Trace */}
+          {!currentStep && !loading && (
+            <div className="glass-panel rounded-2xl p-8 border border-white/10 text-center space-y-2">
+              <Code2 className="w-8 h-8 text-cyan-400 mx-auto" />
+              <div className="text-sm font-bold text-white">Ready to Visualize Your Java Code</div>
+              <p className="text-xs text-slate-400 max-w-md mx-auto">
+                Click <strong>Run &amp; Visualize</strong> above to trace execution step-by-step with automatic data structures, pointer arrows, recursion tree, and memory tracking.
+              </p>
+            </div>
+          )}
+
+          {/* Active Visualizations */}
+          {currentStep && (
+            <>
+              {(viewMode === 'all' || viewMode === 'structures') && (
+                <StructureVisualizers
+                  step={currentStep}
+                  prevStep={prevStep}
+                  recentSteps={recentSteps}
+                  globalArrayDisplay={globalArrayDisplay}
+                  lensOverrides={lensOverrides}
+                  displayOverrides={displayOverrides}
+                  onChangeLens={(id, lens) =>
+                    setLensOverrides((prev) => ({ ...prev, [id]: lens }))
+                  }
+                  onChangeDisplay={(id, mode) =>
+                    setDisplayOverrides((prev) => ({ ...prev, [id]: mode }))
+                  }
+                />
+              )}
+
+              {(viewMode === 'recursion' || (viewMode === 'all' && hasRecursionCalls)) &&
+                trace?.calls && (
+                  <RecursionTreePanel
+                    calls={trace.calls}
+                    currentStep={stepIdx}
+                    activeCallId={currentStep.activeCallId}
+                    onJumpToStep={(target) => {
+                      setIsPlaying(false);
+                      setStepIdx(Math.max(0, Math.min(steps.length - 1, target)));
+                    }}
+                  />
+                )}
+
+              {(viewMode === 'all' || viewMode === 'memory') && (
+                <MemoryConnectorsPanel step={currentStep} summary={trace?.summary} />
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -41,6 +41,7 @@ interface Props {
   selectedSlug?: string | null;
   onSelectSlug?: (slug: string | null) => void;
   onOpenPlanProblemInBank?: (name: string) => void;
+  onVisualizeMyCode?: (payload: { title: string; code: string; testArgs?: string }) => void;
 }
 
 type SortKey = 'frequency-desc' | 'sources-desc' | 'difficulty' | 'name-asc' | 'playcard-first';
@@ -86,6 +87,7 @@ export const InfosysDashboard: React.FC<Props> = ({
   selectedSlug: controlledSelectedSlug,
   onSelectSlug,
   onOpenPlanProblemInBank,
+  onVisualizeMyCode,
 }) => {
   const [localSubTab, setLocalSubTab] = useState<'bank' | 'dec6' | 'plan'>('bank');
   const subTab = controlledSubTab ?? localSubTab;
@@ -1519,7 +1521,25 @@ export const InfosysDashboard: React.FC<Props> = ({
                 <div className="text-xs font-mono text-cyan-300 mt-1">{selectedDec6.methodSignature}</div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                {onVisualizeMyCode && (
+                  <button
+                    onClick={() => {
+                      const exIn = selectedDec6.examples[0]?.input || '';
+                      setSelectedDec6(null);
+                      onVisualizeMyCode({
+                        title: selectedDec6.title,
+                        code: selectedDec6.javaCode,
+                        testArgs: exIn,
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-indigo-200 transition-all cursor-pointer"
+                    title="Trace & modify this solution in Code Sandbox"
+                  >
+                    <Code2 className="w-3.5 h-3.5 text-cyan-300" />
+                    <span>Run in Sandbox</span>
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     try {

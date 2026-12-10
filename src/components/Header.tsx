@@ -19,6 +19,7 @@ import {
   GraduationCap,
   Database,
   HelpCircle,
+  Terminal,
 } from 'lucide-react';
 import type { DSAProblem } from '../types/problem';
 import { DifficultyBadge } from './DifficultyBadge';
@@ -34,8 +35,8 @@ const formatDate = (dateStr?: string): string => {
 };
 
 interface Props {
-  activeTab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql';
-  onSelectTab: (tab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql') => void;
+  activeTab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql' | 'sandbox';
+  onSelectTab: (tab: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql' | 'sandbox') => void;
   solvedCount: number;
   totalCount: number;
   unifiedSolved?: number;
@@ -91,7 +92,7 @@ export const Header: React.FC<Props> = ({
   }, [notifOpen]);
 
   interface NavItem {
-    id: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql';
+    id: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql' | 'sandbox';
     label: string;
     icon: React.ElementType;
     badge?: number;
@@ -104,6 +105,7 @@ export const Header: React.FC<Props> = ({
     { id: 'companies', label: 'Company Prep', icon: Building2, badge: companyCount },
     { id: 'sql', label: 'SQL Zero to Hero', icon: Database, badge: sqlCourseCount },
     { id: 'aptitude', label: 'Aptitude', icon: GraduationCap, badge: aptitudeCount },
+    { id: 'sandbox', label: 'Code Sandbox', icon: Terminal },
     { id: 'categories', label: 'Categories', icon: Layers },
     { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, badge: bookmarkedCount },
     { id: 'progress', label: 'Progress', icon: BarChart3 },

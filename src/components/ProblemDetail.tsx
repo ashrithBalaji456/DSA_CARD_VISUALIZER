@@ -30,6 +30,7 @@ interface Props {
   onToggleBookmark: (id: string) => void;
   onClose: () => void;
   onSelectRelatedProblem?: (problemTitle: string, problemNumber?: number) => void;
+  onVisualizeMyCode?: (payload: { title: string; code: string; testArgs?: string }) => void;
 }
 
 export const ProblemDetail: React.FC<Props> = ({
@@ -40,6 +41,7 @@ export const ProblemDetail: React.FC<Props> = ({
   onToggleBookmark,
   onClose,
   onSelectRelatedProblem,
+  onVisualizeMyCode,
 }) => {
   const [activeTab, setActiveTab] = useState<'statement' | 'flow' | 'examples' | 'notes'>(
     'flow'
@@ -123,6 +125,23 @@ export const ProblemDetail: React.FC<Props> = ({
                   <span>{activeSolution ? `Open ${activeSolution.label}` : 'Open Problem Visualizer'}</span>
                   <ExternalLink className="w-3 h-3 text-cyan-200 shrink-0" />
                 </a>
+              )}
+
+              {onVisualizeMyCode && (
+                <button
+                  onClick={() => {
+                    const exIn = problem.examples[0]?.input ? `// Sample input: ${problem.examples[0].input}` : '// Write your test input here';
+                    onVisualizeMyCode({
+                      title: problem.title,
+                      code: `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        ${exIn}\n        int[] nums = {2, 7, 11, 15};\n        System.out.println("${problem.title.replace(/"/g, '')}");\n    }\n}`,
+                    });
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600/25 border border-indigo-400/40 text-indigo-200 hover:bg-indigo-600/40 transition-all shadow-sm whitespace-nowrap cursor-pointer"
+                  title="Open this problem in the Custom Java Code Visualizer"
+                >
+                  <Code2 className="w-3.5 h-3.5 text-cyan-300" />
+                  <span>Try My Code</span>
+                </button>
               )}
 
               {/* LeetCode official link */}
