@@ -275,12 +275,16 @@ export async function handleVisualizerApiRequest(req, res) {
 
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
-  if (url === '/api/java-health' && req.method === 'GET') {
+  if (url === '/api/java-health' && (req.method === 'GET' || req.method === 'HEAD')) {
     const status = ensureTracerCompiled();
     if (status.ok) {
       getOrStartDaemon();
     }
     res.statusCode = 200;
+    if (req.method === 'HEAD') {
+      res.end();
+      return true;
+    }
     res.end(
       JSON.stringify({
         ...status,

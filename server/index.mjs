@@ -33,6 +33,10 @@ const server = http.createServer(async (req, res) => {
   if (urlPath === '/healthz') {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.statusCode = 200;
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
     res.end(JSON.stringify({ ok: true, service: 'dsa-atlas-java-tracer' }));
     return;
   }
@@ -41,6 +45,10 @@ const server = http.createServer(async (req, res) => {
   if (!fs.existsSync(DIST_DIR)) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.statusCode = urlPath === '/' ? 200 : 404;
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
     res.end(
       JSON.stringify({
         service: 'DSA Atlas Java Tracer API',
