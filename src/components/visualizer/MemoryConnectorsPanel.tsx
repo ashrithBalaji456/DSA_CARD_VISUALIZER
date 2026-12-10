@@ -159,16 +159,19 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
       >
         <svg className="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20">
           <defs>
-            <marker
-              id="mem-arrow"
-              markerWidth="7"
-              markerHeight="7"
-              refX="6"
-              refY="3.5"
-              orient="auto"
-            >
-              <path d="M0,0 L7,3.5 L0,7 Z" fill="#38bdf8" />
-            </marker>
+            {arrows.map((a) => (
+              <marker
+                key={`mk-${a.id}`}
+                id={`mem-arrow-${a.id}`}
+                markerWidth="8"
+                markerHeight="8"
+                refX="6.5"
+                refY="4"
+                orient="auto"
+              >
+                <path d="M0,0 L8,4 L0,8 Z" fill={a.color} />
+              </marker>
+            ))}
           </defs>
           {arrows.map((a) => (
             <path
@@ -176,10 +179,11 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
               d={a.d}
               fill="none"
               stroke={a.color}
-              strokeOpacity="0.75"
-              strokeWidth="2"
-              strokeDasharray="4 3"
-              markerEnd="url(#mem-arrow)"
+              strokeOpacity="0.88"
+              strokeWidth="2.2"
+              strokeDasharray="6 4"
+              className="animate-dash-flow"
+              markerEnd={`url(#mem-arrow-${a.id})`}
             />
           ))}
         </svg>
@@ -205,13 +209,13 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
                     : 'bg-white/[0.02] border-white/10 opacity-85'
                 }`}
               >
-                <div className="flex items-center justify-between text-[11px] mb-1.5">
+                <div className="flex items-center justify-between text-[11px] mb-2">
                   <span className="font-bold text-white">
                     {frame.className}.{frame.method}()
                   </span>
                   <span className="text-slate-400">line {frame.line}</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-1 gap-1.5">
                   {frame.vars.length === 0 ? (
                     <span className="text-[10px] text-slate-500">No local variables</span>
                   ) : (
@@ -219,13 +223,15 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
                       <div
                         key={v.name}
                         data-ref-heap-id={v.kind === 'ref' ? v.heapId : undefined}
-                        className={`px-2 py-1 rounded-lg border text-[11px] flex items-center justify-between gap-1 ${
+                        className={`px-2.5 py-1.5 rounded-lg border text-[11px] flex items-center justify-between gap-2 ${
                           v.kind === 'ref'
-                            ? 'bg-cyan-950/35 border-cyan-400/40 text-cyan-200'
+                            ? 'bg-cyan-950/35 border-cyan-400/45 text-cyan-200'
                             : 'bg-white/[0.03] border-white/10 text-slate-200'
                         }`}
                       >
-                        <span className="text-slate-400 truncate">{v.name}</span>
+                        <span className="text-slate-400 truncate">
+                          {v.name} <span className="text-slate-500 text-[10px]">({v.type})</span>
+                        </span>
                         <span className="font-bold truncate">{v.value}</span>
                       </div>
                     ))
@@ -236,8 +242,8 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
           </div>
         </div>
 
-        <div className="hidden md:flex md:col-span-2 items-center justify-center">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+        <div className="hidden md:flex md:col-span-2 items-start justify-center pt-2">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-white/10">
             Refs -&gt; Heap
           </div>
         </div>

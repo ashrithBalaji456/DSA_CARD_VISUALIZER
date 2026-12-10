@@ -79,8 +79,13 @@ function getIndexPointers(
   step: TraceStep,
   varNames: string[],
   len: number
-): Map<number, { name: string; colorClass: string }[]> {
-  const result = new Map<number, { name: string; colorClass: string }[]>();
+): {
+  byIndex: Map<number, { name: string; colorClass: string }[]>;
+  flatList: { name: string; index: number; stackSlot: number; colorClass: string }[];
+  maxSlot: number;
+} {
+  const byIndex = new Map<number, { name: string; colorClass: string }[]>();
+  const flatList: { name: string; index: number; stackSlot: number; colorClass: string }[] = [];
   const topVars = getTopVars(step);
   const hints = step.lineHints || {};
   const hintedVars = new Set<string>();
@@ -89,6 +94,7 @@ function getIndexPointers(
   }
 
   let colorIdx = 0;
+  let maxSlot = 0;
   for (const v of topVars) {
     if (v.kind !== 'primitive') continue;
     if (!['int', 'long', 'short', 'byte'].includes(v.type)) continue;
@@ -96,12 +102,16 @@ function getIndexPointers(
     if (!Number.isInteger(num) || num < 0 || num >= len) continue;
     const isRelevant = hintedVars.has(v.name) || POINTER_NAME_REGEX.test(v.name);
     if (!isRelevant) continue;
-    const list = result.get(num) || [];
-    list.push({ name: v.name, colorClass: POINTER_COLORS[colorIdx % POINTER_COLORS.length] });
-    result.set(num, list);
+    const colorClass = POINTER_COLORS[colorIdx % POINTER_COLORS.length];
+    const list = byIndex.get(num) || [];
+    const stackSlot = list.length;
+    maxSlot = Math.max(maxSlot, stackSlot);
+    list.push({ name: v.name, colorClass });
+    byIndex.set(num, list);
+    flatList.push({ name: v.name, index: num, stackSlot, colorClass });
     colorIdx++;
   }
-  return result;
+  return { byIndex, flatList, maxSlot };
 }
 
 function detectSwappedIndices(
@@ -245,7 +255,11 @@ const LinearArrayView: React.FC<{
   displayMode: ArrayDisplayMode;
   lens: StructureLens;
 }> = ({ id, elements, prevElements, recentSteps, step, varNames, displayMode, lens }) => {
-  const pointers = getIndexPointers(step, varNames, elements.length);
+  const { byIndex: pointers, flatList: glidingPointers, maxSlot } = getIndexPointers(
+    step,
+    varNames,
+    elements.length
+  );
   const swapPair = detectSwappedIndices(id, elements, recentSteps);
 
   const numericValues = elements.map(numericVal);
@@ -265,8 +279,10 @@ const LinearArrayView: React.FC<{
   const winL = findBound(['left', 'l', 'start']);
   const winR = findBound(['right', 'r', 'end']);
 
-  const colWidth = Math.max(52, Math.min(76, Math.floor(680 / Math.max(1, elements.length))));
+  const colWidth = Math.max(54, Math.min(78, Math.floor(680 / Math.max(1, elements.length))));
   const gap = 8;
+  const trackWidth = Math.max(colWidth, elements.length * (colWidth + gap) - gap);
+  const pointerTrackHeight = glidingPointers.length > 0 ? (maxSlot + 1) * 26 + 6 : 16;
 
   return (
     <div className="space-y-2 overflow-x-auto pb-2">
@@ -280,13 +296,21 @@ const LinearArrayView: React.FC<{
       )}
 
       <div className="relative inline-flex flex-col pt-2">
-        {/* Swap Curved Arc SVG */}
+        {/* Swap Curved Arc SVG with animated flow + double arrowheads */}
         {swapPair && (
           <svg
-            width={elements.length * (colWidth + gap)}
-            height={30}
+            width={trackWidth}
+            height={36}
             className="pointer-events-none overflow-visible"
           >
+            <defs>
+              <marker id={`swap-end-${id}`} markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#fbbf24" />
+              </marker>
+              <marker id={`swap-start-${id}`} markerWidth="7" markerHeight="7" refX="2" refY="3.5" orient="auto-start-reverse">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#fbbf24" />
+              </marker>
+            </defs>
             {(() => {
               const i1 = Math.min(swapPair[0], swapPair[1]);
               const i2 = Math.max(swapPair[0], swapPair[1]);
@@ -295,11 +319,14 @@ const LinearArrayView: React.FC<{
               const mid = (x1 + x2) / 2;
               return (
                 <path
-                  d={`M ${x1} 26 Q ${mid} -6 ${x2} 26`}
+                  d={`M ${x1} 32 Q ${mid} -8 ${x2} 32`}
                   fill="none"
                   stroke="#fbbf24"
                   strokeWidth="2.4"
-                  strokeDasharray="4 2"
+                  strokeDasharray="6 4"
+                  className="animate-swap-arc"
+                  markerStart={`url(#swap-start-${id})`}
+                  markerEnd={`url(#swap-end-${id})`}
                 />
               );
             })()}
@@ -328,8 +355,8 @@ const LinearArrayView: React.FC<{
               ? 'from-rose-500/80 to-rose-400/50 border-rose-400/60'
               : 'from-sky-500/80 to-indigo-500/60 border-sky-400/60';
             if (isSwapped) {
-              tone = 'border-amber-400 bg-amber-500/20 text-amber-100 shadow-lg shadow-amber-500/20';
-              barTone = 'from-amber-400 to-orange-500 border-amber-300';
+              tone = 'border-amber-400 bg-amber-500/20 text-amber-100 shadow-lg shadow-amber-500/20 scale-[1.04]';
+              barTone = 'from-amber-400 to-orange-500 border-amber-300 shadow-lg shadow-amber-500/30';
             } else if (changed) {
               tone = 'border-emerald-400 bg-emerald-500/20 text-emerald-100 shadow-lg shadow-emerald-500/20';
               barTone = 'from-emerald-400 to-teal-500 border-emerald-300';
@@ -357,7 +384,7 @@ const LinearArrayView: React.FC<{
                     )}
                     <div
                       style={{ height: barH }}
-                      className={`w-[72%] rounded-t-lg border bg-gradient-to-t transition-all duration-300 ${barTone}`}
+                      className={`w-[72%] rounded-t-lg border bg-gradient-to-t transition-[height,transform,box-shadow] duration-500 ease-out ${barTone}`}
                       title={`[${idx}] = ${formatVal(val)}`}
                     />
                   </div>
@@ -366,7 +393,7 @@ const LinearArrayView: React.FC<{
                 {/* BOXES or BARS+BOXES value cell */}
                 {(effectiveDisplay === 'boxes' || effectiveDisplay === 'bars-boxes') && (
                   <div
-                    className={`w-full rounded-xl border px-1.5 py-2 text-center font-mono transition-all duration-200 ${tone}`}
+                    className={`w-full rounded-xl border px-1.5 py-2 text-center font-mono transition-all duration-300 ease-out ${tone}`}
                   >
                     <div className="text-xs font-bold truncate">{formatVal(val)}</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">[{idx}]</div>
@@ -376,21 +403,34 @@ const LinearArrayView: React.FC<{
                 {effectiveDisplay === 'bars' && (
                   <div className="text-[10px] font-mono text-slate-400 mt-1">[{idx}]</div>
                 )}
-
-                {/* Index Pointer Arrow Badges */}
-                <div className="min-h-[26px] flex flex-col items-center gap-0.5 mt-1">
-                  {ptrList.map((p) => (
-                    <span
-                      key={p.name}
-                      className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold leading-none ${p.colorClass}`}
-                    >
-                      ^ {p.name}
-                    </span>
-                  ))}
-                </div>
               </div>
             );
           })}
+        </div>
+
+        {/* Smooth Gliding Index Pointer Track */}
+        <div
+          className="relative mt-1.5"
+          style={{ width: trackWidth, height: pointerTrackHeight }}
+        >
+          {glidingPointers.map((ptr) => (
+            <div
+              key={ptr.name}
+              style={{
+                left: ptr.index * (colWidth + gap),
+                top: ptr.stackSlot * 24,
+                width: colWidth,
+                transition: 'left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms ease',
+              }}
+              className="absolute flex justify-center"
+            >
+              <span
+                className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold leading-none shadow-sm whitespace-nowrap ${ptr.colorClass}`}
+              >
+                ^ {ptr.name}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -1013,10 +1053,13 @@ export const StructureVisualizers: React.FC<Props> = ({
     for (const [, obj] of heapEntries) {
       if (obj.shape === 'list_node' && childListIds.has(obj.id)) continue;
       if (obj.shape === 'tree_node' && childTreeIds.has(obj.id)) continue;
+      // Hide empty main(String[] args) so it doesn't clutter the visual stage
+      const refs = getVarNamesForHeapId(step, obj.id);
+      if (refs.length === 1 && refs[0] === 'args' && (obj.elements?.length || 0) === 0) continue;
       cards.push(obj);
     }
     return { cardsToRender: cards };
-  }, [heapEntries]);
+  }, [heapEntries, step]);
 
   if (cardsToRender.length === 0) {
     return (

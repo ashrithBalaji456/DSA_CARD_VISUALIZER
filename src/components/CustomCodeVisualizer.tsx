@@ -173,16 +173,6 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
     }
   };
 
-  // Run initial preset once when health is OK
-  const didAutoRunRef = useRef(false);
-  useEffect(() => {
-    if (health?.ok && !didAutoRunRef.current && !seedPayload) {
-      didAutoRunRef.current = true;
-      void runVisualizer(defaultPreset.code, defaultPreset.javaVersion, defaultPreset.testArgs || '');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [health?.ok]);
-
   const handleSelectPreset = (id: string) => {
     const preset = CUSTOM_CODE_PRESETS.find((p) => p.id === id);
     if (!preset) return;
@@ -191,12 +181,12 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
     setJavaVersion(preset.javaVersion);
     setTestArgs(preset.testArgs || '');
     setGlobalArrayDisplay(preset.recommendedArrayDisplay);
+    setTrace(null);
+    setStepIdx(0);
     setIsPlaying(false);
+    setEditorMode('edit');
     setLensOverrides({});
     setDisplayOverrides({});
-    if (health?.ok) {
-      void runVisualizer(preset.code, preset.javaVersion, preset.testArgs || '');
-    }
   };
 
   const currentStep = steps[stepIdx] || null;
@@ -580,7 +570,9 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
               )}
             </div>
             <pre className="rounded-xl bg-black/45 border border-white/10 p-3 text-xs font-mono text-emerald-300 min-h-[56px] max-h-[140px] overflow-auto whitespace-pre-wrap">
-              {currentStep?.stdout || trace?.stdout || '(no output printed yet)'}
+              {currentStep
+                ? currentStep.stdout || '(no console output printed at this step yet)'
+                : trace?.stdout || '(click Run & Visualize to execute)'}
             </pre>
             {trace?.stderr && (
               <pre className="rounded-xl bg-rose-950/30 border border-rose-400/30 p-2.5 text-xs font-mono text-rose-200 overflow-auto whitespace-pre-wrap">
@@ -818,46 +810,47 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             </div>
           )}
 
-          {/* Active Visualizations */}
-          {currentStep && (
-            <>
-              {(viewMode === 'all' || viewMode === 'structures') && (
-                <StructureVisualizers
-                  step={currentStep}
-                  prevStep={prevStep}
-                  recentSteps={recentSteps}
-                  globalArrayDisplay={globalArrayDisplay}
-                  lensOverrides={lensOverrides}
-                  displayOverrides={displayOverrides}
-                  onChangeLens={(id, lens) =>
-                    setLensOverrides((prev) => ({ ...prev, [id]: lens }))
-                  }
-                  onChangeDisplay={(id, mode) =>
-                    setDisplayOverrides((prev) => ({ ...prev, [id]: mode }))
-                  }
-                />
-              )}
-
-              {(viewMode === 'recursion' || (viewMode === 'all' && hasRecursionCalls)) &&
-                trace?.calls && (
-                  <RecursionTreePanel
-                    calls={trace.calls}
-                    currentStep={stepIdx}
-                    activeCallId={currentStep.activeCallId}
-                    onJumpToStep={(target) => {
-                      setIsPlaying(false);
-                      setStepIdx(Math.max(0, Math.min(steps.length - 1, target)));
-                    }}
-                  />
-                )}
-
-              {(viewMode === 'all' || viewMode === 'memory') && (
-                <MemoryConnectorsPanel step={currentStep} summary={trace?.summary} />
-              )}
-            </>
+          {/* Active Data Structures Canvas (right beside Editor + Console) */}
+          {currentStep && (viewMode === 'all' || viewMode === 'structures') && (
+            <StructureVisualizers
+              step={currentStep}
+              prevStep={prevStep}
+              recentSteps={recentSteps}
+              globalArrayDisplay={globalArrayDisplay}
+              lensOverrides={lensOverrides}
+              displayOverrides={displayOverrides}
+              onChangeLens={(id, lens) =>
+                setLensOverrides((prev) => ({ ...prev, [id]: lens }))
+              }
+              onChangeDisplay={(id, mode) =>
+                setDisplayOverrides((prev) => ({ ...prev, [id]: mode }))
+              }
+            />
           )}
         </div>
       </div>
+
+      {/* FULL-WIDTH LOWER STAGE: Recursion Tree & Live Memory + Refs -> Heap (zero empty side space) */}
+      {currentStep && (
+        <div className="space-y-5">
+          {(viewMode === 'recursion' || (viewMode === 'all' && hasRecursionCalls)) &&
+            trace?.calls && (
+              <RecursionTreePanel
+                calls={trace.calls}
+                currentStep={stepIdx}
+                activeCallId={currentStep.activeCallId}
+                onJumpToStep={(target) => {
+                  setIsPlaying(false);
+                  setStepIdx(Math.max(0, Math.min(steps.length - 1, target)));
+                }}
+              />
+            )}
+
+          {(viewMode === 'all' || viewMode === 'memory') && (
+            <MemoryConnectorsPanel step={currentStep} summary={trace?.summary} />
+          )}
+        </div>
+      )}
     </div>
   );
 };
