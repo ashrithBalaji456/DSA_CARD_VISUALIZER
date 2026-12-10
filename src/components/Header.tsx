@@ -94,6 +94,7 @@ export const Header: React.FC<Props> = ({
   interface NavItem {
     id: 'dashboard' | 'problems' | 'categories' | 'bookmarks' | 'progress' | 'infosys' | 'companies' | 'aptitude' | 'sql' | 'sandbox';
     label: string;
+    shortLabel?: string;
     icon: React.ElementType;
     badge?: number;
   }
@@ -101,11 +102,11 @@ export const Header: React.FC<Props> = ({
   const navItems: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'problems', label: 'Problems', icon: BookOpen },
-    { id: 'sandbox', label: 'Code Sandbox', icon: Terminal },
-    { id: 'infosys', label: 'Infosys Prep', icon: Briefcase, badge: infosysCount },
-    { id: 'companies', label: 'Company Prep', icon: Building2, badge: companyCount },
-    { id: 'sql', label: 'SQL Zero to Hero', icon: Database, badge: sqlCourseCount },
+    { id: 'infosys', label: 'Infosys Prep', shortLabel: 'Infosys', icon: Briefcase, badge: infosysCount },
+    { id: 'companies', label: 'Company Prep', shortLabel: 'Companies', icon: Building2, badge: companyCount },
+    { id: 'sql', label: 'SQL Zero to Hero', shortLabel: 'SQL', icon: Database, badge: sqlCourseCount },
     { id: 'aptitude', label: 'Aptitude', icon: GraduationCap, badge: aptitudeCount },
+    { id: 'sandbox', label: 'Code Sandbox', shortLabel: 'Sandbox', icon: Terminal },
     { id: 'categories', label: 'Categories', icon: Layers },
     { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, badge: bookmarkedCount },
     { id: 'progress', label: 'Progress', icon: BarChart3 },
@@ -118,7 +119,7 @@ export const Header: React.FC<Props> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#080B14]/85 backdrop-blur-xl">
-      <div className="max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 h-16 flex items-center justify-between gap-2 sm:gap-3">
         {/* Logo */}
         <button
           onClick={() => handleNavClick('dashboard')}
@@ -142,8 +143,8 @@ export const Header: React.FC<Props> = ({
           </div>
         </button>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex flex-wrap justify-center items-center gap-0.5 xl:gap-1 bg-white/[0.03] border border-white/10 rounded-2xl 2xl:rounded-full p-1 backdrop-blur-md shrink min-w-0">
+        {/* Desktop Navigation — single sleek row */}
+        <nav className="hidden lg:flex items-center gap-0.5 bg-white/[0.03] border border-white/10 rounded-full p-1 backdrop-blur-md shrink min-w-0 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -151,7 +152,7 @@ export const Header: React.FC<Props> = ({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] xl:text-xs font-medium transition-all duration-200 relative cursor-pointer active:scale-95 select-none whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-full text-[11px] 2xl:text-xs font-medium transition-all duration-200 relative cursor-pointer active:scale-95 select-none whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                     : item.id === 'sandbox'
@@ -159,8 +160,15 @@ export const Header: React.FC<Props> = ({
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{item.label}</span>
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                {item.shortLabel ? (
+                  <>
+                    <span className="2xl:hidden">{item.shortLabel}</span>
+                    <span className="hidden 2xl:inline">{item.label}</span>
+                  </>
+                ) : (
+                  <span>{item.label}</span>
+                )}
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
                     className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
@@ -286,7 +294,7 @@ export const Header: React.FC<Props> = ({
               title="Acronyms, Full Forms (OA, OOD, DSE, PK/FK) & Keyboard Shortcuts"
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">Glossary</span>
+              <span className="hidden 2xl:inline">Glossary</span>
             </button>
           )}
 
@@ -294,11 +302,11 @@ export const Header: React.FC<Props> = ({
           {onOpenSearch && (
             <button
               onClick={onOpenSearch}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs text-slate-300 bg-white/[0.05] border border-white/10 hover:border-indigo-500/50 hover:bg-white/[0.09] hover:text-white transition-all group cursor-pointer active:scale-95 shadow-sm"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-slate-300 bg-white/[0.05] border border-white/10 hover:border-indigo-500/50 hover:bg-white/[0.09] hover:text-white transition-all group cursor-pointer active:scale-95 shadow-sm shrink-0"
               title="Search problems (Press '/' or Ctrl+K)"
             >
               <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-400 transition-colors" />
-              <span className="hidden sm:inline">Search...</span>
+              <span className="hidden 2xl:inline">Search...</span>
               <kbd className="hidden sm:inline text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-slate-400 border border-white/10 font-mono">
                 /
               </kbd>
