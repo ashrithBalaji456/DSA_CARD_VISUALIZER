@@ -12,7 +12,7 @@ const TRACER_CLASS = path.join(TRACER_BIN, 'JavaTracer.class');
 
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*')
   .split(',')
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 const MAX_CONCURRENT = Math.max(1, Number(process.env.MAX_CONCURRENT_TRACES || 3));
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -23,7 +23,7 @@ let activeTraces = 0;
 const ipHits = new Map();
 
 function applyCors(req, res) {
-  const origin = req.headers?.origin || '';
+  const origin = String(req.headers?.origin || '').trim().replace(/\/+$/, '');
   if (ALLOWED_ORIGINS.includes('*')) {
     res.setHeader('Access-Control-Allow-Origin', '*');
   } else if (origin && ALLOWED_ORIGINS.includes(origin)) {
