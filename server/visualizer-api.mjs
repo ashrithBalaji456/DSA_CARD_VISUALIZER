@@ -159,7 +159,7 @@ function getOrStartDaemon() {
   }
   const child = spawn(
     'java',
-    ['-XX:+TieredCompilation', '-XX:TieredStopAtLevel=1', '-Xmx192m', '-cp', TRACER_BIN, 'JavaTracer', '--daemon'],
+    ['-Djava.net.preferIPv4Stack=true', '-XX:+UseSerialGC', '-XX:+TieredCompilation', '-XX:TieredStopAtLevel=1', '-Xmx112m', '-cp', TRACER_BIN, 'JavaTracer', '--daemon'],
     { stdio: ['pipe', 'pipe', 'pipe'] }
   );
   daemonLineBuffer = '';

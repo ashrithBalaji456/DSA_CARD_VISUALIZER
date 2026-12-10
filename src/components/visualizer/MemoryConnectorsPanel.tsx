@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HeapObject, StackFrameSnapshot, TraceStep, TraceSummary } from '../../types/customVisualizer';
 
 interface Props {
@@ -46,7 +46,7 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
   const frames: StackFrameSnapshot[] = step.frames || [];
   const heapEntries = Object.entries(step.heap || {});
 
-  const recomputeArrows = () => {
+  const recomputeArrows = useCallback(() => {
     const box = containerRef.current;
     if (!box) return;
     const boxRect = box.getBoundingClientRect();
@@ -75,18 +75,26 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
       });
     });
 
-    setArrows(nextArrows);
-  };
+    setArrows((prev) => {
+      if (
+        prev.length === nextArrows.length &&
+        prev.every((a, i) => a.id === nextArrows[i].id && a.d === nextArrows[i].d)
+      ) {
+        return prev;
+      }
+      return nextArrows;
+    });
+  }, []);
 
   useLayoutEffect(() => {
     recomputeArrows();
-  });
+  }, [recomputeArrows, step.step, frames.length, heapEntries.length]);
 
   useEffect(() => {
     const onResize = () => recomputeArrows();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [recomputeArrows]);
 
   const mem = step.memory;
 

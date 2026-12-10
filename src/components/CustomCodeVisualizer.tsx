@@ -784,14 +784,37 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             </div>
           </div>
 
-          {/* Empty State Before Trace */}
+          {/* Empty State / Structure Capabilities Overview */}
           {!currentStep && !loading && (
-            <div className="glass-panel rounded-2xl p-8 border border-white/10 text-center space-y-2">
-              <Code2 className="w-8 h-8 text-cyan-400 mx-auto" />
-              <div className="text-sm font-bold text-white">Ready to Visualize Your Java Code</div>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
-                Click <strong>Run &amp; Visualize</strong> above to trace execution step-by-step with automatic data structures, pointer arrows, recursion tree, and memory tracking.
-              </p>
+            <div className="glass-panel rounded-2xl p-6 border border-white/10 space-y-5">
+              <div className="text-center space-y-2 pt-2">
+                <Code2 className="w-8 h-8 text-cyan-400 mx-auto" />
+                <div className="text-sm sm:text-base font-bold text-white">
+                  Ready to Visualize Your Java Code
+                </div>
+                <p className="text-xs text-slate-400 max-w-lg mx-auto">
+                  Click <strong className="text-cyan-300">Run &amp; Visualize</strong> above to trace your program line by line, debug errors, and inspect live memory frames.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-left text-xs">
+                {[
+                  { title: 'Arrays & Sorting', desc: 'Switch between Boxes, Bars, and Bars + Boxes with pointer arrows & swap arcs.' },
+                  { title: 'Recursion Tree', desc: 'Captures every recursive call node, arguments, return values, and Memo Hits.' },
+                  { title: 'Linked Lists & Trees', desc: 'Auto-renders ListNode chains & TreeNode hierarchies with next/prev/left/right arrows.' },
+                  { title: 'Graphs & BFS/DFS', desc: 'Graphs adjacency maps, 2D matrices, Queue channels, and visited[] state.' },
+                  { title: '2D DP & Matrices', desc: 'Highlights active (r, c) cursors, transition cells, and maze grids.' },
+                  { title: 'Memory & Crash Replay', desc: 'Live Call Stack <-> Heap SVG reference arrows plus runtime crash time-travel.' },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-xl p-3 bg-white/[0.03] border border-white/10 space-y-1"
+                  >
+                    <div className="font-bold text-cyan-300">{item.title}</div>
+                    <p className="text-[11px] text-slate-400 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
