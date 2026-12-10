@@ -97,7 +97,7 @@ export const CurvedSelect: React.FC<CurvedSelectProps> = ({
           role="listbox"
           className={`absolute top-full mt-1.5 ${
             align === 'right' ? 'right-0' : 'left-0'
-          } min-w-full w-max max-w-[280px] rounded-2xl bg-[#0b1121] border border-white/15 shadow-2xl shadow-black/80 overflow-hidden z-[70]`}
+          } min-w-full w-max max-w-[340px] rounded-2xl bg-[#0b1121]/95 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/80 overflow-hidden z-[70]`}
         >
           {showSearch && (
             <div className="p-2 border-b border-white/10">

@@ -34,6 +34,23 @@ import type {
 import { StructureVisualizers } from './visualizer/StructureVisualizers';
 import { RecursionTreePanel } from './visualizer/RecursionTreePanel';
 import { MemoryConnectorsPanel } from './visualizer/MemoryConnectorsPanel';
+import { CurvedSelect, type CurvedSelectOption } from './CurvedSelect';
+
+const JAVA_VERSION_OPTIONS: CurvedSelectOption[] = [
+  { value: 'auto', label: 'Java: Auto-Detect' },
+  { value: '8', label: 'Java 8' },
+  { value: '11', label: 'Java 11' },
+  { value: '17', label: 'Java 17' },
+  { value: '21', label: 'Java 21' },
+  { value: '22', label: 'Java 22' },
+];
+
+const SPEED_OPTIONS: CurvedSelectOption[] = [
+  { value: '1000', label: '0.5x' },
+  { value: '550', label: '1x' },
+  { value: '260', label: '2x' },
+  { value: '110', label: '4x' },
+];
 
 export interface CustomSeedPayload {
   title?: string;
@@ -237,6 +254,17 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
   const sourceLineCount = Math.max(1, code.split(/\r?\n/).length);
   const hasRecursionCalls = (trace?.calls?.length || 0) > 1;
 
+  const presetOptions: CurvedSelectOption[] = useMemo(() => {
+    const base = CUSTOM_CODE_PRESETS.map((p) => ({
+      value: p.id,
+      label: `[${p.badge}] ${p.title}`,
+    }));
+    if (selectedPresetId === 'custom-seed') {
+      return [{ value: 'custom-seed', label: 'Seeded from Problem Card' }, ...base];
+    }
+    return base;
+  }, [selectedPresetId]);
+
   const jumpToLineInEditor = (line: number) => {
     setEditorMode('edit');
     setTimeout(() => {
@@ -255,7 +283,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
   return (
     <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-8 space-y-6">
       {/* Header Banner */}
-      <div className="glass-panel rounded-3xl p-5 sm:p-6 border border-cyan-500/25 bg-gradient-to-r from-[#0b1829]/95 via-[#0a1122]/95 to-[#10132a]/95 relative overflow-hidden">
+      <div className="glass-panel rounded-3xl p-5 sm:p-6 border border-cyan-500/25 bg-gradient-to-r from-[#0b1829]/95 via-[#0a1122]/95 to-[#10132a]/95 relative z-30">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -301,34 +329,22 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
 
           {/* Preset Selector + Version Selector */}
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <select
+            <CurvedSelect
               value={selectedPresetId}
-              onChange={(e) => handleSelectPreset(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[#0d1527] border border-white/15 text-xs text-white font-medium focus:outline-none focus:border-cyan-400 max-w-[260px] cursor-pointer"
-            >
-              {selectedPresetId === 'custom-seed' && (
-                <option value="custom-seed">Seeded from Problem Card</option>
-              )}
-              {CUSTOM_CODE_PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  [{p.badge}] {p.title}
-                </option>
-              ))}
-            </select>
+              onChange={handleSelectPreset}
+              options={presetOptions}
+              searchable
+              searchPlaceholder="Search presets..."
+              className="w-[240px] sm:w-[270px]"
+            />
 
-            <select
+            <CurvedSelect
               value={javaVersion}
-              onChange={(e) => setJavaVersion(e.target.value as JavaVersionOption)}
-              className="px-3 py-2 rounded-xl bg-[#0d1527] border border-white/15 text-xs text-cyan-200 font-mono focus:outline-none focus:border-cyan-400 cursor-pointer"
-              title="Java Language Release"
-            >
-              <option value="auto">Java: Auto-Detect</option>
-              <option value="8">Java 8</option>
-              <option value="11">Java 11</option>
-              <option value="17">Java 17</option>
-              <option value="21">Java 21</option>
-              <option value="22">Java 22</option>
-            </select>
+              onChange={(v) => setJavaVersion(v as JavaVersionOption)}
+              options={JAVA_VERSION_OPTIONS}
+              searchable={false}
+              className="w-[155px]"
+            />
 
             <button
               type="button"
@@ -615,7 +631,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
         {/* RIGHT COLUMN (7 Cols): Timeline Controls, Structures, Recursion Tree & Memory */}
         <div className="xl:col-span-7 space-y-4">
           {/* Playback Bar + Global Array Style + View Selector */}
-          <div className="glass-panel rounded-2xl p-4 border border-white/10 space-y-3">
+          <div className="glass-panel rounded-2xl p-4 border border-white/10 space-y-3 relative z-20">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Step Buttons */}
               <div className="flex items-center gap-1.5">
@@ -680,16 +696,13 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                   <ChevronLast className="w-4 h-4" />
                 </button>
 
-                <select
-                  value={speedMs}
-                  onChange={(e) => setSpeedMs(Number(e.target.value))}
-                  className="ml-1 px-2.5 py-2 rounded-xl bg-[#0d1527] border border-white/10 text-xs font-mono text-slate-300 cursor-pointer"
-                >
-                  <option value={1000}>0.5x</option>
-                  <option value={550}>1x</option>
-                  <option value={260}>2x</option>
-                  <option value={110}>4x</option>
-                </select>
+                <CurvedSelect
+                  value={String(speedMs)}
+                  onChange={(v) => setSpeedMs(Number(v))}
+                  options={SPEED_OPTIONS}
+                  searchable={false}
+                  className="ml-1 w-[74px]"
+                />
 
                 <button
                   type="button"
