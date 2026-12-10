@@ -602,6 +602,33 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             </div>
           )}
 
+          {/* Timeout Warning Banner */}
+          {trace?.ok && trace.timedOut && !trace.crash && (
+            <div className="rounded-2xl border border-amber-500/45 bg-amber-950/30 p-4 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                  <AlertTriangle className="w-4 h-4" />
+                  <span>Execution Timed Out (Possible Infinite Loop)</span>
+                </span>
+                {steps.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStepIdx(Math.max(0, steps.length - 1))}
+                    className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-[11px] font-mono text-amber-200 hover:bg-amber-500/30 cursor-pointer"
+                  >
+                    Jump to Last Step
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-300">
+                Execution exceeded the 10-second trace limit and was safely stopped.{' '}
+                {steps.length > 0
+                  ? `${steps.length} captured steps before the timeout remain inspectable on the timeline.`
+                  : 'Check for infinite loops (e.g. while (true)) or missing base cases.'}
+              </p>
+            </div>
+          )}
+
           {/* Live Console Output */}
           <div className="glass-panel rounded-2xl border border-white/10 p-4 space-y-2 bg-[#070b14]">
             <div className="flex items-center justify-between text-xs">

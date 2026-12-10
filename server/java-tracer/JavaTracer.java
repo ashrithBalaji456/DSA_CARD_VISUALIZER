@@ -840,30 +840,53 @@ public class JavaTracer {
                         }
 
                     } else if (ev instanceof ExceptionEvent ee) {
-                        String cls = ee.location() != null ? ee.location().declaringType().name() : "";
-                        if (!cls.equals("__VisualizerMain__") && isUserClass(cls, userClassNames)) {
+                        if (result.crash != null) {
+                            continue;
+                        }
+                        String rawCls = ee.location() != null ? ee.location().declaringType().name() : "";
+                        int targetLine = ee.location() != null ? ee.location().lineNumber() : -1;
+                        String targetCls = rawCls;
+
+                        // Exceptions thrown inside JDK helpers (e.g. ArrayList.get, Stack.pop,
+                        // String.charAt, Integer.parseInt) have ee.location() inside java.*/jdk.*.
+                        // Walk the call stack from top to find the caller frame in user code.
+                        if (rawCls.equals("__VisualizerMain__") || !isUserClass(rawCls, userClassNames) || targetLine <= 0) {
+                            targetCls = "";
+                            targetLine = -1;
+                            try {
+                                for (StackFrame frame : ee.thread().frames()) {
+                                    String fCls = frame.location().declaringType().name();
+                                    int fLine = frame.location().lineNumber();
+                                    if (!fCls.equals("__VisualizerMain__") && isUserClass(fCls, userClassNames) && fLine > 0) {
+                                        targetCls = fCls;
+                                        targetLine = fLine;
+                                        break;
+                                    }
+                                }
+                            } catch (Exception ignored) {
+                            }
+                        }
+
+                        if (!targetCls.isEmpty() && targetLine > 0) {
                             ObjectReference exObj = ee.exception();
                             String exType = exObj.referenceType().name();
                             String exMsg = extractExceptionMessage(exObj);
-                            int line = ee.location().lineNumber();
                             Map<String, Object> crashInfo = new LinkedHashMap<>();
                             crashInfo.put("type", exType);
                             crashInfo.put("message", exMsg);
-                            crashInfo.put("line", line);
-                            crashInfo.put("className", cls);
-                            if (result.crash == null) {
-                                result.crash = crashInfo;
-                            }
+                            crashInfo.put("line", targetLine);
+                            crashInfo.put("className", targetCls);
+                            result.crash = crashInfo;
 
                             if (!callStack.isEmpty()) {
                                 Map<String, Object> callRec = result.calls.get(callStack.peek().listIndex);
                                 callRec.put("status", "exception");
                                 callRec.put("returnValue", exType);
                             }
-                            // Capture crash snapshot
+                            // Capture crash snapshot mapped to the offending user line
                             Map<String, Object> snap = captureStepSnapshot(
-                                    result.steps.size(), ee.thread(), line, cls, callStack,
-                                    sourceLines, stdoutBuf.toString(), userClassNames, null);
+                                    result.steps.size(), ee.thread(), targetLine, targetCls, callStack,
+                                    sourceLines, stdoutBuf.toString(), userClassNames, baselineInputHeapIds);
                             snap.put("error", crashInfo);
                             snap.put("event", "CRASH: " + simpleClassName(exType) + (exMsg.isEmpty() ? "" : ": " + exMsg));
                             result.steps.add(snap);
