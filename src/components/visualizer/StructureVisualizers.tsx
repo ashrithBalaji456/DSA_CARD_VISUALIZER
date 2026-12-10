@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowRightLeft,
   BarChart3,
@@ -322,157 +323,294 @@ const LinearArrayView: React.FC<{
   const winR = findBound(['right', 'r', 'end']);
 
   const colWidth = Math.max(54, Math.min(78, Math.floor(680 / Math.max(1, elements.length))));
-  const gap = 8;
+  const gap = 10;
   const trackWidth = Math.max(colWidth, elements.length * (colWidth + gap) - gap);
   const pointerTrackHeight = glidingPointers.length > 0 ? (maxSlot + 1) * 26 + 6 : 16;
 
+  // Detect active `temp` staging variable on stack (for temp = arr[j]; arr[j] = arr[i]; arr[i] = temp swaps)
+  const tempVar = topVars.find(
+    (tv) => /^(temp|tmp|hold|swapVal|t)$/i.test(tv.name) && tv.kind !== 'null'
+  );
+  const changedIndices = useMemo(() => {
+    const out: number[] = [];
+    if (!prevElements) return out;
+    for (let k = 0; k < elements.length; k++) {
+      if (formatVal(prevElements[k]) !== formatVal(elements[k])) out.push(k);
+    }
+    return out;
+  }, [elements, prevElements]);
+
+  const showTempStage = Boolean(tempVar || swapPair);
+  const tempDisplayValue = tempVar
+    ? tempVar.value
+    : swapPair
+    ? formatVal(elements[Math.min(swapPair[0], swapPair[1])])
+    : '';
+  const tempColorNum = Number(tempDisplayValue);
+  const tempGlassStyle = liquidGlassStyle(
+    Number.isFinite(tempColorNum) ? Math.abs(Math.round(tempColorNum)) : 3,
+    'swapped'
+  );
+  const tempLabel = tempVar ? tempVar.name : 'temp';
+
+  // Compute safe horizontal anchor X for `temp` pedestal (midpoint of swap or centered above active index)
+  const tempCenterX = useMemo(() => {
+    if (swapPair) {
+      const i1 = Math.min(swapPair[0], swapPair[1]);
+      const i2 = Math.max(swapPair[0], swapPair[1]);
+      return ((i1 + i2) / 2) * (colWidth + gap) + colWidth / 2;
+    }
+    if (changedIndices.length > 0) {
+      const idx = changedIndices[0];
+      return idx * (colWidth + gap) + colWidth / 2;
+    }
+    return trackWidth / 2;
+  }, [swapPair, changedIndices, colWidth, gap, trackWidth]);
+
   return (
-    <div className="space-y-2 overflow-x-auto pb-2">
-      {swapPair && (
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-mono">
-          <ArrowRightLeft className="w-3.5 h-3.5" />
-          <span>
-            Swapped indices [{swapPair[0]}] &lt;-&gt; [{swapPair[1]}]
-          </span>
+    <div className="space-y-3 overflow-x-auto pb-2">
+      {/* Status Chips */}
+      {(swapPair || tempVar) && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {tempVar && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-mono shadow-sm">
+              <span>Holding safely in</span>
+              <strong className="text-white">
+                {tempVar.name} = {tempVar.value}
+              </strong>
+            </div>
+          )}
+          {swapPair && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-[11px] font-mono">
+              <ArrowRightLeft className="w-3.5 h-3.5" />
+              <span>
+                Smooth Swap [{swapPair[0]}] &lt;-&gt; [{swapPair[1]}]
+              </span>
+            </div>
+          )}
         </div>
       )}
 
-      <div className="relative inline-flex flex-col pt-2">
-        {/* Swap Curved Arc SVG with animated flow + double arrowheads */}
-        {swapPair && (
-          <svg
-            width={trackWidth}
-            height={36}
-            className="pointer-events-none overflow-visible"
-          >
-            <defs>
-              <marker id={`swap-end-${id}`} markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-                <path d="M0,0 L7,3.5 L0,7 Z" fill="#fbbf24" />
-              </marker>
-              <marker id={`swap-start-${id}`} markerWidth="7" markerHeight="7" refX="2" refY="3.5" orient="auto-start-reverse">
-                <path d="M0,0 L7,3.5 L0,7 Z" fill="#fbbf24" />
-              </marker>
-            </defs>
-            {(() => {
-              const i1 = Math.min(swapPair[0], swapPair[1]);
-              const i2 = Math.max(swapPair[0], swapPair[1]);
-              const x1 = i1 * (colWidth + gap) + colWidth / 2;
-              const x2 = i2 * (colWidth + gap) + colWidth / 2;
-              const mid = (x1 + x2) / 2;
-              return (
-                <path
-                  d={`M ${x1} 32 Q ${mid} -8 ${x2} 32`}
-                  fill="none"
-                  stroke="#fbbf24"
-                  strokeWidth="2.4"
-                  strokeDasharray="6 4"
-                  className="animate-swap-arc"
-                  markerStart={`url(#swap-start-${id})`}
-                  markerEnd={`url(#swap-end-${id})`}
-                />
-              );
-            })()}
-          </svg>
-        )}
-
-        <div className="flex items-end" style={{ gap }}>
-          {elements.map((val, idx) => {
-            const changed = prevElements && formatVal(prevElements[idx]) !== formatVal(val);
-            const isSwapped = swapPair ? swapPair[0] === idx || swapPair[1] === idx : false;
-            const ptrList = pointers.get(idx) || [];
-            const inWindow =
-              lens === 'sliding-window' &&
-              winL !== null &&
-              winR !== null &&
-              idx >= Math.min(winL, winR) &&
-              idx <= Math.max(winL, winR);
-
-            const num = numericValues[idx];
-            const barH =
-              num !== null ? Math.max(14, Math.round((Math.abs(num) / maxAbs) * 116)) : 14;
-            const visualState = isSwapped
-              ? 'swapped'
-              : changed
-              ? 'changed'
-              : inWindow || ptrList.length > 0
-              ? 'active'
-              : 'normal';
-            const colorIdx = num !== null ? Math.abs(Math.round(num)) + idx : idx;
-            const glassStyle = liquidGlassStyle(colorIdx, visualState);
-
-            return (
-              <div
-                key={idx}
-                style={{ width: colWidth }}
-                className="flex flex-col items-center shrink-0"
+      {/* Centered Stage Wrapper so bars sit centered cleanly inside any card width */}
+      <div className="min-w-full flex justify-center px-2">
+        <div className="relative inline-flex flex-col items-center">
+          {/* TOP TEMP SWAP PEDESTAL + ANIMATED DOTTED ARROWS */}
+          {showTempStage && (
+            <div className="relative mb-1" style={{ width: trackWidth, height: 84 }}>
+              {/* Smoothly positioned `temp` card safely on top */}
+              <motion.div
+                initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  left: Math.max(0, Math.min(trackWidth - 78, tempCenterX - 39)),
+                }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                style={{ ...tempGlassStyle, width: 78 }}
+                className="absolute top-0 z-10 rounded-xl border px-2 py-1.5 text-center font-mono shadow-lg"
               >
-                {/* BARS or BARS+BOXES upper liquid-glass glowing proportional bar */}
-                {(effectiveDisplay === 'bars' || effectiveDisplay === 'bars-boxes') && (
-                  <div className="w-full h-[132px] flex flex-col items-center justify-end pb-1">
-                    {effectiveDisplay === 'bars' && (
-                      <span className="text-[11px] font-mono font-bold text-white drop-shadow mb-1">
-                        {formatVal(val)}
-                      </span>
-                    )}
-                    <div
-                      style={{
-                        ...glassStyle,
-                        height: barH,
-                      }}
-                      className={`w-[74%] rounded-t-xl border relative overflow-hidden transition-[height,transform,box-shadow] duration-500 ease-out ${
-                        isSwapped ? 'scale-x-105' : ''
-                      }`}
-                      title={`[${idx}] = ${formatVal(val)}`}
-                    >
-                      <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
-                    </div>
-                  </div>
-                )}
+                <div className="text-[9px] uppercase tracking-wider text-amber-200/90 font-bold leading-none">
+                  {tempLabel}
+                </div>
+                <div className="text-xs font-extrabold text-white mt-0.5">{tempDisplayValue}</div>
+              </motion.div>
 
-                {/* BOXES or BARS+BOXES liquid-glass translucent glowing value cell */}
-                {(effectiveDisplay === 'boxes' || effectiveDisplay === 'bars-boxes') && (
-                  <div
-                    style={glassStyle}
-                    className={`w-full rounded-xl border px-1.5 py-2 text-center font-mono transition-all duration-300 ease-out ${
-                      isSwapped ? 'scale-[1.06]' : ''
-                    }`}
-                  >
-                    <div className="text-xs font-bold truncate drop-shadow-sm">{formatVal(val)}</div>
-                    <div className="text-[10px] text-white/70 mt-0.5">[{idx}]</div>
-                  </div>
-                )}
-
-                {effectiveDisplay === 'bars' && (
-                  <div className="text-[10px] font-mono text-slate-400 mt-1">[{idx}]</div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Smooth Gliding Index Pointer Track */}
-        <div
-          className="relative mt-1.5"
-          style={{ width: trackWidth, height: pointerTrackHeight }}
-        >
-          {glidingPointers.map((ptr) => (
-            <div
-              key={ptr.name}
-              style={{
-                left: ptr.index * (colWidth + gap),
-                top: ptr.stackSlot * 24,
-                width: colWidth,
-                transition: 'left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms ease',
-              }}
-              className="absolute flex justify-center"
-            >
-              <span
-                className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold leading-none shadow-sm whitespace-nowrap ${ptr.colorClass}`}
+              <svg
+                width={trackWidth}
+                height={84}
+                className="absolute inset-0 pointer-events-none overflow-visible"
               >
-                ^ {ptr.name}
-              </span>
+                <defs>
+                  <marker id={`swap-end-${id}`} markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                    <path d="M0,0 L7,3.5 L0,7 Z" fill="#fbbf24" />
+                  </marker>
+                  <marker id={`swap-start-${id}`} markerWidth="7" markerHeight="7" refX="2" refY="3.5" orient="auto-start-reverse">
+                    <path d="M0,0 L7,3.5 L0,7 Z" fill="#38bdf8" />
+                  </marker>
+                </defs>
+                {swapPair &&
+                  (() => {
+                    const i1 = Math.min(swapPair[0], swapPair[1]);
+                    const i2 = Math.max(swapPair[0], swapPair[1]);
+                    const x1 = i1 * (colWidth + gap) + colWidth / 2;
+                    const x2 = i2 * (colWidth + gap) + colWidth / 2;
+                    const tx = Math.max(39, Math.min(trackWidth - 39, tempCenterX));
+                    return (
+                      <>
+                        {/* Lower glide path: direct element shift across indices */}
+                        <path
+                          d={`M ${x1} 80 Q ${(x1 + x2) / 2} 46 ${x2} 80`}
+                          fill="none"
+                          stroke="#38bdf8"
+                          strokeWidth="2.2"
+                          strokeDasharray="6 4"
+                          className="animate-swap-arc"
+                          markerStart={`url(#swap-start-${id})`}
+                          markerEnd={`url(#swap-end-${id})`}
+                        />
+                        {/* Temp lift + drop arrows connecting `temp` box safely on top */}
+                        <path
+                          d={`M ${x2} 76 Q ${(x2 + tx) / 2} 36 ${tx + 12} 46`}
+                          fill="none"
+                          stroke="#fbbf24"
+                          strokeOpacity="0.85"
+                          strokeWidth="1.9"
+                          strokeDasharray="5 4"
+                          className="animate-dash-flow"
+                          markerEnd={`url(#swap-end-${id})`}
+                        />
+                        <path
+                          d={`M ${tx - 12} 46 Q ${(x1 + tx) / 2} 36 ${x1} 76`}
+                          fill="none"
+                          stroke="#fbbf24"
+                          strokeOpacity="0.85"
+                          strokeWidth="1.9"
+                          strokeDasharray="5 4"
+                          className="animate-dash-flow"
+                          markerEnd={`url(#swap-end-${id})`}
+                        />
+                      </>
+                    );
+                  })()}
+                {!swapPair &&
+                  changedIndices.length === 1 &&
+                  (() => {
+                    const cx = changedIndices[0] * (colWidth + gap) + colWidth / 2;
+                    const tx = Math.max(39, Math.min(trackWidth - 39, tempCenterX));
+                    return (
+                      <path
+                        d={`M ${tx} 46 Q ${(tx + cx) / 2} 58 ${cx} 78`}
+                        fill="none"
+                        stroke="#fbbf24"
+                        strokeWidth="2"
+                        strokeDasharray="5 4"
+                        className="animate-dash-flow"
+                        markerEnd={`url(#swap-end-${id})`}
+                      />
+                    );
+                  })()}
+              </svg>
             </div>
-          ))}
+          )}
+
+          {/* ARRAY BARS & BOXES ROW */}
+          <div className="flex items-end" style={{ gap }}>
+            {elements.map((val, idx) => {
+              const changed = prevElements && formatVal(prevElements[idx]) !== formatVal(val);
+              const isSwapped = swapPair ? swapPair[0] === idx || swapPair[1] === idx : false;
+              const ptrList = pointers.get(idx) || [];
+              const inWindow =
+                lens === 'sliding-window' &&
+                winL !== null &&
+                winR !== null &&
+                idx >= Math.min(winL, winR) &&
+                idx <= Math.max(winL, winR);
+
+              const num = numericValues[idx];
+              const barH =
+                num !== null ? Math.max(14, Math.round((Math.abs(num) / maxAbs) * 116)) : 14;
+              const visualState = isSwapped
+                ? 'swapped'
+                : changed
+                ? 'changed'
+                : inWindow || ptrList.length > 0
+                ? 'active'
+                : 'normal';
+              const colorIdx = num !== null ? Math.abs(Math.round(num)) : idx;
+              const glassStyle = liquidGlassStyle(colorIdx, visualState);
+
+              const otherSwapIdx =
+                isSwapped && swapPair ? (swapPair[0] === idx ? swapPair[1] : swapPair[0]) : null;
+              const swapOffsetPx =
+                otherSwapIdx !== null ? (otherSwapIdx - idx) * (colWidth + gap) : 0;
+              const isLeftSwap =
+                isSwapped && swapPair ? idx === Math.min(swapPair[0], swapPair[1]) : false;
+
+              return (
+                <div
+                  key={idx}
+                  style={{ width: colWidth }}
+                  className="flex flex-col items-center shrink-0"
+                >
+                  <motion.div
+                    key={isSwapped ? `sw-${step.step}-${idx}` : `col-${idx}`}
+                    initial={
+                      isSwapped
+                        ? { x: swapOffsetPx, y: isLeftSwap ? -30 : 14, scale: 1.06 }
+                        : false
+                    }
+                    animate={{ x: 0, y: 0, scale: 1 }}
+                    transition={{ duration: 0.54, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full flex flex-col items-center"
+                  >
+                    {/* BARS or BARS+BOXES upper liquid-glass glowing proportional bar */}
+                    {(effectiveDisplay === 'bars' || effectiveDisplay === 'bars-boxes') && (
+                      <div className="w-full h-[132px] flex flex-col items-center justify-end pb-1">
+                        {effectiveDisplay === 'bars' && (
+                          <span className="text-[11px] font-mono font-bold text-white drop-shadow mb-1">
+                            {formatVal(val)}
+                          </span>
+                        )}
+                        <div
+                          style={{
+                            ...glassStyle,
+                            height: barH,
+                          }}
+                          className="w-[74%] rounded-t-xl border relative overflow-hidden transition-[height,box-shadow] duration-500 ease-out"
+                          title={`[${idx}] = ${formatVal(val)}`}
+                        >
+                          <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* BOXES or BARS+BOXES liquid-glass translucent glowing value cell */}
+                    {(effectiveDisplay === 'boxes' || effectiveDisplay === 'bars-boxes') && (
+                      <div
+                        style={glassStyle}
+                        className="w-full rounded-xl border px-1.5 py-2 text-center font-mono transition-shadow duration-300 ease-out"
+                      >
+                        <div className="text-xs font-bold truncate drop-shadow-sm">
+                          {formatVal(val)}
+                        </div>
+                        <div className="text-[10px] text-white/70 mt-0.5">[{idx}]</div>
+                      </div>
+                    )}
+
+                    {effectiveDisplay === 'bars' && (
+                      <div className="text-[10px] font-mono text-slate-400 mt-1">[{idx}]</div>
+                    )}
+                  </motion.div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Smooth Gliding Index Pointer Track */}
+          <div
+            className="relative mt-1.5"
+            style={{ width: trackWidth, height: pointerTrackHeight }}
+          >
+            {glidingPointers.map((ptr) => (
+              <div
+                key={ptr.name}
+                style={{
+                  left: ptr.index * (colWidth + gap),
+                  top: ptr.stackSlot * 24,
+                  width: colWidth,
+                  transition: 'left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms ease',
+                }}
+                className="absolute flex justify-center"
+              >
+                <span
+                  className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold leading-none shadow-sm whitespace-nowrap ${ptr.colorClass}`}
+                >
+                  ^ {ptr.name}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
