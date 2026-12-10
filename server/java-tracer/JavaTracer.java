@@ -26,16 +26,31 @@ public class JavaTracer {
     private static final int MAX_STEPS = 1500;
     private static final int MAX_DEPTH_GRAPH = 6;
     private static final int MAX_COLLECTION_ITEMS = 80;
-    private static final long TIMEOUT_MS = 4000L;
+    private static final long TIMEOUT_MS = 10000L;
 
     public static void main(String[] args) throws Exception {
+        if (args.length >= 1 && "--daemon".equals(args[0])) {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+            PrintWriter writer = new PrintWriter(new OutputStreamWriter(System.out, StandardCharsets.UTF_8), true);
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
+                writer.println(handleRawRequest(line));
+                writer.flush();
+            }
+            return;
+        }
+
         String requestJson;
         if (args.length >= 1 && !args[0].equals("-")) {
             requestJson = Files.readString(Path.of(args[0]), StandardCharsets.UTF_8);
         } else {
             requestJson = new String(System.in.readAllBytes(), StandardCharsets.UTF_8);
         }
+        System.out.println(handleRawRequest(requestJson));
+    }
 
+    private static String handleRawRequest(String requestJson) {
         Map<String, String> req = parseSimpleJsonObject(requestJson);
         String code = req.getOrDefault("code", "");
         String requestedVersion = req.getOrDefault("javaVersion", "auto");
@@ -47,9 +62,7 @@ public class JavaTracer {
             }
         } catch (NumberFormatException ignored) {
         }
-
-        String result = executeTrace(code, requestedVersion, testArgs, maxSteps);
-        System.out.println(result);
+        return executeTrace(code, requestedVersion, testArgs, maxSteps);
     }
 
     // -------------------------------------------------------------------------
@@ -644,7 +657,7 @@ public class JavaTracer {
         LaunchingConnector conn = Bootstrap.virtualMachineManager().defaultConnector();
         Map<String, Connector.Argument> env = conn.defaultArguments();
         env.get("main").setValue(mainClass);
-        env.get("options").setValue("-cp \"" + cpDir.toAbsolutePath() + "\" -Xmx128m");
+        env.get("options").setValue("-cp \"" + cpDir.toAbsolutePath() + "\" -XX:+TieredCompilation -XX:TieredStopAtLevel=1 -Xmx64m");
 
         VirtualMachine vm = conn.launch(env);
         Process proc = vm.process();

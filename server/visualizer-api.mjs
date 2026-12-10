@@ -119,84 +119,148 @@ function readJsonBody(req, maxBytes = 1024 * 1024) {
   });
 }
 
-function runJavaTracer(payload) {
-  return new Promise((resolve, reject) => {
-    const health = ensureTracerCompiled();
-    if (!health.ok) {
-      resolve({
-        ok: false,
-        stage: 'environment',
-        message: `Java JDK compiler/JDI unavailable: ${health.error || 'Unknown error'}`,
-        errors: [],
-      });
-      return;
+let daemonProc = null;
+let daemonLineBuffer = '';
+let daemonQueue = Promise.resolve();
+let activePending = null;
+
+function killDaemon() {
+  if (daemonProc) {
+    try {
+      daemonProc.kill('SIGKILL');
+    } catch {
+      // Ignore
     }
+    daemonProc = null;
+  }
+  daemonLineBuffer = '';
+}
 
-    const child = spawn('java', ['-cp', TRACER_BIN, 'JavaTracer', '-'], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
+process.once('exit', killDaemon);
+process.once('SIGINT', () => {
+  killDaemon();
+  process.exit(0);
+});
+process.once('SIGTERM', () => {
+  killDaemon();
+  process.exit(0);
+});
 
-    let stdout = '';
-    let stderr = '';
-    let finished = false;
+function getOrStartDaemon() {
+  if (daemonProc && daemonProc.exitCode === null && !daemonProc.killed) {
+    return daemonProc;
+  }
+  const child = spawn(
+    'java',
+    ['-XX:+TieredCompilation', '-XX:TieredStopAtLevel=1', '-Xmx192m', '-cp', TRACER_BIN, 'JavaTracer', '--daemon'],
+    { stdio: ['pipe', 'pipe', 'pipe'] }
+  );
+  daemonLineBuffer = '';
 
-    const timer = setTimeout(() => {
-      if (!finished) {
-        finished = true;
-        child.kill('SIGKILL');
-        resolve({
-          ok: false,
-          stage: 'timeout',
-          message: 'Java tracer timed out after 8s.',
-          errors: [],
-        });
+  child.stdout.on('data', (chunk) => {
+    daemonLineBuffer += chunk.toString('utf8');
+    let nl = daemonLineBuffer.indexOf('\n');
+    while (nl !== -1) {
+      const line = daemonLineBuffer.slice(0, nl).trim();
+      daemonLineBuffer = daemonLineBuffer.slice(nl + 1);
+      if (line && activePending) {
+        const resolver = activePending;
+        activePending = null;
+        resolver.resolve(line);
       }
-    }, 8000);
-
-    child.stdout.on('data', (d) => {
-      stdout += d.toString('utf8');
-    });
-    child.stderr.on('data', (d) => {
-      stderr += d.toString('utf8');
-    });
-
-    child.on('error', (err) => {
-      if (!finished) {
-        finished = true;
-        clearTimeout(timer);
-        reject(err);
-      }
-    });
-
-    child.on('close', () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      const trimmed = stdout.trim();
-      if (!trimmed) {
-        resolve({
-          ok: false,
-          stage: 'internal',
-          message: stderr.trim() || 'JavaTracer returned empty output.',
-          errors: [],
-        });
-        return;
-      }
-      try {
-        resolve(JSON.parse(trimmed));
-      } catch {
-        resolve({
-          ok: false,
-          stage: 'internal',
-          message: 'Failed to parse tracer output: ' + (stderr.trim() || trimmed.slice(0, 300)),
-          errors: [],
-        });
-      }
-    });
-
-    child.stdin.write(JSON.stringify(payload));
-    child.stdin.end();
+      nl = daemonLineBuffer.indexOf('\n');
+    }
   });
+
+  child.stderr.on('data', (chunk) => {
+    const errText = chunk.toString('utf8').trim();
+    if (errText && activePending && errText.includes('Exception in thread')) {
+      const resolver = activePending;
+      activePending = null;
+      resolver.reject(new Error(errText));
+    }
+  });
+
+  child.on('close', () => {
+    daemonProc = null;
+    if (activePending) {
+      const resolver = activePending;
+      activePending = null;
+      resolver.reject(new Error('JavaTracer daemon exited unexpectedly.'));
+    }
+  });
+
+  daemonProc = child;
+  return child;
+}
+
+function runJavaTracer(payload) {
+  const health = ensureTracerCompiled();
+  if (!health.ok) {
+    return Promise.resolve({
+      ok: false,
+      stage: 'environment',
+      message: `Java JDK compiler/JDI unavailable: ${health.error || 'Unknown error'}`,
+      errors: [],
+    });
+  }
+
+  const runJob = () =>
+    new Promise((resolve) => {
+      let timer = null;
+      try {
+        const proc = getOrStartDaemon();
+        const requestLine = JSON.stringify(payload).replace(/[\r\n]/g, ' ') + '\n';
+
+        const p = new Promise((resLine, rejLine) => {
+          activePending = { resolve: resLine, reject: rejLine };
+          timer = setTimeout(() => {
+            if (activePending) {
+              activePending = null;
+              killDaemon();
+              rejLine(new Error('Java tracer timed out after 22s.'));
+            }
+          }, 22_000);
+          proc.stdin.write(requestLine);
+        });
+
+        p.then((line) => {
+          if (timer) clearTimeout(timer);
+          try {
+            resolve(JSON.parse(line));
+          } catch {
+            resolve({
+              ok: false,
+              stage: 'internal',
+              message: 'Failed to parse tracer output: ' + line.slice(0, 300),
+              errors: [],
+            });
+          }
+        }).catch((err) => {
+          if (timer) clearTimeout(timer);
+          const msg = err instanceof Error ? err.message : String(err);
+          resolve({
+            ok: false,
+            stage: msg.includes('timed out') ? 'timeout' : 'internal',
+            message: msg,
+            errors: [],
+          });
+        });
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        killDaemon();
+        resolve({
+          ok: false,
+          stage: 'internal',
+          message: err instanceof Error ? err.message : String(err),
+          errors: [],
+        });
+      }
+    });
+
+  const next = daemonQueue.then(runJob, runJob);
+  daemonQueue = next.catch(() => {});
+  return next;
 }
 
 export async function handleVisualizerApiRequest(req, res) {
@@ -213,6 +277,9 @@ export async function handleVisualizerApiRequest(req, res) {
 
   if (url === '/api/java-health' && req.method === 'GET') {
     const status = ensureTracerCompiled();
+    if (status.ok) {
+      getOrStartDaemon();
+    }
     res.statusCode = 200;
     res.end(
       JSON.stringify({
