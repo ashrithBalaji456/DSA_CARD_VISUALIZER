@@ -44,10 +44,10 @@ const JAVA_VERSION_OPTIONS: CurvedSelectOption[] = [
 ];
 
 const SPEED_OPTIONS: CurvedSelectOption[] = [
-  { value: '1000', label: '0.5x' },
-  { value: '550', label: '1x' },
-  { value: '260', label: '2x' },
-  { value: '110', label: '4x' },
+  { value: '1350', label: '0.5x' },
+  { value: '750', label: '1x' },
+  { value: '380', label: '2x' },
+  { value: '170', label: '4x' },
 ];
 
 export interface CustomSeedPayload {
@@ -95,7 +95,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
   const [trace, setTrace] = useState<TraceResponse | null>(null);
   const [stepIdx, setStepIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [speedMs, setSpeedMs] = useState(550);
+  const [speedMs, setSpeedMs] = useState(750);
   const [editorMode, setEditorMode] = useState<'edit' | 'trace'>('edit');
   const [feedbackEnabled, setFeedbackEnabled] = useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -183,7 +183,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
     if (onClearSeed) onClearSeed();
   }, [seedPayload, onClearSeed]);
 
-  // Playback timer
+  // Playback timer — holds longer on swap / transfer / heap-mutation steps so glides finish smoothly
   const steps = useMemo(() => trace?.steps || [], [trace?.steps]);
   useEffect(() => {
     if (!isPlaying || steps.length === 0) return;
@@ -191,11 +191,27 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
       setIsPlaying(false);
       return;
     }
+    const cur = steps[stepIdx];
+    const nxt = steps[stepIdx + 1];
+    const lineText = (cur?.code || '').trim();
+    const isTransferCode =
+      /\b\w+\s*\[[^\]]+\]\s*=|=\s*\w+\s*\[[^\]]+\]|\.(push|offer|add|pop|poll|put)\s*\(/.test(
+        lineText
+      );
+    const hasHeapMutation =
+      nxt &&
+      Object.keys(nxt.heap || {}).some((hid) => {
+        const ce = cur?.heap?.[hid]?.elements;
+        const ne = nxt.heap?.[hid]?.elements;
+        return ce && ne && (ce.length !== ne.length || ne.some((v, idx) => String(v) !== String(ce[idx])));
+      });
+    const delay = isTransferCode || hasHeapMutation ? Math.round(speedMs * 1.75) : speedMs;
+
     const timer = window.setTimeout(() => {
       setStepIdx((prev) => Math.min(steps.length - 1, prev + 1));
-    }, speedMs);
+    }, delay);
     return () => window.clearTimeout(timer);
-  }, [isPlaying, stepIdx, steps.length, speedMs]);
+  }, [isPlaying, stepIdx, steps, speedMs]);
 
   const runVisualizer = async (overrideCode?: string, overrideVer?: JavaVersionOption, overrideArgs?: string) => {
     setIsPlaying(false);

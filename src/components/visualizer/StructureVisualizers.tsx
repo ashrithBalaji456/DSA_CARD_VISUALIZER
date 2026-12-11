@@ -601,14 +601,14 @@ const LinearArrayView: React.FC<{
               {/* Smoothly positioned staging variable card safely on top */}
               {showPedestalBox && tempDisplayValue !== '' && (
                 <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                  initial={{ opacity: 0, y: 18, scale: 0.9 }}
                   animate={{
                     opacity: 1,
                     y: 0,
                     scale: 1,
                     left: Math.max(0, Math.min(trackWidth - 78, tempCenterX - 39)),
                   }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
                   style={{ ...tempGlassStyle, width: 78 }}
                   className="absolute top-0 z-10 rounded-xl border px-2 py-1.5 text-center font-mono shadow-lg"
                 >
@@ -775,20 +775,44 @@ const LinearArrayView: React.FC<{
                 isSwapped && swapPair ? idx === Math.min(swapPair[0], swapPair[1]) : false;
 
               let motionInitial: false | { x: number; y: number; scale: number } = false;
+              let motionAnimate: { x: number | number[]; y: number | number[]; scale: number | number[] } = {
+                x: 0,
+                y: 0,
+                scale: 1,
+              };
+              let motionDuration = 0.72;
               let motionKey = `col-${idx}`;
               if (transferInfo?.phase === 'drop' && transferInfo.dstIdx === idx) {
                 motionKey = `drop-${step.step}-${idx}`;
-                motionInitial = { x: dropOffsetX, y: -56, scale: 1.06 };
+                motionInitial = { x: dropOffsetX, y: -76, scale: 1.05 };
+                motionAnimate = {
+                  x: [dropOffsetX, Math.round(dropOffsetX * 0.42), 0],
+                  y: [-76, -28, 0],
+                  scale: [1.05, 1.09, 1],
+                };
+                motionDuration = 1.02;
               } else if (
                 transferInfo?.phase === 'copy' &&
                 transferInfo.dstIdx === idx &&
                 transferInfo.srcIdx !== transferInfo.dstIdx
               ) {
                 motionKey = `copy-${step.step}-${idx}`;
-                motionInitial = { x: copyOffsetPx, y: -18, scale: 1.05 };
+                motionInitial = { x: copyOffsetPx, y: 0, scale: 1.03 };
+                motionAnimate = {
+                  x: [copyOffsetPx, Math.round(copyOffsetPx * 0.5), 0],
+                  y: [0, -34, 0],
+                  scale: [1.03, 1.1, 1],
+                };
+                motionDuration = 1.02;
               } else if (isSwapped && !transferInfo) {
                 motionKey = `sw-${step.step}-${idx}`;
-                motionInitial = { x: swapOffsetPx, y: isLeftSwap ? -30 : 14, scale: 1.06 };
+                motionInitial = { x: swapOffsetPx, y: 0, scale: 1.03 };
+                motionAnimate = {
+                  x: [swapOffsetPx, Math.round(swapOffsetPx * 0.5), 0],
+                  y: [0, isLeftSwap ? -42 : 24, 0],
+                  scale: [1.03, 1.1, 1],
+                };
+                motionDuration = 1.08;
               }
 
               return (
@@ -800,8 +824,8 @@ const LinearArrayView: React.FC<{
                   <motion.div
                     key={motionKey}
                     initial={motionInitial}
-                    animate={{ x: 0, y: 0, scale: 1 }}
-                    transition={{ duration: 0.54, ease: [0.22, 1, 0.36, 1] }}
+                    animate={motionAnimate}
+                    transition={{ duration: motionDuration, ease: [0.22, 1, 0.36, 1] }}
                     className="w-full flex flex-col items-center"
                   >
                     {/* BARS or BARS+BOXES upper liquid-glass glowing proportional bar */}
@@ -817,7 +841,7 @@ const LinearArrayView: React.FC<{
                             ...glassStyle,
                             height: barH,
                           }}
-                          className="w-[74%] rounded-t-xl border relative overflow-hidden transition-[height,box-shadow] duration-500 ease-out"
+                          className="w-[74%] rounded-t-xl border relative overflow-hidden transition-[height,box-shadow] duration-700 ease-out"
                           title={`[${idx}] = ${formatVal(val)}`}
                         >
                           <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
@@ -859,7 +883,7 @@ const LinearArrayView: React.FC<{
                   left: ptr.index * (colWidth + gap),
                   top: ptr.stackSlot * 24,
                   width: colWidth,
-                  transition: 'left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms ease',
+                  transition: 'left 560ms cubic-bezier(0.22, 1, 0.36, 1), top 320ms ease',
                 }}
                 className="absolute flex justify-center"
               >
@@ -2140,7 +2164,7 @@ export const StructureVisualizers: React.FC<Props> = ({
                 opacity: [0.95, 1, 0.95],
                 scale: [1.05, 1.12, 1],
               }}
-              transition={{ duration: 0.54, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.94, ease: [0.22, 1, 0.36, 1] }}
               style={liquidGlassStyle(step.step, 'changed')}
               className="absolute px-2.5 py-1 rounded-lg border font-mono text-[11px] font-extrabold shadow-xl whitespace-nowrap"
             >
