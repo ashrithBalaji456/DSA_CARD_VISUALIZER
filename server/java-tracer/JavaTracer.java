@@ -823,15 +823,44 @@ public class JavaTracer {
                             }
                             seenMemoCache.put(sigKey, callRec);
 
-                            // Allow final System.out lines to flush and capture final closing snapshot
+                            // Allow final System.out lines to flush and capture final closing snapshot + post-exit GC step
                             if (callStack.isEmpty() && mxe.location() != null && mxe.location().lineNumber() > 0) {
                                 try { Thread.sleep(15); } catch (InterruptedException ignored) {}
+                                int exitLine = mxe.location().lineNumber();
                                 if (result.steps.size() < maxSteps) {
                                     Map<String, Object> finalSnap = captureStepSnapshot(
-                                            result.steps.size(), mxe.thread(), mxe.location().lineNumber(), cls, callStack,
+                                            result.steps.size(), mxe.thread(), exitLine, cls, callStack,
                                             sourceLines, stdoutBuf.toString(), userClassNames, baselineInputHeapIds);
                                     finalSnap.put("event", "RETURN " + ac.methodName + "() -> " + retStr);
                                     result.steps.add(finalSnap);
+                                }
+                                // Final post-return step: entry frame popped off stack, local refs cleared (GC eligible)
+                                if (result.steps.size() < maxSteps && result.crash == null) {
+                                    Map<String, Object> gcSnap = new LinkedHashMap<>();
+                                    gcSnap.put("step", result.steps.size());
+                                    gcSnap.put("line", exitLine);
+                                    gcSnap.put("className", cls);
+                                    String exitCode = (exitLine >= 1 && exitLine <= sourceLines.size())
+                                            ? sourceLines.get(exitLine - 1).trim()
+                                            : "}";
+                                    gcSnap.put("code", exitCode);
+                                    gcSnap.put("stdout", stdoutBuf.toString());
+                                    gcSnap.put("activeCallId", null);
+                                    gcSnap.put("lineHints", Collections.emptyMap());
+                                    gcSnap.put("frames", Collections.emptyList());
+                                    gcSnap.put("heap", Collections.emptyMap());
+                                    Map<String, Object> gcMem = new LinkedHashMap<>();
+                                    gcMem.put("stackFrames", 0);
+                                    gcMem.put("localVars", 0);
+                                    gcMem.put("heapObjects", 0);
+                                    gcMem.put("auxObjects", 0);
+                                    gcMem.put("heapElements", 0);
+                                    gcMem.put("auxElements", 0);
+                                    gcMem.put("activeRefs", 0);
+                                    gcMem.put("estimatedBytes", 0L);
+                                    gcSnap.put("memory", gcMem);
+                                    gcSnap.put("event", "GC Reclaimed (" + ac.methodName + "() exited)");
+                                    result.steps.add(gcSnap);
                                 }
                             } else if (!result.steps.isEmpty()) {
                                 Map<String, Object> lastStep = result.steps.get(result.steps.size() - 1);

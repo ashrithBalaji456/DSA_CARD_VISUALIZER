@@ -2018,11 +2018,20 @@ export const StructureVisualizers: React.FC<Props> = ({
   }, [crossTransfer, step.step, cardsToRender.length]);
 
   if (cardsToRender.length === 0) {
+    const isGcDone = step.frames.length === 0 && (step.event || '').includes('GC Reclaimed');
     return (
       <div className="space-y-4">
         <VariableCardsRow step={step} prevStep={prevStep} />
-        <div className="rounded-2xl border border-white/10 bg-[#070b16]/80 p-5 text-center text-xs text-slate-400">
-          No arrays or collection heap objects allocated at this step yet — inspect the Variable Cards above or click Next to trace allocations.
+        <div
+          className={`rounded-2xl border p-5 text-center text-xs ${
+            isGcDone
+              ? 'border-emerald-400/35 bg-emerald-950/20 text-emerald-200'
+              : 'border-white/10 bg-[#070b16]/80 text-slate-400'
+          }`}
+        >
+          {isGcDone
+            ? 'Execution Complete — main() popped off Call Stack & heap references cleared (GC eligible). Click Prev to inspect the final array state.'
+            : 'No arrays or collection heap objects allocated at this step yet — inspect the Variable Cards above or click Next to trace allocations.'}
         </div>
       </div>
     );

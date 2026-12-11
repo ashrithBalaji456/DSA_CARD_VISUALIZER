@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowLeft,
   BarChart3,
   CheckCircle2,
   Code2,
@@ -10,6 +11,7 @@ import {
   GitFork,
   Grid3X3,
   Layers,
+  Maximize2,
   Pause,
   Play,
   RotateCcw,
@@ -96,9 +98,49 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
   const [speedMs, setSpeedMs] = useState(550);
   const [editorMode, setEditorMode] = useState<'edit' | 'trace'>('edit');
   const [feedbackEnabled, setFeedbackEnabled] = useState(true);
+  const [isFullScreen, setIsFullScreen] = useState(false);
 
+  const sandboxRootRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const prevFeedbackKeyRef = useRef<string>('');
+
+  const enterFullScreen = () => {
+    setIsFullScreen(true);
+    const el = sandboxRootRef.current;
+    if (el && el.requestFullscreen && !document.fullscreenElement) {
+      el.requestFullscreen().catch(() => {
+        // Fallback overlay fullscreen still works smoothly if browser blocks native requestFullscreen
+      });
+    }
+  };
+
+  const exitFullScreen = () => {
+    setIsFullScreen(false);
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  useEffect(() => {
+    if (!isFullScreen) return;
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        // Keep React fullscreen state synced when user presses Escape from native fullscreen
+        setIsFullScreen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFullScreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullScreen]);
 
   const checkBackendHealth = async (baseUrl: string) => {
     setCheckingHealth(true);
@@ -273,8 +315,16 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
   };
 
   return (
-    <div className="max-w-[1840px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 pt-6 space-y-5">
-      {/* Header Banner */}
+    <div
+      ref={sandboxRootRef}
+      className={
+        isFullScreen
+          ? 'fixed inset-0 z-50 overflow-y-auto bg-[#060913] px-4 sm:px-6 lg:px-8 pt-3 pb-10 space-y-4'
+          : 'max-w-[1840px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 pt-6 space-y-5'
+      }
+    >
+      {/* Header Banner (compact top bar hidden or condensed in full-screen) */}
+      {!isFullScreen && (
       <div className="glass-panel rounded-3xl p-5 sm:p-6 border border-cyan-500/25 bg-gradient-to-r from-[#0b1829]/95 via-[#0a1122]/95 to-[#10132a]/95 relative z-30">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
@@ -347,9 +397,20 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>{loading ? 'Tracing JVM...' : 'Run & Visualize'}</span>
             </button>
+
+            <button
+              type="button"
+              onClick={enterFullScreen}
+              title="Open Code + Visualizer in Full Screen"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.15] border border-white/20 text-xs font-bold text-slate-100 transition-all cursor-pointer"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-cyan-300" />
+              <span>Full Screen</span>
+            </button>
           </div>
         </div>
       </div>
+      )}
 
       {/* Backend Offline / Separate Vercel-Docker Connection Panel */}
       {health && !health.ok && (
@@ -405,10 +466,36 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
       )}
 
       {/* STICKY PLAYBACK DOCK — Always pinned at top while scrolling down through Structures, Recursion Tree & Memory */}
-      <div className="sticky top-[70px] z-30 rounded-2xl p-3 sm:p-3.5 border border-cyan-500/25 bg-[#080e1f]/92 backdrop-blur-2xl shadow-[0_14px_34px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] space-y-2.5">
+      <div
+        className={`sticky ${
+          isFullScreen ? 'top-0' : 'top-[70px]'
+        } z-30 rounded-2xl p-3 sm:p-3.5 border border-cyan-500/25 bg-[#080e1f]/95 backdrop-blur-2xl shadow-[0_14px_34px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] space-y-2.5`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Large Easy-to-Click Playback Buttons */}
           <div className="flex flex-wrap items-center gap-2">
+            {isFullScreen && (
+              <>
+                <button
+                  type="button"
+                  onClick={exitFullScreen}
+                  title="Exit Full Screen and Go Back"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 text-xs sm:text-sm font-bold text-rose-100 cursor-pointer transition-all"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void runVisualizer()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-60 text-white text-xs sm:text-sm font-bold cursor-pointer transition-all"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>{loading ? 'Tracing...' : 'Run'}</span>
+                </button>
+              </>
+            )}
             <button
               type="button"
               disabled={steps.length === 0 || stepIdx === 0}
@@ -530,6 +617,18 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
               <span className="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-xs font-mono text-cyan-200 font-bold shrink-0">
                 Step {stepIdx + 1} / {steps.length}
               </span>
+            )}
+
+            {!isFullScreen && (
+              <button
+                type="button"
+                onClick={enterFullScreen}
+                title="Open Code + Visualizer in Full Screen"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-slate-200 cursor-pointer transition-all"
+              >
+                <Maximize2 className="w-3.5 h-3.5 text-cyan-300" />
+                <span className="hidden sm:inline">Full Screen</span>
+              </button>
             )}
           </div>
         </div>

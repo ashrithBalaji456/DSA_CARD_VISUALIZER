@@ -194,13 +194,24 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
               Call Stack Frames ({frames.length})
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">
-              ACTIVE
+            <span
+              className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                frames.length === 0
+                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/35'
+                  : 'bg-indigo-500/20 text-indigo-200 border-indigo-400/35'
+              }`}
+            >
+              {frames.length === 0 ? 'GC RECLAIMED' : 'ACTIVE'}
             </span>
           </div>
 
           <div className="space-y-2 max-h-[260px] overflow-y-auto smooth-scroll pr-1">
-            {frames.map((frame, fIdx) => (
+            {frames.length === 0 ? (
+              <div className="rounded-xl border border-emerald-400/25 bg-emerald-950/15 p-4 text-center text-[11px] font-mono text-emerald-200/90">
+                Call Stack popped — method finished and all local references were released for JVM Garbage Collection.
+              </div>
+            ) : (
+              frames.map((frame, fIdx) => (
               <div
                 key={`${frame.method}-${fIdx}`}
                 className={`rounded-xl p-2.5 border text-xs font-mono ${
@@ -238,7 +249,8 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
                   )}
                 </div>
               </div>
-            ))}
+            ))
+            )}
           </div>
         </div>
 
@@ -254,13 +266,15 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
               Heap Memory ({heapEntries.length})
             </span>
-            <span className="text-[10px] font-mono text-slate-400">Objects &amp; Allocations</span>
+            <span className="text-[10px] font-mono text-slate-400">#ID = JVM Object Handle</span>
           </div>
 
           <div className="space-y-2 max-h-[260px] overflow-y-auto smooth-scroll pr-1">
             {heapEntries.length === 0 ? (
-              <div className="text-[11px] font-mono text-slate-500 py-4 text-center">
-                No active heap objects at this step
+              <div className="text-[11px] font-mono text-slate-400 py-4 text-center">
+                {frames.length === 0
+                  ? '0 reachable objects — GC eligible after method exit (0 B live)'
+                  : 'No active heap objects at this step'}
               </div>
             ) : (
               heapEntries.map(([id, obj]) => (
