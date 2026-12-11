@@ -1584,7 +1584,7 @@ const VariableCardsRow: React.FC<{
           </span>
           {topFrame && (
             <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-slate-300">
-              {topFrame.className}.{topFrame.methodName}()
+              {topFrame.className}.{topFrame.method}()
             </span>
           )}
         </div>
