@@ -901,42 +901,17 @@ public class JavaTracer {
                                 }
                                 // Final post-return step: entry frame popped off stack, all local refs dropped -> existing heap objects marked GC-eligible with 0 connections
                                 if (finalSnap != null && result.steps.size() < maxSteps && result.crash == null) {
-                                    @SuppressWarnings("unchecked")
-                                    Map<String, Object> prevHeap = (Map<String, Object>) finalSnap.get("heap");
-                                    @SuppressWarnings("unchecked")
-                                    Map<String, Object> prevMem = (Map<String, Object>) finalSnap.get("memory");
-
-                                    Map<String, Object> gcSnap = new LinkedHashMap<>();
-                                    gcSnap.put("step", result.steps.size());
-                                    gcSnap.put("line", exitLine);
-                                    gcSnap.put("className", cls);
                                     String exitCode = (exitLine >= 1 && exitLine <= sourceLines.size())
                                             ? sourceLines.get(exitLine - 1).trim()
                                             : "}";
-                                    gcSnap.put("code", exitCode);
-                                    gcSnap.put("stdout", stdoutBuf.toString());
-                                    gcSnap.put("activeCallId", null);
-                                    gcSnap.put("lineHints", Collections.emptyMap());
-                                    gcSnap.put("frames", Collections.emptyList());
-                                    gcSnap.put("heap", prevHeap != null ? new LinkedHashMap<>(prevHeap) : Collections.emptyMap());
-
-                                    long prevBytes = prevMem != null ? ((Number) prevMem.getOrDefault("estimatedBytes", 0L)).longValue() : 0L;
-                                    int prevFrames = prevMem != null ? ((Number) prevMem.getOrDefault("stackFrames", 0)).intValue() : 0;
-                                    int prevVars = prevMem != null ? ((Number) prevMem.getOrDefault("localVars", 0)).intValue() : 0;
-                                    long heapOnlyBytes = Math.max(0L, prevBytes - prevFrames * 48L - prevVars * 8L);
-
-                                    Map<String, Object> gcMem = new LinkedHashMap<>();
-                                    gcMem.put("stackFrames", 0);
-                                    gcMem.put("localVars", 0);
-                                    gcMem.put("heapObjects", prevMem != null ? prevMem.getOrDefault("heapObjects", 0) : 0);
-                                    gcMem.put("auxObjects", prevMem != null ? prevMem.getOrDefault("auxObjects", 0) : 0);
-                                    gcMem.put("heapElements", prevMem != null ? prevMem.getOrDefault("heapElements", 0) : 0);
-                                    gcMem.put("auxElements", prevMem != null ? prevMem.getOrDefault("auxElements", 0) : 0);
-                                    gcMem.put("activeRefs", 0);
-                                    gcMem.put("estimatedBytes", heapOnlyBytes);
-                                    gcSnap.put("memory", gcMem);
-                                    gcSnap.put("event", "GC Eligible (" + ac.methodName + "() exited)");
-                                    result.steps.add(gcSnap);
+                                    result.steps.add(buildGcEligibleSnapshot(
+                                            result.steps.size(),
+                                            exitLine,
+                                            cls,
+                                            exitCode,
+                                            stdoutBuf.toString(),
+                                            finalSnap,
+                                            "GC Eligible (" + ac.methodName + "() exited)"));
                                 }
                             } else if (!result.steps.isEmpty()) {
                                 Map<String, Object> lastStep = result.steps.get(result.steps.size() - 1);
@@ -993,8 +968,22 @@ public class JavaTracer {
                                     result.steps.size(), ee.thread(), targetLine, targetCls, callStack,
                                     sourceLines, stdoutBuf.toString(), userClassNames, baselineInputHeapIds);
                             snap.put("error", crashInfo);
-                            snap.put("event", "CRASH: " + simpleClassName(exType) + (exMsg.isEmpty() ? "" : ": " + exMsg));
+                            String exSimpleName = simpleClassName(exType);
+                            snap.put("event", "CRASH: " + exSimpleName + (exMsg.isEmpty() ? "" : ": " + exMsg));
                             result.steps.add(snap);
+
+                            // Post-crash stack unwind: uncaught exception aborts active frames and drops local refs -> heap objects become GC-eligible
+                            if (result.steps.size() < maxSteps) {
+                                String crashCode = String.valueOf(snap.getOrDefault("code", ""));
+                                result.steps.add(buildGcEligibleSnapshot(
+                                        result.steps.size(),
+                                        targetLine,
+                                        targetCls,
+                                        crashCode,
+                                        stdoutBuf.toString(),
+                                        snap,
+                                        "GC Eligible (stack unwound after " + exSimpleName + ")"));
+                            }
                         }
 
                     } else if (ev instanceof StepEvent se) {
@@ -1214,6 +1203,48 @@ public class JavaTracer {
     // -------------------------------------------------------------------------
     // 6. Step Snapshot Serializer: Stack Frames + Recursive Heap Graph + Memory
     // -------------------------------------------------------------------------
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> buildGcEligibleSnapshot(
+            int stepIndex,
+            int line,
+            String className,
+            String code,
+            String stdout,
+            Map<String, Object> sourceSnap,
+            String eventLabel) {
+        Map<String, Object> prevHeap = (Map<String, Object>) sourceSnap.get("heap");
+        Map<String, Object> prevMem = (Map<String, Object>) sourceSnap.get("memory");
+
+        Map<String, Object> gcSnap = new LinkedHashMap<>();
+        gcSnap.put("step", stepIndex);
+        gcSnap.put("line", line);
+        gcSnap.put("className", className);
+        gcSnap.put("code", code);
+        gcSnap.put("stdout", stdout);
+        gcSnap.put("activeCallId", null);
+        gcSnap.put("lineHints", Collections.emptyMap());
+        gcSnap.put("frames", Collections.emptyList());
+        gcSnap.put("heap", prevHeap != null ? new LinkedHashMap<>(prevHeap) : Collections.emptyMap());
+
+        long prevBytes = prevMem != null ? ((Number) prevMem.getOrDefault("estimatedBytes", 0L)).longValue() : 0L;
+        int prevFrames = prevMem != null ? ((Number) prevMem.getOrDefault("stackFrames", 0)).intValue() : 0;
+        int prevVars = prevMem != null ? ((Number) prevMem.getOrDefault("localVars", 0)).intValue() : 0;
+        long heapOnlyBytes = Math.max(0L, prevBytes - prevFrames * 48L - prevVars * 8L);
+
+        Map<String, Object> gcMem = new LinkedHashMap<>();
+        gcMem.put("stackFrames", 0);
+        gcMem.put("localVars", 0);
+        gcMem.put("heapObjects", prevMem != null ? prevMem.getOrDefault("heapObjects", 0) : 0);
+        gcMem.put("auxObjects", prevMem != null ? prevMem.getOrDefault("auxObjects", 0) : 0);
+        gcMem.put("heapElements", prevMem != null ? prevMem.getOrDefault("heapElements", 0) : 0);
+        gcMem.put("auxElements", prevMem != null ? prevMem.getOrDefault("auxElements", 0) : 0);
+        gcMem.put("activeRefs", 0);
+        gcMem.put("estimatedBytes", heapOnlyBytes);
+        gcSnap.put("memory", gcMem);
+        gcSnap.put("event", eventLabel);
+        return gcSnap;
+    }
+
     private static Map<String, Object> captureStepSnapshot(
             int stepIndex,
             ThreadReference thread,

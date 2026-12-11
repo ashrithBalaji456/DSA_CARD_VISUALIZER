@@ -103,6 +103,8 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
   }, [recomputeArrows]);
 
   const mem = step.memory;
+  const isCrashUnwound = frames.length === 0 && (step.event || '').includes('unwound');
+  const isCrashedFrameStep = Boolean(step.error) && frames.length > 0;
 
   return (
     <section className="glass-panel rounded-2xl p-4 sm:p-5 border border-white/10 space-y-4">
@@ -195,42 +197,83 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
         </svg>
 
         {/* Left: Call Stack Frames */}
-        <div className="md:col-span-5 rounded-xl p-3.5 bg-[#0a0f1e]/90 border border-indigo-400/25 space-y-2.5 relative z-10">
+        <div
+          className={`md:col-span-5 rounded-xl p-3.5 bg-[#0a0f1e]/90 border space-y-2.5 relative z-10 ${
+            isCrashedFrameStep || isCrashUnwound
+              ? 'border-rose-400/40'
+              : 'border-indigo-400/25'
+          }`}
+        >
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                isCrashedFrameStep || isCrashUnwound ? 'text-rose-300' : 'text-indigo-300'
+              }`}
+            >
               Call Stack Frames ({frames.length})
             </span>
             <span
               className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
-                frames.length === 0
+                isCrashUnwound
+                  ? 'bg-rose-500/20 text-rose-200 border-rose-400/45'
+                  : frames.length === 0
                   ? 'bg-amber-500/20 text-amber-200 border-amber-400/35'
+                  : isCrashedFrameStep
+                  ? 'bg-rose-500/20 text-rose-200 border-rose-400/45'
                   : 'bg-indigo-500/20 text-indigo-200 border-indigo-400/35'
               }`}
             >
-              {frames.length === 0 ? 'POPPED (0 ACTIVE)' : 'ACTIVE'}
+              {isCrashUnwound
+                ? 'UNWOUND (0 ACTIVE)'
+                : frames.length === 0
+                ? 'POPPED (0 ACTIVE)'
+                : isCrashedFrameStep
+                ? `CRASHED @ L${step.error?.line ?? '?'}`
+                : 'ACTIVE'}
             </span>
           </div>
 
           <div className="space-y-2 pr-1">
             {frames.length === 0 ? (
-              <div className="rounded-xl border border-amber-400/30 bg-amber-950/15 p-4 text-center text-[11px] font-mono text-amber-200/90">
-                Call Stack popped — method finished and all local references were dropped (no active connections to Heap).
+              <div
+                className={`rounded-xl border p-4 text-center text-[11px] font-mono ${
+                  isCrashUnwound
+                    ? 'border-rose-400/35 bg-rose-950/20 text-rose-200/95'
+                    : 'border-amber-400/30 bg-amber-950/15 text-amber-200/90'
+                }`}
+              >
+                {isCrashUnwound
+                  ? 'Call Stack unwound on uncaught exception — frames aborted & local references dropped (no active connections to Heap).'
+                  : 'Call Stack popped — method finished and all local references were dropped (no active connections to Heap).'}
               </div>
             ) : (
-              frames.map((frame, fIdx) => (
+              frames.map((frame, fIdx) => {
+                const isThrowingFrame = isCrashedFrameStep && fIdx === 0;
+                return (
               <div
                 key={`${frame.method}-${fIdx}`}
                 className={`rounded-xl p-2.5 border text-xs font-mono ${
-                  fIdx === 0
+                  isThrowingFrame
+                    ? 'bg-rose-950/35 border-rose-400/55'
+                    : fIdx === 0
                     ? 'bg-indigo-950/40 border-indigo-400/45'
                     : 'bg-white/[0.02] border-white/10 opacity-85'
                 }`}
               >
-                <div className="flex items-center justify-between text-[11px] mb-2">
-                  <span className="font-bold text-white">
+                <div className="flex items-center justify-between gap-2 text-[11px] mb-2">
+                  <span className="font-bold text-white truncate">
                     {frame.className}.{frame.method}()
                   </span>
-                  <span className="text-slate-400">line {frame.line}</span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isThrowingFrame && step.error && (
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400/50 text-rose-100 font-bold">
+                        THREW {step.error.type.split('.').pop()}
+                      </span>
+                    )}
+                    <span className={isThrowingFrame ? 'text-rose-300' : 'text-slate-400'}>
+                      line {frame.line}
+                    </span>
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 gap-1.5">
                   {frame.vars.length === 0 ? (
@@ -255,7 +298,8 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
                   )}
                 </div>
               </div>
-            ))
+                );
+              })
             )}
           </div>
         </div>

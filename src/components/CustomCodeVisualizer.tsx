@@ -980,7 +980,10 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                 </span>
                 <button
                   type="button"
-                  onClick={() => setStepIdx(Math.max(0, steps.length - 1))}
+                  onClick={() => {
+                    const crashIdx = steps.findIndex((s) => Boolean(s.error));
+                    setStepIdx(crashIdx >= 0 ? crashIdx : Math.max(0, steps.length - 1));
+                  }}
                   className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-[11px] font-mono text-rose-200 hover:bg-rose-500/30 cursor-pointer"
                 >
                   Jump to Crash Step
@@ -991,7 +994,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                 {trace.crash.message ? `: ${trace.crash.message}` : ''}
               </div>
               <p className="text-[11px] text-slate-300">
-                All {steps.length} steps leading up to this crash remain inspectable on the timeline.
+                All steps up to this crash, plus the final stack unwind (GC Eligible), remain inspectable on the timeline.
               </p>
             </div>
           )}

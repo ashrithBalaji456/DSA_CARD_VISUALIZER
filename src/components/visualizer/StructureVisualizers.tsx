@@ -2194,6 +2194,7 @@ export const StructureVisualizers: React.FC<Props> = ({
 
   const isGcEligibleStep =
     step.frames.length === 0 && (step.event || '').includes('GC Eligible');
+  const isCrashUnwoundStep = isGcEligibleStep && (step.event || '').includes('unwound');
 
   if (cardsToRender.length === 0) {
     return (
@@ -2206,7 +2207,9 @@ export const StructureVisualizers: React.FC<Props> = ({
               : 'border-white/10 bg-[#070b16]/80 text-slate-400'
           }`}
         >
-          {isGcEligibleStep
+          {isCrashUnwoundStep
+            ? 'Exception Unwound — call stack aborted (0 active refs, no connections).'
+            : isGcEligibleStep
             ? 'Execution Complete — main() stack popped (0 active refs, no connections).'
             : 'No arrays or collection heap objects allocated at this step yet — inspect the Variable Cards above or click Next to trace allocations.'}
         </div>
@@ -2263,7 +2266,11 @@ export const StructureVisualizers: React.FC<Props> = ({
       {isGcEligibleStep && (
         <div className="flex justify-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-xs font-mono">
-            <span>Execution Exited — main() stack popped; all heap structures below are unreachable (0 connections, GC Eligible)</span>
+            <span>
+              {isCrashUnwoundStep
+                ? 'Exception Unwound — stack aborted; all heap structures below are unreachable (0 connections, GC Eligible)'
+                : 'Execution Exited — main() stack popped; all heap structures below are unreachable (0 connections, GC Eligible)'}
+            </span>
           </div>
         </div>
       )}
