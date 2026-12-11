@@ -729,7 +729,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
 
             {currentStep && (
               <div
-                className={`rounded-xl px-2.5 py-1 border font-mono text-xs flex items-center gap-2 max-w-[460px] min-w-0 ${
+                className={`rounded-xl px-2.5 py-1 border font-mono text-xs flex items-center gap-2 max-w-full lg:max-w-[520px] min-w-0 overflow-hidden ${
                   currentStep.error
                     ? 'bg-rose-950/35 border-rose-400/50 text-rose-200'
                     : 'bg-[#070c1a] border-white/10 text-slate-200'
@@ -738,9 +738,23 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                 <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 font-bold shrink-0">
                   L{currentStep.line}
                 </span>
-                <span className="truncate">{currentStep.code || '(statement)'}</span>
+                <span
+                  title={currentStep.code || '(statement)'}
+                  className="truncate min-w-0 flex-1"
+                >
+                  {currentStep.code || '(statement)'}
+                </span>
                 {currentStep.event && (
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[10px] shrink-0">
+                  <span
+                    title={currentStep.event}
+                    className={`px-1.5 py-0.5 rounded border text-[10px] truncate min-w-0 max-w-[220px] sm:max-w-[270px] shrink ${
+                      currentStep.error
+                        ? 'bg-rose-500/25 border-rose-400/50 text-rose-100'
+                        : currentStep.event.includes('GC Eligible')
+                        ? 'bg-amber-500/20 border-amber-400/40 text-amber-200'
+                        : 'bg-emerald-500/20 border-emerald-400/35 text-emerald-200'
+                    }`}
+                  >
                     {currentStep.event}
                   </span>
                 )}
