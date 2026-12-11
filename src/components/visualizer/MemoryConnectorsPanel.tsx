@@ -93,7 +93,12 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
   useEffect(() => {
     const onResize = () => recomputeArrows();
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => recomputeArrows()) : null;
+    if (ro && containerRef.current) ro.observe(containerRef.current);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      ro?.disconnect();
+    };
   }, [recomputeArrows]);
 
   const mem = step.memory;
@@ -205,7 +210,7 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
             </span>
           </div>
 
-          <div className="space-y-2 max-h-[260px] overflow-y-auto smooth-scroll pr-1">
+          <div className="space-y-2 pr-1">
             {frames.length === 0 ? (
               <div className="rounded-xl border border-emerald-400/25 bg-emerald-950/15 p-4 text-center text-[11px] font-mono text-emerald-200/90">
                 Call Stack popped — method finished and all local references were released for JVM Garbage Collection.
@@ -269,7 +274,7 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
             <span className="text-[10px] font-mono text-slate-400">#ID = JVM Object Handle</span>
           </div>
 
-          <div className="space-y-2 max-h-[260px] overflow-y-auto smooth-scroll pr-1">
+          <div className="space-y-2 pr-1">
             {heapEntries.length === 0 ? (
               <div className="text-[11px] font-mono text-slate-400 py-4 text-center">
                 {frames.length === 0

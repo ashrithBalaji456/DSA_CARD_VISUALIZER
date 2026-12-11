@@ -32,6 +32,28 @@ function isHeapRef(v: HeapValue): v is HeapRef {
   return Boolean(v && typeof v === 'object' && '$ref' in v);
 }
 
+// Smoothly sample a quadratic Bezier curve with smoothstep easing (no midpoint pause/lag!)
+function sampleQuadBezier(
+  x0: number,
+  y0: number,
+  cx: number,
+  cy: number,
+  x1: number,
+  y1: number,
+  steps = 21
+): { xs: number[]; ys: number[] } {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const t = u * u * (3 - 2 * u);
+    const omt = 1 - t;
+    xs.push(Math.round((omt * omt * x0 + 2 * omt * t * cx + t * t * x1) * 10) / 10);
+    ys.push(Math.round((omt * omt * y0 + 2 * omt * t * cy + t * t * y1) * 10) / 10);
+  }
+  return { xs, ys };
+}
+
 function formatVal(v: HeapValue): string {
   if (v === null || v === undefined) return 'null';
   if (isHeapRef(v)) return `#${v.$ref}`;
@@ -784,16 +806,19 @@ const LinearArrayView: React.FC<{
                 scale: 1,
               };
               let motionDuration = 0.72;
+              let motionEase: 'linear' | [number, number, number, number] = [0.22, 1, 0.36, 1];
               let motionKey = `col-${idx}`;
               if (transferInfo?.phase === 'drop' && transferInfo.dstIdx === idx) {
                 motionKey = `drop-${step.step}-${idx}`;
-                motionInitial = { x: dropOffsetX, y: -76, scale: 1.05 };
+                motionInitial = { x: dropOffsetX, y: -76, scale: 1.04 };
+                const arc = sampleQuadBezier(dropOffsetX, -76, dropOffsetX * 0.45, -28, 0, 0, 20);
                 motionAnimate = {
-                  x: [dropOffsetX, Math.round(dropOffsetX * 0.42), 0],
-                  y: [-76, -28, 0],
-                  scale: [1.05, 1.09, 1],
+                  x: arc.xs,
+                  y: arc.ys,
+                  scale: arc.xs.map((_, k) => (k === 0 ? 1.04 : k === arc.xs.length - 1 ? 1 : 1.07)),
                 };
-                motionDuration = 1.02;
+                motionDuration = 0.92;
+                motionEase = 'linear';
               } else if (
                 transferInfo?.phase === 'copy' &&
                 transferInfo.dstIdx === idx &&
@@ -801,21 +826,33 @@ const LinearArrayView: React.FC<{
               ) {
                 motionKey = `copy-${step.step}-${idx}`;
                 motionInitial = { x: copyOffsetPx, y: 0, scale: 1.03 };
+                const arc = sampleQuadBezier(copyOffsetPx, 0, copyOffsetPx * 0.5, -34, 0, 0, 20);
                 motionAnimate = {
-                  x: [copyOffsetPx, Math.round(copyOffsetPx * 0.5), 0],
-                  y: [0, -34, 0],
-                  scale: [1.03, 1.1, 1],
+                  x: arc.xs,
+                  y: arc.ys,
+                  scale: arc.xs.map((_, k) => (k === 0 ? 1.03 : k === arc.xs.length - 1 ? 1 : 1.08)),
                 };
-                motionDuration = 1.02;
+                motionDuration = 0.92;
+                motionEase = 'linear';
               } else if (isSwapped && !transferInfo) {
                 motionKey = `sw-${step.step}-${idx}`;
                 motionInitial = { x: swapOffsetPx, y: 0, scale: 1.03 };
+                const arc = sampleQuadBezier(
+                  swapOffsetPx,
+                  0,
+                  swapOffsetPx * 0.5,
+                  isLeftSwap ? -42 : 24,
+                  0,
+                  0,
+                  20
+                );
                 motionAnimate = {
-                  x: [swapOffsetPx, Math.round(swapOffsetPx * 0.5), 0],
-                  y: [0, isLeftSwap ? -42 : 24, 0],
-                  scale: [1.03, 1.1, 1],
+                  x: arc.xs,
+                  y: arc.ys,
+                  scale: arc.xs.map((_, k) => (k === 0 ? 1.03 : k === arc.xs.length - 1 ? 1 : 1.08)),
                 };
-                motionDuration = 1.08;
+                motionDuration = 0.96;
+                motionEase = 'linear';
               }
 
               return (
@@ -828,7 +865,7 @@ const LinearArrayView: React.FC<{
                     key={motionKey}
                     initial={motionInitial}
                     animate={motionAnimate}
-                    transition={{ duration: motionDuration, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: motionDuration, ease: motionEase }}
                     style={{ willChange: 'transform' }}
                     className="w-full flex flex-col items-center"
                   >
@@ -856,6 +893,7 @@ const LinearArrayView: React.FC<{
                     {/* BOXES or BARS+BOXES liquid-glass translucent glowing value cell */}
                     {(effectiveDisplay === 'boxes' || effectiveDisplay === 'bars-boxes') && (
                       <div
+                        data-el-anchor={`${id}:${idx}`}
                         style={glassStyle}
                         className="w-full rounded-xl border px-1.5 py-2 text-center font-mono transition-shadow duration-300 ease-out"
                       >
@@ -867,7 +905,12 @@ const LinearArrayView: React.FC<{
                     )}
 
                     {effectiveDisplay === 'bars' && (
-                      <div className="text-[10px] font-mono text-slate-400 mt-1">[{idx}]</div>
+                      <div
+                        data-el-anchor={`${id}:${idx}`}
+                        className="text-[10px] font-mono text-slate-400 mt-1"
+                      >
+                        [{idx}]
+                      </div>
                     )}
                   </motion.div>
                 </div>
@@ -1054,10 +1097,11 @@ const DsuForestView: React.FC<{ elements: HeapValue[] }> = ({ elements }) => {
 // Sub-Renderer: Stack (LIFO) & Queue (FIFO) with Strict 1-Step Diff Badges
 // ============================================================================
 const StackVesselView: React.FC<{
+  id: string;
   elements: HeapValue[];
   prevElements?: HeapValue[];
   stepNum?: number;
-}> = ({ elements, prevElements, stepNum = 0 }) => {
+}> = ({ id, elements, prevElements, stepNum = 0 }) => {
   const pushed =
     prevElements && elements.length === prevElements.length + 1
       ? elements[elements.length - 1]
@@ -1084,7 +1128,10 @@ const StackVesselView: React.FC<{
           </span>
         )}
       </div>
-      <div className="min-w-[175px] max-w-[270px] w-full min-h-[128px] rounded-b-2xl border-x-2 border-b-2 border-purple-400/60 bg-purple-950/15 backdrop-blur-xl shadow-[0_0_32px_rgba(168,85,247,0.18)] p-2.5 flex flex-col-reverse gap-1.5">
+      <div
+        data-el-anchor={`${id}:vessel`}
+        className="min-w-[175px] max-w-[270px] w-full min-h-[128px] rounded-b-2xl border-x-2 border-b-2 border-purple-400/60 bg-purple-950/15 backdrop-blur-xl shadow-[0_0_32px_rgba(168,85,247,0.18)] p-2.5 flex flex-col-reverse gap-1.5"
+      >
         {elements.length === 0 ? (
           <div className="text-center text-[11px] font-mono text-slate-400 my-auto">Stack Empty</div>
         ) : (
@@ -1094,9 +1141,10 @@ const StackVesselView: React.FC<{
             return (
               <motion.div
                 key={justPushed ? `push-${stepNum}-${i}` : `st-${i}`}
+                data-el-anchor={isTop ? `${id}:top` : undefined}
                 initial={justPushed ? { opacity: 0, y: -18, scale: 0.92 } : false}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 style={liquidGlassStyle(i, justPushed ? 'changed' : isTop ? 'active' : 'normal')}
                 className="px-3 py-1.5 rounded-xl border font-mono text-xs flex items-center justify-between transition-shadow duration-300"
               >
@@ -1116,10 +1164,11 @@ const StackVesselView: React.FC<{
 };
 
 const QueueChannelView: React.FC<{
+  id: string;
   elements: HeapValue[];
   prevElements?: HeapValue[];
   stepNum?: number;
-}> = ({ elements, prevElements, stepNum = 0 }) => {
+}> = ({ id, elements, prevElements, stepNum = 0 }) => {
   const enqueued =
     prevElements && elements.length === prevElements.length + 1
       ? elements[elements.length - 1]
@@ -1146,7 +1195,10 @@ const QueueChannelView: React.FC<{
         </div>
       )}
       <div className="overflow-x-auto">
-        <div className="inline-flex items-center gap-2 min-w-full px-3 py-3 rounded-2xl border-y-2 border-cyan-400/50 bg-cyan-950/15 backdrop-blur-xl shadow-[0_0_28px_rgba(6,182,212,0.16)]">
+        <div
+          data-el-anchor={`${id}:vessel`}
+          className="inline-flex items-center gap-2 min-w-full px-3 py-3 rounded-2xl border-y-2 border-cyan-400/50 bg-cyan-950/15 backdrop-blur-xl shadow-[0_0_28px_rgba(6,182,212,0.16)]"
+        >
           <span className="text-[10px] font-mono font-bold text-emerald-200 shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/45 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
             FRONT -&gt;
           </span>
@@ -1697,6 +1749,8 @@ const VariableCardsRow: React.FC<{
 interface CrossTransferEvent {
   srcObjId: string;
   dstObjId: string;
+  srcAnchorKey: string;
+  dstAnchorKey: string;
   srcLabel: string;
   dstLabel: string;
   movedValue: string;
@@ -1787,7 +1841,7 @@ function resolveSourceFromExpr(
   dstObjId: string,
   step: TraceStep,
   prevStep: TraceStep
-): { srcObjId: string; srcLabel: string; readVal: string } | null {
+): { srcObjId: string; srcAnchorKey: string; srcLabel: string; readVal: string } | null {
   const vars = step.frames?.[0]?.vars || [];
   // 1. Check array index read: arrVar[idxExpr]
   const arrMatch = expr.match(/\b([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]/);
@@ -1804,6 +1858,7 @@ function resolveSourceFromExpr(
           : '';
       return {
         srcObjId: hid,
+        srcAnchorKey: idx !== null ? `${hid}:${idx}` : `${hid}:vessel`,
         srcLabel: idx !== null ? `${varName}[${idx}]` : varName,
         readVal: val,
       };
@@ -1838,6 +1893,7 @@ function resolveSourceFromExpr(
       }
       return {
         srcObjId: hid,
+        srcAnchorKey: currObj?.shape === 'stack' && currObj.elemCount > 0 ? `${hid}:top` : `${hid}:vessel`,
         srcLabel: `${varName}.${method}()`,
         readVal,
       };
@@ -1845,6 +1901,34 @@ function resolveSourceFromExpr(
   }
 
   return null;
+}
+
+function findChangedElementAnchor(dstObjId: string, curr?: HeapObject, prev?: HeapObject): string {
+  if (!curr) return `${dstObjId}:vessel`;
+  if (curr.shape === 'stack') return `${dstObjId}:top`;
+  if (curr.shape === 'map') {
+    const prevMap = new Map<string, string>();
+    for (const en of prev?.entries || []) prevMap.set(formatVal(en.key), formatVal(en.value));
+    for (const en of curr.entries || []) {
+      const k = formatVal(en.key);
+      if (prevMap.get(k) !== formatVal(en.value)) return `${dstObjId}:map:${k}`;
+    }
+  }
+  if (curr.shape === 'set' && curr.elements) {
+    const prevSet = new Set((prev?.elements || []).map(formatVal));
+    for (const el of curr.elements) {
+      const v = formatVal(el);
+      if (!prevSet.has(v)) return `${dstObjId}:set:${v}`;
+    }
+  }
+  if (curr.elements) {
+    for (let i = 0; i < curr.elements.length; i++) {
+      if (!prev?.elements || formatVal(curr.elements[i]) !== formatVal(prev.elements[i])) {
+        return `${dstObjId}:${i}`;
+      }
+    }
+  }
+  return `${dstObjId}:vessel`;
 }
 
 // Strictly detects verified movement between two DIFFERENT structure cards on THIS exact single step.
@@ -1878,6 +1962,8 @@ function detectCrossStructureTransfer(
             return {
               srcObjId: src.srcObjId,
               dstObjId,
+              srcAnchorKey: src.srcAnchorKey,
+              dstAnchorKey: findChangedElementAnchor(dstObjId, currDst, prevDst),
               srcLabel: src.srcLabel,
               dstLabel: dstName,
               movedValue,
@@ -1905,6 +1991,8 @@ function detectCrossStructureTransfer(
             return {
               srcObjId: src.srcObjId,
               dstObjId,
+              srcAnchorKey: src.srcAnchorKey,
+              dstAnchorKey: findChangedElementAnchor(dstObjId, currDst, prevDst),
               srcLabel: src.srcLabel,
               dstLabel: dstName,
               movedValue,
@@ -1932,6 +2020,8 @@ function detectCrossStructureTransfer(
             return {
               srcObjId: src.srcObjId,
               dstObjId,
+              srcAnchorKey: src.srcAnchorKey,
+              dstAnchorKey: findChangedElementAnchor(dstObjId, currDst, prevDst),
               srcLabel: src.srcLabel,
               dstLabel: dstName,
               movedValue,
@@ -2007,38 +2097,46 @@ export const StructureVisualizers: React.FC<Props> = ({
     [step, prevStep, cardsToRender]
   );
 
-  // Measure card bounding boxes relative to the multi-structure container whenever a cross-transfer or resize occurs
+  // Measure exact source/destination element (or vessel) bounding boxes relative to multi-structure grid
   useEffect(() => {
     if (!crossTransfer) return;
     let rafId = 0;
+    const resolveBox = (anchorKey: string, fallbackObjId: string, root: HTMLDivElement, rootRect: DOMRect): CardRectBox | null => {
+      const el =
+        root.querySelector<HTMLElement>(`[data-el-anchor="${CSS.escape(anchorKey)}"]`) ||
+        root.querySelector<HTMLElement>(`[data-el-anchor="${CSS.escape(`${fallbackObjId}:vessel`)}"]`) ||
+        cardRefs.current.get(fallbackObjId);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return {
+        left: r.left - rootRect.left,
+        top: r.top - rootRect.top,
+        width: r.width,
+        height: r.height,
+      };
+    };
+
     const measure = () => {
       const root = gridRef.current;
       if (!root) return;
       const rootRect = root.getBoundingClientRect();
+      const sBox = resolveBox(crossTransfer.srcAnchorKey, crossTransfer.srcObjId, root, rootRect);
+      const dBox = resolveBox(crossTransfer.dstAnchorKey, crossTransfer.dstObjId, root, rootRect);
       const next: Record<string, CardRectBox> = {};
-      for (const hid of [crossTransfer.srcObjId, crossTransfer.dstObjId]) {
-        const el = cardRefs.current.get(hid);
-        if (el) {
-          const r = el.getBoundingClientRect();
-          next[hid] = {
-            left: r.left - rootRect.left,
-            top: r.top - rootRect.top,
-            width: r.width,
-            height: r.height,
-          };
-        }
-      }
+      if (sBox) next.src = sBox;
+      if (dBox) next.dst = dBox;
+
       setCardBoxes((prev) => {
         const sSame =
-          prev[crossTransfer.srcObjId]?.left === next[crossTransfer.srcObjId]?.left &&
-          prev[crossTransfer.srcObjId]?.top === next[crossTransfer.srcObjId]?.top &&
-          prev[crossTransfer.srcObjId]?.width === next[crossTransfer.srcObjId]?.width &&
-          prev[crossTransfer.srcObjId]?.height === next[crossTransfer.srcObjId]?.height;
+          prev.src?.left === next.src?.left &&
+          prev.src?.top === next.src?.top &&
+          prev.src?.width === next.src?.width &&
+          prev.src?.height === next.src?.height;
         const dSame =
-          prev[crossTransfer.dstObjId]?.left === next[crossTransfer.dstObjId]?.left &&
-          prev[crossTransfer.dstObjId]?.top === next[crossTransfer.dstObjId]?.top &&
-          prev[crossTransfer.dstObjId]?.width === next[crossTransfer.dstObjId]?.width &&
-          prev[crossTransfer.dstObjId]?.height === next[crossTransfer.dstObjId]?.height;
+          prev.dst?.left === next.dst?.left &&
+          prev.dst?.top === next.dst?.top &&
+          prev.dst?.width === next.dst?.width &&
+          prev.dst?.height === next.dst?.height;
         return sSame && dSame ? prev : next;
       });
     };
@@ -2110,8 +2208,8 @@ export const StructureVisualizers: React.FC<Props> = ({
     );
   }
 
-  const srcBox = crossTransfer ? cardBoxes[crossTransfer.srcObjId] : undefined;
-  const dstBox = crossTransfer ? cardBoxes[crossTransfer.dstObjId] : undefined;
+  const srcBox = crossTransfer ? cardBoxes.src : undefined;
+  const dstBox = crossTransfer ? cardBoxes.dst : undefined;
 
   let transferGeom: {
     x1: number;
@@ -2126,25 +2224,26 @@ export const StructureVisualizers: React.FC<Props> = ({
     const srcMidY = srcBox.top + srcBox.height / 2;
     const dstMidX = dstBox.left + dstBox.width / 2;
     const dstMidY = dstBox.top + dstBox.height / 2;
-    const sameRow = Math.abs(srcMidY - dstMidY) < Math.max(srcBox.height, dstBox.height) * 0.65;
+    const sameRow = Math.abs(srcMidY - dstMidY) < Math.max(srcBox.height, dstBox.height) * 0.7;
     if (sameRow) {
       const leftToRight = srcMidX <= dstMidX;
-      const x1 = leftToRight ? srcBox.left + srcBox.width - 8 : srcBox.left + 8;
-      const y1 = srcBox.top + 48;
-      const x2 = leftToRight ? dstBox.left + 8 : dstBox.left + dstBox.width - 8;
-      const y2 = dstBox.top + 48;
+      const x1 = leftToRight ? srcBox.left + srcBox.width - 2 : srcBox.left + 2;
+      const y1 = srcMidY;
+      const x2 = leftToRight ? dstBox.left + 2 : dstBox.left + dstBox.width - 2;
+      const y2 = dstMidY;
       transferGeom = { x1, y1, cx: (x1 + x2) / 2, cy: Math.min(y1, y2) - 42, x2, y2 };
     } else {
       const topToBottom = srcMidY <= dstMidY;
       const x1 = srcMidX;
-      const y1 = topToBottom ? srcBox.top + srcBox.height - 8 : srcBox.top + 8;
+      const y1 = topToBottom ? srcBox.top + srcBox.height - 2 : srcBox.top + 2;
       const x2 = dstMidX;
-      const y2 = topToBottom ? dstBox.top + 8 : dstBox.top + dstBox.height - 8;
+      const y2 = topToBottom ? dstBox.top + 2 : dstBox.top + dstBox.height - 2;
+      const dx = x2 - x1;
       transferGeom = {
         x1,
         y1,
-        cx: (x1 + x2) / 2 + 46,
-        cy: (y1 + y2) / 2,
+        cx: (x1 + x2) / 2 + (Math.abs(dx) < 30 ? 44 : 0),
+        cy: (y1 + y2) / 2 - 14,
         x2,
         y2,
       };
@@ -2200,26 +2299,41 @@ export const StructureVisualizers: React.FC<Props> = ({
                 markerEnd="url(#cross-transfer-arrow)"
               />
             </svg>
-            <motion.div
-              key={`xf-${step.step}-${crossTransfer.srcObjId}-${crossTransfer.dstObjId}`}
-              initial={{
-                x: transferGeom.x1 - 24,
-                y: transferGeom.y1 - 14,
-                opacity: 0.95,
-                scale: 1.08,
-              }}
-              animate={{
-                x: [transferGeom.x1 - 24, transferGeom.cx - 24, transferGeom.x2 - 24],
-                y: [transferGeom.y1 - 14, transferGeom.cy - 14, transferGeom.y2 - 14],
-                opacity: [0.95, 1, 0.95],
-                scale: [1.05, 1.12, 1],
-              }}
-              transition={{ duration: 0.94, ease: [0.22, 1, 0.36, 1] }}
-              style={{ ...liquidGlassStyle(step.step, 'changed'), left: 0, top: 0, willChange: 'transform, opacity' }}
-              className="absolute px-2.5 py-1 rounded-lg border font-mono text-[11px] font-extrabold shadow-xl whitespace-nowrap"
-            >
-              {crossTransfer.movedValue}
-            </motion.div>
+            {(() => {
+              const arc = sampleQuadBezier(
+                transferGeom.x1 - 24,
+                transferGeom.y1 - 14,
+                transferGeom.cx - 24,
+                transferGeom.cy - 14,
+                transferGeom.x2 - 24,
+                transferGeom.y2 - 14,
+                22
+              );
+              return (
+                <motion.div
+                  key={`xf-${step.step}-${crossTransfer.srcObjId}-${crossTransfer.dstObjId}`}
+                  initial={{
+                    x: arc.xs[0],
+                    y: arc.ys[0],
+                    opacity: 0.95,
+                    scale: 1.04,
+                  }}
+                  animate={{
+                    x: arc.xs,
+                    y: arc.ys,
+                    opacity: 1,
+                    scale: arc.xs.map((_, k) =>
+                      k === 0 ? 1.04 : k === arc.xs.length - 1 ? 1 : 1.1
+                    ),
+                  }}
+                  transition={{ duration: 0.92, ease: 'linear' }}
+                  style={{ ...liquidGlassStyle(step.step, 'changed'), left: 0, top: 0, willChange: 'transform, opacity' }}
+                  className="absolute px-2.5 py-1 rounded-lg border font-mono text-[11px] font-extrabold shadow-xl whitespace-nowrap"
+                >
+                  {crossTransfer.movedValue}
+                </motion.div>
+              );
+            })()}
           </div>
         )}
 
@@ -2353,6 +2467,7 @@ export const StructureVisualizers: React.FC<Props> = ({
 
             {activeLens === 'stack' && (
               <StackVesselView
+                id={obj.id}
                 elements={obj.elements || []}
                 prevElements={prevObj?.elements}
                 stepNum={step.step}
@@ -2361,6 +2476,7 @@ export const StructureVisualizers: React.FC<Props> = ({
 
             {activeLens === 'queue' && (
               <QueueChannelView
+                id={obj.id}
                 elements={obj.elements || []}
                 prevElements={prevObj?.elements}
                 stepNum={step.step}
@@ -2382,14 +2498,16 @@ export const StructureVisualizers: React.FC<Props> = ({
                   <div className="flex flex-wrap gap-2">
                     {(obj.elements || []).map((el, i) => {
                       const prevSetVals = new Set((prevObj?.elements || []).map(formatVal));
-                      const isNew = prevObj !== undefined && !prevSetVals.has(formatVal(el));
+                      const valStr = formatVal(el);
+                      const isNew = prevObj !== undefined && !prevSetVals.has(valStr);
                       return (
                         <span
                           key={i}
+                          data-el-anchor={`${obj.id}:set:${valStr}`}
                           style={liquidGlassStyle(i, isNew ? 'changed' : 'normal')}
                           className="px-2.5 py-1 rounded-lg border font-mono text-xs transition-all duration-300"
                         >
-                          {formatVal(el)}
+                          {valStr}
                         </span>
                       );
                     })}
@@ -2400,8 +2518,9 @@ export const StructureVisualizers: React.FC<Props> = ({
                       <div className="text-slate-500 text-[11px]">Empty Map</div>
                     ) : (
                       (obj.entries || []).map((en, i) => {
+                        const keyStr = formatVal(en.key);
                         const prevMatch = (prevObj?.entries || []).find(
-                          (pe) => formatVal(pe.key) === formatVal(en.key)
+                          (pe) => formatVal(pe.key) === keyStr
                         );
                         const isUpdated =
                           prevObj !== undefined &&
@@ -2409,12 +2528,13 @@ export const StructureVisualizers: React.FC<Props> = ({
                         return (
                           <div
                             key={i}
+                            data-el-anchor={`${obj.id}:map:${keyStr}`}
                             style={isUpdated ? liquidGlassStyle(i, 'changed') : undefined}
                             className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition-all duration-300 ${
                               isUpdated ? '' : 'bg-white/[0.03] border-white/10'
                             }`}
                           >
-                            <span className="text-cyan-300 font-bold truncate">{formatVal(en.key)}</span>
+                            <span className="text-cyan-300 font-bold truncate">{keyStr}</span>
                             <span className="text-slate-400">-&gt;</span>
                             <span className="text-emerald-200 font-bold truncate">{formatVal(en.value)}</span>
                           </div>
