@@ -485,7 +485,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
       <div
         className={`sticky ${
           isFullScreen ? 'top-0' : 'top-[70px]'
-        } z-30 rounded-2xl p-3 sm:p-3.5 border border-cyan-500/25 bg-[#080e1f]/95 backdrop-blur-2xl shadow-[0_14px_34px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] space-y-2.5`}
+        } z-20 rounded-2xl p-3 sm:p-3.5 border border-cyan-500/25 bg-[#080e1f]/95 backdrop-blur-2xl shadow-[0_14px_34px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] space-y-2.5`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Large Easy-to-Click Playback Buttons */}
@@ -723,7 +723,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
       </div>
 
       {/* Main Split Workspace: Left = Editor / Debugger | Right = Structures */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* LEFT COLUMN (5 Cols): Java Editor + Line Debugger + Console + Errors */}
         <div className="xl:col-span-5 space-y-4">
           <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden bg-[#070b14]">
