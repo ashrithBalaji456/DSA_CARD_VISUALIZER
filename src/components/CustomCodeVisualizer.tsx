@@ -4,10 +4,6 @@ import {
   AlertTriangle,
   BarChart3,
   CheckCircle2,
-  ChevronFirst,
-  ChevronLast,
-  ChevronLeft,
-  ChevronRight,
   Code2,
   Columns,
   Cpu,
@@ -213,10 +209,6 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
 
   const currentStep = steps[stepIdx] || null;
   const prevStep = stepIdx > 0 ? steps[stepIdx - 1] : null;
-  const recentSteps = useMemo(
-    () => steps.slice(Math.max(0, stepIdx - 4), stepIdx + 1),
-    [steps, stepIdx]
-  );
 
   // Trigger audio beep + vibration whenever the active trace step advances or changes
   useEffect(() => {
@@ -660,8 +652,8 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
           {/* Playback Bar + Global Array Style + View Selector */}
           <div className="glass-panel rounded-2xl p-4 border border-white/10 space-y-3 relative z-20">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              {/* Step Buttons */}
-              <div className="flex items-center gap-1.5">
+              {/* Step Buttons — Clear Labeled Controls (Reset, Prev, Play, Next, End) */}
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   disabled={steps.length === 0 || stepIdx === 0}
@@ -669,10 +661,11 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     setIsPlaying(false);
                     setStepIdx(0);
                   }}
-                  className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 disabled:opacity-40 cursor-pointer"
-                  title="First Step"
+                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 disabled:opacity-40 cursor-pointer"
+                  title="Reset to First Step"
                 >
-                  <ChevronFirst className="w-4 h-4" />
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
                 </button>
                 <button
                   type="button"
@@ -681,10 +674,10 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     setIsPlaying(false);
                     setStepIdx((p) => Math.max(0, p - 1));
                   }}
-                  className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-xs font-bold text-slate-100 disabled:opacity-40 cursor-pointer"
                   title="Previous Step"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  Prev
                 </button>
                 <button
                   type="button"
@@ -705,10 +698,10 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     setIsPlaying(false);
                     setStepIdx((p) => Math.min(steps.length - 1, p + 1));
                   }}
-                  className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-xs font-bold text-cyan-200 disabled:opacity-40 cursor-pointer"
                   title="Next Step"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  Next
                 </button>
                 <button
                   type="button"
@@ -717,10 +710,10 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     setIsPlaying(false);
                     setStepIdx(steps.length - 1);
                   }}
-                  className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 disabled:opacity-40 cursor-pointer"
-                  title="Last Step"
+                  className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 disabled:opacity-40 cursor-pointer"
+                  title="Jump to Last Step"
                 >
-                  <ChevronLast className="w-4 h-4" />
+                  End
                 </button>
 
                 <CurvedSelect
@@ -899,7 +892,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             <StructureVisualizers
               step={currentStep}
               prevStep={prevStep}
-              recentSteps={recentSteps}
+              sourceCode={code}
               globalArrayDisplay={globalArrayDisplay}
               lensOverrides={lensOverrides}
               displayOverrides={displayOverrides}

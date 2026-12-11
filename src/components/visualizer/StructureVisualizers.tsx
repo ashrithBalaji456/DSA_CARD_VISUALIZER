@@ -20,7 +20,7 @@ import type {
 interface Props {
   step: TraceStep;
   prevStep?: TraceStep | null;
-  recentSteps?: TraceStep[];
+  sourceCode?: string;
   globalArrayDisplay: ArrayDisplayMode;
   lensOverrides: Record<string, StructureLens>;
   displayOverrides: Record<string, ArrayDisplayMode>;
@@ -157,28 +157,93 @@ function getIndexPointers(
   return { byIndex, flatList, maxSlot };
 }
 
-function detectSwappedIndices(
-  heapId: string,
+// Strict 1-step swap detector: ONLY matches if THIS exact single step swapped two indices in place.
+function detectDirectSwap(
   curr: HeapValue[],
-  recentSteps: TraceStep[]
+  prevElements?: HeapValue[]
 ): [number, number] | null {
-  // Look back up to 3 steps in case swap happened in 3 statements (temp = a[i]; a[i] = a[j]; a[j] = temp)
-  for (let offset = recentSteps.length - 2; offset >= Math.max(0, recentSteps.length - 5); offset--) {
-    const pastObj = recentSteps[offset]?.heap?.[heapId];
-    const past = pastObj?.elements;
-    if (!past || past.length !== curr.length) continue;
-    const diffs: number[] = [];
-    for (let i = 0; i < curr.length; i++) {
-      if (formatVal(curr[i]) !== formatVal(past[i])) diffs.push(i);
-    }
-    if (diffs.length === 2) {
-      const [a, b] = diffs;
-      if (formatVal(curr[a]) === formatVal(past[b]) && formatVal(curr[b]) === formatVal(past[a])) {
-        return [a, b];
-      }
+  if (!prevElements || prevElements.length !== curr.length) return null;
+  const diffs: number[] = [];
+  for (let i = 0; i < curr.length; i++) {
+    if (formatVal(curr[i]) !== formatVal(prevElements[i])) diffs.push(i);
+  }
+  if (diffs.length === 2) {
+    const [a, b] = diffs;
+    if (formatVal(curr[a]) === formatVal(prevElements[b]) && formatVal(curr[b]) === formatVal(prevElements[a])) {
+      return [a, b];
     }
   }
   return null;
+}
+
+// Safely evaluate simple index expressions like `j + 1`, `n - 1 - i`, `minIdx` using active frame vars
+function evalSimpleIndexExpr(expr: string, vars: VariableSnapshot[], len: number): number | null {
+  const tokens = expr.trim().match(/[A-Za-z_]\w*|\d+|[+\-*/()%]/g);
+  if (!tokens || tokens.length === 0) return null;
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const consume = () => tokens[pos++];
+
+  const lookupVar = (name: string): number | null => {
+    const v = vars.find((tv) => tv.name === name && tv.kind === 'primitive');
+    const n = v ? Number(v.value) : NaN;
+    return Number.isFinite(n) ? n : null;
+  };
+
+  function parseFactor(): number | null {
+    const tok = peek();
+    if (!tok) return null;
+    if (tok === '+' || tok === '-') {
+      consume();
+      const rhs = parseFactor();
+      return rhs === null ? null : tok === '-' ? -rhs : rhs;
+    }
+    if (tok === '(') {
+      consume();
+      const inner = parseExpr();
+      if (peek() !== ')') return null;
+      consume();
+      return inner;
+    }
+    consume();
+    if (/^\d+$/.test(tok)) return Number(tok);
+    return lookupVar(tok);
+  }
+
+  function parseTerm(): number | null {
+    let left = parseFactor();
+    if (left === null) return null;
+    while (peek() === '*' || peek() === '/' || peek() === '%') {
+      const op = consume();
+      const right = parseFactor();
+      if (right === null) return null;
+      if (op === '*') left *= right;
+      else if (op === '/') {
+        if (right === 0) return null;
+        left = Math.trunc(left / right);
+      } else {
+        if (right === 0) return null;
+        left %= right;
+      }
+    }
+    return left;
+  }
+
+  function parseExpr(): number | null {
+    let left = parseTerm();
+    if (left === null) return null;
+    while (peek() === '+' || peek() === '-') {
+      const op = consume();
+      const right = parseTerm();
+      if (right === null) return null;
+      left = op === '+' ? left + right : left - right;
+    }
+    return left;
+  }
+
+  const val = parseExpr();
+  if (val === null || pos !== tokens.length || !Number.isInteger(val)) return null;
+  return val >= 0 && val < len ? val : null;
 }
 
 function resolveDefaultLens(obj: HeapObject, varNames: string[], step: TraceStep): StructureLens {
@@ -187,7 +252,13 @@ function resolveDefaultLens(obj: HeapObject, varNames: string[], step: TraceStep
     if (/parent|dsu|uf/.test(lowerNames)) return 'dsu';
     if (/heap|pq/.test(lowerNames)) return 'heap-tree';
     const topVars = getTopVars(step).map((v) => v.name.toLowerCase());
-    if (topVars.includes('left') && topVars.includes('right') && !topVars.includes('mid') && (obj.elements?.length || 0) >= 3) {
+    if (
+      topVars.includes('left') &&
+      topVars.includes('right') &&
+      !topVars.includes('mid') &&
+      !topVars.includes('pivot') &&
+      (obj.elements?.length || 0) >= 3
+    ) {
       return 'sliding-window';
     }
     return 'array';
@@ -288,22 +359,24 @@ const DISPLAY_SUPPORTS_LINEAR = new Set<HeapObject['shape']>([
 // ============================================================================
 // Sub-Renderer: 1D Linear with Boxes | Bars | Bars + Boxes + Swap Arcs
 // ============================================================================
+const KNOWN_TEMP_NAME_RE = /^(temp|tmp|hold|swapVal|saved|key|t)$/i;
+
 const LinearArrayView: React.FC<{
   id: string;
   elements: HeapValue[];
   prevElements?: HeapValue[];
-  recentSteps: TraceStep[];
+  prevStep?: TraceStep | null;
+  sourceCode?: string;
   step: TraceStep;
   varNames: string[];
   displayMode: ArrayDisplayMode;
   lens: StructureLens;
-}> = ({ id, elements, prevElements, recentSteps, step, varNames, displayMode, lens }) => {
+}> = ({ id, elements, prevElements, prevStep, sourceCode, step, varNames, displayMode, lens }) => {
   const { byIndex: pointers, flatList: glidingPointers, maxSlot } = getIndexPointers(
     step,
     varNames,
     elements.length
   );
-  const swapPair = detectSwappedIndices(id, elements, recentSteps);
 
   const numericValues = elements.map(numericVal);
   const allNumeric = numericValues.length > 0 && numericValues.every((n) => n !== null);
@@ -327,9 +400,13 @@ const LinearArrayView: React.FC<{
   const trackWidth = Math.max(colWidth, elements.length * (colWidth + gap) - gap);
   const pointerTrackHeight = glidingPointers.length > 0 ? (maxSlot + 1) * 26 + 6 : 16;
 
-  // Detect active `temp` staging variable on stack (for temp = arr[j]; arr[j] = arr[i]; arr[i] = temp swaps)
+  // Detect active `temp` staging variable strictly on the top stack frame (and prior frame for drop)
   const tempVar = topVars.find(
-    (tv) => /^(temp|tmp|hold|swapVal|t)$/i.test(tv.name) && tv.kind !== 'null'
+    (tv) => KNOWN_TEMP_NAME_RE.test(tv.name) && tv.kind !== 'null'
+  );
+  const prevTopVars = useMemo(
+    () => prevStep?.frames?.[0]?.vars || [],
+    [prevStep]
   );
   const changedIndices = useMemo(() => {
     const out: number[] = [];
@@ -340,70 +417,119 @@ const LinearArrayView: React.FC<{
     return out;
   }, [elements, prevElements]);
 
-  // Parse explicit post-line transfer phase from step.code (`temp = arr[j]`, `arr[j] = arr[i]`, `arr[i] = temp`)
+  // Strictly parse post-line transfer phase from the CURRENT executed line (step.code) only
   const transferInfo = useMemo(() => {
     const lineCode = (step.code || '').trim();
-    const resolveExprIdx = (expr: string): number | null => {
-      const clean = expr.trim();
-      if (/^\d+$/.test(clean)) {
-        const n = Number(clean);
-        return n >= 0 && n < elements.length ? n : null;
-      }
-      const v = topVars.find((tv) => tv.name === clean && tv.kind === 'primitive');
-      const n = v ? Number(v.value) : NaN;
-      return Number.isInteger(n) && n >= 0 && n < elements.length ? n : null;
-    };
+    if (!lineCode) return null;
+    const isArrayVar = (name: string) => varNames.includes(name);
 
     const mLift = lineCode.match(
-      /\b(temp|tmp|hold|swapVal|t)\s*=\s*([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]/
+      /^(?:final\s+)?(?:(?:int|long|double|float|char|short|byte|boolean|String|var)\s+)?([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*;?$/
     );
-    if (mLift) {
-      const srcIdx = resolveExprIdx(mLift[3]);
+    if (mLift && isArrayVar(mLift[2])) {
+      const candidateName = mLift[1];
+      const hasDropLater =
+        KNOWN_TEMP_NAME_RE.test(candidateName) ||
+        (sourceCode
+          ? new RegExp(`\\[[^\\]]+\\]\\s*=\\s*${candidateName}\\s*;`).test(sourceCode)
+          : false);
+      const srcIdx = hasDropLater ? evalSimpleIndexExpr(mLift[3], topVars, elements.length) : null;
       if (srcIdx !== null) {
-        return { phase: 'lift' as const, srcIdx, dstIdx: srcIdx, tempName: mLift[1] };
+        return {
+          phase: 'lift' as const,
+          arrName: mLift[2],
+          srcIdx,
+          dstIdx: srcIdx,
+          tempName: candidateName,
+        };
       }
     }
 
     const mCopy = lineCode.match(
-      /([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*=\s*([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]/
+      /^([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*=\s*([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*;?$/
     );
-    if (mCopy && mCopy[1] === mCopy[3]) {
-      const dstIdx = resolveExprIdx(mCopy[2]);
-      const srcIdx = resolveExprIdx(mCopy[4]);
+    if (mCopy && mCopy[1] === mCopy[3] && isArrayVar(mCopy[1])) {
+      const dstIdx = evalSimpleIndexExpr(mCopy[2], topVars, elements.length);
+      const srcIdx = evalSimpleIndexExpr(mCopy[4], topVars, elements.length);
       if (dstIdx !== null && srcIdx !== null) {
-        return { phase: 'copy' as const, srcIdx, dstIdx, tempName: tempVar?.name || 'temp' };
+        return {
+          phase: 'copy' as const,
+          arrName: mCopy[1],
+          srcIdx,
+          dstIdx,
+          tempName: tempVar?.name || '',
+        };
       }
     }
 
     const mDrop = lineCode.match(
-      /([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*=\s*(temp|tmp|hold|swapVal|t)\b/
+      /^([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*=\s*([A-Za-z_]\w*)\s*;?$/
     );
-    if (mDrop) {
-      const dstIdx = resolveExprIdx(mDrop[2]);
+    if (mDrop && isArrayVar(mDrop[1])) {
+      const rhsName = mDrop[3];
+      const knownRhs =
+        rhsName !== 'null' &&
+        rhsName !== 'true' &&
+        rhsName !== 'false' &&
+        (KNOWN_TEMP_NAME_RE.test(rhsName) ||
+          topVars.some((tv) => tv.name === rhsName) ||
+          prevTopVars.some((tv) => tv.name === rhsName));
+      const dstIdx = knownRhs ? evalSimpleIndexExpr(mDrop[2], topVars, elements.length) : null;
       if (dstIdx !== null) {
-        return { phase: 'drop' as const, srcIdx: dstIdx, dstIdx, tempName: mDrop[3] };
+        return {
+          phase: 'drop' as const,
+          arrName: mDrop[1],
+          srcIdx: dstIdx,
+          dstIdx,
+          tempName: rhsName,
+        };
       }
     }
 
     return null;
-  }, [step.code, topVars, elements.length, tempVar?.name]);
+  }, [step.code, topVars, prevTopVars, elements.length, tempVar?.name, varNames, sourceCode]);
 
-  const showTempStage = Boolean(tempVar || swapPair || transferInfo);
-  const tempDisplayValue = tempVar
-    ? tempVar.value
-    : transferInfo?.phase === 'lift'
-    ? formatVal(elements[transferInfo.srcIdx])
-    : transferInfo?.phase === 'drop'
-    ? formatVal(elements[transferInfo.dstIdx])
-    : swapPair
-    ? formatVal(elements[Math.min(swapPair[0], swapPair[1])])
-    : '';
+  // Direct 1-step swap ONLY if THIS single line swapped 2 indices and is not part of a 3-line transfer
+  const swapPair = !transferInfo ? detectDirectSwap(elements, prevElements) : null;
+
+  // Strictly show top temp pedestal ONLY when the current line is lifting, holding during a copy, dropping, or 1-step swapping
+  const copyTempVar =
+    transferInfo?.phase === 'copy'
+      ? tempVar || prevTopVars.find((tv) => KNOWN_TEMP_NAME_RE.test(tv.name) && tv.kind !== 'null')
+      : undefined;
+  const showPedestalBox = Boolean(
+    transferInfo?.phase === 'lift' ||
+      transferInfo?.phase === 'drop' ||
+      copyTempVar
+  );
+  const showTempStage = Boolean(swapPair || transferInfo);
+
+  const dropVarVal =
+    transferInfo?.phase === 'drop'
+      ? topVars.find((tv) => tv.name === transferInfo.tempName)?.value ??
+        prevTopVars.find((tv) => tv.name === transferInfo.tempName)?.value ??
+        formatVal(elements[transferInfo.dstIdx])
+      : '';
+  const tempDisplayValue =
+    transferInfo?.phase === 'lift'
+      ? topVars.find((tv) => tv.name === transferInfo.tempName)?.value ??
+        formatVal(elements[transferInfo.srcIdx])
+      : transferInfo?.phase === 'drop'
+      ? String(dropVarVal)
+      : copyTempVar
+      ? copyTempVar.value
+      : swapPair
+      ? formatVal(elements[Math.min(swapPair[0], swapPair[1])])
+      : '';
   const tempColorNum = Number(tempDisplayValue);
   const tempGlassStyle = liquidGlassStyle(
     Number.isFinite(tempColorNum) ? Math.abs(Math.round(tempColorNum)) : 3,
     'swapped'
   );
-  const tempLabel = tempVar ? tempVar.name : transferInfo?.tempName || 'temp';
+  const tempLabel =
+    transferInfo?.phase === 'lift' || transferInfo?.phase === 'drop'
+      ? transferInfo.tempName
+      : copyTempVar?.name || 'temp';
 
   // Compute safe horizontal anchor X for `temp` pedestal (midpoint of swap/copy or directly above lifted/dropped index)
   const tempCenterX = useMemo(() => {
@@ -426,14 +552,14 @@ const LinearArrayView: React.FC<{
 
   return (
     <div className="space-y-3 overflow-x-auto pb-2">
-      {/* Status Chips */}
-      {(swapPair || tempVar || transferInfo) && (
+      {/* Status Chips — strictly reflecting the current executed statement only */}
+      {(swapPair || transferInfo) && (
         <div className="flex flex-wrap items-center justify-center gap-2">
           {transferInfo?.phase === 'lift' && tempDisplayValue !== '' && (
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-mono">
               <span>Lifted</span>
               <strong className="text-white">
-                arr[{transferInfo.srcIdx}] ({tempDisplayValue}) -&gt; {tempLabel}
+                {transferInfo.arrName}[{transferInfo.srcIdx}] ({tempDisplayValue}) -&gt; {tempLabel}
               </strong>
             </div>
           )}
@@ -442,8 +568,8 @@ const LinearArrayView: React.FC<{
               <ArrowRightLeft className="w-3.5 h-3.5" />
               <span>
                 {transferInfo.srcIdx === transferInfo.dstIdx
-                  ? `Reassigned arr[${transferInfo.dstIdx}] = arr[${transferInfo.srcIdx}] (${formatVal(elements[transferInfo.dstIdx])})`
-                  : `Copied arr[${transferInfo.srcIdx}] (${formatVal(elements[transferInfo.srcIdx])}) -> arr[${transferInfo.dstIdx}]`}
+                  ? `Reassigned ${transferInfo.arrName}[${transferInfo.dstIdx}] = ${transferInfo.arrName}[${transferInfo.srcIdx}] (${formatVal(elements[transferInfo.dstIdx])})`
+                  : `Copied ${transferInfo.arrName}[${transferInfo.srcIdx}] (${formatVal(elements[transferInfo.srcIdx])}) -> ${transferInfo.arrName}[${transferInfo.dstIdx}]`}
               </span>
             </div>
           )}
@@ -451,15 +577,7 @@ const LinearArrayView: React.FC<{
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[11px] font-mono">
               <span>Placed safely</span>
               <strong className="text-white">
-                {tempLabel} ({tempDisplayValue}) -&gt; arr[{transferInfo.dstIdx}]
-              </strong>
-            </div>
-          )}
-          {!transferInfo && tempVar && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-mono shadow-sm">
-              <span>Holding safely in</span>
-              <strong className="text-white">
-                {tempVar.name} = {tempVar.value}
+                {tempLabel} ({tempDisplayValue}) -&gt; {transferInfo.arrName}[{transferInfo.dstIdx}]
               </strong>
             </div>
           )}
@@ -467,7 +585,7 @@ const LinearArrayView: React.FC<{
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-[11px] font-mono">
               <ArrowRightLeft className="w-3.5 h-3.5" />
               <span>
-                Smooth Swap [{swapPair[0]}] &lt;-&gt; [{swapPair[1]}]
+                Swapped [{swapPair[0]}] &lt;-&gt; [{swapPair[1]}]
               </span>
             </div>
           )}
@@ -480,24 +598,26 @@ const LinearArrayView: React.FC<{
           {/* TOP TEMP SWAP PEDESTAL + ANIMATED DOTTED ARROWS */}
           {showTempStage && (
             <div className="relative mb-1" style={{ width: trackWidth, height: 84 }}>
-              {/* Smoothly positioned `temp` card safely on top */}
-              <motion.div
-                initial={{ opacity: 0, y: 12, scale: 0.9 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  left: Math.max(0, Math.min(trackWidth - 78, tempCenterX - 39)),
-                }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                style={{ ...tempGlassStyle, width: 78 }}
-                className="absolute top-0 z-10 rounded-xl border px-2 py-1.5 text-center font-mono shadow-lg"
-              >
-                <div className="text-[9px] uppercase tracking-wider text-amber-200/90 font-bold leading-none">
-                  {tempLabel}
-                </div>
-                <div className="text-xs font-extrabold text-white mt-0.5">{tempDisplayValue}</div>
-              </motion.div>
+              {/* Smoothly positioned staging variable card safely on top */}
+              {showPedestalBox && tempDisplayValue !== '' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    left: Math.max(0, Math.min(trackWidth - 78, tempCenterX - 39)),
+                  }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ ...tempGlassStyle, width: 78 }}
+                  className="absolute top-0 z-10 rounded-xl border px-2 py-1.5 text-center font-mono shadow-lg"
+                >
+                  <div className="text-[9px] uppercase tracking-wider text-amber-200/90 font-bold leading-none">
+                    {tempLabel}
+                  </div>
+                  <div className="text-xs font-extrabold text-white mt-0.5">{tempDisplayValue}</div>
+                </motion.div>
+              )}
 
               <svg
                 width={trackWidth}
@@ -1341,12 +1461,141 @@ const BinaryTreeSvgView: React.FC<{ step: TraceStep; rootId: string }> = ({ step
 };
 
 // ============================================================================
+// Live Liquid-Glass Variable Telemetry Cards Row (strictly reflects active scope)
+// ============================================================================
+const VariableCardsRow: React.FC<{
+  step: TraceStep;
+  prevStep?: TraceStep | null;
+}> = ({ step, prevStep }) => {
+  const topFrame = step.frames?.[0];
+  const vars = useMemo(() => topFrame?.vars || [], [topFrame]);
+  const prevVars = useMemo(() => prevStep?.frames?.[0]?.vars || [], [prevStep]);
+  const prevMap = useMemo(() => {
+    const m = new Map<string, VariableSnapshot>();
+    for (const v of prevVars) m.set(v.name, v);
+    return m;
+  }, [prevVars]);
+
+  // Filter out empty `args` array so user variables stay prominent
+  const visibleVars = useMemo(() => {
+    return vars.filter((v) => {
+      if (v.name === 'args' && v.kind === 'ref' && v.heapId) {
+        const obj = step.heap[v.heapId];
+        if (obj && (obj.elements?.length || 0) === 0) return false;
+      }
+      return true;
+    });
+  }, [vars, step.heap]);
+
+  // Collect 1D arrays/lists in scope to enrich index pointers like `arr[4] = 11`
+  const linearArrays = useMemo(() => {
+    const list: { name: string; elements: HeapValue[] }[] = [];
+    for (const v of visibleVars) {
+      if (v.kind === 'ref' && v.heapId) {
+        const obj = step.heap[v.heapId];
+        if (obj && (obj.shape === 'array1d' || obj.shape === 'list') && obj.elements) {
+          list.push({ name: v.name, elements: obj.elements });
+        }
+      }
+    }
+    return list;
+  }, [visibleVars, step.heap]);
+
+  if (visibleVars.length === 0) return null;
+
+  return (
+    <div className="rounded-2xl border border-white/15 bg-[#091124]/65 backdrop-blur-xl p-3.5 space-y-2.5 shadow-[0_12px_36px_rgba(6,182,212,0.06),inset_0_1px_0_rgba(255,255,255,0.07)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+            Live Variables
+          </span>
+          {topFrame && (
+            <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-slate-300">
+              {topFrame.className}.{topFrame.methodName}()
+            </span>
+          )}
+        </div>
+        <span className="text-[10px] font-mono text-slate-400">
+          {visibleVars.length} {visibleVars.length === 1 ? 'variable' : 'variables'} in scope
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5">
+        {visibleVars.map((v, idx) => {
+          const prev = prevMap.get(v.name);
+          const changed =
+            prevStep !== null &&
+            prevStep !== undefined &&
+            (!prev || prev.value !== v.value || prev.heapId !== v.heapId || prev.kind !== v.kind);
+
+          let displayVal = v.value;
+          let subCaption: string = v.type;
+
+          if (v.kind === 'ref' && v.heapId) {
+            const obj = step.heap[v.heapId];
+            if (obj) {
+              displayVal = `#${v.heapId}`;
+              subCaption = `${obj.type} (${obj.elemCount})`;
+            }
+          } else if (
+            v.kind === 'primitive' &&
+            ['int', 'long', 'short', 'byte'].includes(v.type) &&
+            linearArrays.length > 0
+          ) {
+            const n = Number(v.value);
+            const isIndexLike =
+              POINTER_NAME_REGEX.test(v.name) ||
+              Object.values(step.lineHints || {}).some((names) => names.includes(v.name));
+            if (isIndexLike && Number.isInteger(n)) {
+              const targetArr = linearArrays.find((a) => n >= 0 && n < a.elements.length);
+              if (targetArr) {
+                subCaption = `${targetArr.name}[${n}] = ${formatVal(targetArr.elements[n])}`;
+              }
+            }
+          }
+
+          const cardStyle = liquidGlassStyle(idx, changed ? 'changed' : v.kind === 'ref' ? 'active' : 'normal');
+
+          return (
+            <div
+              key={v.name}
+              style={cardStyle}
+              className="rounded-xl border px-3 py-2 flex flex-col justify-between transition-all duration-300"
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="text-[11px] font-mono font-bold text-white truncate">
+                  {v.name}
+                </span>
+                {changed ? (
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-400/25 border border-emerald-300/60 text-[8px] font-mono font-bold uppercase text-emerald-100 shrink-0">
+                    UPDATED
+                  </span>
+                ) : (
+                  <span className="text-[9px] font-mono text-white/65 truncate">{v.type}</span>
+                )}
+              </div>
+              <div className="text-sm font-mono font-extrabold text-white mt-1 truncate">
+                {displayVal}
+              </div>
+              <div className="text-[10px] font-mono text-white/75 mt-0.5 truncate">
+                {subCaption}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
 // Main Unified Data Structure Renderer Panel
 // ============================================================================
 export const StructureVisualizers: React.FC<Props> = ({
   step,
   prevStep,
-  recentSteps = [],
+  sourceCode,
   globalArrayDisplay,
   lensOverrides,
   displayOverrides,
@@ -1383,14 +1632,18 @@ export const StructureVisualizers: React.FC<Props> = ({
 
   if (cardsToRender.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#070b16]/80 p-6 text-center text-xs text-slate-400">
-        Only primitive local variables exist at this step — check the Call Stack &amp; Memory panel below, or step forward to allocate arrays/objects.
+      <div className="space-y-4">
+        <VariableCardsRow step={step} prevStep={prevStep} />
+        <div className="rounded-2xl border border-white/10 bg-[#070b16]/80 p-5 text-center text-xs text-slate-400">
+          No arrays or collection heap objects allocated at this step yet — inspect the Variable Cards above or click Next to trace allocations.
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
+      <VariableCardsRow step={step} prevStep={prevStep} />
       {cardsToRender.map((obj) => {
         const varNames = getVarNamesForHeapId(step, obj.id);
         const autoLens = resolveDefaultLens(obj, varNames, step);
@@ -1478,7 +1731,8 @@ export const StructureVisualizers: React.FC<Props> = ({
                 id={obj.id}
                 elements={obj.elements || []}
                 prevElements={prevObj?.elements}
-                recentSteps={recentSteps}
+                prevStep={prevStep}
+                sourceCode={sourceCode}
                 step={step}
                 varNames={varNames}
                 displayMode={activeDisplay}
@@ -1497,7 +1751,8 @@ export const StructureVisualizers: React.FC<Props> = ({
                     id={obj.id}
                     elements={obj.elements || []}
                     prevElements={prevObj?.elements}
-                    recentSteps={recentSteps}
+                    prevStep={prevStep}
+                    sourceCode={sourceCode}
                     step={step}
                     varNames={varNames}
                     displayMode={activeDisplay}
