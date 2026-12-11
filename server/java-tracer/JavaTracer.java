@@ -797,7 +797,8 @@ public class JavaTracer {
                         if (cls.equals("__VisualizerMain__") || !isUserClass(cls, userClassNames)) {
                             continue;
                         }
-                        if (stepReq == null) {
+                        boolean isInitialEntry = (stepReq == null);
+                        if (isInitialEntry) {
                             stepReq = erm.createStepRequest(mee.thread(), StepRequest.STEP_LINE, StepRequest.STEP_INTO);
                             addSystemExcludes(stepReq);
                             stepReq.enable();
@@ -827,6 +828,34 @@ public class JavaTracer {
                         ac.listIndex = result.calls.size();
                         result.calls.add(callRec);
                         callStack.push(ac);
+
+                        // Capture the very first executable line BEFORE STEP_LINE skips past it
+                        if (isInitialEntry && mee.location() != null && mee.location().lineNumber() > 0) {
+                            int initLine = mee.location().lineNumber();
+                            Map<String, Object> initSnap = captureStepSnapshot(
+                                    result.steps.size(), mee.thread(), initLine, cls, callStack,
+                                    sourceLines, stdoutBuf.toString(), userClassNames, baselineInputHeapIds);
+                            @SuppressWarnings("unchecked")
+                            Map<String, Map<String, Object>> initHeap = (Map<String, Map<String, Object>>) initSnap.get("heap");
+                            if (baselineInputHeapIds == null) {
+                                baselineInputHeapIds = new LinkedHashSet<>();
+                                for (String hid : initHeap.keySet()) {
+                                    baselineInputHeapIds.add(Long.parseLong(hid));
+                                }
+                            }
+                            for (String hid : initHeap.keySet()) {
+                                long lid = Long.parseLong(hid);
+                                if (allKnownHeapIds.add(lid)) {
+                                    totalAllocations++;
+                                }
+                            }
+                            @SuppressWarnings("unchecked")
+                            Map<String, Object> initMem = (Map<String, Object>) initSnap.get("memory");
+                            peakStackDepth = Math.max(peakStackDepth, ((Number) initMem.get("stackFrames")).intValue());
+                            peakHeapBytes = Math.max(peakHeapBytes, ((Number) initMem.get("estimatedBytes")).longValue());
+                            peakHeapObjects = Math.max(peakHeapObjects, ((Number) initMem.get("heapObjects")).intValue());
+                            result.steps.add(initSnap);
+                        }
 
                     } else if (ev instanceof MethodExitEvent mxe) {
                         String cls = mxe.method().declaringType().name();
