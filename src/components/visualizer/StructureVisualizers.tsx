@@ -91,10 +91,8 @@ function liquidGlassStyle(
     background: `linear-gradient(180deg, rgba(${c.rgb}, ${fillTop}) 0%, rgba(${c.rgb}, ${fillBot}) 100%)`,
     borderColor: `rgba(${c.rgb}, ${borderAlpha})`,
     color: c.text,
-    backdropFilter: 'blur(12px)',
-    WebkitBackdropFilter: 'blur(12px)',
-    boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(${c.rgb}, 0.22), 0 0 ${
-      state === 'swapped' || state === 'changed' ? 24 : 14
+    boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(${c.rgb}, 0.22), 0 0 ${
+      state === 'swapped' || state === 'changed' ? 22 : 12
     }px rgba(${c.rgb}, ${glowAlpha})`,
   };
 }
@@ -598,26 +596,31 @@ const LinearArrayView: React.FC<{
           {/* TOP TEMP SWAP PEDESTAL + ANIMATED DOTTED ARROWS */}
           {showTempStage && (
             <div className="relative mb-1" style={{ width: trackWidth, height: 84 }}>
-              {/* Smoothly positioned staging variable card safely on top */}
-              {showPedestalBox && tempDisplayValue !== '' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 18, scale: 0.9 }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    left: Math.max(0, Math.min(trackWidth - 78, tempCenterX - 39)),
-                  }}
-                  transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ ...tempGlassStyle, width: 78 }}
-                  className="absolute top-0 z-10 rounded-xl border px-2 py-1.5 text-center font-mono shadow-lg"
-                >
-                  <div className="text-[9px] uppercase tracking-wider text-amber-200/90 font-bold leading-none">
-                    {tempLabel}
-                  </div>
-                  <div className="text-xs font-extrabold text-white mt-0.5">{tempDisplayValue}</div>
-                </motion.div>
-              )}
+              {/* Smoothly lifts straight UP from the exact source element via GPU translate */}
+              {showPedestalBox &&
+                tempDisplayValue !== '' &&
+                (() => {
+                  const tempTargetX = Math.max(0, Math.min(trackWidth - 78, tempCenterX - 39));
+                  return (
+                    <motion.div
+                      initial={{ opacity: 0, x: tempTargetX, y: 82, scale: 0.85 }}
+                      animate={{
+                        opacity: 1,
+                        x: tempTargetX,
+                        y: 0,
+                        scale: 1,
+                      }}
+                      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ ...tempGlassStyle, width: 78, left: 0, willChange: 'transform, opacity' }}
+                      className="absolute top-0 z-10 rounded-xl border px-2 py-1.5 text-center font-mono shadow-lg"
+                    >
+                      <div className="text-[9px] uppercase tracking-wider text-amber-200/90 font-bold leading-none">
+                        {tempLabel}
+                      </div>
+                      <div className="text-xs font-extrabold text-white mt-0.5">{tempDisplayValue}</div>
+                    </motion.div>
+                  );
+                })()}
 
               <svg
                 width={trackWidth}
@@ -826,6 +829,7 @@ const LinearArrayView: React.FC<{
                     initial={motionInitial}
                     animate={motionAnimate}
                     transition={{ duration: motionDuration, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ willChange: 'transform' }}
                     className="w-full flex flex-col items-center"
                   >
                     {/* BARS or BARS+BOXES upper liquid-glass glowing proportional bar */}
@@ -880,10 +884,12 @@ const LinearArrayView: React.FC<{
               <div
                 key={ptr.name}
                 style={{
-                  left: ptr.index * (colWidth + gap),
-                  top: ptr.stackSlot * 24,
+                  left: 0,
+                  top: 0,
+                  transform: `translate3d(${ptr.index * (colWidth + gap)}px, ${ptr.stackSlot * 24}px, 0)`,
                   width: colWidth,
-                  transition: 'left 560ms cubic-bezier(0.22, 1, 0.36, 1), top 320ms ease',
+                  willChange: 'transform',
+                  transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
                 className="absolute flex justify-center"
               >
@@ -2197,19 +2203,19 @@ export const StructureVisualizers: React.FC<Props> = ({
             <motion.div
               key={`xf-${step.step}-${crossTransfer.srcObjId}-${crossTransfer.dstObjId}`}
               initial={{
-                left: transferGeom.x1 - 24,
-                top: transferGeom.y1 - 14,
+                x: transferGeom.x1 - 24,
+                y: transferGeom.y1 - 14,
                 opacity: 0.95,
                 scale: 1.08,
               }}
               animate={{
-                left: [transferGeom.x1 - 24, transferGeom.cx - 24, transferGeom.x2 - 24],
-                top: [transferGeom.y1 - 14, transferGeom.cy - 14, transferGeom.y2 - 14],
+                x: [transferGeom.x1 - 24, transferGeom.cx - 24, transferGeom.x2 - 24],
+                y: [transferGeom.y1 - 14, transferGeom.cy - 14, transferGeom.y2 - 14],
                 opacity: [0.95, 1, 0.95],
                 scale: [1.05, 1.12, 1],
               }}
               transition={{ duration: 0.94, ease: [0.22, 1, 0.36, 1] }}
-              style={liquidGlassStyle(step.step, 'changed')}
+              style={{ ...liquidGlassStyle(step.step, 'changed'), left: 0, top: 0, willChange: 'transform, opacity' }}
               className="absolute px-2.5 py-1 rounded-lg border font-mono text-[11px] font-extrabold shadow-xl whitespace-nowrap"
             >
               {crossTransfer.movedValue}
