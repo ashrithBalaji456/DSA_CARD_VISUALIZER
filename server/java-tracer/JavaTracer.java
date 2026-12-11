@@ -823,19 +823,25 @@ public class JavaTracer {
                             }
                             seenMemoCache.put(sigKey, callRec);
 
-                            // Allow final System.out lines to flush and capture final closing snapshot + post-exit GC step
+                            // Allow final System.out lines to flush and capture final closing snapshot + post-exit GC-eligible step
                             if (callStack.isEmpty() && mxe.location() != null && mxe.location().lineNumber() > 0) {
                                 try { Thread.sleep(15); } catch (InterruptedException ignored) {}
                                 int exitLine = mxe.location().lineNumber();
+                                Map<String, Object> finalSnap = null;
                                 if (result.steps.size() < maxSteps) {
-                                    Map<String, Object> finalSnap = captureStepSnapshot(
+                                    finalSnap = captureStepSnapshot(
                                             result.steps.size(), mxe.thread(), exitLine, cls, callStack,
                                             sourceLines, stdoutBuf.toString(), userClassNames, baselineInputHeapIds);
                                     finalSnap.put("event", "RETURN " + ac.methodName + "() -> " + retStr);
                                     result.steps.add(finalSnap);
                                 }
-                                // Final post-return step: entry frame popped off stack, local refs cleared (GC eligible)
-                                if (result.steps.size() < maxSteps && result.crash == null) {
+                                // Final post-return step: entry frame popped off stack, all local refs dropped -> existing heap objects marked GC-eligible with 0 connections
+                                if (finalSnap != null && result.steps.size() < maxSteps && result.crash == null) {
+                                    @SuppressWarnings("unchecked")
+                                    Map<String, Object> prevHeap = (Map<String, Object>) finalSnap.get("heap");
+                                    @SuppressWarnings("unchecked")
+                                    Map<String, Object> prevMem = (Map<String, Object>) finalSnap.get("memory");
+
                                     Map<String, Object> gcSnap = new LinkedHashMap<>();
                                     gcSnap.put("step", result.steps.size());
                                     gcSnap.put("line", exitLine);
@@ -848,18 +854,24 @@ public class JavaTracer {
                                     gcSnap.put("activeCallId", null);
                                     gcSnap.put("lineHints", Collections.emptyMap());
                                     gcSnap.put("frames", Collections.emptyList());
-                                    gcSnap.put("heap", Collections.emptyMap());
+                                    gcSnap.put("heap", prevHeap != null ? new LinkedHashMap<>(prevHeap) : Collections.emptyMap());
+
+                                    long prevBytes = prevMem != null ? ((Number) prevMem.getOrDefault("estimatedBytes", 0L)).longValue() : 0L;
+                                    int prevFrames = prevMem != null ? ((Number) prevMem.getOrDefault("stackFrames", 0)).intValue() : 0;
+                                    int prevVars = prevMem != null ? ((Number) prevMem.getOrDefault("localVars", 0)).intValue() : 0;
+                                    long heapOnlyBytes = Math.max(0L, prevBytes - prevFrames * 48L - prevVars * 8L);
+
                                     Map<String, Object> gcMem = new LinkedHashMap<>();
                                     gcMem.put("stackFrames", 0);
                                     gcMem.put("localVars", 0);
-                                    gcMem.put("heapObjects", 0);
-                                    gcMem.put("auxObjects", 0);
-                                    gcMem.put("heapElements", 0);
-                                    gcMem.put("auxElements", 0);
+                                    gcMem.put("heapObjects", prevMem != null ? prevMem.getOrDefault("heapObjects", 0) : 0);
+                                    gcMem.put("auxObjects", prevMem != null ? prevMem.getOrDefault("auxObjects", 0) : 0);
+                                    gcMem.put("heapElements", prevMem != null ? prevMem.getOrDefault("heapElements", 0) : 0);
+                                    gcMem.put("auxElements", prevMem != null ? prevMem.getOrDefault("auxElements", 0) : 0);
                                     gcMem.put("activeRefs", 0);
-                                    gcMem.put("estimatedBytes", 0L);
+                                    gcMem.put("estimatedBytes", heapOnlyBytes);
                                     gcSnap.put("memory", gcMem);
-                                    gcSnap.put("event", "GC Reclaimed (" + ac.methodName + "() exited)");
+                                    gcSnap.put("event", "GC Eligible (" + ac.methodName + "() exited)");
                                     result.steps.add(gcSnap);
                                 }
                             } else if (!result.steps.isEmpty()) {

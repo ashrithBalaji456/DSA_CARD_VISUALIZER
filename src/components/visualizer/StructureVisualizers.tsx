@@ -2188,20 +2188,22 @@ export const StructureVisualizers: React.FC<Props> = ({
     });
   }, [cardsToRender, step, lensOverrides, useSideBySideGrid]);
 
+  const isGcEligibleStep =
+    step.frames.length === 0 && (step.event || '').includes('GC Eligible');
+
   if (cardsToRender.length === 0) {
-    const isGcDone = step.frames.length === 0 && (step.event || '').includes('GC Reclaimed');
     return (
       <div className="space-y-4">
         <VariableCardsRow step={step} prevStep={prevStep} />
         <div
           className={`rounded-2xl border p-5 text-center text-xs ${
-            isGcDone
-              ? 'border-emerald-400/35 bg-emerald-950/20 text-emerald-200'
+            isGcEligibleStep
+              ? 'border-amber-400/35 bg-amber-950/20 text-amber-200'
               : 'border-white/10 bg-[#070b16]/80 text-slate-400'
           }`}
         >
-          {isGcDone
-            ? 'Execution Complete — main() popped off Call Stack & heap references cleared (GC eligible). Click Prev to inspect the final array state.'
+          {isGcEligibleStep
+            ? 'Execution Complete — main() stack popped (0 active refs, no connections).'
             : 'No arrays or collection heap objects allocated at this step yet — inspect the Variable Cards above or click Next to trace allocations.'}
         </div>
       </div>
@@ -2253,6 +2255,14 @@ export const StructureVisualizers: React.FC<Props> = ({
   return (
     <div className="space-y-4">
       <VariableCardsRow step={step} prevStep={prevStep} />
+
+      {isGcEligibleStep && (
+        <div className="flex justify-center">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-xs font-mono">
+            <span>Execution Exited — main() stack popped; all heap structures below are unreachable (0 connections, GC Eligible)</span>
+          </div>
+        </div>
+      )}
 
       {/* Verified Cross-Structure Transfer Chip — strictly reflects current line */}
       {crossTransfer && (
@@ -2357,7 +2367,9 @@ export const StructureVisualizers: React.FC<Props> = ({
               className={`min-w-0 rounded-2xl border backdrop-blur-xl p-4 space-y-3 transition-shadow duration-300 ${
                 useSideBySideGrid ? spanClass : ''
               } ${
-                isTransferDst
+                isGcEligibleStep
+                  ? 'border-dashed border-amber-400/45 bg-[#091124]/55 opacity-85'
+                  : isTransferDst
                   ? 'border-emerald-400/55 bg-[#091124]/75 shadow-[0_0_28px_rgba(16,185,129,0.2)]'
                   : isTransferSrc
                   ? 'border-cyan-400/55 bg-[#091124]/75 shadow-[0_0_28px_rgba(6,182,212,0.2)]'
@@ -2374,6 +2386,11 @@ export const StructureVisualizers: React.FC<Props> = ({
                 <span className="text-[10px] font-mono text-slate-400">
                   {obj.elemCount} {obj.elemCount === 1 ? 'item' : 'items'}
                 </span>
+                {isGcEligibleStep && (
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/45 text-[9px] font-mono font-bold text-amber-200">
+                    GC ELIGIBLE · 0 REFS
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">

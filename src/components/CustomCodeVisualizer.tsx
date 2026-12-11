@@ -21,7 +21,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { CUSTOM_CODE_PRESETS } from '../data/customCodePresets';
-import { triggerStepFeedback } from '../utils/stepFeedback';
+import { triggerStepFeedback, warmStepAudio } from '../utils/stepFeedback';
 import type {
   ArrayDisplayMode,
   JavaHealthStatus,
@@ -284,7 +284,16 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
       Object.keys(currentStep.heap || {}).some((hid) => {
         const curEl = currentStep.heap[hid]?.elements;
         const prevEl = prevStep.heap[hid]?.elements;
-        return curEl && prevEl && curEl.some((v, idx) => JSON.stringify(v) !== JSON.stringify(prevEl[idx]));
+        if (!curEl || !prevEl) return false;
+        if (curEl.length !== prevEl.length) return true;
+        return curEl.some((v, idx) => {
+          const pv = prevEl[idx];
+          if (v === pv) return false;
+          if (v && typeof v === 'object' && pv && typeof pv === 'object') {
+            return v.$ref !== pv.$ref;
+          }
+          return true;
+        });
       })
     ) {
       triggerStepFeedback('swap', feedbackEnabled);
@@ -515,6 +524,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             <button
               type="button"
               disabled={steps.length === 0 || stepIdx === 0}
+              onPointerDown={warmStepAudio}
               onClick={() => {
                 setIsPlaying(false);
                 setStepIdx(0);
@@ -528,6 +538,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             <button
               type="button"
               disabled={steps.length === 0 || stepIdx === 0}
+              onPointerDown={warmStepAudio}
               onClick={() => {
                 setIsPlaying(false);
                 setStepIdx((p) => Math.max(0, p - 1));
@@ -540,6 +551,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             <button
               type="button"
               disabled={steps.length === 0}
+              onPointerDown={warmStepAudio}
               onClick={() => {
                 if (stepIdx >= steps.length - 1) setStepIdx(0);
                 setIsPlaying((p) => !p);
@@ -552,6 +564,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             <button
               type="button"
               disabled={steps.length === 0 || stepIdx >= steps.length - 1}
+              onPointerDown={warmStepAudio}
               onClick={() => {
                 setIsPlaying(false);
                 setStepIdx((p) => Math.min(steps.length - 1, p + 1));
@@ -564,6 +577,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
             <button
               type="button"
               disabled={steps.length === 0 || stepIdx >= steps.length - 1}
+              onPointerDown={warmStepAudio}
               onClick={() => {
                 setIsPlaying(false);
                 setStepIdx(steps.length - 1);

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { HeapObject, StackFrameSnapshot, TraceStep, TraceSummary } from '../../types/customVisualizer';
 
 interface Props {
@@ -86,8 +86,9 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
     });
   }, []);
 
-  useLayoutEffect(() => {
-    recomputeArrows();
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(recomputeArrows);
+    return () => window.cancelAnimationFrame(rafId);
   }, [recomputeArrows, step.step, frames.length, heapEntries.length]);
 
   useEffect(() => {
@@ -202,18 +203,18 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
             <span
               className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                 frames.length === 0
-                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/35'
+                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/35'
                   : 'bg-indigo-500/20 text-indigo-200 border-indigo-400/35'
               }`}
             >
-              {frames.length === 0 ? 'GC RECLAIMED' : 'ACTIVE'}
+              {frames.length === 0 ? 'POPPED (0 ACTIVE)' : 'ACTIVE'}
             </span>
           </div>
 
           <div className="space-y-2 pr-1">
             {frames.length === 0 ? (
-              <div className="rounded-xl border border-emerald-400/25 bg-emerald-950/15 p-4 text-center text-[11px] font-mono text-emerald-200/90">
-                Call Stack popped — method finished and all local references were released for JVM Garbage Collection.
+              <div className="rounded-xl border border-amber-400/30 bg-amber-950/15 p-4 text-center text-[11px] font-mono text-amber-200/90">
+                Call Stack popped — method finished and all local references were dropped (no active connections to Heap).
               </div>
             ) : (
               frames.map((frame, fIdx) => (
@@ -260,8 +261,14 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
         </div>
 
         <div className="hidden md:flex md:col-span-2 items-start justify-center pt-2">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-white/10">
-            Refs -&gt; Heap
+          <div
+            className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-lg border text-center ${
+              frames.length === 0 && heapEntries.length > 0
+                ? 'bg-amber-950/40 border-amber-400/40 text-amber-200'
+                : 'bg-slate-900/90 border-white/10 text-slate-400'
+            }`}
+          >
+            {frames.length === 0 && heapEntries.length > 0 ? 'No Refs -> GC Eligible' : 'Refs -> Heap'}
           </div>
         </div>
 
@@ -271,23 +278,29 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
               Heap Memory ({heapEntries.length})
             </span>
-            <span className="text-[10px] font-mono text-slate-400">#ID = JVM Object Handle</span>
+            <span className="text-[10px] font-mono text-slate-400">
+              {frames.length === 0 && heapEntries.length > 0
+                ? '0 Active Refs · GC Eligible'
+                : '#ID = JVM Object Handle'}
+            </span>
           </div>
 
           <div className="space-y-2 pr-1">
             {heapEntries.length === 0 ? (
               <div className="text-[11px] font-mono text-slate-400 py-4 text-center">
-                {frames.length === 0
-                  ? '0 reachable objects — GC eligible after method exit (0 B live)'
-                  : 'No active heap objects at this step'}
+                No active heap objects at this step
               </div>
             ) : (
-              heapEntries.map(([id, obj]) => (
+              heapEntries.map(([id, obj]) => {
+                const isGcEligible = frames.length === 0;
+                return (
                 <div
                   key={id}
                   data-heap-box-id={id}
-                  className={`rounded-xl p-2.5 border text-xs font-mono ${
-                    obj.isAux
+                  className={`rounded-xl p-2.5 border text-xs font-mono transition-opacity ${
+                    isGcEligible
+                      ? 'border-dashed border-amber-400/45 bg-amber-950/15 opacity-85'
+                      : obj.isAux
                       ? 'bg-purple-950/25 border-purple-400/35'
                       : 'bg-emerald-950/20 border-emerald-400/30'
                   }`}
@@ -297,6 +310,11 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
                       #{id} · {obj.type}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {isGcEligible && (
+                        <span className="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/20 text-amber-200 border border-amber-400/45">
+                          GC ELIGIBLE
+                        </span>
+                      )}
                       <span
                         className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
                           obj.isAux
@@ -311,7 +329,8 @@ export const MemoryConnectorsPanel: React.FC<Props> = ({ step, summary }) => {
                   </div>
                   <div className="text-[11px] text-slate-300 truncate">{summarizeHeapObj(obj)}</div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
