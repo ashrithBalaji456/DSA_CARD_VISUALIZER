@@ -669,57 +669,83 @@ public class JavaTracer {
             throw new IllegalStateException("SocketListen JDI connector unavailable.");
         }
 
-        Map<String, Connector.Argument> listenArgs = listener.defaultArguments();
-        if (listenArgs.containsKey("localAddress")) {
-            listenArgs.get("localAddress").setValue("127.0.0.1");
-        }
-        if (listenArgs.containsKey("timeout")) {
-            listenArgs.get("timeout").setValue("10000");
-        }
-
-        String listenAddress = listener.startListening(listenArgs);
         Process proc = null;
         VirtualMachine vm = null;
         StringBuilder stdoutBuf = new StringBuilder();
         StringBuilder stderrBuf = new StringBuilder();
-        ExecutorService ioPool = Executors.newFixedThreadPool(2);
+        ExecutorService ioPool = null;
         Future<?> outFut = null;
         Future<?> errFut = null;
 
-        try {
-            String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-            List<String> cmd = Arrays.asList(
-                    javaBin,
-                    "-Djava.net.preferIPv4Stack=true",
-                    "-XX:+UseSerialGC",
-                    "-XX:+TieredCompilation",
-                    "-XX:TieredStopAtLevel=1",
-                    "-Xms8m",
-                    "-Xmx48m",
-                    "-agentlib:jdwp=transport=dt_socket,server=n,address=" + listenAddress + ",suspend=y",
-                    "-cp",
-                    cpDir.toAbsolutePath().toString(),
-                    mainClass
-            );
-            ProcessBuilder pb = new ProcessBuilder(cmd);
-            pb.directory(cpDir.toFile());
-            proc = pb.start();
-            final Process pRef = proc;
-            outFut = ioPool.submit(() -> readStream(pRef.getInputStream(), stdoutBuf));
-            errFut = ioPool.submit(() -> readStream(pRef.getErrorStream(), stderrBuf));
-
-            vm = listener.accept(listenArgs);
-        } catch (Exception ex) {
-            try { if (proc != null) proc.destroyForcibly(); } catch (Exception ignored) {}
-            try { if (errFut != null) errFut.get(300, TimeUnit.MILLISECONDS); } catch (Exception ignored) {}
-            ioPool.shutdownNow();
-            String extra = stderrBuf.toString().trim();
-            if (!extra.isEmpty()) {
-                throw new IOException(ex.getMessage() + " | VM stderr: " + extra, ex);
+        Exception lastConnectErr = null;
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            Map<String, Connector.Argument> listenArgs = listener.defaultArguments();
+            if (listenArgs.containsKey("localAddress")) {
+                listenArgs.get("localAddress").setValue("127.0.0.1");
             }
-            throw ex;
-        } finally {
-            try { listener.stopListening(listenArgs); } catch (Exception ignored) {}
+            if (listenArgs.containsKey("timeout")) {
+                listenArgs.get("timeout").setValue("10000");
+            }
+
+            String listenAddress = listener.startListening(listenArgs);
+            int colonIdx = listenAddress.lastIndexOf(':');
+            String portStr = colonIdx >= 0 ? listenAddress.substring(colonIdx + 1).trim() : listenAddress.trim();
+            String connectAddr = "127.0.0.1:" + portStr;
+
+            stdoutBuf.setLength(0);
+            stderrBuf.setLength(0);
+            ioPool = Executors.newFixedThreadPool(2);
+            proc = null;
+            vm = null;
+
+            try {
+                String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+                List<String> cmd = Arrays.asList(
+                        javaBin,
+                        "-Djava.net.preferIPv4Stack=true",
+                        "-XX:+UseSerialGC",
+                        "-XX:+TieredCompilation",
+                        "-XX:TieredStopAtLevel=1",
+                        "-Xms8m",
+                        "-Xmx48m",
+                        "-agentlib:jdwp=transport=dt_socket,server=n,address=" + connectAddr + ",suspend=y",
+                        "-cp",
+                        cpDir.toAbsolutePath().toString(),
+                        mainClass
+                );
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                pb.directory(cpDir.toFile());
+                // Prevent container/host JAVA_TOOL_OPTIONS or _JAVA_OPTIONS from injecting stray stdout or conflicting flags
+                pb.environment().remove("JAVA_TOOL_OPTIONS");
+                pb.environment().remove("_JAVA_OPTIONS");
+                pb.environment().remove("JDK_JAVA_OPTIONS");
+                proc = pb.start();
+                final Process pRef = proc;
+                outFut = ioPool.submit(() -> readStream(pRef.getInputStream(), stdoutBuf));
+                errFut = ioPool.submit(() -> readStream(pRef.getErrorStream(), stderrBuf));
+
+                vm = listener.accept(listenArgs);
+                lastConnectErr = null;
+                break;
+            } catch (Exception ex) {
+                lastConnectErr = ex;
+                try { if (proc != null) proc.destroyForcibly(); } catch (Exception ignored) {}
+                try { if (errFut != null) errFut.get(300, TimeUnit.MILLISECONDS); } catch (Exception ignored) {}
+                ioPool.shutdownNow();
+                if (attempt == 2) {
+                    String extra = stderrBuf.toString().trim();
+                    if (!extra.isEmpty()) {
+                        throw new IOException(ex.getMessage() + " | VM stderr: " + extra, ex);
+                    }
+                    throw ex;
+                }
+                try { Thread.sleep(60); } catch (InterruptedException ignored) {}
+            } finally {
+                try { listener.stopListening(listenArgs); } catch (Exception ignored) {}
+            }
+        }
+        if (vm == null && lastConnectErr != null) {
+            throw lastConnectErr;
         }
 
         EventRequestManager erm = vm.eventRequestManager();

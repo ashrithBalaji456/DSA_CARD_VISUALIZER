@@ -65,9 +65,29 @@ type ViewSectionMode = 'all' | 'structures' | 'recursion' | 'memory';
 
 const DEFAULT_API_BASE = (import.meta.env.VITE_JAVA_API_URL || '').replace(/\/+$/, '');
 const STORAGE_API_URL_KEY = 'dsa_atlas_java_api_url';
+const STORAGE_SANDBOX_DRAFT_KEY = 'dsa_atlas_sandbox_draft_v1';
+
+interface SavedSandboxDraft {
+  selectedPresetId?: string;
+  code?: string;
+  javaVersion?: JavaVersionOption;
+  testArgs?: string;
+  globalArrayDisplay?: ArrayDisplayMode;
+}
+
+function loadSandboxDraft(): SavedSandboxDraft {
+  try {
+    const raw = localStorage.getItem(STORAGE_SANDBOX_DRAFT_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as SavedSandboxDraft;
+  } catch {
+    return {};
+  }
+}
 
 export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed }) => {
   const defaultPreset = CUSTOM_CODE_PRESETS[0];
+  const initialDraft = useMemo(() => loadSandboxDraft(), []);
 
   const [apiBaseInput, setApiBaseInput] = useState<string>(() => {
     try {
@@ -78,12 +98,22 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
   });
   const activeApiBase = apiBaseInput.trim().replace(/\/+$/, '');
 
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(defaultPreset.id);
-  const [code, setCode] = useState<string>(defaultPreset.code);
-  const [javaVersion, setJavaVersion] = useState<JavaVersionOption>('auto');
-  const [testArgs, setTestArgs] = useState<string>(defaultPreset.testArgs || '');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    () => initialDraft.selectedPresetId || defaultPreset.id
+  );
+  const [code, setCode] = useState<string>(() =>
+    typeof initialDraft.code === 'string' && initialDraft.code.length > 0
+      ? initialDraft.code
+      : defaultPreset.code
+  );
+  const [javaVersion, setJavaVersion] = useState<JavaVersionOption>(
+    () => initialDraft.javaVersion || 'auto'
+  );
+  const [testArgs, setTestArgs] = useState<string>(() =>
+    typeof initialDraft.testArgs === 'string' ? initialDraft.testArgs : defaultPreset.testArgs || ''
+  );
   const [globalArrayDisplay, setGlobalArrayDisplay] = useState<ArrayDisplayMode>(
-    defaultPreset.recommendedArrayDisplay
+    () => initialDraft.globalArrayDisplay || defaultPreset.recommendedArrayDisplay
   );
   const [lensOverrides, setLensOverrides] = useState<Record<string, StructureLens>>({});
   const [displayOverrides, setDisplayOverrides] = useState<Record<string, ArrayDisplayMode>>({});
@@ -162,6 +192,22 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
       setCheckingHealth(false);
     }
   };
+
+  // Persist freshly pasted/edited code across page refreshes
+  useEffect(() => {
+    try {
+      const payload: SavedSandboxDraft = {
+        selectedPresetId,
+        code,
+        javaVersion,
+        testArgs,
+        globalArrayDisplay,
+      };
+      localStorage.setItem(STORAGE_SANDBOX_DRAFT_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [selectedPresetId, code, javaVersion, testArgs, globalArrayDisplay]);
 
   // Check Java Tracer health on load
   useEffect(() => {
@@ -320,6 +366,9 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
     }));
     if (selectedPresetId === 'custom-seed') {
       return [{ value: 'custom-seed', label: 'Seeded from Problem Card' }, ...base];
+    }
+    if (selectedPresetId === 'custom-draft') {
+      return [{ value: 'custom-draft', label: 'Custom Code (Saved Draft)' }, ...base];
     }
     return base;
   }, [selectedPresetId]);
@@ -817,7 +866,14 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                 <textarea
                   ref={textareaRef}
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setCode(nextVal);
+                    const matched = CUSTOM_CODE_PRESETS.find((p) => p.id === selectedPresetId);
+                    if (matched && matched.code !== nextVal) {
+                      setSelectedPresetId('custom-draft');
+                    }
+                  }}
                   spellCheck={false}
                   rows={Math.max(16, sourceLineCount)}
                   onKeyDown={(e) => {
