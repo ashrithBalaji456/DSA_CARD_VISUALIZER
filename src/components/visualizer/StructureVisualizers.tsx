@@ -1439,13 +1439,15 @@ const LinkedListGroupView: React.FC<{
     if (chain.length > 0) chains.push({ nodes: chain, cycleTargetIdx: cycleIdx });
   }
 
-  // Map heapId -> pointing variable names in top frame
+  // Map heapId -> pointing variable names across active frames (prioritizing current frame 0)
   const ptrMap = new Map<string, string[]>();
-  for (const v of getTopVars(step)) {
-    if (v.kind === 'ref' && v.heapId) {
-      const list = ptrMap.get(v.heapId) || [];
-      list.push(v.name);
-      ptrMap.set(v.heapId, list);
+  for (const frame of step.frames || []) {
+    for (const v of frame.vars) {
+      if (v.kind === 'ref' && v.heapId) {
+        const list = ptrMap.get(v.heapId) || [];
+        if (!list.includes(v.name)) list.push(v.name);
+        ptrMap.set(v.heapId, list);
+      }
     }
   }
 
@@ -1561,11 +1563,13 @@ const BinaryTreeSvgView: React.FC<{ step: TraceStep; rootId: string }> = ({ step
   const width = Math.max(260, ...nodes.map((n) => n.x + 48));
 
   const ptrMap = new Map<string, string[]>();
-  for (const v of getTopVars(step)) {
-    if (v.kind === 'ref' && v.heapId) {
-      const arr = ptrMap.get(v.heapId) || [];
-      arr.push(v.name);
-      ptrMap.set(v.heapId, arr);
+  for (const frame of step.frames || []) {
+    for (const v of frame.vars) {
+      if (v.kind === 'ref' && v.heapId) {
+        const arr = ptrMap.get(v.heapId) || [];
+        if (!arr.includes(v.name)) arr.push(v.name);
+        ptrMap.set(v.heapId, arr);
+      }
     }
   }
 

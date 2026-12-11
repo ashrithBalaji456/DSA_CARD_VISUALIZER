@@ -797,6 +797,9 @@ public class JavaTracer {
                         if (cls.equals("__VisualizerMain__") || !isUserClass(cls, userClassNames)) {
                             continue;
                         }
+                        String methodName = mee.method().name();
+                        boolean isCtorOrInit = mee.method().isConstructor() || mee.method().isStaticInitializer()
+                                || "<init>".equals(methodName) || "<clinit>".equals(methodName);
                         boolean isInitialEntry = (stepReq == null);
                         if (isInitialEntry) {
                             stepReq = erm.createStepRequest(mee.thread(), StepRequest.STEP_LINE, StepRequest.STEP_INTO);
@@ -804,30 +807,32 @@ public class JavaTracer {
                             stepReq.enable();
                         }
 
-                        // Record recursion/call tree entry
-                        ActiveCall ac = new ActiveCall();
-                        ac.callId = nextCallId++;
-                        ac.parentCallId = callStack.isEmpty() ? null : callStack.peek().callId;
-                        ac.methodName = mee.method().name();
-                        ac.className = cls;
-                        ac.enteredStep = result.steps.size();
-                        ac.argsSummary = extractArgsSummary(mee.thread());
+                        if (!isCtorOrInit) {
+                            // Record recursion/call tree entry (skip constructors so Recursion Tree shows real algorithm calls)
+                            ActiveCall ac = new ActiveCall();
+                            ac.callId = nextCallId++;
+                            ac.parentCallId = callStack.isEmpty() ? null : callStack.peek().callId;
+                            ac.methodName = methodName;
+                            ac.className = cls;
+                            ac.enteredStep = result.steps.size();
+                            ac.argsSummary = extractArgsSummary(mee.thread());
 
-                        Map<String, Object> callRec = new LinkedHashMap<>();
-                        callRec.put("callId", ac.callId);
-                        callRec.put("parentCallId", ac.parentCallId);
-                        callRec.put("className", cls);
-                        callRec.put("method", ac.methodName);
-                        callRec.put("args", ac.argsSummary);
-                        callRec.put("depth", callStack.size());
-                        callRec.put("enteredStep", ac.enteredStep);
-                        callRec.put("exitedStep", null);
-                        callRec.put("returnValue", null);
-                        callRec.put("status", "running");
-                        callRec.put("memoHit", false);
-                        ac.listIndex = result.calls.size();
-                        result.calls.add(callRec);
-                        callStack.push(ac);
+                            Map<String, Object> callRec = new LinkedHashMap<>();
+                            callRec.put("callId", ac.callId);
+                            callRec.put("parentCallId", ac.parentCallId);
+                            callRec.put("className", cls);
+                            callRec.put("method", ac.methodName);
+                            callRec.put("args", ac.argsSummary);
+                            callRec.put("depth", callStack.size());
+                            callRec.put("enteredStep", ac.enteredStep);
+                            callRec.put("exitedStep", null);
+                            callRec.put("returnValue", null);
+                            callRec.put("status", "running");
+                            callRec.put("memoHit", false);
+                            ac.listIndex = result.calls.size();
+                            result.calls.add(callRec);
+                            callStack.push(ac);
+                        }
 
                         // Capture the very first executable line BEFORE STEP_LINE skips past it
                         if (isInitialEntry && mee.location() != null && mee.location().lineNumber() > 0) {
@@ -860,6 +865,10 @@ public class JavaTracer {
                     } else if (ev instanceof MethodExitEvent mxe) {
                         String cls = mxe.method().declaringType().name();
                         if (cls.equals("__VisualizerMain__") || !isUserClass(cls, userClassNames)) {
+                            continue;
+                        }
+                        if (mxe.method().isConstructor() || mxe.method().isStaticInitializer()
+                                || "<init>".equals(mxe.method().name()) || "<clinit>".equals(mxe.method().name())) {
                             continue;
                         }
                         if (!callStack.isEmpty() && callStack.peek().methodName.equals(mxe.method().name())) {
@@ -1051,6 +1060,27 @@ public class JavaTracer {
             for (int k = 0; k < rawLen - 1; k++) {
                 Map<String, Object> pre = result.steps.get(k);
                 Map<String, Object> post = result.steps.get(k + 1);
+
+                // If a constructor (<init>) just returned a freshly built object onto the caller's operand stack
+                // mid-expression (before `root = new ...` finishes assigning it), keep the pre-return frame/heap
+                // snapshot so the constructed tree/node stays visible instead of flashing blank.
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> preFrames = (List<Map<String, Object>>) pre.get("frames");
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> postFrames = (List<Map<String, Object>>) post.get("frames");
+                @SuppressWarnings("unchecked")
+                Map<String, Object> preHeap = (Map<String, Object>) pre.get("heap");
+                @SuppressWarnings("unchecked")
+                Map<String, Object> postHeap = (Map<String, Object>) post.get("heap");
+                boolean preIsCtor = preFrames != null && !preFrames.isEmpty()
+                        && "<init>".equals(preFrames.get(0).get("method"));
+                boolean midExprCtorDrop = preIsCtor
+                        && postFrames != null && !postFrames.isEmpty()
+                        && !"<init>".equals(postFrames.get(0).get("method"))
+                        && preHeap != null && postHeap != null
+                        && postHeap.size() < preHeap.size();
+                Map<String, Object> stateSrc = midExprCtorDrop ? pre : post;
+
                 Map<String, Object> merged = new LinkedHashMap<>();
                 merged.put("step", k);
                 merged.put("line", pre.get("line"));
@@ -1058,10 +1088,10 @@ public class JavaTracer {
                 merged.put("code", pre.get("code"));
                 merged.put("lineHints", pre.get("lineHints"));
                 merged.put("stdout", post.get("stdout"));
-                merged.put("activeCallId", post.get("activeCallId"));
-                merged.put("frames", post.get("frames"));
-                merged.put("heap", post.get("heap"));
-                merged.put("memory", post.get("memory"));
+                merged.put("activeCallId", stateSrc.get("activeCallId"));
+                merged.put("frames", stateSrc.get("frames"));
+                merged.put("heap", stateSrc.get("heap"));
+                merged.put("memory", stateSrc.get("memory"));
                 if (post.containsKey("event")) merged.put("event", post.get("event"));
                 if (post.containsKey("error")) merged.put("error", post.get("error"));
                 postSteps.add(merged);
@@ -1228,6 +1258,17 @@ public class JavaTracer {
 
                 List<Map<String, Object>> varsOut = new ArrayList<>();
                 try {
+                    if (!sf.location().method().isStatic()) {
+                        ObjectReference thisObj = sf.thisObject();
+                        if (thisObj != null) {
+                            Map<String, Object> thisMap = serializeVarValue(
+                                    "this", thisObj.referenceType().name(), thisObj,
+                                    heapOut, visiting, 0, userClassNames);
+                            if ("ref".equals(thisMap.get("kind"))) activeRefs++;
+                            varsOut.add(thisMap);
+                            totalVars++;
+                        }
+                    }
                     for (LocalVariable lv : sf.visibleVariables()) {
                         Value val = sf.getValue(lv);
                         Map<String, Object> vMap = serializeVarValue(lv.name(), lv.typeName(), val, heapOut, visiting, 0, userClassNames);
