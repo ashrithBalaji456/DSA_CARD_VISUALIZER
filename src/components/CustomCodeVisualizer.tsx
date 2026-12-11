@@ -273,7 +273,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
   };
 
   return (
-    <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-8 space-y-6">
+    <div className="max-w-[1840px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 pt-6 space-y-5">
       {/* Header Banner */}
       <div className="glass-panel rounded-3xl p-5 sm:p-6 border border-cyan-500/25 bg-gradient-to-r from-[#0b1829]/95 via-[#0a1122]/95 to-[#10132a]/95 relative z-30">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -650,10 +650,10 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
         {/* RIGHT COLUMN (7 Cols): Timeline Controls, Structures, Recursion Tree & Memory */}
         <div className="xl:col-span-7 space-y-4">
           {/* Playback Bar + Global Array Style + View Selector */}
-          <div className="glass-panel rounded-2xl p-4 border border-white/10 space-y-3 relative z-20">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="glass-panel rounded-2xl p-3.5 sm:p-4 border border-white/10 space-y-3 relative z-20">
+            <div className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
               {/* Step Buttons — Clear Labeled Controls (Reset, Prev, Play, Next, End) */}
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1">
                 <button
                   type="button"
                   disabled={steps.length === 0 || stepIdx === 0}
@@ -661,10 +661,10 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     setIsPlaying(false);
                     setStepIdx(0);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-[11px] font-semibold text-slate-200 disabled:opacity-40 cursor-pointer"
                   title="Reset to First Step"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-3 h-3" />
                   <span>Reset</span>
                 </button>
                 <button
@@ -674,7 +674,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     setIsPlaying(false);
                     setStepIdx((p) => Math.max(0, p - 1));
                   }}
-                  className="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-xs font-bold text-slate-100 disabled:opacity-40 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-[11px] font-bold text-slate-100 disabled:opacity-40 cursor-pointer"
                   title="Previous Step"
                 >
                   Prev
@@ -686,9 +686,9 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     if (stepIdx >= steps.length - 1) setStepIdx(0);
                     setIsPlaying((p) => !p);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold disabled:opacity-40 cursor-pointer"
                 >
-                  {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                  {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
                 </button>
                 <button
@@ -698,7 +698,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     setIsPlaying(false);
                     setStepIdx((p) => Math.min(steps.length - 1, p + 1));
                   }}
-                  className="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-xs font-bold text-cyan-200 disabled:opacity-40 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[11px] font-bold text-cyan-200 disabled:opacity-40 cursor-pointer"
                   title="Next Step"
                 >
                   Next
@@ -710,7 +710,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                     setIsPlaying(false);
                     setStepIdx(steps.length - 1);
                   }}
-                  className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="px-2 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-[11px] font-semibold text-slate-200 disabled:opacity-40 cursor-pointer"
                   title="Jump to Last Step"
                 >
                   End
@@ -721,28 +721,28 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                   onChange={(v) => setSpeedMs(Number(v))}
                   options={SPEED_OPTIONS}
                   searchable={false}
-                  className="ml-1 w-[74px]"
+                  className="ml-0.5 w-[64px]"
                 />
 
                 <button
                   type="button"
                   onClick={() => setFeedbackEnabled((v) => !v)}
                   title="Toggle step beep sound & haptic vibration"
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
                     feedbackEnabled
                       ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
                       : 'bg-white/[0.04] border-white/10 text-slate-400 hover:text-white'
                   }`}
                 >
                   {feedbackEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-                  <span className="hidden sm:inline">{feedbackEnabled ? 'Beep + Vibe' : 'Muted'}</span>
+                  <span className="hidden 2xl:inline">{feedbackEnabled ? 'Beep + Vibe' : 'Muted'}</span>
                 </button>
               </div>
 
               {/* Global Array Mode Switcher: Boxes | Bars | Bars + Boxes */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-[10px] font-mono uppercase text-slate-400">Arrays:</span>
-                <div className="inline-flex items-center gap-0.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                <div className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-white/[0.04] border border-white/10">
                   {(
                     [
                       { id: 'boxes', label: 'Boxes', Icon: Grid3X3 },
@@ -757,7 +757,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                         setGlobalArrayDisplay(id);
                         setDisplayOverrides({});
                       }}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                         globalArrayDisplay === id
                           ? 'bg-cyan-600 text-white shadow'
                           : 'text-slate-400 hover:text-white'
