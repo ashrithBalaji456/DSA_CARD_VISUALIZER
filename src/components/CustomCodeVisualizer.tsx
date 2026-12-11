@@ -724,8 +724,8 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
 
       {/* Main Split Workspace: Left = Editor / Debugger | Right = Structures */}
       <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* LEFT COLUMN (5 Cols): Java Editor + Line Debugger + Console + Errors */}
-        <div className="xl:col-span-5 space-y-4">
+        {/* LEFT COLUMN (4 Cols): Compact Java Editor + Line Debugger + Console */}
+        <div className="xl:col-span-4 space-y-4">
           <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden bg-[#070b14]">
             {/* Editor Toolbar */}
             <div className="px-4 py-2.5 bg-white/[0.04] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
@@ -776,21 +776,21 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                 value={testArgs}
                 onChange={(e) => setTestArgs(e.target.value)}
                 placeholder="e.g. nums = [2, 7, 11, 15], target = 9"
-                className="flex-1 min-w-[180px] bg-white/[0.04] border border-white/10 rounded-lg px-2.5 py-1 text-xs font-mono text-cyan-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                className="flex-1 min-w-[130px] bg-white/[0.04] border border-white/10 rounded-lg px-2.5 py-1 text-[11px] font-mono text-cyan-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
               />
             </div>
 
             {/* Code Area: Edit vs Live Step Highlight */}
             {editorMode === 'edit' ? (
-              <div className="flex max-h-[470px] overflow-auto smooth-scroll bg-[#050811] font-mono text-xs">
-                <div className="select-none py-3 px-2.5 text-right text-slate-500 bg-[#080d19] border-r border-white/10 shrink-0">
+              <div className="flex max-h-[450px] overflow-auto smooth-scroll bg-[#050811] font-mono text-[11px]">
+                <div className="select-none py-2.5 px-2 text-right text-slate-500 bg-[#080d19] border-r border-white/10 shrink-0">
                   {Array.from({ length: sourceLineCount }).map((_, idx) => {
                     const ln = idx + 1;
                     const hasErr = compileErrorLines.has(ln);
                     return (
                       <div
                         key={ln}
-                        className={`leading-6 px-1 rounded ${
+                        className={`leading-5 px-1 rounded ${
                           hasErr ? 'bg-rose-500/30 text-rose-200 font-bold' : ''
                         }`}
                         title={compileErrorLines.get(ln)}
@@ -819,11 +819,11 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                       }, 0);
                     }
                   }}
-                  className="flex-1 w-full bg-transparent text-slate-100 p-3 leading-6 resize-none focus:outline-none min-w-0 whitespace-pre overflow-x-auto"
+                  className="flex-1 w-full bg-transparent text-slate-100 p-2.5 leading-5 resize-none focus:outline-none min-w-0 whitespace-pre overflow-x-auto"
                 />
               </div>
             ) : (
-              <div className="max-h-[470px] overflow-auto smooth-scroll bg-[#050811] font-mono text-xs py-2">
+              <div className="max-h-[450px] overflow-auto smooth-scroll bg-[#050811] font-mono text-[11px] py-2">
                 {(trace?.sourceLines || code.split(/\r?\n/)).map((lineTxt, idx) => {
                   const ln = idx + 1;
                   const isActive = currentStep?.line === ln;
@@ -833,7 +833,7 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
                       key={ln}
                       onClick={() => jumpToLineInEditor(ln)}
                       title="Click to edit line"
-                      className={`flex items-start px-3 leading-6 cursor-pointer transition-colors ${
+                      className={`flex items-start px-2.5 leading-5 cursor-pointer transition-colors ${
                         isCrashLine
                           ? 'bg-rose-500/25 border-l-4 border-rose-400 text-rose-100'
                           : isActive
@@ -965,8 +965,8 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
           </div>
         </div>
 
-        {/* RIGHT COLUMN (7 Cols): Active Structures Canvas */}
-        <div className="xl:col-span-7 space-y-4">
+        {/* RIGHT COLUMN (8 Cols): Wide Active Structures Canvas */}
+        <div className="xl:col-span-8 space-y-4">
           {/* Empty State / Structure Capabilities Overview */}
           {!currentStep && !loading && (
             <div className="glass-panel rounded-2xl p-6 border border-white/10 space-y-5">

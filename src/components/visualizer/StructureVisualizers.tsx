@@ -395,7 +395,7 @@ const LinearArrayView: React.FC<{
   const winL = findBound(['left', 'l', 'start']);
   const winR = findBound(['right', 'r', 'end']);
 
-  const colWidth = Math.max(54, Math.min(78, Math.floor(680 / Math.max(1, elements.length))));
+  const colWidth = Math.max(46, Math.min(76, Math.floor(640 / Math.max(1, elements.length))));
   const gap = 10;
   const trackWidth = Math.max(colWidth, elements.length * (colWidth + gap) - gap);
   const pointerTrackHeight = glidingPointers.length > 0 ? (maxSlot + 1) * 26 + 6 : 16;
@@ -1940,11 +1940,16 @@ function detectCrossStructureTransfer(
   return null;
 }
 
-function isCompactStructureCard(obj: HeapObject, activeLens: StructureLens): boolean {
-  if (obj.shape === 'array2d' || obj.shape === 'tree_node' || activeLens === 'graph') return false;
-  if (obj.shape === 'list_node') return false;
-  if ((obj.elements?.length || 0) > 8) return false;
-  return true;
+// Horizontal structures (arrays, queues, matrices, linked lists, trees, graphs) span full width;
+// Vertical/compact structures (stacks, compact maps/sets/objects) pack side-by-side cleanly.
+function isCompactVerticalCard(obj: HeapObject, activeLens: StructureLens): boolean {
+  if (activeLens === 'stack') return true;
+  if (activeLens === 'map-table') {
+    const cnt = obj.shape === 'set' ? obj.elements?.length || 0 : obj.entries?.length || 0;
+    return cnt <= 8;
+  }
+  if (activeLens === 'raw') return true;
+  return false;
 }
 
 // ============================================================================
@@ -2041,6 +2046,44 @@ export const StructureVisualizers: React.FC<Props> = ({
     };
   }, [crossTransfer, step.step, cardsToRender.length]);
 
+  const useSideBySideGrid = cardsToRender.length >= 2;
+  const resolvedCards = useMemo(() => {
+    const entries = cardsToRender.map((obj) => {
+      const varNames = getVarNamesForHeapId(step, obj.id);
+      const autoLens = resolveDefaultLens(obj, varNames, step);
+      const activeLens =
+        lensOverrides[obj.id] && lensOverrides[obj.id] !== 'auto'
+          ? lensOverrides[obj.id]
+          : autoLens;
+      return {
+        obj,
+        varNames,
+        activeLens,
+        compact: isCompactVerticalCard(obj, activeLens),
+      };
+    });
+    const compactIndices = entries
+      .map((e, i) => (e.compact ? i : -1))
+      .filter((i) => i >= 0);
+    const compactCount = compactIndices.length;
+
+    return entries.map((e, i) => {
+      let spanClass = 'lg:col-span-6';
+      if (useSideBySideGrid && e.compact) {
+        if (compactCount === 1) {
+          spanClass = 'lg:col-span-6';
+        } else if (compactCount % 3 === 0) {
+          spanClass = 'lg:col-span-2';
+        } else if (compactCount % 2 === 1 && i === compactIndices[compactCount - 1]) {
+          spanClass = 'lg:col-span-6';
+        } else {
+          spanClass = 'lg:col-span-3';
+        }
+      }
+      return { ...e, spanClass };
+    });
+  }, [cardsToRender, step, lensOverrides, useSideBySideGrid]);
+
   if (cardsToRender.length === 0) {
     const isGcDone = step.frames.length === 0 && (step.event || '').includes('GC Reclaimed');
     return (
@@ -2061,7 +2104,6 @@ export const StructureVisualizers: React.FC<Props> = ({
     );
   }
 
-  const useSideBySideGrid = cardsToRender.length >= 2;
   const srcBox = crossTransfer ? cardBoxes[crossTransfer.srcObjId] : undefined;
   const dstBox = crossTransfer ? cardBoxes[crossTransfer.dstObjId] : undefined;
 
@@ -2121,7 +2163,9 @@ export const StructureVisualizers: React.FC<Props> = ({
       <div
         ref={gridRef}
         className={`relative ${
-          useSideBySideGrid ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start' : 'space-y-4'
+          useSideBySideGrid
+            ? 'grid grid-cols-1 lg:grid-cols-6 grid-flow-row-dense gap-4 items-start'
+            : 'space-y-4'
         }`}
       >
         {/* Cross-Structure Animated Dotted Arrow + Smooth Flying Element Pill */}
@@ -2173,20 +2217,13 @@ export const StructureVisualizers: React.FC<Props> = ({
           </div>
         )}
 
-        {cardsToRender.map((obj) => {
-          const varNames = getVarNamesForHeapId(step, obj.id);
-          const autoLens = resolveDefaultLens(obj, varNames, step);
-          const activeLens =
-            lensOverrides[obj.id] && lensOverrides[obj.id] !== 'auto'
-              ? lensOverrides[obj.id]
-              : autoLens;
+        {resolvedCards.map(({ obj, varNames, activeLens, spanClass }) => {
           const activeDisplay = displayOverrides[obj.id] ?? globalArrayDisplay;
           const lensOpts = lensOptionsFor(obj);
           const prevObj = prevStep?.heap?.[obj.id];
           const canDisplayBars =
             DISPLAY_SUPPORTS_LINEAR.has(obj.shape) &&
             (activeLens === 'array' || activeLens === 'sliding-window');
-          const compact = useSideBySideGrid && isCompactStructureCard(obj, activeLens);
           const isTransferSrc = crossTransfer?.srcObjId === obj.id;
           const isTransferDst = crossTransfer?.dstObjId === obj.id;
 
@@ -2198,7 +2235,7 @@ export const StructureVisualizers: React.FC<Props> = ({
                 else cardRefs.current.delete(obj.id);
               }}
               className={`min-w-0 rounded-2xl border backdrop-blur-xl p-4 space-y-3 transition-shadow duration-300 ${
-                compact ? '' : useSideBySideGrid ? 'lg:col-span-2' : ''
+                useSideBySideGrid ? spanClass : ''
               } ${
                 isTransferDst
                   ? 'border-emerald-400/55 bg-[#091124]/75 shadow-[0_0_28px_rgba(16,185,129,0.2)]'
