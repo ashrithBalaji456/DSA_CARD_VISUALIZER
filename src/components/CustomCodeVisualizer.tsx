@@ -404,7 +404,210 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
         </div>
       )}
 
-      {/* Main Split Workspace: Left = Editor / Debugger | Right = Playback & Structures */}
+      {/* STICKY PLAYBACK DOCK — Always pinned at top while scrolling down through Structures, Recursion Tree & Memory */}
+      <div className="sticky top-[70px] z-30 rounded-2xl p-3 sm:p-3.5 border border-cyan-500/25 bg-[#080e1f]/92 backdrop-blur-2xl shadow-[0_14px_34px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Large Easy-to-Click Playback Buttons */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={steps.length === 0 || stepIdx === 0}
+              onClick={() => {
+                setIsPlaying(false);
+                setStepIdx(0);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-xs sm:text-sm font-semibold text-slate-100 disabled:opacity-40 cursor-pointer transition-all"
+              title="Reset to First Step"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Reset</span>
+            </button>
+            <button
+              type="button"
+              disabled={steps.length === 0 || stepIdx === 0}
+              onClick={() => {
+                setIsPlaying(false);
+                setStepIdx((p) => Math.max(0, p - 1));
+              }}
+              className="px-4 sm:px-5 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] border border-white/20 text-xs sm:text-sm font-bold text-white disabled:opacity-40 cursor-pointer transition-all"
+              title="Previous Step"
+            >
+              Prev
+            </button>
+            <button
+              type="button"
+              disabled={steps.length === 0}
+              onClick={() => {
+                if (stepIdx >= steps.length - 1) setStepIdx(0);
+                setIsPlaying((p) => !p);
+              }}
+              className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-extrabold shadow-[0_0_20px_rgba(99,102,241,0.45)] disabled:opacity-40 cursor-pointer transition-all"
+            >
+              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
+              <span>{isPlaying ? 'Pause' : 'Play'}</span>
+            </button>
+            <button
+              type="button"
+              disabled={steps.length === 0 || stepIdx >= steps.length - 1}
+              onClick={() => {
+                setIsPlaying(false);
+                setStepIdx((p) => Math.min(steps.length - 1, p + 1));
+              }}
+              className="px-4 sm:px-5 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-xs sm:text-sm font-bold text-cyan-100 disabled:opacity-40 cursor-pointer transition-all"
+              title="Next Step"
+            >
+              Next
+            </button>
+            <button
+              type="button"
+              disabled={steps.length === 0 || stepIdx >= steps.length - 1}
+              onClick={() => {
+                setIsPlaying(false);
+                setStepIdx(steps.length - 1);
+              }}
+              className="px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-xs sm:text-sm font-semibold text-slate-100 disabled:opacity-40 cursor-pointer transition-all"
+              title="Jump to Last Step"
+            >
+              End
+            </button>
+
+            <CurvedSelect
+              value={String(speedMs)}
+              onChange={(v) => setSpeedMs(Number(v))}
+              options={SPEED_OPTIONS}
+              searchable={false}
+              className="w-[74px]"
+            />
+
+            <button
+              type="button"
+              onClick={() => setFeedbackEnabled((v) => !v)}
+              title="Toggle step beep sound & haptic vibration"
+              className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                feedbackEnabled
+                  ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
+                  : 'bg-white/[0.04] border-white/10 text-slate-400 hover:text-white'
+              }`}
+            >
+              {feedbackEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <span className="hidden md:inline">{feedbackEnabled ? 'Beep + Vibe' : 'Muted'}</span>
+            </button>
+          </div>
+
+          {/* Global Array Mode Switcher + Live Step Counter */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-mono uppercase text-slate-400">Arrays:</span>
+              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10">
+                {(
+                  [
+                    { id: 'boxes', label: 'Boxes', Icon: Grid3X3 },
+                    { id: 'bars', label: 'Bars', Icon: BarChart3 },
+                    { id: 'bars-boxes', label: 'Bars + Boxes', Icon: Columns },
+                  ] as const
+                ).map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setGlobalArrayDisplay(id);
+                      setDisplayOverrides({});
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      globalArrayDisplay === id
+                        ? 'bg-cyan-600 text-white shadow'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {steps.length > 0 && (
+              <span className="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-xs font-mono text-cyan-200 font-bold shrink-0">
+                Step {stepIdx + 1} / {steps.length}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Row 2: Scrubber + Active Line + Section View Switcher */}
+        {steps.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/10">
+            <input
+              type="range"
+              min={0}
+              max={Math.max(0, steps.length - 1)}
+              value={stepIdx}
+              onChange={(e) => {
+                setIsPlaying(false);
+                setStepIdx(Number(e.target.value));
+              }}
+              className="flex-1 min-w-[160px] accent-cyan-400 cursor-pointer"
+            />
+
+            {currentStep && (
+              <div
+                className={`rounded-xl px-2.5 py-1 border font-mono text-xs flex items-center gap-2 max-w-[460px] min-w-0 ${
+                  currentStep.error
+                    ? 'bg-rose-950/35 border-rose-400/50 text-rose-200'
+                    : 'bg-[#070c1a] border-white/10 text-slate-200'
+                }`}
+              >
+                <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 font-bold shrink-0">
+                  L{currentStep.line}
+                </span>
+                <span className="truncate">{currentStep.code || '(statement)'}</span>
+                {currentStep.event && (
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[10px] shrink-0">
+                    {currentStep.event}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'all', label: 'All Visuals', Icon: Layers },
+                  { id: 'structures', label: 'Structures', Icon: Grid3X3 },
+                  {
+                    id: 'recursion',
+                    label: `Recursion (${trace?.calls?.length || 0})`,
+                    Icon: GitFork,
+                  },
+                  { id: 'memory', label: 'Memory & Heap', Icon: Cpu },
+                ] as const
+              ).map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setViewMode(id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
+                    viewMode === id
+                      ? 'bg-indigo-600 text-white shadow'
+                      : 'bg-white/[0.05] text-slate-300 hover:text-white border border-white/10'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {trace?.truncated && (
+          <div className="text-[11px] font-mono text-amber-300">
+            Note: Execution trace capped at {steps.length} steps for smooth browser rendering.
+          </div>
+        )}
+      </div>
+
+      {/* Main Split Workspace: Left = Editor / Debugger | Right = Structures */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* LEFT COLUMN (5 Cols): Java Editor + Line Debugger + Console + Errors */}
         <div className="xl:col-span-5 space-y-4">
@@ -647,212 +850,8 @@ export const CustomCodeVisualizer: React.FC<Props> = ({ seedPayload, onClearSeed
           </div>
         </div>
 
-        {/* RIGHT COLUMN (7 Cols): Timeline Controls, Structures, Recursion Tree & Memory */}
+        {/* RIGHT COLUMN (7 Cols): Active Structures Canvas */}
         <div className="xl:col-span-7 space-y-4">
-          {/* Playback Bar + Global Array Style + View Selector */}
-          <div className="glass-panel rounded-2xl p-3.5 sm:p-4 border border-white/10 space-y-3 relative z-20">
-            <div className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
-              {/* Step Buttons — Clear Labeled Controls (Reset, Prev, Play, Next, End) */}
-              <div className="flex flex-wrap items-center gap-1">
-                <button
-                  type="button"
-                  disabled={steps.length === 0 || stepIdx === 0}
-                  onClick={() => {
-                    setIsPlaying(false);
-                    setStepIdx(0);
-                  }}
-                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-[11px] font-semibold text-slate-200 disabled:opacity-40 cursor-pointer"
-                  title="Reset to First Step"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={steps.length === 0 || stepIdx === 0}
-                  onClick={() => {
-                    setIsPlaying(false);
-                    setStepIdx((p) => Math.max(0, p - 1));
-                  }}
-                  className="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-[11px] font-bold text-slate-100 disabled:opacity-40 cursor-pointer"
-                  title="Previous Step"
-                >
-                  Prev
-                </button>
-                <button
-                  type="button"
-                  disabled={steps.length === 0}
-                  onClick={() => {
-                    if (stepIdx >= steps.length - 1) setStepIdx(0);
-                    setIsPlaying((p) => !p);
-                  }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold disabled:opacity-40 cursor-pointer"
-                >
-                  {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
-                  <span>{isPlaying ? 'Pause' : 'Play'}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={steps.length === 0 || stepIdx >= steps.length - 1}
-                  onClick={() => {
-                    setIsPlaying(false);
-                    setStepIdx((p) => Math.min(steps.length - 1, p + 1));
-                  }}
-                  className="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[11px] font-bold text-cyan-200 disabled:opacity-40 cursor-pointer"
-                  title="Next Step"
-                >
-                  Next
-                </button>
-                <button
-                  type="button"
-                  disabled={steps.length === 0 || stepIdx >= steps.length - 1}
-                  onClick={() => {
-                    setIsPlaying(false);
-                    setStepIdx(steps.length - 1);
-                  }}
-                  className="px-2 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-[11px] font-semibold text-slate-200 disabled:opacity-40 cursor-pointer"
-                  title="Jump to Last Step"
-                >
-                  End
-                </button>
-
-                <CurvedSelect
-                  value={String(speedMs)}
-                  onChange={(v) => setSpeedMs(Number(v))}
-                  options={SPEED_OPTIONS}
-                  searchable={false}
-                  className="ml-0.5 w-[64px]"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setFeedbackEnabled((v) => !v)}
-                  title="Toggle step beep sound & haptic vibration"
-                  className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
-                    feedbackEnabled
-                      ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
-                      : 'bg-white/[0.04] border-white/10 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {feedbackEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-                  <span className="hidden 2xl:inline">{feedbackEnabled ? 'Beep + Vibe' : 'Muted'}</span>
-                </button>
-              </div>
-
-              {/* Global Array Mode Switcher: Boxes | Bars | Bars + Boxes */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[10px] font-mono uppercase text-slate-400">Arrays:</span>
-                <div className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-white/[0.04] border border-white/10">
-                  {(
-                    [
-                      { id: 'boxes', label: 'Boxes', Icon: Grid3X3 },
-                      { id: 'bars', label: 'Bars', Icon: BarChart3 },
-                      { id: 'bars-boxes', label: 'Bars + Boxes', Icon: Columns },
-                    ] as const
-                  ).map(({ id, label, Icon }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => {
-                        setGlobalArrayDisplay(id);
-                        setDisplayOverrides({});
-                      }}
-                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                        globalArrayDisplay === id
-                          ? 'bg-cyan-600 text-white shadow'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      <Icon className="w-3 h-3" />
-                      <span>{label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Scrubber Slider */}
-            {steps.length > 0 && (
-              <div className="space-y-2 pt-1">
-                <div className="flex items-center gap-3">
-                  <input
-                    type="range"
-                    min={0}
-                    max={Math.max(0, steps.length - 1)}
-                    value={stepIdx}
-                    onChange={(e) => {
-                      setIsPlaying(false);
-                      setStepIdx(Number(e.target.value));
-                    }}
-                    className="flex-1 accent-cyan-400 cursor-pointer"
-                  />
-                  <span className="text-xs font-mono text-cyan-300 font-bold shrink-0">
-                    Step {stepIdx + 1} / {steps.length}
-                  </span>
-                </div>
-
-                {/* Live Line Narration Strip */}
-                {currentStep && (
-                  <div
-                    className={`rounded-xl px-3 py-2 border font-mono text-xs flex flex-wrap items-center justify-between gap-2 ${
-                      currentStep.error
-                        ? 'bg-rose-950/35 border-rose-400/50 text-rose-200'
-                        : 'bg-[#070c1a] border-white/10 text-slate-200'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 font-bold shrink-0">
-                        L{currentStep.line}
-                      </span>
-                      <span className="truncate">{currentStep.code || '(statement)'}</span>
-                    </div>
-                    {currentStep.event && (
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[11px] shrink-0">
-                        {currentStep.event}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {trace?.truncated && (
-                  <div className="text-[11px] font-mono text-amber-300">
-                    Note: Execution trace capped at {steps.length} steps for smooth browser rendering.
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Section View Switcher: All | Structures | Recursion Tree | Memory */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10">
-              {(
-                [
-                  { id: 'all', label: 'All Visuals (Combined)', Icon: Layers },
-                  { id: 'structures', label: 'Structures Canvas', Icon: Grid3X3 },
-                  {
-                    id: 'recursion',
-                    label: `Recursion Tree (${trace?.calls?.length || 0})`,
-                    Icon: GitFork,
-                  },
-                  { id: 'memory', label: 'Memory & Refs -> Heap', Icon: Cpu },
-                ] as const
-              ).map(({ id, label, Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setViewMode(id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    viewMode === id
-                      ? 'bg-indigo-600 text-white shadow'
-                      : 'bg-white/[0.04] text-slate-400 hover:text-white border border-white/10'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Empty State / Structure Capabilities Overview */}
           {!currentStep && !loading && (
             <div className="glass-panel rounded-2xl p-6 border border-white/10 space-y-5">

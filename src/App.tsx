@@ -516,7 +516,7 @@ export function App() {
   const activeCategoryObj = CATEGORIES.find((c) => c.id === selectedCategory);
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#080B14] text-slate-100 flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#080B14] text-slate-100 flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Ambient background lighting */}
       <div className="fixed top-0 left-1/4 w-[600px] h-[600px] bg-indigo-600/5 blur-[160px] rounded-full pointer-events-none -z-10" />
       <div className="fixed bottom-0 right-1/4 w-[500px] h-[500px] bg-violet-600/5 blur-[140px] rounded-full pointer-events-none -z-10" />
