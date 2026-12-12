@@ -10507,5 +10507,106 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/sort-an-array/"
+  },
+  {
+    "id": "maximum-subarray-kadane-variant",
+    "number": 9024,
+    "title": "Maximum Subarray Sum — Kadane's Algorithm (Variant)",
+    "slug": "maximum-subarray-kadane-variant",
+    "difficulty": "Medium",
+    "categories": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "addedDate": "2026-12-13",
+    "visualizerUrl": "/visualizers/maximum_subarray_kadane_optimized_visualizer.html",
+    "description": "Given an integer array arr of length n containing signed integers (positive, negative, or zero), find the contiguous non-empty subarray with the largest sum and return its maximum sum.\n\nThis Kadane variant visualizes the 0-baseline signed array stage, the live active subarray bracket, and the 2-option decision gate at every index i: Start Fresh at arr[i] vs. Extend currentSum + arr[i].",
+    "inputFormat": "n = int (n >= 1), arr = [int]",
+    "outputFormat": "int (maximum contiguous non-empty subarray sum)",
+    "constraints": [
+      "1 <= n <= 10^5",
+      "-10^4 <= arr[i] <= 10^4",
+      "Subarray must contain at least one element (non-empty)"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "arr = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+        "output": "6",
+        "explanation": "Restarts fresh at index 1 and index 3; reaches peak sum 6 on subarray [4, -1, 2, 1].",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "arr = [-1, -2, -3]",
+        "output": "-1",
+        "explanation": "Interview trap: all elements are negative, so initializing with arr[0] correctly returns -1 instead of 0.",
+        "type": "illustrative"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "arr = [-2, 1, -3, 4]",
+        "output": "4",
+        "explanation": "Restarts twice (at 1 and 4), and single element [4] beats all earlier subarrays.",
+        "type": "illustrative"
+      }
+    ],
+    "approach": "Initialize currentSum = arr[0] and maxSum = arr[0] (never 0, preserving non-empty subarrays on all-negative inputs). For each index i from 1 to n - 1, choose currentSum = Math.max(arr[i], currentSum + arr[i]) (Start Fresh vs. Extend) and update maxSum = Math.max(maxSum, currentSum).",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize with arr[0]",
+        "description": "Set currentSum = arr[0] and maxSum = arr[0] so even all-negative arrays produce a valid non-empty subarray sum.",
+        "stateSnapshot": "currentSum = arr[0]; maxSum = arr[0];",
+        "highlight": "Init"
+      },
+      {
+        "step": 2,
+        "title": "Kadane 2-Option Gate",
+        "description": "At index i, compare Option A (Start Fresh: arr[i]) vs. Option B (Extend: currentSum + arr[i]). Restarting happens whenever currentSum < 0.",
+        "stateSnapshot": "currentSum = Math.max(arr[i], currentSum + arr[i]);",
+        "highlight": "Decision Gate"
+      },
+      {
+        "step": 3,
+        "title": "Track Global Best",
+        "description": "Update maxSum = Math.max(maxSum, currentSum) and optionally record curStart / bestStart / bestEnd to recover subarray indices.",
+        "stateSnapshot": "maxSum = Math.max(maxSum, currentSum);",
+        "highlight": "Best Sum"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Single pass from i = 1 to n - 1 with two constant-time Math.max comparisons per element.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Compresses dp[i] into two scalar variables (currentSum and maxSum) with zero auxiliary DP array allocation.",
+    "keyObservations": [
+      "Choosing arr[i] > currentSum + arr[i] is mathematically equivalent to currentSum < 0 — discarding negative prefixes strictly improves future sums.",
+      "dp[i] depends only on dp[i - 1], allowing O(n) space to be compressed into O(1) scalar variables.",
+      "Adding curStart, bestStart, and bestEnd indices recovers the exact subarray slice alongside maxSum."
+    ],
+    "importantPattern": "Kadane's Algorithm (2-Option Decision Gate · Space-Compressed 1D DP)",
+    "commonMistakes": [
+      "Initializing maxSum = 0 or currentSum = 0, which wrongly returns 0 when all numbers in arr are negative.",
+      "Starting the loop at i = 0 after already setting currentSum = arr[0], causing arr[0] to be counted twice."
+    ],
+    "optimalApproach": "Single-pass Kadane's Algorithm initialized at arr[0] with Math.max(arr[i], currentSum + arr[i]) for O(n) time and O(1) extra space.",
+    "relatedProblems": [
+      {
+        "number": 53,
+        "title": "Maximum Subarray (Max Inventory Increase)",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 55,
+        "title": "Jump Game",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 121,
+        "title": "Best Time to Buy and Sell Stock",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-subarray/"
   }
 ];
