@@ -39,7 +39,7 @@ export interface AptitudeCompanyGuideMeta {
   hasPattern: boolean;
 }
 
-export const APTITUDE_TOPICS_TOTAL_QUESTIONS = 793;
+export const APTITUDE_TOPICS_TOTAL_QUESTIONS = 1095;
 
 export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
   {
@@ -67,7 +67,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Percentages",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 30,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -77,7 +77,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Ratio Proportion",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 31,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -87,7 +87,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Averages",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 33,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -147,7 +147,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Mixtures Alligation",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 35,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -157,7 +157,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Ages",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 37,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -167,7 +167,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Pipes Cisterns",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 40,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -177,7 +177,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Boats Streams",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 39,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -187,7 +187,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Permutation Combination",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 45,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -197,7 +197,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Probability",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 41,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -207,7 +207,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Geometry Mensuration",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 42,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -217,7 +217,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Progressions",
     "section": "quantitative",
     "sectionLabel": "Quantitative",
-    "questionCount": 41,
+    "questionCount": 25,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -227,7 +227,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Number Series",
     "section": "reasoning",
     "sectionLabel": "Logical Reasoning",
-    "questionCount": 0,
+    "questionCount": 160,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -357,7 +357,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Grammar Basics",
     "section": "verbal",
     "sectionLabel": "Verbal Ability",
-    "questionCount": 40,
+    "questionCount": 45,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -367,7 +367,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Error Spotting Sentence Correction",
     "section": "verbal",
     "sectionLabel": "Verbal Ability",
-    "questionCount": 15,
+    "questionCount": 30,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -407,7 +407,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Para Jumbles",
     "section": "verbal",
     "sectionLabel": "Verbal Ability",
-    "questionCount": 0,
+    "questionCount": 15,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -417,7 +417,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Voice And Speech",
     "section": "verbal",
     "sectionLabel": "Verbal Ability",
-    "questionCount": 0,
+    "questionCount": 30,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -427,7 +427,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Tables",
     "section": "data-interpretation",
     "sectionLabel": "Data Interpretation",
-    "questionCount": 5,
+    "questionCount": 30,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -437,7 +437,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Bar Line Graphs",
     "section": "data-interpretation",
     "sectionLabel": "Data Interpretation",
-    "questionCount": 10,
+    "questionCount": 30,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -447,7 +447,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Pie Charts",
     "section": "data-interpretation",
     "sectionLabel": "Data Interpretation",
-    "questionCount": 13,
+    "questionCount": 30,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -457,7 +457,7 @@ export const APTITUDE_TOPICS_INDEX: AptitudeTopicMeta[] = [
     "name": "Caselets",
     "section": "data-interpretation",
     "sectionLabel": "Data Interpretation",
-    "questionCount": 7,
+    "questionCount": 35,
     "hasFormulas": true,
     "hasNotes": true,
     "hasMistakes": true
@@ -468,49 +468,49 @@ export const APTITUDE_COMPANY_GUIDES: AptitudeCompanyGuideMeta[] = [
   {
     "slug": "guide-accenture",
     "name": "Accenture",
-    "questionCount": 0,
+    "questionCount": 10,
     "hasPattern": true
   },
   {
     "slug": "guide-capgemini",
     "name": "Capgemini",
-    "questionCount": 6,
+    "questionCount": 14,
     "hasPattern": true
   },
   {
     "slug": "guide-cognizant",
     "name": "Cognizant",
-    "questionCount": 0,
+    "questionCount": 11,
     "hasPattern": true
   },
   {
     "slug": "guide-hcltech",
     "name": "HCLTech",
-    "questionCount": 6,
+    "questionCount": 21,
     "hasPattern": true
   },
   {
     "slug": "guide-infosys",
     "name": "Infosys",
-    "questionCount": 0,
+    "questionCount": 37,
     "hasPattern": true
   },
   {
     "slug": "guide-tcs-nqt",
     "name": "TCS NQT",
-    "questionCount": 10,
+    "questionCount": 6,
     "hasPattern": true
   },
   {
     "slug": "guide-tech-mahindra",
     "name": "Tech Mahindra",
-    "questionCount": 7,
+    "questionCount": 18,
     "hasPattern": true
   },
   {
     "slug": "guide-wipro",
     "name": "Wipro",
-    "questionCount": 0,
+    "questionCount": 38,
     "hasPattern": true
   }
 ];

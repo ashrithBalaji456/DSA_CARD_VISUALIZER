@@ -16,6 +16,9 @@ import {
   Cpu,
   Brain,
   ArrowRight,
+  Shuffle,
+  Layers,
+  RefreshCw,
 } from 'lucide-react';
 import {
   APTITUDE_COMPANY_INDEX,
@@ -24,6 +27,11 @@ import {
   type AptitudeQuestion,
   type AptitudeSection,
 } from '../data/aptitudeIndex';
+import {
+  classifyCompanyQuestionTopic,
+  shuffleByTopic,
+  type AptitudeCompanyTopicFilter,
+} from '../utils/aptitudeTopics';
 import { useAptitudeProgress } from '../hooks/useAptitudeProgress';
 import { RadarWebChart, DonutPieChart, StackedBarChart } from './AnalyticsCharts';
 import { AptitudeTopicsView } from './AptitudeTopicsView';
@@ -52,6 +60,12 @@ const POPULAR_APTITUDE_SLUGS = [
 ];
 
 const aptitudeCache = new Map<string, AptitudeQuestion[]>();
+
+type EnrichedAptitudeQuestion = AptitudeQuestion & {
+  companyName: string;
+  companySlug: string;
+  topic: Exclude<AptitudeCompanyTopicFilter, 'All Topics'>;
+};
 
 export const AptitudeDashboard: React.FC<Props> = ({
   selectedCompanySlug: controlledSlug,
@@ -83,7 +97,8 @@ export const AptitudeDashboard: React.FC<Props> = ({
     APTITUDE_COMPANY_INDEX[0]?.slug || 'tcs'
   );
   const activeCompanySlug =
-    controlledSlug && APTITUDE_COMPANY_INDEX.some((c) => c.slug === controlledSlug)
+    controlledSlug &&
+    (controlledSlug === 'all' || APTITUDE_COMPANY_INDEX.some((c) => c.slug === controlledSlug))
       ? controlledSlug
       : localCompanySlug;
 
@@ -92,11 +107,21 @@ export const AptitudeDashboard: React.FC<Props> = ({
     onCompanyChange?.(slug);
   };
 
+  const isAllCompanies = activeCompanySlug === 'all';
+
   const activeCompany: AptitudeCompanyMeta | undefined = useMemo(
     () =>
-      APTITUDE_COMPANY_INDEX.find((c) => c.slug === activeCompanySlug) ||
-      APTITUDE_COMPANY_INDEX[0],
-    [activeCompanySlug]
+      isAllCompanies
+        ? {
+            slug: 'all',
+            name: 'All Companies (All Aptitude)',
+            placementCount: APTITUDE_COMPANY_INDEX.reduce((acc, c) => acc + c.placementCount, 0),
+            technicalCount: APTITUDE_COMPANY_INDEX.reduce((acc, c) => acc + c.technicalCount, 0),
+            totalCount: APTITUDE_TOTAL_QUESTIONS,
+          }
+        : APTITUDE_COMPANY_INDEX.find((c) => c.slug === activeCompanySlug) ||
+          APTITUDE_COMPANY_INDEX[0],
+    [activeCompanySlug, isAllCompanies]
   );
 
   // Company dropdown state
@@ -130,17 +155,65 @@ export const AptitudeDashboard: React.FC<Props> = ({
     []
   );
 
-  // Fetch per-company aptitude JSON on demand
-  const [questions, setQuestions] = useState<AptitudeQuestion[]>([]);
+  // Fetch per-company aptitude JSON (or all companies at once) on demand
+  const [questions, setQuestions] = useState<EnrichedAptitudeQuestion[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!activeCompany) return;
     let cancelled = false;
+
+    const enrichList = (list: AptitudeQuestion[], meta: AptitudeCompanyMeta): EnrichedAptitudeQuestion[] =>
+      list.map((q) => ({
+        ...q,
+        companyName: meta.name,
+        companySlug: meta.slug,
+        topic: classifyCompanyQuestionTopic(q),
+      }));
+
+    if (activeCompany.slug === 'all') {
+      const missing = APTITUDE_COMPANY_INDEX.filter((c) => !aptitudeCache.has(c.slug));
+      if (missing.length === 0) {
+        const merged = APTITUDE_COMPANY_INDEX.flatMap((c) =>
+          enrichList(aptitudeCache.get(c.slug) || [], c)
+        );
+        setQuestions(merged);
+        setLoading(false);
+        setLoadError(null);
+        return;
+      }
+      setLoading(true);
+      setLoadError(null);
+      Promise.all(
+        APTITUDE_COMPANY_INDEX.map(async (c) => {
+          const hit = aptitudeCache.get(c.slug);
+          if (hit) return enrichList(hit, c);
+          const res = await fetch(`/data/aptitude/${c.slug}.json`);
+          if (!res.ok) throw new Error(`HTTP ${res.status} (${c.slug})`);
+          const data = (await res.json()) as AptitudeQuestion[];
+          aptitudeCache.set(c.slug, data);
+          return enrichList(data, c);
+        })
+      )
+        .then((chunks) => {
+          if (cancelled) return;
+          setQuestions(chunks.flat());
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setLoadError(err instanceof Error ? err.message : 'Failed to load all aptitude data');
+          setLoading(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     const cached = aptitudeCache.get(activeCompany.slug);
     if (cached) {
-      setQuestions(cached);
+      setQuestions(enrichList(cached, activeCompany));
       setLoading(false);
       setLoadError(null);
       return;
@@ -155,7 +228,7 @@ export const AptitudeDashboard: React.FC<Props> = ({
       .then((data) => {
         if (cancelled) return;
         aptitudeCache.set(activeCompany.slug, data);
-        setQuestions(data);
+        setQuestions(enrichList(data, activeCompany));
         setLoading(false);
       })
       .catch((err) => {
@@ -168,19 +241,25 @@ export const AptitudeDashboard: React.FC<Props> = ({
     };
   }, [activeCompany]);
 
-  // Filters & Answer reveal state
+  // Filters, topic shuffle, show-all, & answer reveal state
   const [sectionFilter, setSectionFilter] = useState<'all' | AptitudeSection>('all');
+  const [topicFilter, setTopicFilter] = useState<AptitudeCompanyTopicFilter>('All Topics');
+  const [shuffleEnabled, setShuffleEnabled] = useState(false);
+  const [shuffleSeed, setShuffleSeed] = useState<number>(1337);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyUnsolved, setOnlyUnsolved] = useState(false);
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [onlyWithAnswer, setOnlyWithAnswer] = useState(false);
+  const [showAllAtOnce, setShowAllAtOnce] = useState(false);
   const [visibleCount, setVisibleCount] = useState(40);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     setVisibleCount(40);
+    setShowAllAtOnce(false);
     setSectionFilter('all');
+    setTopicFilter('All Topics');
   }, [activeCompanySlug]);
 
   const toggleReveal = (id: string) => {
@@ -197,43 +276,65 @@ export const AptitudeDashboard: React.FC<Props> = ({
     [questions, solvedIds]
   );
 
+  const topicBreakdown = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const q of questions) {
+      if (sectionFilter !== 'all' && q.section !== sectionFilter) continue;
+      counts.set(q.topic, (counts.get(q.topic) || 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [questions, sectionFilter]);
+
   const filteredQuestions = useMemo(() => {
     const qLower = searchQuery.trim().toLowerCase();
-    return questions.filter((item) => {
+    const matched = questions.filter((item) => {
       if (sectionFilter !== 'all' && item.section !== sectionFilter) return false;
+      if (topicFilter !== 'All Topics' && item.topic !== topicFilter) return false;
       if (onlyUnsolved && solvedIds.has(item.id)) return false;
       if (onlyBookmarked && !bookmarkedIds.has(item.id)) return false;
       if (onlyWithAnswer && !item.answer.trim()) return false;
       if (qLower) {
-        const hay = `${item.question} ${item.answer} q${item.number}`.toLowerCase();
+        const hay = `${item.question} ${item.answer} ${item.topic} ${item.companyName} q${item.number}`.toLowerCase();
         if (!hay.includes(qLower)) return false;
       }
       return true;
     });
+
+    if (!shuffleEnabled) return matched;
+    return shuffleByTopic(matched, (item) => item.topic, shuffleSeed);
   }, [
     questions,
     sectionFilter,
+    topicFilter,
     searchQuery,
     onlyUnsolved,
     onlyBookmarked,
     onlyWithAnswer,
     solvedIds,
     bookmarkedIds,
+    shuffleEnabled,
+    shuffleSeed,
   ]);
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
     sectionFilter !== 'all' ||
+    topicFilter !== 'All Topics' ||
+    shuffleEnabled ||
     onlyUnsolved ||
     onlyBookmarked ||
-    onlyWithAnswer;
+    onlyWithAnswer ||
+    showAllAtOnce;
 
   const resetFilters = () => {
     setSearchQuery('');
     setSectionFilter('all');
+    setTopicFilter('All Topics');
+    setShuffleEnabled(false);
     setOnlyUnsolved(false);
     setOnlyBookmarked(false);
     setOnlyWithAnswer(false);
+    setShowAllAtOnce(false);
     setVisibleCount(40);
   };
 
@@ -651,12 +752,30 @@ export const AptitudeDashboard: React.FC<Props> = ({
                           autoFocus
                           value={companyFilter}
                           onChange={(e) => setCompanyFilter(e.target.value)}
-                          placeholder="Search 48 companies (e.g. TCS, Infosys)..."
+                          placeholder={`Search ${APTITUDE_COMPANY_INDEX.length} companies (e.g. TCS, Infosys)...`}
                           className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
                         />
                       </div>
                     </div>
                     <div className="max-h-72 overflow-y-auto divide-y divide-white/[0.05]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveCompanySlug('all');
+                          setPickerOpen(false);
+                          setCompanyFilter('');
+                        }}
+                        className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-xs transition-colors cursor-pointer ${
+                          isAllCompanies
+                            ? 'bg-cyan-500/20 text-cyan-200 font-semibold'
+                            : 'text-cyan-200 hover:bg-white/[0.05] font-medium'
+                        }`}
+                      >
+                        <span className="truncate">All Companies (See All Aptitude at Once)</span>
+                        <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 font-mono text-[11px] text-cyan-200">
+                          {APTITUDE_TOTAL_QUESTIONS}
+                        </span>
+                      </button>
                       {filteredCompanies.map((c) => {
                         const isSelected = c.slug === activeCompany?.slug;
                         return (
@@ -712,8 +831,21 @@ export const AptitudeDashboard: React.FC<Props> = ({
             {/* Popular Company Pills */}
             <div className="pt-3 border-t border-white/10 flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">
-                Popular:
+                Quick Switch:
               </span>
+              <button
+                type="button"
+                onClick={() => setActiveCompanySlug('all')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  isAllCompanies
+                    ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200 shadow-sm'
+                    : 'bg-cyan-500/10 border-cyan-400/30 text-cyan-200 hover:bg-cyan-500/20'
+                }`}
+              >
+                <Layers className="w-3 h-3" />
+                <span>All Aptitude</span>
+                <span className="text-[10px] font-mono opacity-80">{APTITUDE_TOTAL_QUESTIONS}</span>
+              </button>
               {popularCompanies.map((c) => {
                 const active = c.slug === activeCompany?.slug;
                 return (
@@ -791,8 +923,76 @@ export const AptitudeDashboard: React.FC<Props> = ({
               </div>
             </div>
 
+            {/* Topic Filter Pills */}
+            {topicBreakdown.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/[0.07]">
+                <span className="text-[10.5px] font-mono uppercase tracking-wider text-slate-500 mr-1">
+                  Topic:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTopicFilter('All Topics');
+                    setVisibleCount(40);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                    topicFilter === 'All Topics'
+                      ? 'bg-purple-500/20 border-purple-400/55 text-purple-200'
+                      : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  All Topics ({questions.filter((q) => sectionFilter === 'all' || q.section === sectionFilter).length})
+                </button>
+                {topicBreakdown.map(([topicName, count]) => (
+                  <button
+                    key={topicName}
+                    type="button"
+                    onClick={() => {
+                      setTopicFilter(topicName as AptitudeCompanyTopicFilter);
+                      setVisibleCount(40);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                      topicFilter === topicName
+                        ? 'bg-purple-500/20 border-purple-400/55 text-purple-200'
+                        : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {topicName} <span className="opacity-70 font-mono">{count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShuffleEnabled((v) => !v);
+                    setShuffleSeed(Math.floor(Math.random() * 1_000_000_000) + 1);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer flex items-center gap-1.5 ${
+                    shuffleEnabled
+                      ? 'bg-purple-500/20 border-purple-400/60 text-purple-200'
+                      : 'bg-white/[0.03] border-white/10 text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>{shuffleEnabled ? 'Shuffled by Topic' : 'Shuffle by Topic'}</span>
+                </button>
+
+                {shuffleEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => setShuffleSeed(Math.floor(Math.random() * 1_000_000_000) + 1)}
+                    title="Reshuffle questions within topics"
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 flex items-center gap-1 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Reshuffle</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => setOnlyUnsolved((v) => !v)}
@@ -840,10 +1040,23 @@ export const AptitudeDashboard: React.FC<Props> = ({
                 )}
               </div>
 
-              <span className="text-xs font-mono text-slate-400">
-                Showing {Math.min(visibleCount, filteredQuestions.length)} of{' '}
-                {filteredQuestions.length}
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAllAtOnce((v) => !v)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    showAllAtOnce
+                      ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+                      : 'bg-white/[0.04] border-white/15 text-slate-300 hover:text-white hover:border-cyan-400/40'
+                  }`}
+                >
+                  {showAllAtOnce ? 'Compact View (40)' : `Show All (${filteredQuestions.length})`}
+                </button>
+                <span className="text-xs font-mono text-slate-400">
+                  Showing {showAllAtOnce ? filteredQuestions.length : Math.min(visibleCount, filteredQuestions.length)} of{' '}
+                  {filteredQuestions.length}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -863,7 +1076,7 @@ export const AptitudeDashboard: React.FC<Props> = ({
             </div>
           ) : (
             <div className="space-y-4">
-              {filteredQuestions.slice(0, visibleCount).map((item) => {
+              {(showAllAtOnce ? filteredQuestions : filteredQuestions.slice(0, visibleCount)).map((item) => {
                 const isSolved = solvedIds.has(item.id);
                 const isBookmarked = bookmarkedIds.has(item.id);
                 const isRevealed = revealedIds.has(item.id);
@@ -879,9 +1092,17 @@ export const AptitudeDashboard: React.FC<Props> = ({
                   >
                     {/* Card Header */}
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 font-mono text-xs font-bold text-slate-200">
                           Q{item.number}
+                        </span>
+                        {isAllCompanies && (
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 border border-cyan-400/35 text-cyan-200">
+                            {item.companyName}
+                          </span>
+                        )}
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/15 border border-purple-400/30 text-purple-200">
+                          {item.topic}
                         </span>
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
@@ -980,14 +1201,21 @@ export const AptitudeDashboard: React.FC<Props> = ({
                 );
               })}
 
-              {visibleCount < filteredQuestions.length && (
-                <div className="pt-2 flex items-center justify-center gap-3">
+              {!showAllAtOnce && visibleCount < filteredQuestions.length && (
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
                     onClick={() => setVisibleCount((v) => v + 40)}
                     className="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-semibold text-emerald-200 transition-colors cursor-pointer"
                   >
                     Load 40 More ({filteredQuestions.length - visibleCount} remaining)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllAtOnce(true)}
+                    className="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-semibold text-cyan-200 transition-colors cursor-pointer"
+                  >
+                    Show All {filteredQuestions.length} at Once
                   </button>
                 </div>
               )}

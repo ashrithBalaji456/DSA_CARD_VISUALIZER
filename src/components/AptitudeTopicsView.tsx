@@ -15,14 +15,22 @@ import {
   EyeOff,
   Loader2,
   Sparkles,
+  Shuffle,
+  RefreshCw,
+  Layers,
+  Search,
+  RotateCcw,
 } from 'lucide-react';
 import {
   APTITUDE_COMPANY_GUIDES,
   APTITUDE_TOPICS_INDEX,
+  APTITUDE_TOPICS_TOTAL_QUESTIONS,
   type AptitudeTopicData,
+  type AptitudeTopicQuestion,
   type AptitudeTopicSection,
 } from '../data/aptitudeTopicsIndex';
 import { FormattedStudyContent } from './FormattedStudyContent';
+import { shuffleByTopic } from '../utils/aptitudeTopics';
 
 interface Props {
   solvedIds: Set<string>;
@@ -31,8 +39,14 @@ interface Props {
   onToggleBookmark: (id: string) => void;
 }
 
-type CategoryKey = AptitudeTopicSection | 'company-guide';
+type CategoryKey = 'all-topics' | AptitudeTopicSection | 'company-guide';
 type InnerTab = 'practice' | 'formulas' | 'notes' | 'mistakes';
+
+type EnrichedTopicQuestion = AptitudeTopicQuestion & {
+  topicName: string;
+  topicSlug: string;
+  sectionLabel: string;
+};
 
 const topicCache = new Map<string, AptitudeTopicData>();
 
@@ -42,6 +56,12 @@ const SECTION_META: {
   icon: React.ElementType;
   accent: string;
 }[] = [
+  {
+    key: 'all-topics',
+    label: `All Topics (${APTITUDE_TOPICS_TOTAL_QUESTIONS})`,
+    icon: Layers,
+    accent: 'text-cyan-200 border-cyan-400/60 bg-cyan-500/20',
+  },
   {
     key: 'quantitative',
     label: 'Quantitative (18)',
@@ -86,8 +106,29 @@ export const AptitudeTopicsView: React.FC<Props> = ({
   );
   const [innerTab, setInnerTab] = useState<InnerTab>('practice');
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+  const [allTopicQuestions, setAllTopicQuestions] = useState<EnrichedTopicQuestion[]>([]);
+  const [allTopicFilter, setAllTopicFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [shuffleEnabled, setShuffleEnabled] = useState(false);
+  const [shuffleSeed, setShuffleSeed] = useState<number>(2026);
+  const [showAllAtOnce, setShowAllAtOnce] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(40);
 
   const sectionItems = useMemo(() => {
+    if (selectedSection === 'all-topics') {
+      return [
+        ...APTITUDE_TOPICS_INDEX.filter((t) => t.questionCount > 0).map((t) => ({
+          slug: t.slug,
+          name: t.name,
+          questionCount: t.questionCount,
+        })),
+        ...APTITUDE_COMPANY_GUIDES.filter((g) => g.questionCount > 0).map((g) => ({
+          slug: g.slug,
+          name: g.name,
+          questionCount: g.questionCount,
+        })),
+      ];
+    }
     if (selectedSection === 'company-guide') {
       return APTITUDE_COMPANY_GUIDES.map((g) => ({
         slug: g.slug,
@@ -102,20 +143,79 @@ export const AptitudeTopicsView: React.FC<Props> = ({
     }));
   }, [selectedSection]);
 
-  // Ensure selectedSlug belongs to active section
+  // Ensure selectedSlug belongs to active section when viewing single topics
   useEffect(() => {
-    if (sectionItems.length > 0 && !sectionItems.some((i) => i.slug === selectedSlug)) {
+    if (
+      selectedSection !== 'all-topics' &&
+      sectionItems.length > 0 &&
+      !sectionItems.some((i) => i.slug === selectedSlug)
+    ) {
       setSelectedSlug(sectionItems[0].slug);
     }
-  }, [sectionItems, selectedSlug]);
+  }, [sectionItems, selectedSlug, selectedSection]);
 
   const [topicData, setTopicData] = useState<AptitudeTopicData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!selectedSlug) return;
+    setVisibleCount(40);
+    setShowAllAtOnce(false);
+  }, [selectedSection, selectedSlug, allTopicFilter]);
+
+  useEffect(() => {
     let cancelled = false;
+
+    if (selectedSection === 'all-topics') {
+      const slugsWithQuestions = [
+        ...APTITUDE_TOPICS_INDEX.filter((t) => t.questionCount > 0).map((t) => t.slug),
+        ...APTITUDE_COMPANY_GUIDES.filter((g) => g.questionCount > 0).map((g) => g.slug),
+      ];
+      const toEnrich = (d: AptitudeTopicData): EnrichedTopicQuestion[] =>
+        (d.questions || []).map((q) => ({
+          ...q,
+          topicName: d.name,
+          topicSlug: d.slug,
+          sectionLabel: d.sectionLabel,
+        }));
+
+      const missing = slugsWithQuestions.filter((s) => !topicCache.has(s));
+      if (missing.length === 0) {
+        setAllTopicQuestions(slugsWithQuestions.flatMap((s) => toEnrich(topicCache.get(s)!)));
+        setLoading(false);
+        setLoadError(null);
+        return;
+      }
+
+      setLoading(true);
+      setLoadError(null);
+      Promise.all(
+        slugsWithQuestions.map(async (slug) => {
+          const hit = topicCache.get(slug);
+          if (hit) return toEnrich(hit);
+          const res = await fetch(`/data/aptitude-topics/${slug}.json`);
+          if (!res.ok) throw new Error(`HTTP ${res.status} (${slug})`);
+          const data = (await res.json()) as AptitudeTopicData;
+          topicCache.set(slug, data);
+          return toEnrich(data);
+        })
+      )
+        .then((chunks) => {
+          if (cancelled) return;
+          setAllTopicQuestions(chunks.flat());
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setLoadError(err instanceof Error ? err.message : 'Failed to load all topics');
+          setLoading(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (!selectedSlug) return;
     const cached = topicCache.get(selectedSlug);
     if (cached) {
       setTopicData(cached);
@@ -146,7 +246,42 @@ export const AptitudeTopicsView: React.FC<Props> = ({
     return () => {
       cancelled = true;
     };
-  }, [selectedSlug]);
+  }, [selectedSlug, selectedSection]);
+
+  const activePracticeList = useMemo<EnrichedTopicQuestion[]>(() => {
+    const base: EnrichedTopicQuestion[] =
+      selectedSection === 'all-topics'
+        ? allTopicFilter === 'all'
+          ? allTopicQuestions
+          : allTopicQuestions.filter((q) => q.topicSlug === allTopicFilter)
+        : (topicData?.questions || []).map((q) => ({
+            ...q,
+            topicName: topicData?.name || '',
+            topicSlug: topicData?.slug || selectedSlug,
+            sectionLabel: topicData?.sectionLabel || '',
+          }));
+
+    const qLower = searchQuery.trim().toLowerCase();
+    const filtered = qLower
+      ? base.filter((q) =>
+          `${q.title} ${q.question} ${q.answer} ${q.topicName} q${q.number}`
+            .toLowerCase()
+            .includes(qLower)
+        )
+      : base;
+
+    if (!shuffleEnabled) return filtered;
+    return shuffleByTopic(filtered, (q) => q.topicSlug || q.topicName, shuffleSeed);
+  }, [
+    selectedSection,
+    allTopicQuestions,
+    allTopicFilter,
+    topicData,
+    selectedSlug,
+    searchQuery,
+    shuffleEnabled,
+    shuffleSeed,
+  ]);
 
   const toggleReveal = (id: string) => {
     setRevealedIds((prev) => {
@@ -187,16 +322,41 @@ export const AptitudeTopicsView: React.FC<Props> = ({
       {/* Topic Selector Grid */}
       <div className="rounded-2xl border border-white/10 bg-[#0b1020]/90 p-4">
         <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-3">
-          Select Topic ({sectionItems.length})
+          {selectedSection === 'all-topics'
+            ? `Filter by Topic (${sectionItems.length} topics with practice questions)`
+            : `Select Topic (${sectionItems.length})`}
         </div>
         <div className="flex flex-wrap gap-2">
+          {selectedSection === 'all-topics' && (
+            <button
+              type="button"
+              onClick={() => setAllTopicFilter('all')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
+                allTopicFilter === 'all'
+                  ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200 shadow-sm'
+                  : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.08] hover:text-white'
+              }`}
+            >
+              <span>All Topics</span>
+              <span className="px-1.5 py-0.5 rounded bg-white/[0.07] font-mono text-[10px] text-slate-200">
+                {allTopicQuestions.length || APTITUDE_TOPICS_TOTAL_QUESTIONS}
+              </span>
+            </button>
+          )}
           {sectionItems.map((item) => {
-            const active = item.slug === selectedSlug;
+            const active =
+              selectedSection === 'all-topics'
+                ? allTopicFilter === item.slug
+                : item.slug === selectedSlug;
             return (
               <button
                 key={item.slug}
                 type="button"
-                onClick={() => setSelectedSlug(item.slug)}
+                onClick={() =>
+                  selectedSection === 'all-topics'
+                    ? setAllTopicFilter(item.slug)
+                    : setSelectedSlug(item.slug)
+                }
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-2 ${
                   active
                     ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 shadow-sm'
@@ -219,9 +379,13 @@ export const AptitudeTopicsView: React.FC<Props> = ({
       {loading ? (
         <div className="py-16 flex flex-col items-center justify-center gap-3 text-slate-400 text-sm rounded-2xl border border-white/10 bg-[#0b1020]/90">
           <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-          <span>Loading topic study material...</span>
+          <span>
+            {selectedSection === 'all-topics'
+              ? 'Loading all aptitude topic questions...'
+              : 'Loading topic study material...'}
+          </span>
         </div>
-      ) : loadError || !topicData ? (
+      ) : loadError || (selectedSection !== 'all-topics' && !topicData) ? (
         <div className="py-16 text-center text-rose-400 text-sm rounded-2xl border border-white/10 bg-[#0b1020]/90">
           Failed to load topic ({loadError}).
         </div>
@@ -231,11 +395,20 @@ export const AptitudeTopicsView: React.FC<Props> = ({
           <div className="rounded-2xl border border-white/10 bg-[#0b1020]/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300">
-                {topicData.sectionLabel}
+                {selectedSection === 'all-topics'
+                  ? 'ALL APTITUDE TOPICS COMBINED'
+                  : topicData?.sectionLabel}
               </div>
-              <h2 className="text-xl font-extrabold text-white mt-0.5">{topicData.name}</h2>
+              <h2 className="text-xl font-extrabold text-white mt-0.5">
+                {selectedSection === 'all-topics'
+                  ? allTopicFilter === 'all'
+                    ? `All Aptitude Questions (${activePracticeList.length})`
+                    : `${sectionItems.find((s) => s.slug === allTopicFilter)?.name || 'Topic'} (${activePracticeList.length})`
+                  : topicData?.name}
+              </h2>
             </div>
 
+            {selectedSection !== 'all-topics' && topicData && (
             <div className="flex flex-wrap items-center gap-2">
               {topicData.questions.length > 0 && (
                 <button
@@ -299,12 +472,93 @@ export const AptitudeTopicsView: React.FC<Props> = ({
                 </button>
               )}
             </div>
+            )}
           </div>
 
-          {/* Inner Tab: Practice Questions */}
-          {innerTab === 'practice' && (
+          {/* Inner Tab: Practice Questions (or All Topics Practice) */}
+          {(selectedSection === 'all-topics' || innerTab === 'practice') && (
             <div className="space-y-4">
-              {topicData.questions.map((q) => {
+              {/* Practice Search + Topic Shuffle + Show All Bar */}
+              <div className="rounded-2xl border border-white/10 bg-[#0b1020]/90 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="relative flex-1 min-w-[220px]">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setVisibleCount(40);
+                    }}
+                    placeholder="Search topic questions, series, formulas..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShuffleEnabled((v) => !v);
+                      setShuffleSeed(Math.floor(Math.random() * 1_000_000_000) + 1);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 ${
+                      shuffleEnabled
+                        ? 'bg-purple-500/20 border-purple-400/60 text-purple-200'
+                        : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    <span>{shuffleEnabled ? 'Shuffled by Topic' : 'Shuffle Topic Questions'}</span>
+                  </button>
+
+                  {shuffleEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => setShuffleSeed(Math.floor(Math.random() * 1_000_000_000) + 1)}
+                      className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 flex items-center gap-1 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Reshuffle</span>
+                    </button>
+                  )}
+
+                  {activePracticeList.length > 40 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllAtOnce((v) => !v)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                        showAllAtOnce
+                          ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+                          : 'bg-white/[0.04] border-white/15 text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {showAllAtOnce ? 'Compact (40)' : `Show All (${activePracticeList.length})`}
+                    </button>
+                  )}
+
+                  {(searchQuery || shuffleEnabled || showAllAtOnce) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setShuffleEnabled(false);
+                        setShowAllAtOnce(false);
+                        setVisibleCount(40);
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Reset</span>
+                    </button>
+                  )}
+
+                  <span className="text-xs font-mono text-slate-400 pl-1">
+                    Showing {showAllAtOnce ? activePracticeList.length : Math.min(visibleCount, activePracticeList.length)} of {activePracticeList.length}
+                  </span>
+                </div>
+              </div>
+
+              {(showAllAtOnce ? activePracticeList : activePracticeList.slice(0, visibleCount)).map((q) => {
                 const isSolved = solvedIds.has(q.id);
                 const isBookmarked = bookmarkedIds.has(q.id);
                 const isRevealed = revealedIds.has(q.id);
@@ -319,10 +573,15 @@ export const AptitudeTopicsView: React.FC<Props> = ({
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 font-mono text-xs font-bold text-slate-200">
                           Q{q.number}
                         </span>
+                        {selectedSection === 'all-topics' && (
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                            {q.topicName}
+                          </span>
+                        )}
                         {q.title && (
                           <span className="text-sm font-bold text-white">{q.title}</span>
                         )}
@@ -405,11 +664,29 @@ export const AptitudeTopicsView: React.FC<Props> = ({
                   </div>
                 );
               })}
+              {!showAllAtOnce && visibleCount < activePracticeList.length && (
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((v) => v + 40)}
+                    className="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-semibold text-emerald-200 transition-colors cursor-pointer"
+                  >
+                    Load 40 More ({activePracticeList.length - visibleCount} remaining)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllAtOnce(true)}
+                    className="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-semibold text-cyan-200 transition-colors cursor-pointer"
+                  >
+                    Show All {activePracticeList.length} at Once
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           {/* Inner Tabs: Formulas / Notes / Mistakes */}
-          {innerTab !== 'practice' && (
+          {selectedSection !== 'all-topics' && topicData && innerTab !== 'practice' && (
             <div className="rounded-2xl border border-white/10 bg-[#0b1020]/90 p-6">
               <FormattedStudyContent
                 content={
