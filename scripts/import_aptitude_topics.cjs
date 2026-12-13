@@ -151,7 +151,7 @@ function parsePracticeQuestions(md, prefixSlug) {
   let currentQ = null;
 
   const isContextContainerHeading = (line) =>
-    /^#{1,3}\s+(?:🟢|🟡|🟠|🔵|🔴|🟣|📖)?\s*(?:Set\s+\d+|Passage\s+\d+|Caselet\s+\d+)\b/i.test(line);
+    /^#{1,3}\s+(?:🟢|🟡|🟠|🔵|🔴|🟣|📖|🧠)?\s*(?:Set\s+\d+|Passage\s+\d+|Caselet\s+\d+)\b/i.test(line);
 
   const isLevelOrSectionBoundary = (line) =>
     /^#{1,3}\s+/.test(line) &&
@@ -283,8 +283,8 @@ function parsePracticeQuestions(md, prefixSlug) {
 
     if (isLevelOrSectionBoundary(trimmed)) {
       finalizeCurrentQ();
-      // Non-Set heading resets Set context if it starts a new major section
-      if (/^#\s+/.test(trimmed)) {
+      // Non-Set heading resets Set context if it starts a new major section (except Challenge Questions continuing an active passage/set)
+      if (/^#\s+/.test(trimmed) && !/Challenge Questions/i.test(trimmed)) {
         activeContextHeading = '';
         activeContextLines = [];
       }

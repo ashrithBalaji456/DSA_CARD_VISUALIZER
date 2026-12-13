@@ -48,11 +48,11 @@ export function classifyCompanyQuestionTopic(
     return 'Technical (CS & Coding)';
   }
   if (
-    /\b(?:calendar|day\s+of\s+(?:the\s+)?week|odd\s+days?|leap\s+year|century|clock|minute\s+hand|hour\s+hand|hands\s+of\s+a\s+clock|coincide|strike\s+\d+\s+times)\b/.test(
+    /\b(?:according\s+to\s+(?:the\s+)?author|the\s+author\b|in\s+the\s+passage|from\s+the\s+passage|third\s+paragraph|synonym|antonym|grammar|spotting|error\s+spotting|passive|active|direct\s+speech|indirect\s+speech|vocabulary|idiom|preposition|tense|correct\s+spelling|proper\s+sequence|weakens|strengthens|inferred|argument)\b/.test(
       text
     )
   ) {
-    return 'Calendars & Clocks';
+    return 'Verbal Ability & Grammar';
   }
   if (
     /\b(?:boat|boats|upstream|downstream|still\s+water|rower|steamer)\b/.test(text)
@@ -131,11 +131,18 @@ export function classifyCompanyQuestionTopic(
     return 'Number System & HCF/LCM';
   }
   if (
-    /\b(?:blood\s+relation|brother|sister|uncle|aunt|nephew|niece|cousin|maternal|paternal|pointing\s+to|direction|north|south|east|west|shadow|facing|turns\s+left|turns\s+right)\b/.test(
+    /\b(?:blood\s+relation|brother|sister|uncle|aunt|nephew|niece|cousin|maternal|paternal|pointing\s+to|which\s+direction|direction\s+(?:is|was)|north|south|east|west|shadow|facing|turns?\s+left|turns?\s+right)\b/.test(
       text
     )
   ) {
     return 'Blood Relations & Direction Sense';
+  }
+  if (
+    /\b(?:calendar|day\s+of\s+(?:the\s+)?week|odd\s+days?|leap\s+year|century\s+(?:year|years|ends?|starts?|cannot|had)|clock|minute\s+hand|hour\s+hand|hands\s+of\s+a\s+clock|coincide|strike\s+\d+\s+times)\b/.test(
+      text
+    )
+  ) {
+    return 'Calendars & Clocks';
   }
   if (
     /\b(?:missing\s+number|series|next\s+number|arithmetic\s+progression|geometric\s+progression|nth\s+term|common\s+difference)\b/.test(
