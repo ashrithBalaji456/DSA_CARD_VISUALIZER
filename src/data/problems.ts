@@ -10520,7 +10520,73 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "addedDate": "2026-12-13",
     "visualizerUrl": "/visualizers/maximum_subarray_kadane_optimized_visualizer.html",
-    "description": "Given an integer array arr of length n containing signed integers (positive, negative, or zero), find the contiguous non-empty subarray with the largest sum and return its maximum sum.\n\nThis Kadane variant visualizes the 0-baseline signed array stage, the live active subarray bracket, and the 2-option decision gate at every index i: Start Fresh at arr[i] vs. Extend currentSum + arr[i].",
+    "solutions": [
+      {
+        "id": "brute-force",
+        "label": "Brute Force (Nested Loops)",
+        "badge": "Approach 1 · O(n²)",
+        "approach": "Initialize maxSum = Integer.MIN_VALUE so all-negative arrays still work. Use an outer loop for subarray start index i (0..n-1) with running sum = 0, and an inner loop for end index j (i..n-1) that extends sum += arr[j] and updates maxSum = Math.max(maxSum, sum) across all n(n + 1) / 2 subarrays.",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/maximum_subarray_brute_force_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize Global Max",
+            "description": "Set maxSum = Integer.MIN_VALUE before scanning any subarrays so negative elements can safely become the maximum.",
+            "stateSnapshot": "int maxSum = Integer.MIN_VALUE;",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Anchor Start & Running Sum",
+            "description": "For each start index i from 0 to n - 1, reset running sum = 0, avoiding a third innermost summation loop.",
+            "stateSnapshot": "for (int i = 0; i < n; i++) { int sum = 0; ... }",
+            "highlight": "Outer Loop"
+          },
+          {
+            "step": 3,
+            "title": "Extend Subarray & Update Best",
+            "description": "For each end index j from i to n - 1, add sum += arr[j] and update maxSum = Math.max(maxSum, sum) in the Subarray Sums Matrix.",
+            "stateSnapshot": "sum += arr[j]; maxSum = Math.max(maxSum, sum);",
+            "highlight": "Inner Loop"
+          }
+        ]
+      },
+      {
+        "id": "kadane-optimized",
+        "label": "Optimized (Kadane's Algorithm)",
+        "badge": "Approach 2 · O(n)",
+        "approach": "Initialize currentSum = arr[0] and maxSum = arr[0] (never 0, preserving non-empty subarrays on all-negative inputs). For each index i from 1 to n - 1, choose currentSum = Math.max(arr[i], currentSum + arr[i]) (Start Fresh vs. Extend) and update maxSum = Math.max(maxSum, currentSum).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/maximum_subarray_kadane_optimized_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize with arr[0]",
+            "description": "Set currentSum = arr[0] and maxSum = arr[0] so even all-negative arrays produce a valid non-empty subarray sum.",
+            "stateSnapshot": "currentSum = arr[0]; maxSum = arr[0];",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Kadane 2-Option Gate",
+            "description": "At index i, compare Option A (Start Fresh: arr[i]) vs. Option B (Extend: currentSum + arr[i]). Restarting happens whenever currentSum < 0.",
+            "stateSnapshot": "currentSum = Math.max(arr[i], currentSum + arr[i]);",
+            "highlight": "Decision Gate"
+          },
+          {
+            "step": 3,
+            "title": "Track Global Best",
+            "description": "Update maxSum = Math.max(maxSum, currentSum) and optionally record curStart / bestStart / bestEnd to recover subarray indices.",
+            "stateSnapshot": "maxSum = Math.max(maxSum, currentSum);",
+            "highlight": "Best Sum"
+          }
+        ]
+      }
+    ],
+    "description": "Given an integer array arr of length n containing signed integers (positive, negative, or zero), find the contiguous non-empty subarray with the largest sum and return its maximum sum.\n\nIncludes both Approach 1 (Brute Force O(n²) with Subarray Sums Matrix) and Approach 2 (Kadane's Algorithm O(n) with 0-baseline signed array stage, live active subarray bracket, and the 2-option Start Fresh vs. Extend decision gate).",
     "inputFormat": "n = int (n >= 1), arr = [int]",
     "outputFormat": "int (maximum contiguous non-empty subarray sum)",
     "constraints": [
