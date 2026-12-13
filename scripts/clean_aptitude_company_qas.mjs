@@ -121,10 +121,13 @@ function validateStructure(item) {
   if (/^Do you have any active backlog\b/i.test(q)) return { ok: false, reason: 'hr_form_noise' };
 
   if (
-    /^program to\b|^(?:write a|print\s+\d|can namespaces|explain why|what are the features|fibonacci series example|predict the output of following)/i.test(q) ||
-    /\b(?:example\s+program\s+in\s+c|programs?\)\s*\d+$|\d+\s+output\s*:)/i.test(q)
+    /^program to\b|^(?:write a|print\s+\d|can namespaces|explain why|what are the features|fibonacci series example|predict the output of following|all the very best for your interview)/i.test(q) ||
+    /\b(?:example\s+program\s+in\s+c|programs?\)\s*\d+$|\d+\s+output\s*:|programming questions to be prepared)/i.test(q)
   ) {
     return { ok: false, reason: 'program_or_assignment' };
+  }
+  if (/^[a-z]{1,3}\s+[a-z]/.test(a) && !/^(?:a|an|if|in|on|at|or|no|to|of|by|is|as|it|up|we|he|so)\s+/i.test(a) && !/^[a-e][.)]\s+/i.test(a)) {
+    return { ok: false, reason: 'broken_answer_start' };
   }
   if (/(?:\bwer\s*[–:\-]|\bops\s*:|\b(?:verify from options|image taken|fresherworld|iascgl|without warranty|buy english paper|long discussion|4\s+questions)\b|\bquestions?\s*\n)/i.test(q + ' ' + a)) {
     return { ok: false, reason: 'pdf_artifact' };

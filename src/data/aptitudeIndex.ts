@@ -17,15 +17,15 @@ export interface AptitudeCompanyMeta {
   totalCount: number;
 }
 
-export const APTITUDE_TOTAL_QUESTIONS = 895;
+export const APTITUDE_TOTAL_QUESTIONS = 811;
 
 export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
   {
     "slug": "placement",
     "name": "Placement",
-    "placementCount": 555,
+    "placementCount": 473,
     "technicalCount": 0,
-    "totalCount": 555
+    "totalCount": 473
   },
   {
     "slug": "mphasis",
@@ -59,8 +59,8 @@ export const APTITUDE_COMPANY_INDEX: AptitudeCompanyMeta[] = [
     "slug": "tcs",
     "name": "TCS",
     "placementCount": 7,
-    "technicalCount": 20,
-    "totalCount": 27
+    "technicalCount": 18,
+    "totalCount": 25
   },
   {
     "slug": "vmware",
