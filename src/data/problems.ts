@@ -10815,5 +10815,340 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1"
+  },
+  {
+    "id": "isomorphic-strings",
+    "number": 205,
+    "title": "Isomorphic Strings",
+    "slug": "isomorphic-strings",
+    "difficulty": "Easy",
+    "categories": [
+      "Strings",
+      "Hashing"
+    ],
+    "addedDate": "2026-12-15",
+    "visualizerUrl": "/visualizers/isomorphic_strings_last_seen_arrays_visualizer.html",
+    "solutions": [
+      {
+        "id": "last-seen-arrays-256",
+        "label": "Optimized Last-Seen Arrays (int[256])",
+        "badge": "Optimal · O(n) · O(1) Space",
+        "approach": "Fill two fixed int[256] arrays (lastS and lastT) with -1. At each index i, verify lastS[s.charAt(i)] == lastT[t.charAt(i)] (returning false immediately on mismatch), then record lastS[a] = i and lastT[b] = i.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/isomorphic_strings_last_seen_arrays_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize lastS & lastT to -1",
+            "description": "Allocate int[256] lastS and int[256] lastT and call Arrays.fill(..., -1) so unseen ASCII characters are distinguishable from index 0.",
+            "stateSnapshot": "Arrays.fill(lastS, -1); Arrays.fill(lastT, -1);",
+            "highlight": "Fixed O(1) Setup"
+          },
+          {
+            "step": 2,
+            "title": "Compare Last-Seen Positions",
+            "description": "At index i, if lastS[a] != lastT[b], the character occurrence patterns diverge—set isomorphic = false and break.",
+            "stateSnapshot": "if (lastS[a] != lastT[b]) { isomorphic = false; break; }",
+            "highlight": "Signature Gate"
+          },
+          {
+            "step": 3,
+            "title": "Record Current Index i",
+            "description": "Set lastS[a] = i and lastT[b] = i so future occurrences compare against this exact index.",
+            "stateSnapshot": "lastS[a] = i; lastT[b] = i;",
+            "highlight": "Update Last Seen"
+          }
+        ]
+      },
+      {
+        "id": "two-way-hashmap",
+        "label": "Two-Way HashMap (mapST & mapTS)",
+        "badge": "Approach 1 · O(n) Avg · O(k) Space",
+        "approach": "Maintain two HashMap<Character, Character> maps: mapST (s -> t) to check forward consistency and mapTS (t -> s) to catch reverse many-to-one collisions in O(n) average time.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(k)",
+        "visualizerUrl": "/visualizers/isomorphic_strings_two_way_hashmap_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Check Forward Map (mapST)",
+            "description": "Verify that if a is already in mapST, its mapped value equals b; otherwise a single source char maps to two targets.",
+            "stateSnapshot": "if (mapST.containsKey(a) && mapST.get(a) != b) return false;",
+            "highlight": "Forward Check"
+          },
+          {
+            "step": 2,
+            "title": "Check Reverse Map (mapTS)",
+            "description": "Verify that if b is already in mapTS, its pre-image equals a; prevents two distinct chars in s from claiming the same char in t.",
+            "stateSnapshot": "if (mapTS.containsKey(b) && mapTS.get(b) != a) return false;",
+            "highlight": "Reverse Check"
+          },
+          {
+            "step": 3,
+            "title": "Record Bidirectional Pair",
+            "description": "Insert (a -> b) into mapST and (b -> a) into mapTS.",
+            "stateSnapshot": "mapST.put(a, b); mapTS.put(b, a);",
+            "highlight": "Put Bijection"
+          }
+        ]
+      }
+    ],
+    "description": "Given two strings s and t, determine if they are isomorphic.\n\nTwo strings s and t are isomorphic if the characters in s can be replaced to get t, preserving character order under a strict one-to-one bijection (every char in s maps consistently to one char in t, and no two distinct chars map to the same char; self-mapping is allowed).",
+    "inputFormat": "s = string, t = string (equal length)",
+    "outputFormat": "boolean (true if s and t are isomorphic, else false)",
+    "constraints": [
+      "1 <= s.length <= 5 * 10^4",
+      "t.length == s.length",
+      "s and t consist of any valid ASCII characters"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "s = \"egg\", t = \"add\"",
+        "output": "true",
+        "explanation": "'e' maps to 'a' and 'g' maps to 'd' consistently at indices 0, 1, and 2.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "s = \"f11\", t = \"b23\"",
+        "output": "false",
+        "explanation": "At index 2, '1' was previously seen at index 1 in s (lastS['1'] = 1) while '3' is unseen in t (lastT['3'] = -1), so 1 != -1.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "s = \"paper\", t = \"title\"",
+        "output": "true",
+        "explanation": "Matches p->t, a->i, e->l, r->e; at index 2 both 'p' and 't' share previous occurrence index 0.",
+        "type": "official"
+      }
+    ],
+    "approach": "Use two fixed int[256] arrays (lastS and lastT) filled with -1. At each index i, compare lastS[s.charAt(i)] == lastT[t.charAt(i)]: if unequal, return false; otherwise update both entries to i. For general Unicode inputs outside ASCII, use two HashMaps (mapST and mapTS).",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Fill Sentinels with -1",
+        "description": "Initialize lastS[256] and lastT[256] to -1 so first-time characters do not collide with index 0.",
+        "stateSnapshot": "Arrays.fill(lastS, -1); Arrays.fill(lastT, -1);",
+        "highlight": "Init Sentinel"
+      },
+      {
+        "step": 2,
+        "title": "Verify Equal Previous Index",
+        "description": "If lastS[a] != lastT[b] at index i, the two strings disagree on whether their characters appeared together earlier.",
+        "stateSnapshot": "if (lastS[a] != lastT[b]) { isomorphic = false; break; }",
+        "highlight": "Last-Seen Gate"
+      },
+      {
+        "step": 3,
+        "title": "Store Current Index i",
+        "description": "Record lastS[a] = i and lastT[b] = i before advancing to the next position.",
+        "stateSnapshot": "lastS[a] = i; lastT[b] = i;",
+        "highlight": "Record i"
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Constant-time 256-cell initialization plus a single linear scan of n character pairs with O(1) array lookups.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses two fixed-size int[256] arrays regardless of input length n (two HashMaps use O(k) space for k distinct characters).",
+    "keyObservations": [
+      "Checking only s -> t with a single HashMap fails on cases like s = \"badc\", t = \"baba\", where two distinct characters try to map to 'b'.",
+      "Comparing last-seen indices enforces both forward uniqueness and reverse uniqueness in one expression: lastS[a] == lastT[b].",
+      "Initializing arrays to -1 (not 0) prevents false matches between an unseen character and a character first seen at index 0."
+    ],
+    "importantPattern": "Bijection Verification / Last-Seen Index Signature (int[256] · Two-Way Map)",
+    "commonMistakes": [
+      "Using only one HashMap from s to t without checking reverse collisions from t to s.",
+      "Leaving int[256] default-initialized to 0 instead of -1, confusing 'unseen' with index 0.",
+      "Updating lastS[a] = i + 1 instead of i consistently—either works, but mixing 0-based and 1-based sentinel breaks comparisons."
+    ],
+    "optimalApproach": "Maintain two int[256] last-seen arrays initialized to -1 and verify lastS[a] == lastT[b] in one O(n) pass with O(1) extra space.",
+    "relatedProblems": [
+      {
+        "number": 290,
+        "title": "Word Pattern",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 242,
+        "title": "Valid Anagram",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 383,
+        "title": "Ransom Note",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/isomorphic-strings/"
+  },
+  {
+    "id": "ransom-note",
+    "number": 383,
+    "title": "Ransom Note",
+    "slug": "ransom-note",
+    "difficulty": "Easy",
+    "categories": [
+      "Strings",
+      "Hashing"
+    ],
+    "addedDate": "2026-12-15",
+    "visualizerUrl": "/visualizers/ransom_note_frequency_array_visualizer.html",
+    "solutions": [
+      {
+        "id": "frequency-array-26",
+        "label": "Optimized Frequency Array (int[26])",
+        "badge": "Optimal · O(n + m) · O(1) Space",
+        "approach": "Count each lowercase letter of magazine into int[26] freq (+1), then iterate through ransomNote decrementing freq[ch - 'a']-- and returning false as soon as any bucket drops below 0.",
+        "timeComplexity": "O(n + m)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/ransom_note_frequency_array_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Supply Pass: Count magazine (+1)",
+            "description": "Allocate fixed int[26] freq and increment freq[magazine.charAt(i) - 'a']++ for every character in magazine.",
+            "stateSnapshot": "freq[magazine.charAt(i) - 'a']++;",
+            "highlight": "Pass 1 (+1)"
+          },
+          {
+            "step": 2,
+            "title": "Demand Pass: Consume ransomNote (-1)",
+            "description": "For each ch in ransomNote, decrement freq[ch - 'a']-- to spend one available copy.",
+            "stateSnapshot": "freq[ch - 'a']--;",
+            "highlight": "Pass 2 (-1)"
+          },
+          {
+            "step": 3,
+            "title": "Early Negative Deficit Exit",
+            "description": "If freq[ch - 'a'] < 0, magazine lacked enough copies of ch—return false immediately; otherwise finish and return true.",
+            "stateSnapshot": "if (freq[ch - 'a'] < 0) return false;",
+            "highlight": "Deficit < 0 Check"
+          }
+        ]
+      },
+      {
+        "id": "brute-force-stringbuilder",
+        "label": "Brute Force (StringBuilder Cutout)",
+        "badge": "Approach 1 · O(n × m) · O(m) Space",
+        "approach": "Copy magazine into a mutable StringBuilder available. For each character ch in ransomNote, search via available.indexOf(String.valueOf(ch)); if -1 return false, else remove it with available.deleteCharAt(index).",
+        "timeComplexity": "O(n * m)",
+        "spaceComplexity": "O(m)",
+        "visualizerUrl": "/visualizers/ransom_note_bruteforce_stringbuilder_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Clone Magazine into StringBuilder",
+            "description": "Create mutable StringBuilder available = new StringBuilder(magazine) so individual characters can be cut out.",
+            "stateSnapshot": "StringBuilder available = new StringBuilder(magazine);",
+            "highlight": "Mutable Pool"
+          },
+          {
+            "step": 2,
+            "title": "Linear Search with indexOf",
+            "description": "Locate ch inside available; if index == -1, return false because no unused copy remains.",
+            "stateSnapshot": "int index = available.indexOf(String.valueOf(ch));",
+            "highlight": "Linear Scan"
+          },
+          {
+            "step": 3,
+            "title": "Cut Out via deleteCharAt",
+            "description": "Remove the matched index (shifting trailing characters left) so each magazine letter is used at most once.",
+            "stateSnapshot": "available.deleteCharAt(index);",
+            "highlight": "Delete & Shift"
+          }
+        ]
+      }
+    ],
+    "description": "Given two strings ransomNote and magazine, return true if ransomNote can be constructed by using the letters from magazine and false otherwise.\n\nEach letter in magazine can only be used once in ransomNote.",
+    "inputFormat": "ransomNote = string (lowercase a-z), magazine = string (lowercase a-z)",
+    "outputFormat": "boolean (true if ransomNote can be formed from magazine)",
+    "constraints": [
+      "1 <= ransomNote.length, magazine.length <= 10^5",
+      "ransomNote and magazine consist of lowercase English letters"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "ransomNote = \"a\", magazine = \"b\"",
+        "output": "false",
+        "explanation": "'a' has frequency 0 in \"b\", dropping to -1 when consumed.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "ransomNote = \"aa\", magazine = \"ab\"",
+        "output": "false",
+        "explanation": "\"ab\" supplies only one 'a'; consuming the second 'a' drops freq[0] to -1.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "ransomNote = \"aa\", magazine = \"aab\"",
+        "output": "true",
+        "explanation": "\"aab\" provides two 'a's, so freq[0] goes 2 -> 1 -> 0 without ever dropping below 0.",
+        "type": "official"
+      }
+    ],
+    "approach": "Use a fixed int[26] frequency array for lowercase letters 'a'..'z'. First count every character in magazine (+1), then iterate through ransomNote decrementing freq[ch - 'a']-- and returning false immediately if any count becomes negative.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Allocate int[26] freq",
+        "description": "Create fixed-size frequency array of length 26 on the Heap for strictly O(1) auxiliary space.",
+        "stateSnapshot": "int[] freq = new int[26];",
+        "highlight": "O(1) Array"
+      },
+      {
+        "step": 2,
+        "title": "Count Magazine Supply",
+        "description": "Increment freq[magazine.charAt(i) - 'a']++ across all m characters of magazine.",
+        "stateSnapshot": "freq[magazine.charAt(i) - 'a']++;",
+        "highlight": "Pass 1: +1"
+      },
+      {
+        "step": 3,
+        "title": "Consume & Check Deficit",
+        "description": "Decrement freq[ch - 'a']-- for each character of ransomNote; if freq[ch - 'a'] < 0, print false and exit early.",
+        "stateSnapshot": "freq[ch - 'a']--; if (freq[ch - 'a'] < 0) return false;",
+        "highlight": "Pass 2: -1"
+      }
+    ],
+    "timeComplexity": "O(n + m)",
+    "timeComplexityExplanation": "One linear pass over magazine (m chars) and at most one linear pass over ransomNote (n chars) with O(1) array indexing.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses a single fixed-length int[26] array regardless of n and m (brute force StringBuilder uses O(m) space).",
+    "keyObservations": [
+      "Counting magazine characters first lets a single negative check (freq[ch - 'a'] < 0) verify character existence and sufficient multiplicity simultaneously.",
+      "Mapping lowercase English letters via ch - 'a' avoids HashMap boxing and achieves true O(1) space.",
+      "Compared to StringBuilder deleteCharAt(), int[26] eliminates repeated O(m) linear searches and left-shifts."
+    ],
+    "importantPattern": "Frequency Array Supply-vs-Demand (Fixed int[26] Histogram)",
+    "commonMistakes": [
+      "Checking only distinct character membership instead of tracking remaining counts (failing on \"aa\" vs \"ab\").",
+      "Forgetting to check freq[ch - 'a'] < 0 right after decrementing, missing early exit or accepting deficit counts.",
+      "Using StringBuilder.deleteCharAt() in tight loops on large inputs, degrading runtime from O(n + m) to O(n * m)."
+    ],
+    "optimalApproach": "Build a 26-slot frequency array from magazine and decrement while scanning ransomNote, exiting false immediately if any count goes below 0.",
+    "relatedProblems": [
+      {
+        "number": 242,
+        "title": "Valid Anagram",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 387,
+        "title": "First Unique Character in a String",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 205,
+        "title": "Isomorphic Strings",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/ransom-note/"
   }
 ];

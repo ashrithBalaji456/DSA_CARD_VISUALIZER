@@ -6,10 +6,10 @@ export interface UnifiedCategoryMeta {
   total: number;
 }
 
-export const UNIFIED_CATALOG_TOTAL_ITEMS = 4718;
+export const UNIFIED_CATALOG_TOTAL_ITEMS = 4717;
 
 export const UNIFIED_DIFFICULTY_TOTALS = {
-  "Easy": 1012,
+  "Easy": 1011,
   "Medium": 2521,
   "Hard": 933,
   "PracticeModule": 252
@@ -26,13 +26,13 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "strings",
     "name": "Strings",
     "color": "#a855f7",
-    "total": 937
+    "total": 936
   },
   {
     "id": "hashing",
     "name": "Hashing",
     "color": "#ec4899",
-    "total": 869
+    "total": 868
   },
   {
     "id": "two-pointers",

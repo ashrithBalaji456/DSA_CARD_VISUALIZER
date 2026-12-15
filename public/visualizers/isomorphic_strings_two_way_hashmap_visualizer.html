@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Isomorphic Strings (Two-Way HashMap) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.14), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(168, 85, 247, 0.32));
+            border: 1px solid rgba(125, 211, 252, 0.82);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Liquid-Glass Character Tiles */
+        .char-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.48), rgba(15, 23, 42, 0.74));
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.22s ease;
+        }
+        .char-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .char-tile.is-active-s {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.56) !important;
+            transform: translateY(-4px) scale(1.06);
+            z-index: 25;
+        }
+        .char-tile.is-active-t {
+            outline: 2.5px solid #c084fc !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(192, 132, 252, 0.56) !important;
+            transform: translateY(4px) scale(1.06);
+            z-index: 25;
+        }
+        .char-tile.is-verified {
+            outline: 2px solid rgba(52, 211, 153, 0.8) !important;
+            outline-offset: 1px;
+        }
+        .char-tile.is-conflict {
+            outline: 3px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 26px rgba(244, 63, 94, 0.7) !important;
+            transform: scale(1.08);
+            z-index: 28;
+        }
+
+        /* Bulky Liquid Bar inside Character Boxes */
+        .bulky-bar {
+            position: relative;
+            width: 100%;
+            border-radius: 9px 9px 5px 5px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -3px 8px rgba(2, 6, 23, 0.45);
+            transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+        }
+        .bulky-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2.5px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.35));
+        }
+
+        /* HashMap Entry Pills */
+        .map-entry-pill {
+            border-radius: 11px;
+            border: 1.5px solid rgba(148, 163, 184, 0.26);
+            background: linear-gradient(155deg, rgba(30, 41, 59, 0.65), rgba(7, 13, 28, 0.85));
+            transition: transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .map-entry-pill.is-new-put {
+            outline: 2px solid #34d399;
+            border-color: #34d399;
+            background: linear-gradient(155deg, rgba(16, 185, 129, 0.28), rgba(6, 78, 59, 0.6));
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+            transform: scale(1.06);
+        }
+        .map-entry-pill.is-confirmed {
+            outline: 2px solid #38bdf8;
+            border-color: #38bdf8;
+            background: linear-gradient(155deg, rgba(56, 189, 248, 0.24), rgba(12, 74, 110, 0.55));
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.42);
+            transform: scale(1.05);
+        }
+        .map-entry-pill.is-conflict-entry {
+            outline: 2.5px solid #fb7185 !important;
+            border-color: #fb7185 !important;
+            background: linear-gradient(155deg, rgba(244, 63, 94, 0.35), rgba(136, 19, 55, 0.72)) !important;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.6) !important;
+            transform: scale(1.08);
+        }
+
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 550px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.9px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.9px;
+            line-height: 1.54;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.14));
+            border-left-color: #38bdf8;
+            box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #7dd3fc; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-purple-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 shrink-0">
+                        ⇄
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-purple-200 bg-clip-text text-transparent truncate">
+                            Isomorphic Strings — Approach 1: Two-Way Character Mapping
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                            <span>Bijection Check via mapST (s → t) &amp; mapTS (t → s) • Catch Forward &amp; Reverse Collisions • O(n) Time • O(k) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgePairTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    Pair: —
+                </span>
+                <span id="badgeIsoTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    isomorphic: true
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-sky-400 min-w-[270px]">
+                        <option value="0">1: Example 1 (s="egg", t="add" → true)</option>
+                        <option value="1">2: Example 2 (s="f11", t="b23" → false · mapST conflict!)</option>
+                        <option value="2">3: Example 3 (s="paper", t="title" → true)</option>
+                        <option value="3">4: Why Two Maps! (s="badc", t="baba" → false · mapTS conflict!)</option>
+                        <option value="4">5: Rule 3 Self-Map (s="abca", t="abca" → true)</option>
+                        <option value="5">6: Edge — Single Char (s="x", t="y" → true)</option>
+                        <option value="6">7: Edge — Reverse Only (s="ab", t="aa" → false · mapTS catches!)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">s:</span>
+                    <input id="customS" type="text" value="egg" maxlength="10" class="glass-pill rounded-xl px-2.5 py-1.5 text-xs text-slate-100 w-24 sm:w-28 outline-none focus:border-sky-400" aria-label="String s" />
+                    <span class="text-purple-300 font-semibold">t:</span>
+                    <input id="customT" type="text" value="add" maxlength="10" class="glass-pill rounded-xl px-2.5 py-1.5 text-xs text-slate-100 w-24 sm:w-28 outline-none focus:border-purple-400" aria-label="String t" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Check Bijection
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>INDEX i</span>
+                            <span class="text-sky-400 text-xs">i</span>
+                        </div>
+                        <div id="kpiI" class="font-mono-code text-base font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiISub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Position 0..n−1</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>CHAR PAIR</span>
+                            <span class="text-amber-400 text-xs">a⇄b</span>
+                        </div>
+                        <div id="kpiPair" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiPairSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">a=s[i], b=t[i]</div>
+                    </div>
+
+                    <div id="kpiSTCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>mapST (s→t)</span>
+                            <span class="text-sky-300 text-xs">→</span>
+                        </div>
+                        <div id="kpiSTSize" class="font-mono-code text-base font-bold text-sky-200 mt-1 truncate">0</div>
+                        <div id="kpiSTSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Forward entries</div>
+                    </div>
+
+                    <div id="kpiTSCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>mapTS (t→s)</span>
+                            <span class="text-purple-300 text-xs">←</span>
+                        </div>
+                        <div id="kpiTSSize" class="font-mono-code text-base font-bold text-purple-200 mt-1 truncate">0</div>
+                        <div id="kpiTSSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Reverse entries</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ISOMORPHIC</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">?</span>
+                        </div>
+                        <div id="kpiIso" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">true</div>
+                        <div id="kpiIsoSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">stdout: pending</div>
+                    </div>
+                </div>
+
+                <!-- MAIN STAGE: ALIGNED S & T CHARACTER TAPES + BIJECTION GATE + DUAL HASHMAP CHAMBERS -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sky-300 text-sm">⇄</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Aligned Character Tapes (s &amp; t) &amp; Two-Way HashMap Chambers (mapST &amp; mapTS)
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: ALIGNED DUAL TAPES (s on top, t below) -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="tapesTitle">s = "egg" ↔ t = "add" (len = 3)</span>
+                                    </span>
+                                    <span id="tapesStatus" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div class="stream-scroll px-3 py-2.5 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[205px] flex items-center">
+                                    <div id="tapesInnerWrap" class="relative mx-auto w-max pt-6 pb-2 px-2">
+                                        <div id="ptrI" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">i ↓</div>
+                                        <div id="alignedColumnsHost" class="flex items-center gap-2.5 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART B: LIVE CONSISTENCY CHECK GATE -->
+                            <div id="checkGateBox" class="glass-subcard rounded-2xl p-2.5 border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all">
+                                <div id="checkGateExpr" class="text-slate-300">
+                                    Check mapST(a → b) &amp; mapTS(b → a) consistency at every index i
+                                </div>
+                                <span id="checkGateBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10.5px] font-bold text-slate-400 self-start sm:self-auto shrink-0">Idle</span>
+                            </div>
+
+                            <!-- PART C: SIDE-BY-SIDE mapST (s → t) & mapTS (t → s) CHAMBERS -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono-code">
+                                <!-- mapST -->
+                                <div id="mapSTBox" class="glass-subcard rounded-2xl p-3 border border-sky-400/30 space-y-2 transition-all">
+                                    <div class="flex items-center justify-between text-[10.5px]">
+                                        <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                            <span>mapST (s → t)</span>
+                                        </span>
+                                        <span id="mapSTCountBadge" class="text-slate-400 text-[10px]">0 entries</span>
+                                    </div>
+                                    <div id="mapSTHost" class="flex flex-wrap items-center gap-1.5 min-h-[54px] p-2 rounded-xl bg-slate-950/65 border border-white/10">
+                                        <span class="text-[10.5px] text-slate-500 italic">Empty HashMap</span>
+                                    </div>
+                                </div>
+
+                                <!-- mapTS -->
+                                <div id="mapTSBox" class="glass-subcard rounded-2xl p-3 border border-purple-400/30 space-y-2 transition-all">
+                                    <div class="flex items-center justify-between text-[10.5px]">
+                                        <span class="text-purple-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                            <span>mapTS (t → s)</span>
+                                        </span>
+                                        <span id="mapTSCountBadge" class="text-slate-400 text-[10px]">0 entries</span>
+                                    </div>
+                                    <div id="mapTSHost" class="flex flex-wrap items-center gap-1.5 min-h-[54px] p-2 rounded-xl bg-slate-950/65 border border-white/10">
+                                        <span class="text-[10.5px] text-slate-500 italic">Empty HashMap</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Standard I/O Console</span>
+                                <span class="text-slate-500 text-[9.5px]">Scanner / stdout</span>
+                            </div>
+                            <div id="ioStdin" class="text-[10px] text-slate-400 truncate">stdin: "egg" "add"</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to check both mapST (s → t) and mapTS (t → s) at every index, ensuring a strict one-to-one bijection between characters!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Line 4
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE LOGICAL MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — Call Stack Frame &amp; Heap HashMaps (mapST, mapTS)
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture, <code class="font-mono-code">HashMap</code> bucket tables, and <code class="font-mono-code">Character</code> boxing). Auxiliary space is <code class="font-mono-code text-purple-300">O(k)</code> where <code class="font-mono-code">k</code> is the number of distinct characters mapped!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Map Entries: <strong id="memMapEntries" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — s &amp; t</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-purple-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-purple-300 font-bold">O(k) — mapST &amp; mapTS</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — 1 frame</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — boolean</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[215px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-indigo-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Call Stack · main(String[])</span>
+                        <span id="stackStatusPill" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">ACTIVE</span>
+                    </div>
+                    <div id="stackVarsList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code"></div>
+                </div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Strings &amp; Two HashMaps</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Why Two Maps &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Alternatives, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Isomorphic Strings</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30">Two-Way HashMap • O(n) Avg Time • O(k) Space</span>
+                    </div>
+                    <p>
+                        Given two strings <code class="font-mono-code text-sky-300">s</code> and <code class="font-mono-code text-purple-300">t</code>, determine whether they are <strong>isomorphic</strong>. Two strings are isomorphic if every character in <code class="font-mono-code">s</code> can be replaced with a character in <code class="font-mono-code">t</code> while preserving the character order.
+                    </p>
+                    <ol class="list-decimal list-inside space-y-1 text-xs text-slate-300 pl-1">
+                        <li>Every character in <code class="font-mono-code">s</code> must always map to the same character in <code class="font-mono-code">t</code>.</li>
+                        <li>Two different characters cannot map to the same character.</li>
+                        <li>A character can map to itself.</li>
+                        <li>Both strings have equal length.</li>
+                    </ol>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold mb-1">Supplied Examples:</div>
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-white/15 text-slate-400">
+                                    <th class="py-1">s</th>
+                                    <th class="py-1">t</th>
+                                    <th class="py-1 text-right">Output</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10 text-slate-200">
+                                <tr><td class="py-1">"egg"</td><td class="py-1">"add"</td><td class="py-1 text-right text-emerald-300 font-bold">true</td></tr>
+                                <tr><td class="py-1">"f11"</td><td class="py-1">"b23"</td><td class="py-1 text-right text-rose-300 font-bold">false</td></tr>
+                                <tr><td class="py-1">"paper"</td><td class="py-1">"title"</td><td class="py-1 text-right text-emerald-300 font-bold">true</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Approach 1: Two-Way Mapping (Supplied)</div>
+                        <ul class="space-y-1 text-slate-300 list-disc list-inside text-[11px]">
+                            <li><code class="font-mono-code text-sky-300">mapST</code>: maps characters from <code class="font-mono-code">s</code> to <code class="font-mono-code">t</code>.</li>
+                            <li><code class="font-mono-code text-purple-300">mapTS</code>: maps characters from <code class="font-mono-code">t</code> to <code class="font-mono-code">s</code>.</li>
+                            <li>For every position: verify consistency if mapped, else record both directions.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Complexity (Supplied)</div>
+                        <div class="font-mono-code text-slate-300 space-y-0.5 text-[11px]">
+                            <div>• Time: <code class="text-emerald-300">O(n)</code> average</div>
+                            <div>• Space: <code class="text-purple-300">O(k)</code>, where <code class="text-white">k</code> = distinct characters</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Why Two Maps? (Forward vs. Reverse Collisions)</h3>
+                    <p class="text-xs text-slate-300">
+                        A single map <code class="font-mono-code">mapST</code> only enforces <strong>Rule 1</strong> (one-to-one out of <code class="font-mono-code">s</code>). It fails on <strong>Rule 2</strong> ("two different characters in <code class="font-mono-code">s</code> cannot map to the same character in <code class="font-mono-code">t</code>"):
+                    </p>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong class="text-rose-300">Forward Conflict (<code class="font-mono-code">s="f11", t="b23"</code>):</strong> <code class="font-mono-code">'1'</code> tries to map to both <code class="font-mono-code">'2'</code> and <code class="font-mono-code">'3'</code> → caught by <strong>Line 19 (<code class="font-mono-code">mapST</code>)</strong>!</li>
+                        <li><strong class="text-purple-300">Reverse Conflict (<code class="font-mono-code">s="badc", t="baba"</code>):</strong> At <code class="font-mono-code">i=2</code>, <code class="font-mono-code">'d'</code> is brand new in <code class="font-mono-code">mapST</code>, so Line 19 passes—but <code class="font-mono-code">'b'</code> is already claimed by <code class="font-mono-code">'b'</code> in <code class="font-mono-code">mapTS</code> → caught by <strong>Line 24 (<code class="font-mono-code">mapTS</code>)</strong>!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Step-by-Step Walkthrough (Example 3: "paper" &amp; "title")</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">i=0 ('p','t'): neither mapped → put p↔t</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">i=1 ('a','i'): neither mapped → put a↔i</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-sky-400/35">i=2 ('p','t'): mapST['p']=='t' ✓ &amp; mapTS['t']=='p' ✓</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">i=3 ('e','l'): neither mapped → put e↔l</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/45">i=4 ('r','e'): neither mapped → put r↔e → <strong class="text-emerald-300">true ★</strong>!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Two HashMaps vs. Fixed ASCII Arrays</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-sky-300">Two <code class="font-mono-code">HashMap</code>s (Used here):</strong> Works for <em>any</em> Unicode or ASCII characters (letters, digits like <code class="font-mono-code">"f11"</code>, symbols) with clear, self-documenting bijection logic.</li>
+                        <li><strong class="text-emerald-300">Two <code class="font-mono-code">int[256]</code> Last-Seen Arrays:</strong> Same <code class="font-mono-code">O(n)</code> time, avoids hashing and <code class="font-mono-code">Character</code> boxing—faster in practice when inputs are guaranteed ASCII.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(n) average</div>
+                            <p class="text-slate-400 mt-0.5">Single pass over <code class="font-mono-code">n</code> characters; each <code class="font-mono-code">containsKey</code>, <code class="font-mono-code">get</code>, and <code class="font-mono-code">put</code> is <code class="font-mono-code">O(1)</code> average.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-purple-300">O(k)</div>
+                            <p class="text-slate-400 mt-0.5">Each map stores at most <code class="font-mono-code">k</code> distinct characters (<code class="font-mono-code">k &le; min(n, |Σ|)</code>).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Bijection Loop Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant after iteration i:</strong> <code>mapST</code> and <code>mapTS</code> are exact inverses defining a bijection between the characters of <code>s[0..i]</code> and <code>t[0..i]</code>.
+                    </p>
+                    <p class="text-slate-300">
+                        At step <code class="font-mono-code">i</code>, Line 19 verifies <code class="font-mono-code">s[i]</code> has no conflicting image in <code class="font-mono-code">t</code> (well-defined function), and Line 24 verifies <code class="font-mono-code">t[i]</code> has no conflicting pre-image in <code class="font-mono-code">s</code> (injective). If either fails, no bijection exists (<code class="font-mono-code">false</code>); if all <code class="font-mono-code">n</code> positions pass, <code class="font-mono-code">mapST</code> is a valid order-preserving bijection (<code class="font-mono-code">true</code>)!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (36 LINES, 4-SPACE INDENTATION)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '    public static void main(String[] args) {',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        String s = sc.next();',
+            '        String t = sc.next();',
+            '',
+            '        HashMap<Character, Character> mapST = new HashMap<>();',
+            '        HashMap<Character, Character> mapTS = new HashMap<>();',
+            '',
+            '        boolean isomorphic = true;',
+            '',
+            '        for (int i = 0; i < s.length(); i++) {',
+            '            char a = s.charAt(i);',
+            '            char b = t.charAt(i);',
+            '',
+            '            if (mapST.containsKey(a) && mapST.get(a) != b) {',
+            '                isomorphic = false;',
+            '                break;',
+            '            }',
+            '',
+            '            if (mapTS.containsKey(b) && mapTS.get(b) != a) {',
+            '                isomorphic = false;',
+            '                break;',
+            '            }',
+            '',
+            '            mapST.put(a, b);',
+            '            mapTS.put(b, a);',
+            '        }',
+            '',
+            '        System.out.println(isomorphic);',
+            '        sc.close();',
+            '    }',
+            '}'
+        ];
+
+        const LIQUID_PALETTE = [
+            { bg: 'linear-gradient(160deg, rgba(56,189,248,0.36), rgba(14,116,144,0.2) 55%, rgba(8,47,73,0.5))', border: 'rgba(125,211,252,0.8)', bar: 'linear-gradient(180deg, rgba(125,211,252,0.95), rgba(14,165,233,0.82) 55%, rgba(3,105,161,0.95))', glow: 'rgba(56,189,248,0.32)' },
+            { bg: 'linear-gradient(160deg, rgba(167,139,250,0.36), rgba(109,40,217,0.2) 55%, rgba(46,16,101,0.5))', border: 'rgba(196,181,253,0.8)', bar: 'linear-gradient(180deg, rgba(196,181,253,0.95), rgba(139,92,246,0.82) 55%, rgba(91,33,182,0.95))', glow: 'rgba(167,139,250,0.32)' },
+            { bg: 'linear-gradient(160deg, rgba(16,185,129,0.36), rgba(6,95,70,0.2) 55%, rgba(6,78,59,0.5))', border: 'rgba(110,231,183,0.8)', bar: 'linear-gradient(180deg, rgba(110,231,183,0.95), rgba(16,185,129,0.82) 55%, rgba(4,120,87,0.95))', glow: 'rgba(16,185,129,0.32)' },
+            { bg: 'linear-gradient(160deg, rgba(251,191,36,0.36), rgba(180,83,9,0.2) 55%, rgba(69,26,3,0.5))', border: 'rgba(253,224,71,0.8)', bar: 'linear-gradient(180deg, rgba(253,224,71,0.95), rgba(245,158,11,0.82) 55%, rgba(180,83,9,0.95))', glow: 'rgba(251,191,36,0.32)' },
+            { bg: 'linear-gradient(160deg, rgba(232,121,249,0.36), rgba(162,28,175,0.2) 55%, rgba(74,4,78,0.5))', border: 'rgba(245,208,254,0.8)', bar: 'linear-gradient(180deg, rgba(245,208,254,0.95), rgba(217,70,239,0.82) 55%, rgba(134,25,143,0.95))', glow: 'rgba(232,121,249,0.32)' },
+            { bg: 'linear-gradient(160deg, rgba(45,212,191,0.36), rgba(15,118,110,0.2) 55%, rgba(4,47,46,0.5))', border: 'rgba(153,246,228,0.8)', bar: 'linear-gradient(180deg, rgba(153,246,228,0.95), rgba(20,184,166,0.82) 55%, rgba(15,118,110,0.95))', glow: 'rgba(45,212,191,0.32)' },
+            { bg: 'linear-gradient(160deg, rgba(251,146,60,0.36), rgba(194,65,12,0.2) 55%, rgba(67,20,7,0.5))', border: 'rgba(254,215,170,0.8)', bar: 'linear-gradient(180deg, rgba(254,215,170,0.95), rgba(249,115,22,0.82) 55%, rgba(154,52,18,0.95))', glow: 'rgba(251,146,60,0.32)' },
+            { bg: 'linear-gradient(160deg, rgba(244,63,94,0.36), rgba(159,18,57,0.2) 55%, rgba(76,5,25,0.5))', border: 'rgba(253,164,175,0.8)', bar: 'linear-gradient(180deg, rgba(253,164,175,0.95), rgba(244,63,94,0.82) 55%, rgba(159,18,57,0.95))', glow: 'rgba(244,63,94,0.32)' }
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. Example 1 ("egg", "add" → true)',
+                s: 'egg', t: 'add',
+                expected: 'true',
+                why: 'Consistent bijection: e ↔ a and g ↔ d (verified at index 2).',
+                how: 'Both maps reach size 2 with zero conflicts → true.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. Example 2 ("f11", "b23" → false)',
+                s: 'f11', t: 'b23',
+                expected: 'false',
+                why: 'Tests digits and forward collision: at i=2, mapST already maps \'1\' → \'2\', conflicting with \'3\'!',
+                how: 'Line 19 (mapST) catches conflict → isomorphic = false, break.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 3',
+                title: '3. Example 3 ("paper", "title" → true)',
+                s: 'paper', t: 'title',
+                expected: 'true',
+                why: 'Tests 5-char mapping p↔t, a↔i, e↔l, r↔e (note \'e\' maps to \'l\' while \'r\' maps to \'e\' — totally valid!).',
+                how: 'All 5 indices pass both maps → true.'
+            },
+            {
+                id: 3,
+                badge: 'Why Two Maps! ★',
+                title: '4. Reverse Collision ("badc", "baba" → false)',
+                s: 'badc', t: 'baba',
+                expected: 'false',
+                why: 'Crucial showcase: at i=2 (\'d\', \'b\'), mapST does NOT contain \'d\' yet, so mapST alone would pass—only mapTS catches that \'b\' already maps to \'b\'!',
+                how: 'Line 24 (mapTS) catches reverse conflict → false.'
+            },
+            {
+                id: 4,
+                badge: 'Rule 3 Self-Map',
+                title: '5. Identical Strings ("abca", "abca" → true)',
+                s: 'abca', t: 'abca',
+                expected: 'true',
+                why: 'Verifies Rule 3: a character is allowed to map to itself (a↔a, b↔b, c↔c).',
+                how: 'Prints true.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Single Character ("x", "y" → true)',
+                s: 'x', t: 'y',
+                expected: 'true',
+                why: 'Any two 1-character strings are always isomorphic (trivial bijection x ↔ y).',
+                how: 'Prints true in 1 iteration.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Two-to-One Collision ("ab", "aa" → false)',
+                s: 'ab', t: 'aa',
+                expected: 'false',
+                why: 'Minimal reverse-map collision: \'a\' → \'a\', then \'b\' tries to claim \'a\' too.',
+                how: 'Line 24 (mapTS) catches \'a\' → \'a\' != \'b\' → false.'
+            }
+        ];
+
+        let cfg = { s: PRESETS[0].s, t: PRESETS[0].t };
+        let sColorMap = {};
+        let tColorMap = {};
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgePairTop: document.getElementById('badgePairTop'),
+            badgeIsoTop: document.getElementById('badgeIsoTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customS: document.getElementById('customS'),
+            customT: document.getElementById('customT'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiI: document.getElementById('kpiI'),
+            kpiISub: document.getElementById('kpiISub'),
+            kpiPair: document.getElementById('kpiPair'),
+            kpiPairSub: document.getElementById('kpiPairSub'),
+            kpiSTCard: document.getElementById('kpiSTCard'),
+            kpiSTSize: document.getElementById('kpiSTSize'),
+            kpiSTSub: document.getElementById('kpiSTSub'),
+            kpiTSCard: document.getElementById('kpiTSCard'),
+            kpiTSSize: document.getElementById('kpiTSSize'),
+            kpiTSSub: document.getElementById('kpiTSSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiIso: document.getElementById('kpiIso'),
+            kpiIsoSub: document.getElementById('kpiIsoSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            tapesTitle: document.getElementById('tapesTitle'),
+            tapesStatus: document.getElementById('tapesStatus'),
+            tapesInnerWrap: document.getElementById('tapesInnerWrap'),
+            ptrI: document.getElementById('ptrI'),
+            alignedColumnsHost: document.getElementById('alignedColumnsHost'),
+            checkGateBox: document.getElementById('checkGateBox'),
+            checkGateExpr: document.getElementById('checkGateExpr'),
+            checkGateBadge: document.getElementById('checkGateBadge'),
+            mapSTBox: document.getElementById('mapSTBox'),
+            mapSTCountBadge: document.getElementById('mapSTCountBadge'),
+            mapSTHost: document.getElementById('mapSTHost'),
+            mapTSBox: document.getElementById('mapTSBox'),
+            mapTSCountBadge: document.getElementById('mapTSCountBadge'),
+            mapTSHost: document.getElementById('mapTSHost'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioStdin: document.getElementById('ioStdin'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memMapEntries: document.getElementById('memMapEntries'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackStatusPill: document.getElementById('stackStatusPill'),
+            stackVarsList: document.getElementById('stackVarsList'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        function buildColorMaps(s, t) {
+            const sm = {};
+            const tm = {};
+            let si = 0;
+            let ti = 0;
+            for (const c of s) {
+                if (sm[c] === undefined) sm[c] = (si++) % LIQUID_PALETTE.length;
+            }
+            for (const c of t) {
+                if (tm[c] === undefined) tm[c] = (ti++) % LIQUID_PALETTE.length;
+            }
+            sColorMap = sm;
+            tColorMap = tm;
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.conflictMap) {
+                playTone(240, 0.16, 'sawtooth', 0.12);
+                triggerHaptic([22, 14, 28]);
+            } else if (step.putFlight) {
+                playTone(step.putFlight.map === 'ST' ? 700 : 800, 0.1, 'triangle', 0.13);
+                triggerHaptic(13);
+            } else if (step.isDone) {
+                playTone(step.stdoutVal === 'true' ? 900 : 300, 0.18, 'sine', 0.15);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(430, 0.055, 'sine', 0.07);
+                triggerHaptic(8);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Single-pass Java syntax highlighter
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|('[^']*')|\b(import|public|class|static|void|int|char|boolean|for|if|break|new|true|false)\b|\b(Main|Scanner|String|HashMap|Character|System)\b|\b(main|next|length|charAt|containsKey|get|put|println|close)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, chr, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str || chr) return `<span class="tok-str">${str || chr}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =========================================================================
+           COMPLETE STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ========================================================================= */
+        function generateSteps({ s, t }) {
+            const trace = [];
+            const n = s.length;
+
+            let scState = null;
+            let sLoaded = false;
+            let tLoaded = false;
+            let mapST = null; // Map<char, char>
+            let mapTS = null; // Map<char, char>
+            let isomorphic = undefined;
+            let iPtr = undefined;
+            let aVal = undefined;
+            let bVal = undefined;
+            let verifiedCount = 0;
+            let conflictIdx = -1;
+            let stdoutVal = null;
+            let frameActive = true;
+            let jvmExited = false;
+
+            const fmtMap = (m) => {
+                if (!m) return '{}';
+                const arr = Array.from(m.entries()).map(([k, v]) => `${k}→${v}`);
+                return arr.length ? `{ ${arr.join(', ')} }` : '{}';
+            };
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return {
+                        jvmExited: true,
+                        framesActive: 0,
+                        stackVars: [],
+                        heapObjs: [],
+                        mapEntries: 0,
+                        activeRefs: 0
+                    };
+                }
+
+                const stackVars = [];
+                if (frameActive) {
+                    stackVars.push({ name: 'args', type: 'String[]', value: 'String[]', isRef: false });
+                    if (scState !== null) stackVars.push({ name: 'sc', type: 'Scanner', value: 'Scanner', isRef: true, targetId: 'heap-sc' });
+                    if (sLoaded) stackVars.push({ name: 's', type: 'String', value: 'String', isRef: true, targetId: 'heap-s' });
+                    if (tLoaded) stackVars.push({ name: 't', type: 'String', value: 'String', isRef: true, targetId: 'heap-t' });
+                    if (mapST !== null) stackVars.push({ name: 'mapST', type: 'HashMap', value: `Map(${mapST.size})`, isRef: true, targetId: 'heap-st' });
+                    if (mapTS !== null) stackVars.push({ name: 'mapTS', type: 'HashMap', value: `Map(${mapTS.size})`, isRef: true, targetId: 'heap-ts' });
+                    if (isomorphic !== undefined) stackVars.push({ name: 'isomorphic', type: 'boolean', value: String(isomorphic), isRef: false, tone: isomorphic ? 'emerald' : 'rose' });
+                    if (iPtr !== undefined) stackVars.push({ name: 'i', type: 'int', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (aVal !== undefined) stackVars.push({ name: 'a', type: 'char', value: `'${aVal}'`, isRef: false });
+                    if (bVal !== undefined) stackVars.push({ name: 'b', type: 'char', value: `'${bVal}'`, isRef: false });
+                }
+
+                const heapObjs = [];
+                if (scState !== null) heapObjs.push({ id: 'heap-sc', title: 'Scanner', status: scState, detail: scState === 'OPEN' ? 'System.in' : 'Closed', reachable: frameActive });
+                if (sLoaded) heapObjs.push({ id: 'heap-s', title: `String s (${n})`, status: 'INPUT', detail: `"${s}"`, reachable: frameActive });
+                if (tLoaded) heapObjs.push({ id: 'heap-t', title: `String t (${n})`, status: 'INPUT', detail: `"${t}"`, reachable: frameActive });
+                if (mapST !== null) heapObjs.push({ id: 'heap-st', title: `HashMap mapST (${mapST.size})`, status: 's → t', detail: fmtMap(mapST), isAux: true, tone: 'sky', reachable: frameActive });
+                if (mapTS !== null) heapObjs.push({ id: 'heap-ts', title: `HashMap mapTS (${mapTS.size})`, status: 't → s', detail: fmtMap(mapTS), isAux: true, tone: 'purple', reachable: frameActive });
+
+                return {
+                    jvmExited: false,
+                    framesActive: frameActive ? 1 : 0,
+                    stackVars,
+                    heapObjs,
+                    mapEntries: (mapST ? mapST.size : 0) + (mapTS ? mapTS.size : 0),
+                    activeRefs: frameActive ? stackVars.filter((v) => v.isRef).length : 0
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                tapesStatus = 'Ready',
+                gateHtml = null,
+                gateBadge = null,
+                gateTone = 'neutral',
+                activeSTKey = null,
+                activeTSKey = null,
+                entryStyle = null,   // 'new' | 'confirmed' | 'conflict'
+                conflictMap = null,  // 'ST' | 'TS' | null
+                putFlight = null,    // { map: 'ST'|'TS', colIdx, k, v, isNew }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    tapesStatus,
+                    gateHtml,
+                    gateBadge,
+                    gateTone,
+                    activeSTKey,
+                    activeTSKey,
+                    entryStyle,
+                    conflictMap,
+                    putFlight: putFlight ? { ...putFlight } : null,
+                    isDone,
+                    s, t, n,
+                    sLoaded,
+                    tLoaded,
+                    mapSTEntries: mapST ? Array.from(mapST.entries()) : null,
+                    mapTSEntries: mapTS ? Array.from(mapTS.entries()) : null,
+                    isomorphic,
+                    iPtr,
+                    aVal,
+                    bVal,
+                    verifiedCount,
+                    conflictIdx,
+                    stdoutVal,
+                    frameActive,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 4: main start
+            pushStep({ line: 4, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 5: Scanner
+            scState = 'OPEN';
+            pushStep({ line: 5, phase: 'Init Scanner', narration: 'Allocates Scanner on the Heap to read strings s and t.' });
+
+            // Line 7: String s = sc.next();
+            sLoaded = true;
+            pushStep({ line: 7, phase: `Read s = "${s}"`, narration: `Reads first string s = "${s}" (length ${n}).`, tapesStatus: `Loaded s = "${s}"` });
+
+            // Line 8: String t = sc.next();
+            tLoaded = true;
+            pushStep({ line: 8, phase: `Read t = "${t}"`, narration: `Reads second string t = "${t}" (length ${n}).`, tapesStatus: `Aligned s & t (len ${n})` });
+
+            // Line 10: HashMap mapST
+            mapST = new Map();
+            pushStep({ line: 10, phase: 'Init mapST (s → t)', narration: 'Allocates empty HashMap<Character, Character> mapST to track forward mappings from s to t.' });
+
+            // Line 11: HashMap mapTS
+            mapTS = new Map();
+            pushStep({ line: 11, phase: 'Init mapTS (t → s)', narration: 'Allocates empty HashMap<Character, Character> mapTS to track reverse mappings from t to s (prevents two s chars mapping to the same t char!).' });
+
+            // Line 13: boolean isomorphic = true;
+            isomorphic = true;
+            pushStep({ line: 13, phase: 'isomorphic = true', narration: 'Assumes isomorphic = true unless a forward or reverse mapping conflict is found.' });
+
+            // Lines 15-31: Main loop
+            let brokeOut = false;
+            for (let i = 0; i < n; i++) {
+                iPtr = i;
+                aVal = undefined;
+                bVal = undefined;
+
+                pushStep({
+                    line: 15,
+                    phase: `Loop i = ${i} (< ${n})`,
+                    narration: `Loop check: i = ${i} < s.length() (${n}) is TRUE → inspect aligned pair at index ${i}.`,
+                    tapesStatus: `Inspecting index ${i}`
+                });
+
+                const a = s[i];
+                aVal = a;
+                pushStep({
+                    line: 16,
+                    phase: `a = s.charAt(${i}) = '${a}'`,
+                    narration: `Reads character a = '${a}' from s[${i}].`,
+                    tapesStatus: `a = '${a}'`
+                });
+
+                const b = t[i];
+                bVal = b;
+                pushStep({
+                    line: 17,
+                    phase: `b = t.charAt(${i}) = '${b}'`,
+                    narration: `Reads character b = '${b}' from t[${i}]. Now verify bijection for pair ('${a}' ↔ '${b}').`,
+                    tapesStatus: `Pair: '${a}' ↔ '${b}'`,
+                    gateHtml: `Checking pair <strong class="text-sky-300">'${a}'</strong> ↔ <strong class="text-purple-300">'${b}'</strong>`,
+                    gateBadge: `'${a}' ↔ '${b}'`,
+                    gateTone: 'sky'
+                });
+
+                // Line 19: if (mapST.containsKey(a) && mapST.get(a) != b)
+                const stHas = mapST.has(a);
+                const stMapped = stHas ? mapST.get(a) : null;
+                const stConflict = stHas && stMapped !== b;
+                if (stConflict) conflictIdx = i;
+
+                pushStep({
+                    line: 19,
+                    phase: stConflict ? `mapST CONFLICT! '${a}'→'${stMapped}' != '${b}'` : (stHas ? `mapST['${a}'] == '${b}' ✓` : `mapST has no '${a}' ✓`),
+                    narration: stConflict
+                        ? `FORWARD CONFLICT in mapST! '${a}' already maps to '${stMapped}', so it CANNOT also map to '${b}'!`
+                        : (stHas
+                            ? `mapST.containsKey('${a}') is TRUE and mapST.get('${a}') == '${b}' — forward mapping is consistent ✓!`
+                            : `mapST.containsKey('${a}') is FALSE — '${a}' has not been mapped yet ✓.`),
+                    tapesStatus: stConflict ? `Forward Conflict at [${i}] ✗` : 'Forward check passed ✓',
+                    gateHtml: stConflict
+                        ? `<strong class="text-rose-300">mapST Conflict!</strong> '${a}' → '${stMapped}' &ne; '${b}'`
+                        : (stHas
+                            ? `mapST: '${a}' → '${stMapped}' == '${b}' <strong class="text-emerald-300">(Consistent ✓)</strong>`
+                            : `mapST: '${a}' not yet mapped <strong class="text-sky-300">(OK ✓)</strong>`),
+                    gateBadge: stConflict ? 'mapST FAIL ✗' : 'mapST OK ✓',
+                    gateTone: stConflict ? 'rose' : 'emerald',
+                    activeSTKey: stHas ? a : null,
+                    entryStyle: stConflict ? 'conflict' : (stHas ? 'confirmed' : null),
+                    conflictMap: stConflict ? 'ST' : null
+                });
+
+                if (stConflict) {
+                    isomorphic = false;
+                    pushStep({
+                        line: 20,
+                        phase: 'isomorphic = false',
+                        narration: 'Sets isomorphic = false due to forward mapping conflict in mapST.',
+                        tapesStatus: 'isomorphic = false ✗',
+                        gateHtml: 'Set <strong class="text-rose-300">isomorphic = false</strong>',
+                        gateBadge: 'false ✗',
+                        gateTone: 'rose',
+                        activeSTKey: a,
+                        entryStyle: 'conflict',
+                        conflictMap: 'ST'
+                    });
+
+                    pushStep({
+                        line: 21,
+                        phase: 'break (Exit Loop)',
+                        narration: 'Executes break to exit the loop immediately.',
+                        tapesStatus: 'Broken out of loop',
+                        activeSTKey: a,
+                        entryStyle: 'conflict'
+                    });
+                    brokeOut = true;
+                    break;
+                }
+
+                // Line 24: if (mapTS.containsKey(b) && mapTS.get(b) != a)
+                const tsHas = mapTS.has(b);
+                const tsMapped = tsHas ? mapTS.get(b) : null;
+                const tsConflict = tsHas && tsMapped !== a;
+                if (tsConflict) conflictIdx = i;
+
+                pushStep({
+                    line: 24,
+                    phase: tsConflict ? `mapTS CONFLICT! '${b}'→'${tsMapped}' != '${a}'` : (tsHas ? `mapTS['${b}'] == '${a}' ✓` : `mapTS has no '${b}' ✓`),
+                    narration: tsConflict
+                        ? `REVERSE CONFLICT in mapTS! '${b}' is already claimed by '${tsMapped}', so '${a}' CANNOT also map to '${b}' (Rule 2)!`
+                        : (tsHas
+                            ? `mapTS.containsKey('${b}') is TRUE and mapTS.get('${b}') == '${a}' — reverse mapping is consistent ✓!`
+                            : `mapTS.containsKey('${b}') is FALSE — '${b}' is unclaimed ✓.`),
+                    tapesStatus: tsConflict ? `Reverse Conflict at [${i}] ✗` : 'Reverse check passed ✓',
+                    gateHtml: tsConflict
+                        ? `<strong class="text-rose-300">mapTS Reverse Conflict!</strong> '${b}' already claimed by '${tsMapped}' &ne; '${a}'`
+                        : (tsHas
+                            ? `mapTS: '${b}' → '${tsMapped}' == '${a}' <strong class="text-emerald-300">(Consistent ✓)</strong>`
+                            : `mapTS: '${b}' unclaimed <strong class="text-purple-300">(OK ✓)</strong>`),
+                    gateBadge: tsConflict ? 'mapTS FAIL ✗' : 'mapTS OK ✓',
+                    gateTone: tsConflict ? 'rose' : 'emerald',
+                    activeTSKey: tsHas ? b : null,
+                    entryStyle: tsConflict ? 'conflict' : (tsHas ? 'confirmed' : null),
+                    conflictMap: tsConflict ? 'TS' : null
+                });
+
+                if (tsConflict) {
+                    isomorphic = false;
+                    pushStep({
+                        line: 25,
+                        phase: 'isomorphic = false',
+                        narration: 'Sets isomorphic = false due to reverse mapping conflict in mapTS (proving why two maps are required!).',
+                        tapesStatus: 'isomorphic = false ✗',
+                        gateHtml: 'Set <strong class="text-rose-300">isomorphic = false</strong> (caught by mapTS!)',
+                        gateBadge: 'false ✗',
+                        gateTone: 'rose',
+                        activeTSKey: b,
+                        entryStyle: 'conflict',
+                        conflictMap: 'TS'
+                    });
+
+                    pushStep({
+                        line: 26,
+                        phase: 'break (Exit Loop)',
+                        narration: 'Executes break to exit the loop immediately.',
+                        tapesStatus: 'Broken out of loop',
+                        activeTSKey: b,
+                        entryStyle: 'conflict'
+                    });
+                    brokeOut = true;
+                    break;
+                }
+
+                // Line 29: mapST.put(a, b);
+                const isNewST = !mapST.has(a);
+                mapST.set(a, b);
+                pushStep({
+                    line: 29,
+                    phase: isNewST ? `mapST.put('${a}', '${b}') (New)` : `mapST.put('${a}', '${b}') (Confirm)`,
+                    narration: isNewST
+                        ? `Inserts forward mapping '${a}' → '${b}' into mapST (size now ${mapST.size}).`
+                        : `Confirms existing forward mapping '${a}' → '${b}' in mapST.`,
+                    tapesStatus: `mapST: '${a}' → '${b}'`,
+                    gateHtml: `mapST.put(<strong class="text-sky-300">'${a}'</strong>, <strong class="text-purple-300">'${b}'</strong>) ${isNewST ? '★ new entry' : '✓ confirmed'}`,
+                    gateBadge: isNewST ? 'NEW s→t' : 'CONFIRMED',
+                    gateTone: 'sky',
+                    activeSTKey: a,
+                    entryStyle: isNewST ? 'new' : 'confirmed',
+                    putFlight: { map: 'ST', colIdx: i, k: a, v: b, isNew: isNewST }
+                });
+
+                // Line 30: mapTS.put(b, a);
+                const isNewTS = !mapTS.has(b);
+                mapTS.set(b, a);
+                verifiedCount = i + 1;
+                pushStep({
+                    line: 30,
+                    phase: isNewTS ? `mapTS.put('${b}', '${a}') (New)` : `mapTS.put('${b}', '${a}') (Confirm)`,
+                    narration: isNewTS
+                        ? `Inserts reverse mapping '${b}' → '${a}' into mapTS (size now ${mapTS.size}). Position ${i} verified ✓!`
+                        : `Confirms existing reverse mapping '${b}' → '${a}' in mapTS. Position ${i} verified ✓!`,
+                    tapesStatus: `Verified ${verifiedCount} / ${n} ✓`,
+                    gateHtml: `mapTS.put(<strong class="text-purple-300">'${b}'</strong>, <strong class="text-sky-300">'${a}'</strong>) ${isNewTS ? '★ new entry' : '✓ confirmed'}`,
+                    gateBadge: isNewTS ? 'NEW t→s' : 'CONFIRMED',
+                    gateTone: 'emerald',
+                    activeTSKey: b,
+                    entryStyle: isNewTS ? 'new' : 'confirmed',
+                    putFlight: { map: 'TS', colIdx: i, k: b, v: a, isNew: isNewTS }
+                });
+            }
+
+            // Loop normal exit check
+            if (!brokeOut) {
+                iPtr = n;
+                aVal = undefined;
+                bVal = undefined;
+                pushStep({
+                    line: 15,
+                    phase: `Loop exit (i = ${n})`,
+                    narration: `Loop ends (i = ${n} < ${n} is FALSE). All ${n} character pairs obey a valid two-way bijection!`,
+                    tapesStatus: `Valid Bijection ★`,
+                    gateHtml: `All ${n} positions consistent in both <strong class="text-sky-300">mapST</strong> &amp; <strong class="text-purple-300">mapTS</strong> ⇒ <strong class="text-emerald-300">true ★</strong>`,
+                    gateBadge: 'BIJECTION ★',
+                    gateTone: 'emerald'
+                });
+            }
+            iPtr = undefined;
+            aVal = undefined;
+            bVal = undefined;
+
+            // Line 33: System.out.println(isomorphic);
+            stdoutVal = String(isomorphic);
+            pushStep({
+                line: 33,
+                phase: `Print ${stdoutVal} ${isomorphic ? '★' : '✗'}`,
+                narration: `Prints isomorphic = ${stdoutVal} to stdout!`,
+                tapesStatus: `Output: ${stdoutVal}`,
+                gateHtml: `System.out.println(<strong class="${isomorphic ? 'text-emerald-300' : 'text-rose-300'}">${stdoutVal}</strong>);`,
+                gateBadge: `${stdoutVal} ${isomorphic ? '★' : '✗'}`,
+                gateTone: isomorphic ? 'emerald' : 'rose'
+            });
+
+            // Line 34: sc.close();
+            scState = 'CLOSED';
+            pushStep({ line: 34, phase: 'sc.close()', narration: 'Closes the Scanner stream via sc.close().' });
+
+            // Line 35: main() returns
+            frameActive = false;
+            pushStep({ line: 35, phase: 'main() Returns', narration: 'main() finishes and its stack frame is popped.' });
+
+            // Line 36: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 36,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims all Heap memory! Output: ${stdoutVal} (O(n) average time, O(k) space).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getCol = (idx) => el.alignedColumnsHost.querySelector(`[data-col="${idx}"]`);
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            // 1. Gliding Pointer i above aligned column
+            if (!step.isDone && step.iPtr !== undefined && step.iPtr < step.n && step.sLoaded) {
+                const rC = getRelRect(getCol(step.iPtr), el.tapesInnerWrap);
+                if (rC) {
+                    el.ptrI.textContent = `i=${step.iPtr} ↓`;
+                    const pw = el.ptrI.offsetWidth || 44;
+                    el.ptrI.style.transform = `translate3d(${Math.round(rC.cx - pw / 2)}px, ${Math.round(rC.top - 22)}px, 0)`;
+                    el.ptrI.style.opacity = '1';
+                } else hide(el.ptrI);
+            } else {
+                hide(el.ptrI);
+            }
+
+            // 2. Physical Lift-and-Arc Mapping Token Flight into mapST or mapTS!
+            if (step.putFlight && animate) {
+                const { map, colIdx, k, v } = step.putFlight;
+                const srcEl = getCol(colIdx);
+                const dstBox = map === 'ST' ? el.mapSTBox : el.mapTSBox;
+                const rS = getRelRect(srcEl, el.visualCanvas);
+                const rD = getRelRect(dstBox, el.visualCanvas);
+                if (rS && rD) {
+                    const token = document.createElement('div');
+                    token.className = map === 'ST'
+                        ? 'flying-token px-2.5 py-0.5 rounded-full font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-sky-300 to-emerald-200 border-2 border-white shadow-xl whitespace-nowrap'
+                        : 'flying-token px-2.5 py-0.5 rounded-full font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-purple-300 to-emerald-200 border-2 border-white shadow-xl whitespace-nowrap';
+                    token.textContent = `'${k}' → '${v}'`;
+                    token.style.left = '0px';
+                    token.style.top = '0px';
+                    el.ghostLayer.appendChild(token);
+
+                    const hw = token.offsetWidth / 2;
+                    const hh = token.offsetHeight / 2;
+                    const mx = (rS.cx + rD.cx) / 2;
+                    const my = (rS.bottom + rD.top) / 2 - 14;
+                    const dur = Math.max(190, Math.round(460 / Math.min(speedMultiplier, 2.5)));
+                    const wa = token.animate([
+                        { transform: `translate(${rS.cx - hw}px, ${rS.bottom - hh}px) scale(0.92)`, opacity: 0.96 },
+                        { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.16)`, opacity: 1, offset: 0.5 },
+                        { transform: `translate(${rD.cx - hw}px, ${rD.top + 18 - hh}px) scale(1)`, opacity: 1 }
+                    ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                    wa.onfinish = () => {
+                        const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+                        fade.onfinish = () => token.remove();
+                    };
+                    activeAnimations.push(wa);
+                }
+            }
+        }
+
+        function renderStage(step) {
+            // 1. Aligned Character Columns (s[i] stacked directly over t[i])
+            if (!step.sLoaded) {
+                el.alignedColumnsHost.innerHTML = `<div class="text-xs text-slate-500 italic py-10">Waiting for sc.next() to load s and t...</div>`;
+            } else {
+                const allCodes = (step.s + step.t).split('').map((c) => c.charCodeAt(0));
+                const minCode = Math.min(...allCodes);
+                const maxCode = Math.max(...allCodes);
+                const spanCode = maxCode - minCode;
+                const tileH = viewMode === 'boxes' ? 'h-12' : 'h-[72px]';
+
+                el.alignedColumnsHost.innerHTML = step.s.split('').map((chS, idx) => {
+                    const chT = step.t[idx];
+                    const palS = LIQUID_PALETTE[(sColorMap[chS] || 0) % LIQUID_PALETTE.length];
+                    const palT = LIQUID_PALETTE[(tColorMap[chT] || 0) % LIQUID_PALETTE.length];
+
+                    const isAct = !step.isDone && step.iPtr === idx;
+                    const isVer = idx < step.verifiedCount;
+                    const isConf = step.conflictIdx === idx;
+
+                    const barPctS = spanCode === 0 ? 72 : Math.round(32 + ((chS.charCodeAt(0) - minCode) / spanCode) * 64);
+                    const barPctT = spanCode === 0 ? 72 : Math.round(32 + ((chT.charCodeAt(0) - minCode) / spanCode) * 64);
+
+                    let clsS = isConf ? 'is-conflict' : (isAct ? 'is-active-s' : (isVer ? 'is-verified' : ''));
+                    let clsT = isConf ? 'is-conflict' : (isAct ? 'is-active-t' : (isVer ? 'is-verified' : ''));
+
+                    const makeInner = (ch, barPct, pal, tag) => {
+                        if (viewMode === 'boxes') {
+                            return `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-sm font-extrabold text-white">${ch}</span><span class="text-[7px] text-slate-300">${tag}</span></div>`;
+                        }
+                        return `<div class="h-[18px] shrink-0 flex items-center justify-center gap-1 leading-none"><span class="text-xs font-extrabold text-white">${ch}</span></div><div class="w-full h-[40px] shrink-0 flex items-end"><div class="bulky-bar" style="height:${barPct}%;background:${pal.bar};"></div></div>`;
+                    };
+
+                    const styleS = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${palS.bg};border-color:${palS.border};box-shadow:0 6px 14px ${palS.glow};`;
+                    const styleT = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : (!step.tLoaded
+                            ? 'background:rgba(30,41,59,0.35);border-color:rgba(148,163,184,0.3);border-style:dashed;'
+                            : `background:${palT.bg};border-color:${palT.border};box-shadow:0 6px 14px ${palT.glow};`);
+
+                    const linkColor = isConf ? 'text-rose-400 font-extrabold' : (isAct ? 'text-sky-300 font-bold' : (isVer ? 'text-emerald-300' : 'text-slate-600'));
+                    const linkSym = isConf ? '✗' : (isVer ? '✓' : '↕');
+
+                    return `
+                        <div data-col="${idx}" class="flex flex-col items-center gap-1 shrink-0">
+                            <div class="char-tile ${clsS} w-12 sm:w-[54px] ${tileH} rounded-xl p-1 flex flex-col items-center justify-between" style="${styleS}">
+                                ${makeInner(chS, barPctS, palS, `s[${idx}]`)}
+                            </div>
+                            <div class="text-[11px] leading-none ${linkColor}">${linkSym}</div>
+                            <div class="char-tile ${clsT} w-12 sm:w-[54px] ${tileH} rounded-xl p-1 flex flex-col items-center justify-between ${step.tLoaded ? '' : 'opacity-40'}" style="${styleT}">
+                                ${step.tLoaded ? makeInner(chT, barPctT, palT, `t[${idx}]`) : '<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-500">?</div>'}
+                            </div>
+                            <span class="text-[9px] ${isConf ? 'text-rose-300 font-bold' : (isAct ? 'text-sky-300 font-bold' : 'text-slate-400')}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Consistency Check Gate
+            el.checkGateExpr.innerHTML = step.gateHtml || 'Check mapST(a → b) &amp; mapTS(b → a) consistency at every index i';
+            el.checkGateBadge.textContent = step.gateBadge || (step.isDone ? `Output: ${step.stdoutVal}` : 'Idle');
+            if (step.gateTone === 'emerald') {
+                el.checkGateBox.className = 'glass-subcard rounded-2xl p-2.5 border border-emerald-400/65 bg-emerald-500/12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all';
+                el.checkGateBadge.className = 'px-2.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-[10.5px] font-bold text-emerald-100 self-start sm:self-auto shrink-0';
+            } else if (step.gateTone === 'rose') {
+                el.checkGateBox.className = 'glass-subcard rounded-2xl p-2.5 border border-rose-400/70 bg-rose-500/14 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all';
+                el.checkGateBadge.className = 'px-2.5 py-0.5 rounded bg-rose-500/25 border border-rose-400 text-[10.5px] font-bold text-rose-100 self-start sm:self-auto shrink-0';
+            } else if (step.gateTone === 'sky') {
+                el.checkGateBox.className = 'glass-subcard rounded-2xl p-2.5 border border-sky-400/55 bg-sky-500/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all';
+                el.checkGateBadge.className = 'px-2.5 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-[10.5px] font-bold text-sky-100 self-start sm:self-auto shrink-0';
+            } else {
+                el.checkGateBox.className = 'glass-subcard rounded-2xl p-2.5 border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all';
+                el.checkGateBadge.className = 'px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10.5px] font-bold text-slate-400 self-start sm:self-auto shrink-0';
+            }
+
+            // 3. mapST Chamber
+            const stEntries = step.mapSTEntries;
+            el.mapSTCountBadge.textContent = stEntries ? `${stEntries.length} ${stEntries.length === 1 ? 'entry' : 'entries'}` : 'not allocated';
+            el.mapSTBox.className = step.conflictMap === 'ST'
+                ? 'glass-subcard rounded-2xl p-3 border-2 border-rose-400 bg-rose-500/12 space-y-2 transition-all'
+                : 'glass-subcard rounded-2xl p-3 border border-sky-400/30 space-y-2 transition-all';
+
+            if (!stEntries || !stEntries.length) {
+                el.mapSTHost.innerHTML = `<span class="text-[10.5px] text-slate-500 italic">${stEntries ? 'Empty HashMap {}' : 'Not yet allocated'}</span>`;
+            } else {
+                el.mapSTHost.innerHTML = stEntries.map(([k, v]) => {
+                    const isAct = step.activeSTKey === k;
+                    const cls = isAct
+                        ? (step.entryStyle === 'conflict' ? 'is-conflict-entry' : (step.entryStyle === 'new' ? 'is-new-put' : 'is-confirmed'))
+                        : '';
+                    return `
+                        <div class="map-entry-pill ${cls} px-2.5 py-1 flex items-center gap-1.5 text-xs font-bold">
+                            <span class="text-sky-300">'${k}'</span>
+                            <span class="text-slate-400">→</span>
+                            <span class="text-purple-200">'${v}'</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. mapTS Chamber
+            const tsEntries = step.mapTSEntries;
+            el.mapTSCountBadge.textContent = tsEntries ? `${tsEntries.length} ${tsEntries.length === 1 ? 'entry' : 'entries'}` : 'not allocated';
+            el.mapTSBox.className = step.conflictMap === 'TS'
+                ? 'glass-subcard rounded-2xl p-3 border-2 border-rose-400 bg-rose-500/12 space-y-2 transition-all'
+                : 'glass-subcard rounded-2xl p-3 border border-purple-400/30 space-y-2 transition-all';
+
+            if (!tsEntries || !tsEntries.length) {
+                el.mapTSHost.innerHTML = `<span class="text-[10.5px] text-slate-500 italic">${tsEntries ? 'Empty HashMap {}' : 'Not yet allocated'}</span>`;
+            } else {
+                el.mapTSHost.innerHTML = tsEntries.map(([k, v]) => {
+                    const isAct = step.activeTSKey === k;
+                    const cls = isAct
+                        ? (step.entryStyle === 'conflict' ? 'is-conflict-entry' : (step.entryStyle === 'new' ? 'is-new-put' : 'is-confirmed'))
+                        : '';
+                    return `
+                        <div class="map-entry-pill ${cls} px-2.5 py-1 flex items-center gap-1.5 text-xs font-bold">
+                            <span class="text-purple-300">'${k}'</span>
+                            <span class="text-slate-400">→</span>
+                            <span class="text-sky-200">'${v}'</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderMemoryPanel(mem) {
+            el.memFrames.textContent = mem.framesActive;
+            el.memVars.textContent = mem.stackVars.length;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memMapEntries.textContent = mem.mapEntries;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — len ${cfg.s.length} + ${cfg.t.length}`;
+
+            el.stackStatusPill.textContent = mem.jvmExited ? 'JVM EXITED' : (mem.framesActive ? 'ACTIVE' : 'POPPED');
+            el.stackStatusPill.className = mem.framesActive
+                ? 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
+                : 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+
+            if (!mem.stackVars.length) {
+                el.stackVarsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — Call Stack unloaded (0 frames).' : 'main() stack frame popped. 0 active frames.'}</div>`;
+            } else {
+                el.stackVarsList.innerHTML = mem.stackVars.map((v) => {
+                    const bCls = v.tone === 'emerald'
+                        ? 'border-emerald-400/70 bg-emerald-500/12'
+                        : (v.tone === 'rose'
+                            ? 'border-rose-400/70 bg-rose-500/12'
+                            : (v.tone === 'sky'
+                                ? 'border-sky-400/65 bg-sky-500/10'
+                                : (v.isRef ? 'border-sky-400/45' : 'border-white/10')));
+                    return `
+                        <div data-stack-target="${v.targetId || ''}"
+                             class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                            <span class="text-[10px] font-bold text-indigo-300 truncate">${v.name}</span>
+                            <span class="text-[10px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${v.value}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => {
+                    const cls = !obj.reachable || obj.status === 'CLOSED'
+                        ? 'opacity-60 border-slate-700 bg-slate-900/50'
+                        : (obj.tone === 'purple'
+                            ? 'border-purple-400/45 bg-purple-500/10'
+                            : (obj.tone === 'sky'
+                                ? 'border-sky-400/45 bg-sky-500/10'
+                                : 'border-emerald-400/35 bg-emerald-500/10'));
+                    return `
+                        <div id="${obj.id}" class="rounded-lg border p-2 ${cls}">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                                <span class="text-[8.5px] px-1 py-0.5 rounded bg-slate-950/70 text-slate-300 shrink-0">${obj.status}</span>
+                            </div>
+                            <div class="text-[9.5px] text-slate-300 mt-0.5 break-all">${obj.detail}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowPurple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#c084fc" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isTS = targetId === 'heap-ts';
+                const color = isTS ? '#c084fc' : '#38bdf8';
+                const marker = isTS ? 'memArrowPurple' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.8,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.2, fill: color }));
+            });
+        }
+
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const pairTxt = s.aVal !== undefined && s.bVal !== undefined ? `'${s.aVal}' ↔ '${s.bVal}'` : (s.aVal !== undefined ? `'${s.aVal}' ↔ ?` : '—');
+            const isoTxt = s.isomorphic !== undefined ? String(s.isomorphic) : '—';
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgePairTop.textContent = `Pair: ${pairTxt}`;
+            el.badgeIsoTop.textContent = `isomorphic: ${isoTxt}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiI.textContent = s.iPtr !== undefined ? `${s.iPtr}` : '—';
+            el.kpiISub.textContent = `len = ${s.n}`;
+
+            el.kpiPair.textContent = pairTxt;
+            el.kpiPairSub.textContent = 'a=s[i], b=t[i]';
+
+            el.kpiSTSize.textContent = s.mapSTEntries ? `${s.mapSTEntries.length}` : '—';
+            el.kpiSTSub.textContent = 'Forward entries';
+            if (s.putFlight?.map === 'ST') {
+                el.kpiSTCard.classList.remove('flash-pop');
+                void el.kpiSTCard.offsetWidth;
+                el.kpiSTCard.classList.add('flash-pop');
+            }
+
+            el.kpiTSSize.textContent = s.mapTSEntries ? `${s.mapTSEntries.length}` : '—';
+            el.kpiTSSub.textContent = 'Reverse entries';
+            if (s.putFlight?.map === 'TS') {
+                el.kpiTSCard.classList.remove('flash-pop');
+                void el.kpiTSCard.offsetWidth;
+                el.kpiTSCard.classList.add('flash-pop');
+            }
+
+            el.kpiIso.textContent = isoTxt;
+            el.kpiIso.className = s.isomorphic === false
+                ? 'font-mono-code text-base font-bold text-rose-300 mt-1 truncate'
+                : 'font-mono-code text-base font-bold text-emerald-300 mt-1 truncate';
+            el.kpiIsoSub.textContent = s.stdoutVal !== null ? `stdout: ${s.stdoutVal} ✓` : 'stdout: pending';
+            if (s.conflictMap || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = s.frameActive ? 'Frame: main()' : 'Frame: none';
+            el.tapesTitle.textContent = `s = "${s.s}" ↔ t = "${s.t}" (len = ${s.n})`;
+            el.tapesStatus.textContent = s.tapesStatus;
+
+            renderStage(s);
+
+            el.ioStdin.textContent = `stdin: "${cfg.s}" "${cfg.t}"`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = (curr?.putFlight || curr?.conflictMap) ? 620 : 340;
+            const delay = Math.max(60, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            cfg = { s: nextCfg.s, t: nextCfg.t };
+            buildColorMaps(cfg.s, cfg.t);
+            el.customS.value = cfg.s;
+            el.customT.value = cfg.t;
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(cfg);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.includes('Two Maps')
+                                    ? 'bg-purple-500/20 text-purple-200 border border-purple-400/40'
+                                    : (p.badge.startsWith('Supplied')
+                                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>s="${p.s}", t="${p.t}"</div>
+                            <div class="${p.expected === 'true' ? 'text-emerald-300' : 'text-rose-300'} font-bold">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-sky-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const s = el.customS.value.trim();
+                const t = el.customT.value.trim();
+                if (!s.length || s.length > 10 || /\s/.test(s) || !t.length || t.length > 10 || /\s/.test(t)) {
+                    showError('Please enter non-whitespace strings of 1 to 10 characters each.');
+                    return;
+                }
+                if (s.length !== t.length) {
+                    showError(`Rule 4 requires equal lengths: s has ${s.length} chars, t has ${t.length} chars.`);
+                    return;
+                }
+                loadDataset({ s, t });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+        });
+    </script>
+</body>
+</html>
