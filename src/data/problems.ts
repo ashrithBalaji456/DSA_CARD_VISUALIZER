@@ -3600,8 +3600,37 @@ export const PROBLEMS: DSAProblem[] = [
     "timeComplexityExplanation": "Single-pass algorithm where either mid increments or high decrements on each step, guaranteeing at most n operations.",
     "spaceComplexity": "O(1)",
     "spaceComplexityExplanation": "Operates strictly in place using three integer pointers.",
-    "visualizerUrl": "/visualizers/sort_colors_visualizer.html",
-    "addedDate": "2026-11-19",
+    "visualizerUrl": "/visualizers/sort_012_dutch_national_flag_visualizer.html",
+    "addedDate": "2026-12-15",
+    "solutions": [
+      {
+        "id": "dutch-national-flag-q12",
+        "label": "Dutch National Flag (1-Pass Q12)",
+        "badge": "Optimal · O(n) 1-Pass",
+        "approach": "Partition nums in one linear pass using three pointers (low, mid, high): swap nums[mid] == 0 to low (advance low & mid), advance mid on 1, and swap nums[mid] == 2 to high (decrement high without advancing mid).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/sort_012_dutch_national_flag_visualizer.html"
+      },
+      {
+        "id": "two-pass-counting-sort-q12",
+        "label": "Two-Pass Counting Sort (Q12)",
+        "badge": "Normal · O(n) 2-Pass",
+        "approach": "Pass 1 tallies c0, c1, c2 frequencies in constant space; Pass 2 overwrites nums[0..c0-1] with 0, the next c1 slots with 1, and the remaining c2 slots with 2.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/sort_012_counting_sort_visualizer.html"
+      },
+      {
+        "id": "classic-sort-colors",
+        "label": "Dutch National Flag (Classic)",
+        "badge": "Classic Visualizer",
+        "approach": "Classic 3-pointer in-place partition visualizer for Sort Colors (0s, 1s, and 2s).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/sort_colors_visualizer.html"
+      }
+    ],
     "keyObservations": [
       "When swapping nums[mid] with nums[low], nums[low] is guaranteed to be 1, so mid can safely advance.",
       "When swapping nums[mid] with nums[high], the element arriving at mid from high is unknown, so mid must NOT advance until checked.",
@@ -7194,6 +7223,15 @@ export const PROBLEMS: DSAProblem[] = [
         "visualizerUrl": "/visualizers/maximum_sum_subarray_at_most_k_distinct_non_negative_visualizer.html"
       },
       {
+        "id": "sliding-window-prefix-min-deque-q13",
+        "label": "Sliding Window + Prefix-Min Deque (Q13 3D Edition)",
+        "badge": "Optimal · O(n)",
+        "approach": "Track distinct counts inside [left..right] with a HashMap while maintaining a monotonic increasing deque of valid prefix indices so best = Math.max(best, pref[right + 1] - pref[dq.peekFirst()]) handles negative numbers in O(n) total time.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/max_sum_at_most_k_distinct_prefix_deque_visualizer.html"
+      },
+      {
         "id": "brute-force-hashmap",
         "label": "Brute Force + HashMap (Handles Negatives)",
         "badge": "Brute Force · O(n²)",
@@ -10674,5 +10712,108 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/maximum-subarray/"
+  },
+  {
+    "id": "count-inversions",
+    "number": 9025,
+    "title": "Count Inversions",
+    "slug": "count-inversions",
+    "difficulty": "Medium",
+    "categories": [
+      "Arrays",
+      "Sorting",
+      "Divide and Conquer"
+    ],
+    "addedDate": "2026-12-15",
+    "visualizerUrl": "/visualizers/count_inversions_merge_sort_visualizer.html",
+    "description": "Given an integer array arr of length n, count the total number of inversion pairs (i, j) such that i < j and arr[i] > arr[j].\n\nUsing Divide & Conquer Merge Sort with a single pre-allocated reusable temp[] buffer, every time right-half element arr[j] < left-half element arr[i] during merge, all remaining elements arr[i..mid] form inversions with arr[j], adding (mid - i + 1) in O(1) bulk.",
+    "inputFormat": "arr = [int] (n >= 0)",
+    "outputFormat": "long (total count of inversion pairs i < j with arr[i] > arr[j])",
+    "constraints": [
+      "1 <= n <= 10^5",
+      "-10^9 <= arr[i] <= 10^9",
+      "Answer can reach n*(n-1)/2; use 64-bit long in Java"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "arr = [2, 4, 1, 3, 5]",
+        "output": "3",
+        "explanation": "Inversions are (2, 1), (4, 1), and (4, 3).",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "arr = [5, 4, 3, 2, 1]",
+        "output": "10",
+        "explanation": "Reverse-sorted array has maximum inversions n*(n-1)/2 = 5*4/2 = 10.",
+        "type": "illustrative"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "arr = [2, 2, 2]",
+        "output": "0",
+        "explanation": "Equal elements satisfy arr[i] <= arr[j], so strictly greater condition adds 0 inversions.",
+        "type": "illustrative"
+      }
+    ],
+    "approach": "Clone arr via Arrays.copyOf and allocate a single reusable temp[] array of size n. Recursively split [left..right] at mid, sum left inversions + right inversions, then in mergeAndCount compare sorted halves with <= so equal elements keep left precedence without false inversions, while arr[i] > arr[j] adds (mid - i + 1) cross-inversions.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Divide Range at Mid",
+        "description": "Recursively split [left..right] around mid = left + (right - left) / 2 until single-element base cases return 0.",
+        "stateSnapshot": "inv += sortAndCount(arr, temp, left, mid) + sortAndCount(arr, temp, mid + 1, right);",
+        "highlight": "Divide & Recurse"
+      },
+      {
+        "step": 2,
+        "title": "Bulk Inversion Count on Cross-Swap",
+        "description": "During merge, if arr[i] <= arr[j], copy arr[i] cleanly; otherwise arr[i] > arr[j] implies every element in arr[i..mid] exceeds arr[j], so add (mid - i + 1) to inv.",
+        "stateSnapshot": "if (arr[i] <= arr[j]) temp[k++] = arr[i++]; else { temp[k++] = arr[j++]; inv += (mid - i + 1); }",
+        "highlight": "inv += (mid - i + 1)"
+      },
+      {
+        "step": 3,
+        "title": "Write Back Merged Run",
+        "description": "Flush leftover left/right elements into temp[] and copy temp[left..right] back into arr so parent merges receive sorted halves.",
+        "stateSnapshot": "for (int p = left; p <= right; p++) arr[p] = temp[p];",
+        "highlight": "Copy Back"
+      }
+    ],
+    "timeComplexity": "O(n log n)",
+    "timeComplexityExplanation": "Each of the log2(n) recursion levels merges O(n) elements with O(1) bulk inversion counting per element.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Uses a cloned working array, one reusable temp[n] buffer, and O(log n) recursion stack depth.",
+    "keyObservations": [
+      "Because [left..mid] and [mid+1..right] are already sorted before merging, arr[i] > arr[j] immediately implies arr[i..mid] are all strictly greater than arr[j].",
+      "Using <= in arr[i] <= arr[j] preserves merge sort stability and ensures equal elements never count as inversions.",
+      "Returning long prevents 32-bit integer overflow since worst-case n = 10^5 yields nearly 5 * 10^9 inversions."
+    ],
+    "importantPattern": "Modified Merge Sort (Divide & Conquer · Bulk Cross-Pair Counting)",
+    "commonMistakes": [
+      "Using strict < instead of <= in if (arr[i] <= arr[j]), which wrongly counts equal elements as inversions.",
+      "Returning int instead of long when n is large, overflowing 32-bit signed integers.",
+      "Allocating new subarrays inside every merge call instead of reusing a single temp[] buffer."
+    ],
+    "optimalApproach": "Modified Merge Sort with a single pre-allocated temp[] array and long accumulator adding (mid - i + 1) whenever arr[i] > arr[j].",
+    "relatedProblems": [
+      {
+        "number": 912,
+        "title": "Sort an Array (Merge Sort)",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 315,
+        "title": "Count of Smaller Numbers After Self",
+        "difficulty": "Hard"
+      },
+      {
+        "number": 493,
+        "title": "Reverse Pairs",
+        "difficulty": "Hard"
+      }
+    ],
+    "leetcodeUrl": "https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1"
   }
 ];

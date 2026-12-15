@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Count Inversions (Merge Sort O(N log N)) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(244, 63, 94, 0.15), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.14), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.36), rgba(56, 189, 248, 0.3));
+            border: 1px solid rgba(253, 164, 175, 0.8);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(244, 63, 94, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        .val-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(170%);
+            -webkit-backdrop-filter: blur(16px) saturate(170%);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.48), rgba(15, 23, 42, 0.72));
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        .val-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.03) 42%, transparent 65%);
+            pointer-events: none;
+        }
+        .val-tile.is-outside-range {
+            opacity: 0.3;
+            filter: saturate(0.5);
+        }
+        .val-tile.is-ptr-i {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.5) !important;
+            transform: translateY(-4px) scale(1.06);
+            z-index: 25;
+        }
+        .val-tile.is-ptr-j {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.5) !important;
+            transform: translateY(-4px) scale(1.06);
+            z-index: 25;
+        }
+        .val-tile.is-inv-group {
+            outline: 2.5px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.56) !important;
+            transform: translateY(-5px) scale(1.07);
+            z-index: 27;
+        }
+        .val-tile.is-active-write {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.54) !important;
+            transform: translateY(-4px) scale(1.07);
+            z-index: 26;
+        }
+        .val-tile.is-landing-hide {
+            opacity: 0.14 !important;
+            border-style: dashed !important;
+        }
+        .val-tile.is-sorted-done {
+            outline: 2px solid rgba(52, 211, 153, 0.85) !important;
+            outline-offset: 1px;
+        }
+
+        .mid-divider {
+            width: 3px;
+            align-self: stretch;
+            margin: 6px 2px 24px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(192, 132, 252, 0.95), rgba(56, 189, 248, 0.85));
+            box-shadow: 0 0 12px rgba(192, 132, 252, 0.75);
+            flex-shrink: 0;
+        }
+
+        .liquid-bar {
+            position: relative;
+            border-radius: 7px;
+            overflow: hidden;
+            transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+        }
+        .liquid-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3));
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(251, 113, 133, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(251, 113, 133, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 600px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(251, 113, 133, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(251, 113, 133, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.5px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.5px;
+            line-height: 1.46;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(244, 63, 94, 0.24), rgba(56, 189, 248, 0.14));
+            border-left-color: #fb7185;
+            box-shadow: inset 0 0 14px rgba(244, 63, 94, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #fda4af; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fb7185, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(251, 113, 133, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fb7185, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(251, 113, 133, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-400/30 selection:text-rose-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-400 via-sky-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-rose-500/20 shrink-0">
+                        i&lt;j
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-rose-100 to-sky-200 bg-clip-text text-transparent truncate">
+                            Q14. Count Inversions — Optimal Merge Sort (O(N log N))
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span>
+                            <span>Count Pairs (i &lt; j, A[i] &gt; A[j]) • Batch Add +(mid − i + 1) on Cross-Inversion • O(N log N) Time • O(N) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    countInversionsOptimal() Start
+                </span>
+                <span id="badgeRangeTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    Range: —
+                </span>
+                <span id="badgeInvTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-rose-500/15 text-rose-200 border border-rose-400/35 shrink-0">
+                    Inversions: 0
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM ARRAY INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-rose-400 min-w-[270px]">
+                        <option value="0">1: Supplied Case 1 ([2, 4, 1, 3, 5] → 3 inversions)</option>
+                        <option value="1">2: Supplied Case 2 ([5, 4, 3, 2, 1] → 10 inversions, max!)</option>
+                        <option value="2">3: Supplied Case 3 ([1, 2, 3, 4, 5] → 0 inversions, sorted)</option>
+                        <option value="3">4: Supplied Case 4 ([8, 4, 2, 1] → 6 inversions)</option>
+                        <option value="4">5: Supplied Case 5 ([2, 2, 2] → 0 inversions, equal values!)</option>
+                        <option value="5">6: Edge — Single Element ([7] → 0 inversions)</option>
+                        <option value="6">7: Edge — Empty Array ([] → 0 inversions)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">arr[] (0–8 ints):</span>
+                    <input id="customArrInput" type="text" value="2, 4, 1, 3, 5" class="glass-pill rounded-xl px-2.5 py-1.5 text-xs text-slate-100 w-44 sm:w-52 outline-none focus:border-sky-400" aria-label="Input array" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-rose-200">
+                        Count Inversions
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE CALL</span>
+                            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                        </div>
+                        <div id="kpiCall" class="font-mono-code text-xs sm:text-sm font-bold text-purple-200 mt-1 truncate">countInversions()</div>
+                        <div id="kpiDepth" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Depth: 1</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>BOUNDS (l,m,r)</span>
+                            <span class="text-sky-400 text-xs">÷</span>
+                        </div>
+                        <div id="kpiBounds" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiBoundsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">left, mid, right</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>MERGE (i,j,k)</span>
+                            <span class="text-amber-400 text-xs">↦</span>
+                        </div>
+                        <div id="kpiIJK" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiIJKSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">arr[i], arr[j] → temp[k]</div>
+                    </div>
+
+                    <div id="kpiBatchCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-rose-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>BATCH +INV</span>
+                            <span class="text-rose-400 text-xs">+Δ</span>
+                        </div>
+                        <div id="kpiBatch" class="font-mono-code text-base font-bold text-rose-300 mt-1 truncate">—</div>
+                        <div id="kpiBatchSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">mid − i + 1</div>
+                    </div>
+
+                    <div id="kpiTotalCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>TOTAL INV ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">★</span>
+                        </div>
+                        <div id="kpiTotalInv" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0</div>
+                        <div id="kpiTotalSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Global count</div>
+                    </div>
+                </div>
+
+                <!-- MAIN STAGE: copy[] WORKING ARRAY + temp[] BUFFER + DISCOVERED INVERSIONS + RECURSION TREE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-rose-300 text-sm">i&lt;j</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Working Array (int[] copy), Temp Buffer (int[] temp) &amp; Cross-Inversion Counter
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: WORKING ARRAY copy[] WITH ACTIVE [left .. mid | mid+1 .. right] & INVERSION BATCH HIGHLIGHT -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="arrTitle">int[] copy (n = 5) — Rose Outline = Remaining Left Batch (mid − i + 1)</span>
+                                    </span>
+                                    <span id="arrStatusBadge" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div id="arrStrip" class="stream-scroll px-3 pt-4 pb-2 rounded-xl bg-slate-950/50 border border-sky-400/20 min-h-[144px]">
+                                    <div id="arrStripInner" class="flex items-end gap-2 mx-auto w-max"></div>
+                                </div>
+                            </div>
+
+                            <!-- PART B: SINGLE REUSABLE AUXILIARY BUFFER int[] temp + COMPARISON GATE -->
+                            <div class="glass-subcard rounded-2xl p-3 border border-emerald-400/30 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider">Reusable Merge Buffer (int[n] temp) &amp; Inversion Gate</span>
+                                    <span id="mergeGateBadge" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold">Idle</span>
+                                </div>
+                                <div id="tempStrip" class="stream-scroll px-2 py-1.5 rounded-xl bg-slate-950/60 border border-white/10 min-h-[72px]">
+                                    <div id="tempStripInner" class="flex items-center gap-2 mx-auto w-max font-mono-code"></div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: DISCOVERED INVERSIONS VAULT -->
+                            <div id="invVaultBox" class="glass-subcard rounded-2xl p-2.5 border border-rose-400/35 space-y-1.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                                    <span class="text-rose-300 font-bold uppercase tracking-wider">★ Discovered Inversion Pairs (A[p] &gt; A[j] with p &lt; j)</span>
+                                    <span id="invVaultBadge" class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/45 text-rose-200 font-bold">0 pairs</span>
+                                </div>
+                                <div id="invPairsRow" class="flex flex-wrap items-center gap-1.5 min-h-[26px] px-2 py-1 rounded-xl bg-slate-950/60 border border-white/10 font-mono-code text-[10.5px]">
+                                    <span class="text-slate-500 italic">Every cross-inversion batch +(mid − i + 1) will list its exact pairs here...</span>
+                                </div>
+                            </div>
+
+                            <!-- PART D: RECURSION TREE | BRANCH PATH TOGGLE -->
+                            <div class="glass-subcard rounded-2xl p-3 border border-purple-400/35 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-purple-300 font-bold uppercase tracking-wider" id="treePanelHeading">Live Divide &amp; Conquer Inversion Tree</span>
+                                        <div class="glass-pill rounded-lg p-0.5 flex items-center gap-0.5 text-[9.5px]">
+                                            <button data-tree-mode="tree" class="tree-mode-btn px-2 py-0.5 rounded transition glass-btn-active">Recursion Tree</button>
+                                            <button data-tree-mode="path" class="tree-mode-btn px-2 py-0.5 rounded transition text-slate-300 hover:text-white">Branch Path</button>
+                                        </div>
+                                    </div>
+                                    <span id="branchCallsBadge" class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/45 text-purple-200 font-bold">Calls: 0</span>
+                                </div>
+
+                                <div id="recursionTreeWrap" class="stream-scroll rounded-xl bg-slate-950/70 border border-purple-400/25 p-2 min-h-[168px] max-h-[230px] overflow-y-auto">
+                                    <svg id="recursionTreeSvg" class="block mx-auto" xmlns="http://www.w3.org/2000/svg"></svg>
+                                </div>
+
+                                <div id="branchPathRow" class="hidden flex flex-wrap items-center gap-1.5 min-h-[30px] px-2 py-1.5 rounded-xl bg-slate-950/60 border border-white/10 font-mono-code text-[10.5px]">
+                                    <span class="text-slate-500 italic">Active mergeSortAndCount(left, right) call chain will appear here...</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Return Value</span>
+                                <span class="text-slate-500 text-[9.5px]">countInversionsOptimal()</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">Input: [2, 4, 1, 3, 5]</div>
+                            <div id="ioReturn" class="text-[10px] text-emerald-300 truncate">Optimal: pending</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-rose-400/20 border border-rose-400/40 text-rose-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to divide copy[] into halves, merge sorted halves into temp[], and watch every arr[j] &lt; arr[i] count (mid − i + 1) inversions in O(1)!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Q14_CountInversions.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-rose-500/15 text-rose-300 border border-rose-400/35">
+                                Line 14
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-purple-500/15 text-purple-300 border border-purple-400/35">
+                                Frame: countInversionsOptimal()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-rose-400/20 border border-rose-400/40 text-rose-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered countInversionsOptimal(int[] arr).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE LOGICAL MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — Recursive Call Stack &amp; Non-Mutating Heap Arrays
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture and stack frame layout). Notice <code class="font-mono-code text-sky-300">Arrays.copyOf(arr, arr.length)</code> preserves the caller's original <code class="font-mono-code">arr[]</code> untouched while sorting <code class="font-mono-code text-emerald-300">copy[]</code> with a single reusable <code class="font-mono-code text-amber-300">temp[]</code>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Aux Array Elems: <strong id="memAuxElems" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">1</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(N) — untouched arr[5]</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-amber-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span id="memAuxSpace" class="text-amber-300 font-bold">O(N) — copy[5] + temp[5]</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-purple-400/30">
+                    <span class="text-slate-400">Call Stack Depth:</span>
+                    <span id="memStackSpace" class="text-purple-300 font-bold">O(log N) — depth 1</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-emerald-300 font-semibold">O(1) — 64-bit long</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[215px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div class="md:col-span-6 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-indigo-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">JVM Call Stack (Top Frame Executes)</span>
+                        <span id="stackStatusPill" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">DEPTH 1</span>
+                    </div>
+                    <div id="stackFramesHost" class="flex flex-col gap-2 text-xs font-mono-code"></div>
+                </div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-4 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">arr[], copy[], temp[]</span>
+                    </div>
+                    <div id="heapObjectsList" class="flex flex-col gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Problem Statement &amp; Test Cases
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Why +(mid − i + 1) Works &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Alternatives, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Day 01 - Arrays | Part 3, Q14: Count Inversions</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-400/30">Merge Sort • O(N log N) Time • O(N) Space</span>
+                    </div>
+                    <p>
+                        <strong>Problem:</strong> Count pairs <code class="font-mono-code text-sky-300">(i, j)</code> such that <code class="font-mono-code text-amber-300">i &lt; j</code> and <code class="font-mono-code text-rose-300 font-bold">A[i] &gt; A[j]</code>. Target <code class="font-mono-code text-emerald-300">O(N log N)</code>.
+                    </p>
+                    <p class="text-xs text-slate-300">
+                        <strong>Optimal Approach:</strong> Merge Sort inversion counting on a copy of the array (<code class="font-mono-code">Arrays.copyOf</code>). Whenever right element <code class="font-mono-code">arr[j] &lt; arr[i]</code>, it forms <code class="font-mono-code text-rose-300 font-bold">(mid - i + 1)</code> inversions at once!
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-1 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Test Cases (From main):</div>
+                        <div>• [2, 4, 1, 3, 5] → <span class="text-emerald-300 font-bold">3</span> ((2,1), (4,1), (4,3))</div>
+                        <div>• [5, 4, 3, 2, 1] → <span class="text-emerald-300 font-bold">10</span> (reverse sorted: 5×4/2)</div>
+                        <div>• [1, 2, 3, 4, 5] → <span class="text-emerald-300 font-bold">0</span> (already sorted)</div>
+                        <div>• [8, 4, 2, 1] → <span class="text-emerald-300 font-bold">6</span> (4×3/2) | [2, 2, 2] → <span class="text-emerald-300 font-bold">0</span> (equal pairs are NOT inversions)</div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Why Return Type Is <code class="font-mono-code">long</code></div>
+                        <p class="text-slate-300 leading-relaxed">
+                            An array of length <code class="font-mono-code">N</code> can have up to <code class="font-mono-code text-amber-300">N(N - 1) / 2</code> inversions (for <code class="font-mono-code">N = 10⁵</code>, that is ~<code class="font-mono-code">5 × 10⁹</code>, exceeding 32-bit <code class="font-mono-code">int</code> max <code class="font-mono-code">2.14 × 10⁹</code>). Using 64-bit <code class="font-mono-code text-emerald-300">long</code> prevents overflow!
+                        </p>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Complexity (Supplied)</div>
+                        <div class="font-mono-code text-slate-300 space-y-0.5 text-[11px]">
+                            <div>• Time Complexity: <code class="text-emerald-300">O(N log N)</code></div>
+                            <div>• Space Complexity: <code class="text-amber-300">O(N)</code> (<code class="text-white">copy[]</code> + <code class="text-white">temp[]</code> + <code class="text-white">O(log N)</code> stack)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. The Key Insight: Why <code class="font-mono-code">inv += (mid - i + 1)</code></h3>
+                    <p class="text-xs text-slate-300">
+                        During <code class="font-mono-code">mergeAndCount(arr, temp, left, mid, right)</code>, the left half <code class="font-mono-code">arr[left..mid]</code> and right half <code class="font-mono-code">arr[mid+1..right]</code> are <strong>already sorted in ascending order</strong>!
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 text-xs text-slate-300 pl-1">
+                        <li>If <code class="font-mono-code text-sky-300">arr[i] &le; arr[j]</code>: <code class="font-mono-code">arr[i]</code> is NOT greater than <code class="font-mono-code">arr[j]</code> (note <code class="font-mono-code">&le;</code> ensures equal elements produce 0 inversions!), so copy <code class="font-mono-code">arr[i]</code> to <code class="font-mono-code">temp</code>.</li>
+                        <li>If <code class="font-mono-code text-rose-300">arr[i] &gt; arr[j]</code>: Because the left half is sorted, <strong>EVERY remaining element <code class="font-mono-code">arr[i], arr[i+1], …, arr[mid]</code> is ALSO strictly greater than <code class="font-mono-code">arr[j]</code>!</strong> There are exactly <code class="font-mono-code text-rose-300 font-bold">mid - i + 1</code> such elements—so we count all of them in <code class="font-mono-code">O(1)</code>!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Step-by-Step Walkthrough ([2, 4, 1, 3, 5])</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">1. Merge [2] &amp; [4] → [2, 4] (+0 inv)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-rose-400/40">2. Merge [2, 4] &amp; [1] → 1 &lt; 2: adds <strong>mid−i+1 = 2</strong> inversions: <strong class="text-rose-300">(2,1), (4,1)</strong> → [1, 2, 4]</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">3. Merge [3] &amp; [5] → [3, 5] (+0 inv)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/45">4. Merge [1, 2, 4] &amp; [3, 5] → 3 &lt; 4: adds <strong>1</strong> inversion: <strong class="text-rose-300">(4,3)</strong> → total = <strong class="text-emerald-300">3 ★</strong>!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Brute Force vs. Merge Sort vs. Fenwick Tree</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-rose-300">Brute Force (<code class="font-mono-code">O(N²)</code>):</strong> Nested loops check every pair—times out for <code class="font-mono-code">N = 10⁵</code>.</li>
+                        <li><strong class="text-emerald-300">Merge Sort (Used here):</strong> Optimal <code class="font-mono-code">O(N log N)</code> time, works directly on arbitrary signed integers with zero coordinate compression!</li>
+                        <li><strong class="text-sky-300">Fenwick Tree (BIT):</strong> Also <code class="font-mono-code">O(N log N)</code>, but requires coordinate compression when values are large or negative.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(N log N)</div>
+                            <p class="text-slate-400 mt-0.5"><code class="font-mono-code">T(N) = 2T(N/2) + O(N)</code>; each merge step adds <code class="font-mono-code">inv += (mid - i + 1)</code> in <code class="font-mono-code">O(1)</code>.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Space Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-amber-300">O(N)</div>
+                            <p class="text-slate-400 mt-0.5">Allocates <code class="font-mono-code">copy[N]</code> and a single reusable <code class="font-mono-code">temp[N]</code> + <code class="font-mono-code">O(log N)</code> stack frames.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Disjoint Pair Partition)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        Every inversion pair (p, q) in [left..right] falls into exactly ONE of 3 disjoint sets: both in [left..mid], both in [mid+1..right], or split across mid (p &le; mid &lt; q).
+                    </p>
+                    <p class="text-slate-300">
+                        By strong induction, the two recursive calls count all left-half and right-half inversions accurately. Sorting each half only reorders elements <em>within</em> its own half, so the set of cross-half inversions is completely unchanged—and <code class="font-mono-code">mergeAndCount</code> counts every cross-half inversion exactly once when <code class="font-mono-code">arr[j]</code> is placed before <code class="font-mono-code">arr[i..mid]</code>!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (75 LINES, 4-SPACE INDENTATION)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.Arrays;',
+            '',
+            '/**',
+            ' * Day 01 - Arrays | Part 3, Q14: Count Inversions',
+            ' * Problem: Count pairs (i, j) such that i < j and A[i] > A[j]. Target O(N log N).',
+            ' */',
+            'public class Q14_CountInversions {',
+            '    /**',
+            '     * Optimal Approach: Merge Sort inversion counting on a copy of the array.',
+            '     * Whenever right element arr[j] < left element arr[i], it forms (mid - i + 1) inversions.',
+            '     * Time Complexity: O(N log N)',
+            '     * Space Complexity: O(N)',
+            '     */',
+            '    public static long countInversionsOptimal(int[] arr) {',
+            '        if (arr == null || arr.length <= 1) {',
+            '            return 0;',
+            '        }',
+            '        int[] copy = Arrays.copyOf(arr, arr.length);',
+            '        int[] temp = new int[arr.length];',
+            '        return mergeSortAndCount(copy, temp, 0, arr.length - 1);',
+            '    }',
+            '',
+            '    private static long mergeSortAndCount(int[] arr, int[] temp, int left, int right) {',
+            '        if (left >= right) {',
+            '            return 0;',
+            '        }',
+            '        int mid = left + (right - left) / 2;',
+            '        long inv = 0;',
+            '        inv += mergeSortAndCount(arr, temp, left, mid);',
+            '        inv += mergeSortAndCount(arr, temp, mid + 1, right);',
+            '        inv += mergeAndCount(arr, temp, left, mid, right);',
+            '        return inv;',
+            '    }',
+            '',
+            '    private static long mergeAndCount(int[] arr, int[] temp, int left, int mid, int right) {',
+            '        int i = left;',
+            '        int j = mid + 1;',
+            '        int k = left;',
+            '        long inv = 0;',
+            '',
+            '        while (i <= mid && j <= right) {',
+            '            if (arr[i] <= arr[j]) {',
+            '                temp[k++] = arr[i++];',
+            '            } else {',
+            '                temp[k++] = arr[j++];',
+            '                inv += (mid - i + 1);',
+            '            }',
+            '        }',
+            '        while (i <= mid) {',
+            '            temp[k++] = arr[i++];',
+            '        }',
+            '        while (j <= right) {',
+            '            temp[k++] = arr[j++];',
+            '        }',
+            '        for (int idx = left; idx <= right; idx++) {',
+            '            arr[idx] = temp[idx];',
+            '        }',
+            '        return inv;',
+            '    }',
+            '',
+            '    public static void main(String[] args) {',
+            '        int[][] testCases = {',
+            '            {2, 4, 1, 3, 5},',
+            '            {5, 4, 3, 2, 1},',
+            '            {1, 2, 3, 4, 5},',
+            '            {8, 4, 2, 1},',
+            '            {2, 2, 2}',
+            '        };',
+            '',
+            '        for (int[] tc : testCases) {',
+            '            System.out.println("Input: " + Arrays.toString(tc));',
+            '            System.out.println("  Optimal: " + countInversionsOptimal(tc));',
+            '        }',
+            '    }',
+            '}'
+        ];
+
+        const LIQUID_PALETTE = [
+            { bg: 'linear-gradient(160deg, rgba(56,189,248,0.34), rgba(14,116,144,0.18) 55%, rgba(8,47,73,0.48))', border: 'rgba(125,211,252,0.75)', bar: 'linear-gradient(180deg, rgba(125,211,252,0.92), rgba(14,165,233,0.76) 55%, rgba(3,105,161,0.92))', glow: 'rgba(56,189,248,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(167,139,250,0.34), rgba(109,40,217,0.18) 55%, rgba(46,16,101,0.48))', border: 'rgba(196,181,253,0.75)', bar: 'linear-gradient(180deg, rgba(196,181,253,0.92), rgba(139,92,246,0.76) 55%, rgba(91,33,182,0.92))', glow: 'rgba(167,139,250,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(16,185,129,0.34), rgba(6,95,70,0.18) 55%, rgba(6,78,59,0.48))', border: 'rgba(110,231,183,0.75)', bar: 'linear-gradient(180deg, rgba(110,231,183,0.92), rgba(16,185,129,0.76) 55%, rgba(4,120,87,0.92))', glow: 'rgba(16,185,129,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(251,191,36,0.34), rgba(180,83,9,0.18) 55%, rgba(69,26,3,0.48))', border: 'rgba(253,224,71,0.75)', bar: 'linear-gradient(180deg, rgba(253,224,71,0.92), rgba(245,158,11,0.76) 55%, rgba(180,83,9,0.92))', glow: 'rgba(251,191,36,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(244,63,94,0.34), rgba(159,18,57,0.18) 55%, rgba(76,5,25,0.48))', border: 'rgba(253,164,175,0.75)', bar: 'linear-gradient(180deg, rgba(253,164,175,0.92), rgba(244,63,94,0.76) 55%, rgba(159,18,57,0.92))', glow: 'rgba(244,63,94,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(232,121,249,0.34), rgba(162,28,175,0.18) 55%, rgba(74,4,78,0.48))', border: 'rgba(245,208,254,0.75)', bar: 'linear-gradient(180deg, rgba(245,208,254,0.92), rgba(217,70,239,0.76) 55%, rgba(134,25,143,0.92))', glow: 'rgba(232,121,249,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(45,212,191,0.34), rgba(15,118,110,0.18) 55%, rgba(4,47,46,0.48))', border: 'rgba(153,246,228,0.75)', bar: 'linear-gradient(180deg, rgba(153,246,228,0.92), rgba(20,184,166,0.76) 55%, rgba(15,118,110,0.92))', glow: 'rgba(45,212,191,0.28)' },
+            { bg: 'linear-gradient(160deg, rgba(251,146,60,0.34), rgba(194,65,12,0.18) 55%, rgba(67,20,7,0.48))', border: 'rgba(254,215,170,0.75)', bar: 'linear-gradient(180deg, rgba(254,215,170,0.92), rgba(249,115,22,0.76) 55%, rgba(154,52,18,0.92))', glow: 'rgba(251,146,60,0.28)' }
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Case 1',
+                title: '1. Mixed Array ([2, 4, 1, 3, 5] → 3)',
+                arr: [2, 4, 1, 3, 5],
+                expected: 3,
+                why: 'Classic showcase: 1 jumps past [2, 4] (+2 inversions: (2,1),(4,1)), then 3 jumps past [4] (+1 inversion: (4,3)) → 3!',
+                how: 'Counts 2 + 1 = 3 inversions while sorting copy[] to [1,2,3,4,5].'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Case 2',
+                title: '2. Reverse Sorted ([5, 4, 3, 2, 1] → 10)',
+                arr: [5, 4, 3, 2, 1],
+                expected: 10,
+                why: 'Maximum possible inversions for N = 5: N(N - 1) / 2 = 10. Every right-half element jumps past the entire remaining left half!',
+                how: 'Returns 10.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Case 3',
+                title: '3. Already Sorted ([1, 2, 3, 4, 5] → 0)',
+                arr: [1, 2, 3, 4, 5],
+                expected: 0,
+                why: 'arr[i] <= arr[j] is ALWAYS true, so the else inversion branch never executes.',
+                how: 'Returns 0.'
+            },
+            {
+                id: 3,
+                badge: 'Supplied Case 4',
+                title: '4. Descending Powers ([8, 4, 2, 1] → 6)',
+                arr: [8, 4, 2, 1],
+                expected: 6,
+                why: 'Balanced power-of-two array with maximum inversions (4 × 3 / 2 = 6): +1, +1, +2, +2.',
+                how: 'Returns 6.'
+            },
+            {
+                id: 4,
+                badge: 'Supplied Case 5',
+                title: '5. All Equal ([2, 2, 2] → 0)',
+                arr: [2, 2, 2],
+                expected: 0,
+                why: 'Critical strict-inequality test: because Line 42 uses <= (not <), equal pairs (2, 2) are NEVER counted as inversions!',
+                how: 'Returns 0.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Single Element ([7] → 0)',
+                arr: [7],
+                expected: 0,
+                why: 'Hits guard if (arr == null || arr.length <= 1) on Line 15 immediately — 0 copy/temp arrays allocated!',
+                how: 'Returns 0 in O(1).'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Empty Array ([] → 0)',
+                arr: [],
+                expected: 0,
+                why: 'Hits guard arr.length <= 1 immediately and returns 0 safely.',
+                how: 'Returns 0 in O(1).'
+            }
+        ];
+
+        let currentArr = [...PRESETS[0].arr];
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let treeViewMode = 'tree';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeRangeTop: document.getElementById('badgeRangeTop'),
+            badgeInvTop: document.getElementById('badgeInvTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customArrInput: document.getElementById('customArrInput'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiCall: document.getElementById('kpiCall'),
+            kpiDepth: document.getElementById('kpiDepth'),
+            kpiBounds: document.getElementById('kpiBounds'),
+            kpiBoundsSub: document.getElementById('kpiBoundsSub'),
+            kpiIJK: document.getElementById('kpiIJK'),
+            kpiIJKSub: document.getElementById('kpiIJKSub'),
+            kpiBatchCard: document.getElementById('kpiBatchCard'),
+            kpiBatch: document.getElementById('kpiBatch'),
+            kpiBatchSub: document.getElementById('kpiBatchSub'),
+            kpiTotalCard: document.getElementById('kpiTotalCard'),
+            kpiTotalInv: document.getElementById('kpiTotalInv'),
+            kpiTotalSub: document.getElementById('kpiTotalSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            arrTitle: document.getElementById('arrTitle'),
+            arrStatusBadge: document.getElementById('arrStatusBadge'),
+            arrStripInner: document.getElementById('arrStripInner'),
+            mergeGateBadge: document.getElementById('mergeGateBadge'),
+            tempStripInner: document.getElementById('tempStripInner'),
+            invVaultBox: document.getElementById('invVaultBox'),
+            invVaultBadge: document.getElementById('invVaultBadge'),
+            invPairsRow: document.getElementById('invPairsRow'),
+            treePanelHeading: document.getElementById('treePanelHeading'),
+            branchCallsBadge: document.getElementById('branchCallsBadge'),
+            recursionTreeWrap: document.getElementById('recursionTreeWrap'),
+            recursionTreeSvg: document.getElementById('recursionTreeSvg'),
+            branchPathRow: document.getElementById('branchPathRow'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioReturn: document.getElementById('ioReturn'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memAuxElems: document.getElementById('memAuxElems'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            memAuxSpace: document.getElementById('memAuxSpace'),
+            memStackSpace: document.getElementById('memStackSpace'),
+            stackStatusPill: document.getElementById('stackStatusPill'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.invBatchAdded > 0) {
+                playTone(860, 0.14, 'triangle', 0.15);
+                triggerHaptic([18, 12, 24]);
+            } else if (step.flight) {
+                playTone(step.flight.kind === 'toArr' ? 720 : 580, 0.08, 'sine', 0.1);
+                triggerHaptic(10);
+            } else if (step.isDone) {
+                playTone(900, 0.18, 'sine', 0.16);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(430, 0.05, 'sine', 0.07);
+                triggerHaptic(7);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\*\*|\*\/|\s*\*.*$|\/\/.*$)|("[^"]*")|\b(import|public|private|class|static|void|int|long|if|else|for|while|return|new|null)\b|\b(Q14_CountInversions|Arrays|String|System)\b|\b(countInversionsOptimal|mergeSortAndCount|mergeAndCount|copyOf|toString|println|main)\b(?=\()|\b(\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =========================================================================
+           COMPLETE STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ========================================================================= */
+        function generateSteps(arrInput) {
+            const trace = [];
+            const n = arrInput.length;
+
+            let copyItems = null; // [{ val, origIdx }]
+            let tempItems = null; // [{ val, origIdx, filled }]
+            let callFrames = [];  // [{ kind: 'sort'|'merge', left, mid, right, inv, i, j, k, idx, label, nodeId }]
+            let treeNodes = [];
+            let nextNodeId = 1;
+            let activeNodeId = null;
+            let totalCalls = 0;
+            let globalInv = 0;
+            let discoveredPairs = []; // [{ a, b }]
+            let returnVal = null;
+            let rootActive = true;
+
+            function snapshotMemory() {
+                const frames = [];
+                if (rootActive) {
+                    const rVars = [
+                        { name: 'arr', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-orig' }
+                    ];
+                    if (copyItems !== null) rVars.push({ name: 'copy', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-copy' });
+                    if (tempItems !== null) rVars.push({ name: 'temp', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-temp' });
+                    frames.push({ name: 'countInversionsOptimal(arr)', isTop: callFrames.length === 0, vars: rVars });
+                }
+
+                callFrames.forEach((cf, idx) => {
+                    const isTop = idx === callFrames.length - 1;
+                    if (cf.kind === 'sort') {
+                        const vars = [
+                            { name: 'l..r', type: 'int', value: `${cf.left}..${cf.right}`, isRef: false, highlight: true }
+                        ];
+                        if (cf.mid !== undefined) vars.push({ name: 'mid', type: 'int', value: String(cf.mid), isRef: false });
+                        if (cf.inv !== undefined) vars.push({ name: 'inv', type: 'long', value: String(cf.inv), isRef: false, tone: 'rose' });
+                        frames.push({ name: `mergeSortAndCount(${cf.left}, ${cf.right})`, isTop, vars });
+                    } else {
+                        const vars = [
+                            { name: 'l,m,r', type: 'int', value: `${cf.left},${cf.mid},${cf.right}`, isRef: false, highlight: true }
+                        ];
+                        if (cf.i !== undefined) vars.push({ name: 'i', type: 'int', value: String(cf.i), isRef: false });
+                        if (cf.j !== undefined) vars.push({ name: 'j', type: 'int', value: String(cf.j), isRef: false });
+                        if (cf.k !== undefined) vars.push({ name: 'k', type: 'int', value: String(cf.k), isRef: false });
+                        if (cf.inv !== undefined) vars.push({ name: 'inv', type: 'long', value: String(cf.inv), isRef: false, tone: 'rose' });
+                        if (cf.idx !== undefined) vars.push({ name: 'idx', type: 'int', value: String(cf.idx), isRef: false });
+                        frames.push({ name: `mergeAndCount(${cf.left}, ${cf.mid}, ${cf.right})`, isTop, isMerge: true, vars });
+                    }
+                });
+
+                const heapObjs = [
+                    { id: 'heap-orig', title: `int[${n}] arr (Original)`, status: 'UNTOUCHED ✓', detail: `[${arrInput.join(', ')}]`, reachable: true }
+                ];
+                if (copyItems !== null) {
+                    heapObjs.push({ id: 'heap-copy', title: `int[${n}] copy (Working)`, status: rootActive ? 'SORTING' : 'GC ELIGIBLE', detail: `[${copyItems.map((x) => x.val).join(', ')}]`, isAux: true, reachable: rootActive });
+                }
+                if (tempItems !== null) {
+                    heapObjs.push({ id: 'heap-temp', title: `int[${n}] temp (Reusable)`, status: rootActive ? 'BUFFER' : 'GC ELIGIBLE', detail: `[${tempItems.map((x) => x.filled ? x.val : '0').join(', ')}]`, isAux: true, reachable: rootActive });
+                }
+
+                const totalVars = frames.reduce((s, f) => s + f.vars.length, 0);
+                const activeRefs = frames.reduce((s, f) => s + f.vars.filter((v) => v.isRef).length, 0);
+                const auxElems = (copyItems ? n : 0) + (tempItems ? n : 0);
+
+                return {
+                    framesActive: frames.length,
+                    frames,
+                    totalVars,
+                    heapObjs,
+                    auxElems,
+                    activeRefs
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                arrStatus = 'Ready',
+                mergeGateText = null,
+                mergeGateTone = 'neutral',
+                flight = null,          // { kind: 'toTemp'|'toArr', fromIdx, toIdx, val, origIdx, tone }
+                invGroupRange = null,   // { startI, endMid, rightJ }
+                invBatchAdded = 0,
+                isDone = false
+            }) {
+                const top = callFrames.length ? callFrames[callFrames.length - 1] : null;
+                const activeCallName = top
+                    ? (top.kind === 'sort' ? `mergeSortAndCount(${top.left},${top.right})` : `mergeAndCount(${top.left},${top.mid},${top.right})`)
+                    : (rootActive ? 'countInversionsOptimal()' : 'popped');
+
+                const stackNodeIds = new Set(callFrames.filter((f) => f.nodeId).map((f) => f.nodeId));
+                const treeSnapshot = treeNodes.map((nd) => ({
+                    ...nd,
+                    isActive: nd.id === activeNodeId,
+                    onStack: stackNodeIds.has(nd.id)
+                }));
+
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    arrStatus,
+                    mergeGateText,
+                    mergeGateTone,
+                    flight: flight ? { ...flight } : null,
+                    invGroupRange: invGroupRange ? { ...invGroupRange } : null,
+                    invBatchAdded,
+                    isDone,
+                    n,
+                    copyItems: copyItems ? copyItems.map((x) => ({ ...x })) : null,
+                    tempItems: tempItems ? tempItems.map((x) => ({ ...x })) : null,
+                    topFrame: top ? { ...top } : null,
+                    branchFrames: callFrames.map((f) => ({ ...f })),
+                    treeNodes: treeSnapshot,
+                    totalCalls,
+                    globalInv,
+                    discoveredPairs: discoveredPairs.map((p) => ({ ...p })),
+                    activeCall: activeCallName,
+                    returnVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            function traceMergeAndCount(left, mid, right, parentNodeId) {
+                const frame = {
+                    kind: 'merge',
+                    left, mid, right,
+                    i: undefined,
+                    j: undefined,
+                    k: undefined,
+                    inv: undefined,
+                    idx: undefined,
+                    label: `merge(${left},${mid},${right})`,
+                    nodeId: parentNodeId
+                };
+                callFrames.push(frame);
+
+                // Line 35: enter mergeAndCount
+                pushStep({
+                    line: 35,
+                    phase: `Enter mergeAndCount(${left}, ${mid}, ${right})`,
+                    narration: `Pushes mergeAndCount(arr, temp, left=${left}, mid=${mid}, right=${right}) to count cross-inversions while merging [${left}..${mid}] & [${mid + 1}..${right}].`,
+                    arrStatus: `Merging [${left}..${mid}] & [${mid + 1}..${right}]`
+                });
+
+                // Lines 36-39: i, j, k, inv
+                frame.i = left;
+                pushStep({ line: 36, phase: `int i = ${left}`, narration: `Initializes left-half pointer i = ${left}.` });
+                frame.j = mid + 1;
+                pushStep({ line: 37, phase: `int j = ${mid + 1}`, narration: `Initializes right-half pointer j = mid + 1 = ${mid + 1}.` });
+                frame.k = left;
+                pushStep({ line: 38, phase: `int k = ${left}`, narration: `Initializes temp[] write pointer k = ${left}.` });
+                frame.inv = 0;
+                pushStep({ line: 39, phase: 'long inv = 0', narration: 'Initializes local cross-inversion counter inv = 0.' });
+
+                // Lines 41-48: while (i <= mid && j <= right)
+                while (frame.i <= mid && frame.j <= right) {
+                    pushStep({
+                        line: 41,
+                        phase: `while (${frame.i}<=${mid} && ${frame.j}<=${right}) True`,
+                        narration: `Loop check: i (${frame.i}) <= mid (${mid}) && j (${frame.j}) <= right (${right}) is TRUE.`,
+                        mergeGateText: `Compare arr[${frame.i}]=${copyItems[frame.i].val} vs arr[${frame.j}]=${copyItems[frame.j].val}`
+                    });
+
+                    const ai = copyItems[frame.i];
+                    const aj = copyItems[frame.j];
+                    const leq = ai.val <= aj.val;
+
+                    pushStep({
+                        line: 42,
+                        phase: leq ? `arr[${frame.i}](${ai.val}) <= arr[${frame.j}](${aj.val}) ✓` : `INVERSION! arr[${frame.i}](${ai.val}) > arr[${frame.j}](${aj.val})`,
+                        narration: leq
+                            ? `if (arr[${frame.i}] <= arr[${frame.j}]) → ${ai.val} <= ${aj.val} is TRUE → no inversion! Copy arr[${frame.i}].`
+                            : `if (arr[${frame.i}] <= arr[${frame.j}]) → ${ai.val} <= ${aj.val} is FALSE! arr[${frame.j}] (${aj.val}) is smaller than ALL ${mid - frame.i + 1} remaining left elements [${frame.i}..${mid}]!`,
+                        mergeGateText: leq
+                            ? `${ai.val} <= ${aj.val} → No inversion (copy Left)`
+                            : `${ai.val} > ${aj.val} → CROSS-INVERSION! (+${mid - frame.i + 1})`,
+                        mergeGateTone: leq ? 'sky' : 'rose',
+                        invGroupRange: leq ? null : { startI: frame.i, endMid: mid, rightJ: frame.j }
+                    });
+
+                    if (leq) {
+                        const srcI = frame.i;
+                        const dstK = frame.k;
+                        tempItems[dstK] = { val: ai.val, origIdx: ai.origIdx, filled: true };
+                        frame.i++;
+                        frame.k++;
+                        pushStep({
+                            line: 43,
+                            phase: `temp[${dstK}] = arr[${srcI}] (${ai.val})`,
+                            narration: `Copies arr[${srcI}] (${ai.val}) into temp[${dstK}], advancing i → ${frame.i}, k → ${frame.k}.`,
+                            mergeGateText: `Copied Left arr[${srcI}] (${ai.val}) → temp[${dstK}]`,
+                            mergeGateTone: 'sky',
+                            flight: { kind: 'toTemp', fromIdx: srcI, toIdx: dstK, val: ai.val, origIdx: ai.origIdx, tone: 'sky' }
+                        });
+                    } else {
+                        const srcJ = frame.j;
+                        const dstK = frame.k;
+                        const batchCount = mid - frame.i + 1;
+                        const batchPairs = [];
+                        for (let p = frame.i; p <= mid; p++) {
+                            batchPairs.push({ a: copyItems[p].val, b: aj.val });
+                        }
+
+                        pushStep({
+                            line: 44,
+                            phase: 'Enter else (Inversion!)',
+                            narration: `Enters else branch because arr[${frame.i}] (${ai.val}) > arr[${srcJ}] (${aj.val}).`,
+                            mergeGateText: `else → pick smaller arr[${srcJ}] (${aj.val})`,
+                            mergeGateTone: 'rose',
+                            invGroupRange: { startI: frame.i, endMid: mid, rightJ: srcJ }
+                        });
+
+                        tempItems[dstK] = { val: aj.val, origIdx: aj.origIdx, filled: true };
+                        frame.j++;
+                        frame.k++;
+                        pushStep({
+                            line: 45,
+                            phase: `temp[${dstK}] = arr[${srcJ}] (${aj.val})`,
+                            narration: `Copies smaller right element arr[${srcJ}] (${aj.val}) into temp[${dstK}], advancing j → ${frame.j}, k → ${frame.k}.`,
+                            mergeGateText: `Copied Right arr[${srcJ}] (${aj.val}) → temp[${dstK}]`,
+                            mergeGateTone: 'amber',
+                            flight: { kind: 'toTemp', fromIdx: srcJ, toIdx: dstK, val: aj.val, origIdx: aj.origIdx, tone: 'amber' },
+                            invGroupRange: { startI: frame.i, endMid: mid, rightJ: srcJ }
+                        });
+
+                        // Line 46: inv += (mid - i + 1);
+                        frame.inv += batchCount;
+                        globalInv += batchCount;
+                        discoveredPairs.push(...batchPairs);
+                        const pairText = batchPairs.map((pr) => `(${pr.a},${pr.b})`).join(', ');
+                        pushStep({
+                            line: 46,
+                            phase: `inv += ${batchCount} (→ local ${frame.inv} | total ${globalInv}) ★`,
+                            narration: `inv += (mid - i + 1) = (${mid} - ${frame.i} + 1) = +${batchCount}! Batch-counted inversions: ${pairText}!`,
+                            arrStatus: `+${batchCount} inversions: ${pairText}`,
+                            mergeGateText: `+(mid−i+1) = +${batchCount} inversions: ${pairText}`,
+                            mergeGateTone: 'rose',
+                            invGroupRange: { startI: frame.i, endMid: mid, rightJ: srcJ },
+                            invBatchAdded: batchCount
+                        });
+                    }
+                }
+                pushStep({
+                    line: 41,
+                    phase: `while (${frame.i}<=${mid} && ${frame.j}<=${right}) False`,
+                    narration: `Main merge loop ends (${frame.i > mid ? `i=${frame.i} > mid=${mid}` : `j=${frame.j} > right=${right}`}).`
+                });
+
+                // Lines 49-51: Drain remaining left half
+                while (frame.i <= mid) {
+                    pushStep({ line: 49, phase: `while (i=${frame.i} <= ${mid}) True`, narration: `Draining remaining left element arr[${frame.i}].` });
+                    const srcI = frame.i;
+                    const dstK = frame.k;
+                    const ai = copyItems[srcI];
+                    tempItems[dstK] = { val: ai.val, origIdx: ai.origIdx, filled: true };
+                    frame.i++;
+                    frame.k++;
+                    pushStep({
+                        line: 50,
+                        phase: `Drain arr[${srcI}] (${ai.val}) → temp[${dstK}]`,
+                        narration: `Copies remaining left element arr[${srcI}] (${ai.val}) into temp[${dstK}].`,
+                        mergeGateText: `Drain Left arr[${srcI}] (${ai.val}) → temp[${dstK}]`,
+                        mergeGateTone: 'sky',
+                        flight: { kind: 'toTemp', fromIdx: srcI, toIdx: dstK, val: ai.val, origIdx: ai.origIdx, tone: 'sky' }
+                    });
+                }
+                pushStep({ line: 49, phase: `while (i=${frame.i} <= ${mid}) False`, narration: `Left-drain loop ends (i=${frame.i} > mid=${mid}).` });
+
+                // Lines 52-54: Drain remaining right half
+                while (frame.j <= right) {
+                    pushStep({ line: 52, phase: `while (j=${frame.j} <= ${right}) True`, narration: `Draining remaining right element arr[${frame.j}].` });
+                    const srcJ = frame.j;
+                    const dstK = frame.k;
+                    const aj = copyItems[srcJ];
+                    tempItems[dstK] = { val: aj.val, origIdx: aj.origIdx, filled: true };
+                    frame.j++;
+                    frame.k++;
+                    pushStep({
+                        line: 53,
+                        phase: `Drain arr[${srcJ}] (${aj.val}) → temp[${dstK}]`,
+                        narration: `Copies remaining right element arr[${srcJ}] (${aj.val}) into temp[${dstK}].`,
+                        mergeGateText: `Drain Right arr[${srcJ}] (${aj.val}) → temp[${dstK}]`,
+                        mergeGateTone: 'amber',
+                        flight: { kind: 'toTemp', fromIdx: srcJ, toIdx: dstK, val: aj.val, origIdx: aj.origIdx, tone: 'amber' }
+                    });
+                }
+                pushStep({ line: 52, phase: `while (j=${frame.j} <= ${right}) False`, narration: `Right-drain loop ends (j=${frame.j} > right=${right}).` });
+
+                // Lines 55-57: Copy temp[left..right] back to arr[left..right]
+                for (let idx = left; idx <= right; idx++) {
+                    frame.idx = idx;
+                    pushStep({ line: 55, phase: `Copy loop idx = ${idx} (<= ${right})`, narration: `Copy-back check: idx = ${idx} <= ${right} is TRUE.` });
+                    const tp = tempItems[idx];
+                    copyItems[idx] = { val: tp.val, origIdx: tp.origIdx };
+                    pushStep({
+                        line: 56,
+                        phase: `arr[${idx}] = temp[${idx}] (${tp.val})`,
+                        narration: `Copies sorted element temp[${idx}] (${tp.val}) back into copy[${idx}].`,
+                        mergeGateText: `Copy back temp[${idx}] (${tp.val}) → copy[${idx}]`,
+                        mergeGateTone: 'emerald',
+                        flight: { kind: 'toArr', fromIdx: idx, toIdx: idx, val: tp.val, origIdx: tp.origIdx, tone: 'emerald' }
+                    });
+                }
+                frame.idx = right + 1;
+                pushStep({ line: 55, phase: `Copy exit (idx = ${right + 1})`, narration: `Copy-back loop ends (idx = ${right + 1} <= ${right} is FALSE).` });
+                frame.idx = undefined;
+
+                // Line 58: return inv;
+                const localInv = frame.inv;
+                pushStep({
+                    line: 58,
+                    phase: `return inv = ${localInv}`,
+                    narration: `mergeAndCount(${left}, ${mid}, ${right}) returns ${localInv} cross-inversion${localInv === 1 ? '' : 's'} and pops stack frame.`,
+                    arrStatus: `Sorted [${left}..${right}] (+${localInv} cross-inv)`
+                });
+                callFrames.pop();
+                return localInv;
+            }
+
+            function traceMergeSortAndCount(left, right, parentNodeId = null, edgeLabel = '') {
+                totalCalls++;
+                const nodeId = nextNodeId++;
+                const depth = callFrames.length;
+                const initSlice = (left <= right && left >= 0 && right < n)
+                    ? copyItems.slice(left, right + 1).map((x) => x.val)
+                    : [];
+                treeNodes.push({
+                    id: nodeId,
+                    parentId: parentNodeId,
+                    left, right,
+                    depth,
+                    edgeLabel,
+                    sliceText: initSlice.length ? `[${initSlice.join(',')}]` : '[]',
+                    retInv: null,
+                    status: 'active'
+                });
+                activeNodeId = nodeId;
+
+                const frame = {
+                    kind: 'sort',
+                    left,
+                    mid: undefined,
+                    right,
+                    inv: undefined,
+                    label: `[${left}..${right}]`,
+                    nodeId
+                };
+                callFrames.push(frame);
+
+                // Line 23: enter mergeSortAndCount
+                pushStep({
+                    line: 23,
+                    phase: `Call mergeSortAndCount(${left}, ${right})`,
+                    narration: `Pushed Stack Frame mergeSortAndCount(copy, temp, left=${left}, right=${right}) [depth ${callFrames.length + 1}].`,
+                    arrStatus: left >= right ? `Base case (${left} >= ${right})` : `Divide [${left}..${right}]`
+                });
+
+                // Line 24: if (left >= right)
+                const isBase = left >= right;
+                pushStep({
+                    line: 24,
+                    phase: isBase ? `left(${left}) >= right(${right}) True` : `left(${left}) >= right(${right}) False`,
+                    narration: isBase
+                        ? `Base case: ${left} >= ${right} is TRUE — single element has 0 inversions!`
+                        : `if (${left} >= ${right}) is FALSE → split range into two halves.`
+                });
+
+                if (isBase) {
+                    const nd = treeNodes.find((x) => x.id === nodeId);
+                    if (nd) { nd.status = 'done'; nd.retInv = 0; }
+                    pushStep({
+                        line: 25,
+                        phase: 'return 0 (Single Element)',
+                        narration: `Returns 0 inversions from base range [${left}..${right}] and pops stack frame.`
+                    });
+                    callFrames.pop();
+                    activeNodeId = callFrames.length ? callFrames[callFrames.length - 1].nodeId : null;
+                    return 0;
+                }
+
+                // Line 27: int mid = left + (right - left) / 2;
+                const mid = left + Math.floor((right - left) / 2);
+                frame.mid = mid;
+                pushStep({
+                    line: 27,
+                    phase: `mid = ${mid} ([${left}..${mid}] | [${mid + 1}..${right}])`,
+                    narration: `Computes mid = ${left} + (${right} - ${left}) / 2 = ${mid}.`,
+                    arrStatus: `Split at mid = ${mid}`
+                });
+
+                // Line 28: long inv = 0;
+                frame.inv = 0;
+                pushStep({ line: 28, phase: 'long inv = 0', narration: `Initializes inv = 0 for subarray [${left}..${right}].` });
+
+                // Line 29: inv += mergeSortAndCount(arr, temp, left, mid);
+                pushStep({
+                    line: 29,
+                    phase: `Recurse Left [${left}..${mid}]`,
+                    narration: `Calls mergeSortAndCount(copy, temp, ${left}, ${mid}) to count left-half inversions.`
+                });
+                const leftInv = traceMergeSortAndCount(left, mid, nodeId, 'L');
+                activeNodeId = nodeId;
+                frame.inv += leftInv;
+                pushStep({
+                    line: 29,
+                    phase: `Left returned +${leftInv} (inv=${frame.inv})`,
+                    narration: `Back in [${left}..${right}]: left half returned ${leftInv} inversion${leftInv === 1 ? '' : 's'} → inv = ${frame.inv}.`
+                });
+
+                // Line 30: inv += mergeSortAndCount(arr, temp, mid + 1, right);
+                pushStep({
+                    line: 30,
+                    phase: `Recurse Right [${mid + 1}..${right}]`,
+                    narration: `Calls mergeSortAndCount(copy, temp, ${mid + 1}, ${right}) to count right-half inversions.`
+                });
+                const rightInv = traceMergeSortAndCount(mid + 1, right, nodeId, 'R');
+                activeNodeId = nodeId;
+                frame.inv += rightInv;
+                pushStep({
+                    line: 30,
+                    phase: `Right returned +${rightInv} (inv=${frame.inv})`,
+                    narration: `Back in [${left}..${right}]: right half returned ${rightInv} inversion${rightInv === 1 ? '' : 's'} → inv = ${frame.inv}.`
+                });
+
+                // Line 31: inv += mergeAndCount(arr, temp, left, mid, right);
+                const nd = treeNodes.find((x) => x.id === nodeId);
+                if (nd) nd.status = 'merging';
+                pushStep({
+                    line: 31,
+                    phase: `Call mergeAndCount(${left}, ${mid}, ${right})`,
+                    narration: `Both halves [${left}..${mid}] and [${mid + 1}..${right}] are sorted! Calling mergeAndCount to count cross-inversions.`
+                });
+                const crossInv = traceMergeAndCount(left, mid, right, nodeId);
+                activeNodeId = nodeId;
+                frame.inv += crossInv;
+                if (nd) {
+                    nd.status = 'done';
+                    nd.retInv = frame.inv;
+                    nd.sliceText = `[${copyItems.slice(left, right + 1).map((x) => x.val).join(',')}]`;
+                }
+
+                // Line 32: return inv;
+                pushStep({
+                    line: 32,
+                    phase: `return inv = ${frame.inv} ([${left}..${right}])`,
+                    narration: `Returns total inversions = ${leftInv} (L) + ${rightInv} (R) + ${crossInv} (cross) = ${frame.inv} for [${left}..${right}] and pops stack frame.`
+                });
+
+                callFrames.pop();
+                activeNodeId = callFrames.length ? callFrames[callFrames.length - 1].nodeId : null;
+                return frame.inv;
+            }
+
+            // Line 14: countInversionsOptimal entry
+            pushStep({
+                line: 14,
+                phase: 'Enter countInversionsOptimal()',
+                narration: `Invokes countInversionsOptimal(arr = [${arrInput.join(', ')}]).`
+            });
+
+            // Line 15: if (arr == null || arr.length <= 1)
+            const trivial = n <= 1;
+            pushStep({
+                line: 15,
+                phase: trivial ? `arr.length (${n}) <= 1 (True)` : `arr.length (${n}) <= 1 (False)`,
+                narration: trivial
+                    ? `if (arr == null || arr.length <= 1) is TRUE → array of length ${n} has 0 inversions!`
+                    : `if (arr == null || arr.length <= 1) is FALSE (length = ${n}) → allocate copy[] & temp[].`
+            });
+
+            if (trivial) {
+                returnVal = 0;
+                pushStep({ line: 16, phase: 'return 0 ★', narration: 'Returns 0 immediately without allocating any auxiliary arrays!' });
+                rootActive = false;
+                pushStep({ line: 21, phase: 'Completed ✓', narration: 'countInversionsOptimal() finishes. Returned: 0.', isDone: true });
+                return trace;
+            }
+
+            // Line 18: int[] copy = Arrays.copyOf(arr, arr.length);
+            copyItems = arrInput.map((val, origIdx) => ({ val, origIdx }));
+            pushStep({
+                line: 18,
+                phase: `Alloc copy[${n}]`,
+                narration: `Copies arr into working array copy[${n}] = [${arrInput.join(', ')}] so the caller's original arr[] is never mutated!`,
+                arrStatus: `Copied [${arrInput.join(', ')}]`
+            });
+
+            // Line 19: int[] temp = new int[arr.length];
+            tempItems = Array.from({ length: n }, () => ({ val: 0, origIdx: -1, filled: false }));
+            pushStep({
+                line: 19,
+                phase: `Alloc reusable temp[${n}]`,
+                narration: `Allocates single reusable merge buffer int[${n}] temp on the Heap.`
+            });
+
+            // Line 20: return mergeSortAndCount(copy, temp, 0, arr.length - 1);
+            pushStep({
+                line: 20,
+                phase: `Call mergeSortAndCount(0, ${n - 1})`,
+                narration: `Calls mergeSortAndCount(copy, temp, 0, ${n - 1}).`
+            });
+
+            const total = traceMergeSortAndCount(0, n - 1, null, 'root');
+            returnVal = total;
+            pushStep({
+                line: 20,
+                phase: `return ${total} ★`,
+                narration: `Returns total inversions = ${total} (original arr[] remained untouched as [${arrInput.join(', ')}])!`,
+                arrStatus: `Total Inversions = ${total} ★`
+            });
+
+            // Line 21: method completes
+            rootActive = false;
+            pushStep({
+                line: 21,
+                phase: 'Completed ✓',
+                narration: `countInversionsOptimal() finishes and pops its stack frame. Optimal result: ${total} inversion${total === 1 ? '' : 's'}.`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+            document.querySelectorAll('.is-landing-hide').forEach((n) => n.classList.remove('is-landing-hide'));
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function renderArcsAndFlights(step, animateFlight) {
+            cancelActiveAnimations();
+
+            // 1. Batch inversion burst flight into Inv Vault on Line 46
+            if (step.invBatchAdded > 0 && step.invGroupRange) {
+                const { startI, rightJ } = step.invGroupRange;
+                const rSrc = getRelRect(el.arrStripInner.querySelector(`[data-a="${startI}"]`), el.visualCanvas);
+                const rDst = getRelRect(el.invVaultBox, el.visualCanvas);
+                if (rSrc && rDst) {
+                    const mx = (rSrc.cx + rDst.cx) / 2;
+                    const my = (rSrc.bottom + rDst.top) / 2;
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rSrc.cx} ${rSrc.bottom + 2} Q ${mx} ${my} ${rDst.cx} ${rDst.top - 4}`,
+                        fill: 'none',
+                        stroke: '#fb7185',
+                        'stroke-width': 2.5,
+                        class: 'arc-animated',
+                        'marker-end': 'url(#arrowRose)'
+                    }));
+
+                    if (animateFlight) {
+                        const token = document.createElement('div');
+                        token.className = 'flying-token px-2.5 py-0.5 rounded-full font-mono-code text-xs font-extrabold text-white bg-gradient-to-r from-rose-500 to-amber-500 border-2 border-white shadow-xl whitespace-nowrap';
+                        token.textContent = `+${step.invBatchAdded} INVERSIONS ★`;
+                        token.style.left = '0px';
+                        token.style.top = '0px';
+                        el.ghostLayer.appendChild(token);
+
+                        const hw = token.offsetWidth / 2;
+                        const hh = token.offsetHeight / 2;
+                        const dur = Math.max(200, Math.round(520 / Math.min(speedMultiplier, 2.5)));
+                        const wa = token.animate([
+                            { transform: `translate(${rSrc.cx - hw}px, ${rSrc.bottom - hh}px) scale(0.92)`, opacity: 0.96 },
+                            { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.15)`, opacity: 1, offset: 0.5 },
+                            { transform: `translate(${rDst.cx - hw}px, ${rDst.top - hh}px) scale(1)`, opacity: 1 }
+                        ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                        wa.onfinish = () => {
+                            const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+                            fade.onfinish = () => token.remove();
+                        };
+                        activeAnimations.push(wa);
+                    }
+                }
+                return;
+            }
+
+            // 2. Element merge / copy-back flight between copy[] and temp[]
+            if (!step.flight) return;
+            const { kind, fromIdx, toIdx, val, origIdx, tone } = step.flight;
+            const isToArr = kind === 'toArr';
+            const arrNode = el.arrStripInner.querySelector(`[data-a="${isToArr ? toIdx : fromIdx}"]`);
+            const tmpNode = el.tempStripInner.querySelector(`[data-t="${isToArr ? fromIdx : toIdx}"]`);
+            const rArr = getRelRect(arrNode, el.visualCanvas);
+            const rTmp = getRelRect(tmpNode, el.visualCanvas);
+            if (!rArr || !rTmp) return;
+
+            const rS = isToArr ? rTmp : rArr;
+            const rD = isToArr ? rArr : rTmp;
+            const stroke = tone === 'emerald' ? '#34d399' : (tone === 'amber' ? '#fbbf24' : '#38bdf8');
+            const marker = tone === 'emerald' ? 'arrowEmerald' : (tone === 'amber' ? 'arrowAmber' : 'arrowSky');
+
+            const sx = rS.cx;
+            const sy = isToArr ? rS.top - 2 : rS.bottom + 2;
+            const ex = rD.cx;
+            const ey = isToArr ? rD.bottom + 3 : rD.top - 3;
+            const mx = (sx + ex) / 2;
+            const my = (sy + ey) / 2;
+
+            el.arcGroup.appendChild(svgEl('path', {
+                d: `M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`,
+                fill: 'none',
+                stroke,
+                'stroke-width': 2.3,
+                class: 'arc-animated',
+                'marker-end': `url(#${marker})`
+            }));
+
+            if (!animateFlight) return;
+
+            const dstElem = isToArr ? arrNode : tmpNode;
+            dstElem.classList.add('is-landing-hide');
+
+            const pal = LIQUID_PALETTE[origIdx % LIQUID_PALETTE.length];
+            const ghost = document.createElement('div');
+            ghost.className = 'flying-token px-3 py-1.5 rounded-xl font-mono-code text-xs font-extrabold text-white shadow-2xl whitespace-nowrap flex items-center gap-1';
+            ghost.style.left = '0px';
+            ghost.style.top = '0px';
+            ghost.style.background = pal.bg;
+            ghost.style.border = `2px solid ${pal.border}`;
+            ghost.style.boxShadow = `0 12px 24px ${pal.glow}, inset 0 1px 1px rgba(255,255,255,0.45)`;
+            ghost.innerHTML = `<span>${val}</span><span class="text-[8.5px] opacity-80">#${origIdx}</span>`;
+            el.ghostLayer.appendChild(ghost);
+
+            const hw = ghost.offsetWidth / 2;
+            const hh = ghost.offsetHeight / 2;
+            const dur = Math.max(170, Math.round(440 / Math.min(speedMultiplier, 2.5)));
+            const wa = ghost.animate([
+                { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.95)`, opacity: 0.96 },
+                { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.14)`, opacity: 1, offset: 0.5 },
+                { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+            wa.onfinish = () => {
+                dstElem.classList.remove('is-landing-hide');
+                ghost.remove();
+            };
+            activeAnimations.push(wa);
+        }
+
+        function renderStage(step) {
+            const tf = step.topFrame;
+            const hasRange = !step.isDone && tf && tf.left <= tf.right;
+            const showMid = hasRange && tf.mid !== undefined && tf.mid >= tf.left && tf.mid < tf.right;
+            const isMerging = tf && tf.kind === 'merge';
+
+            // 1. Working Array int[] copy
+            if (!step.copyItems) {
+                el.arrStripInner.innerHTML = `<div class="text-xs font-mono-code text-slate-500 italic py-8">${step.n <= 1 ? `Trivial length n = ${step.n} → 0 inversions (no copy[] needed)` : 'copy[] not yet allocated...'}</div>`;
+            } else {
+                const scaleSrc = currentArr.length ? currentArr : step.copyItems.map((x) => x.val);
+                const minV = Math.min(...scaleSrc);
+                const maxV = Math.max(...scaleSrc);
+                const span = maxV - minV;
+                const tileH = viewMode === 'boxes' ? 'h-16' : 'h-[104px]';
+
+                const parts = [];
+                step.copyItems.forEach((item, idx) => {
+                    const pal = LIQUID_PALETTE[item.origIdx % LIQUID_PALETTE.length];
+                    const inRange = hasRange && idx >= tf.left && idx <= tf.right;
+                    const isPtrI = isMerging && tf.i === idx && tf.i <= tf.mid && tf.idx === undefined;
+                    const isPtrJ = isMerging && tf.j === idx && tf.j <= tf.right && tf.idx === undefined;
+                    const isInvGroup = step.invGroupRange && idx >= step.invGroupRange.startI && idx <= step.invGroupRange.endMid;
+                    const isWrite = step.flight && step.flight.kind === 'toArr' && step.flight.toIdx === idx;
+                    const barPct = span === 0 ? 70 : Math.round(28 + ((item.val - minV) / span) * 68);
+
+                    let cls = '';
+                    if (step.isDone) cls += ' is-sorted-done';
+                    else if (hasRange && !inRange) cls += ' is-outside-range';
+                    if (isInvGroup) cls += ' is-inv-group';
+                    else if (isWrite) cls += ' is-active-write';
+                    else if (isPtrI) cls += ' is-ptr-i';
+                    else if (isPtrJ) cls += ' is-ptr-j';
+
+                    const sub = isInvGroup ? 'inv!' : `#${item.origIdx}`;
+                    const barBg = item.val < 0
+                        ? 'linear-gradient(180deg, rgba(253,164,175,0.9), rgba(244,63,94,0.74) 55%, rgba(159,18,57,0.9))'
+                        : pal.bar;
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-base font-extrabold text-white">${item.val}</span><span class="text-[7px] font-bold mt-1 ${isInvGroup ? 'text-rose-200' : 'text-sky-200'}">${sub}</span></div>`
+                        : `<div class="h-[24px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-sm font-extrabold text-white">${item.val}</span><span class="text-[6.8px] font-bold mt-0.5 ${isInvGroup ? 'text-rose-200' : 'text-sky-200'}">${sub}</span></div><div class="w-full h-[62px] shrink-0 flex items-end px-0.5"><div class="liquid-bar w-full" style="height:${barPct}%;background:${barBg};"></div></div>`;
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${pal.bg};border-color:${pal.border};box-shadow:0 8px 18px ${pal.glow};`;
+
+                    const tags = [];
+                    if (hasRange && idx === tf.left) tags.push(`<span class="px-1 rounded bg-sky-500/25 border border-sky-300/75 text-[8px] font-bold text-sky-100">l</span>`);
+                    if (showMid && idx === tf.mid) tags.push(`<span class="px-1 rounded bg-purple-500/25 border border-purple-300/75 text-[8px] font-bold text-purple-100">m</span>`);
+                    if (hasRange && idx === tf.right) tags.push(`<span class="px-1 rounded bg-amber-500/25 border border-amber-300/75 text-[8px] font-bold text-amber-100">r</span>`);
+                    if (isPtrI) tags.push(`<span class="px-1 rounded bg-sky-500/35 border border-sky-300 text-[8px] font-bold text-white">i</span>`);
+                    if (isPtrJ) tags.push(`<span class="px-1 rounded bg-amber-500/35 border border-amber-300 text-[8px] font-bold text-white">j</span>`);
+                    if (isMerging && tf.idx === idx) tags.push(`<span class="px-1 rounded bg-emerald-500/35 border border-emerald-300 text-[8px] font-bold text-white">idx</span>`);
+
+                    parts.push(`
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-a="${idx}" class="val-tile ${cls} w-14 sm:w-[56px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between font-mono-code" style="${boxStyle}">${inner}</div>
+                            <span class="text-[9px] font-mono-code ${inRange ? 'text-sky-300 font-bold' : 'text-slate-500'}">[${idx}]</span>
+                            <div class="h-[16px] flex items-center justify-center gap-0.5">${tags.join('') || '<span class="h-[16px]"></span>'}</div>
+                        </div>
+                    `);
+
+                    if (showMid && idx === tf.mid) {
+                        parts.push(`<div class="mid-divider" title="Split boundary: [left..mid] | [mid+1..right]"></div>`);
+                    }
+                });
+                el.arrStripInner.innerHTML = parts.join('');
+            }
+
+            // 2. Reusable Merge Buffer int[] temp
+            el.mergeGateBadge.textContent = step.mergeGateText || (isMerging ? `Merging [${tf.left}..${tf.right}]` : 'Idle');
+            el.mergeGateBadge.className = step.mergeGateTone === 'rose'
+                ? 'px-2 py-0.5 rounded bg-rose-500/25 border border-rose-400 text-rose-100 font-bold'
+                : (step.mergeGateTone === 'emerald'
+                    ? 'px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-100 font-bold'
+                    : (step.mergeGateTone === 'sky'
+                        ? 'px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-100 font-bold'
+                        : (step.mergeGateTone === 'amber'
+                            ? 'px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400 text-amber-100 font-bold'
+                            : 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold')));
+
+            if (!step.tempItems) {
+                el.tempStripInner.innerHTML = `<span class="text-slate-500 italic text-[10px] py-2">temp[n] allocated on Line 19 when n &gt; 1...</span>`;
+            } else {
+                el.tempStripInner.innerHTML = step.tempItems.map((it, idx) => {
+                    const inWin = hasRange && idx >= tf.left && idx <= tf.right;
+                    const pal = it.filled ? LIQUID_PALETTE[it.origIdx % LIQUID_PALETTE.length] : null;
+                    const isWriteK = step.flight && step.flight.kind === 'toTemp' && step.flight.toIdx === idx;
+                    const isCopyIdx = isMerging && tf.idx === idx;
+                    const style = it.filled
+                        ? `background:${pal.bg};border-color:${pal.border};${!inWin ? 'opacity:0.42;' : ''}`
+                        : 'opacity:0.36;border-style:dashed;';
+                    const ptr = (isMerging && tf.k === idx && tf.idx === undefined) ? 'k' : (isCopyIdx ? 'idx' : '');
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-t="${idx}" class="val-tile ${isWriteK || isCopyIdx ? 'is-active-write' : ''} w-11 h-10 rounded-xl flex flex-col items-center justify-center" style="${style}">
+                                <span class="text-xs font-extrabold ${it.filled ? 'text-white' : 'text-slate-500'} leading-none">${it.filled ? it.val : '0'}</span>
+                                <span class="text-[6.8px] ${it.filled ? 'text-emerald-200' : 'text-slate-600'} mt-0.5">${it.filled ? `#${it.origIdx}` : 'init'}</span>
+                            </div>
+                            <span class="text-[8px] ${ptr ? 'text-emerald-300 font-bold' : 'text-slate-500'}">t[${idx}]${ptr ? ` ${ptr}` : ''}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Discovered Inversions Vault
+            el.invVaultBadge.textContent = `${step.discoveredPairs.length} pair${step.discoveredPairs.length === 1 ? '' : 's'}`;
+            if (!step.discoveredPairs.length) {
+                el.invPairsRow.innerHTML = `<span class="text-slate-500 italic">${step.isDone ? '0 inversions — array was already sorted in non-decreasing order!' : 'Every cross-inversion batch +(mid − i + 1) will list its exact pairs here...'}</span>`;
+            } else {
+                const startNewIdx = step.invBatchAdded > 0 ? step.discoveredPairs.length - step.invBatchAdded : -1;
+                el.invPairsRow.innerHTML = step.discoveredPairs.map((pr, idx) => {
+                    const isNew = startNewIdx >= 0 && idx >= startNewIdx;
+                    return `<span class="px-2 py-0.5 rounded-lg border ${isNew ? 'bg-rose-500/30 border-rose-300 text-white font-extrabold' : 'bg-rose-500/15 border-rose-400/45 text-rose-200'}">(${pr.a}, ${pr.b})</span>`;
+                }).join('');
+            }
+
+            // 4. Recursion Tree OR Branch Path
+            el.branchCallsBadge.textContent = `Calls: ${step.totalCalls}`;
+            if (treeViewMode === 'tree') {
+                el.treePanelHeading.textContent = 'Live Divide & Conquer Inversion Tree (mergeSortAndCount)';
+                el.recursionTreeWrap.classList.remove('hidden');
+                el.branchPathRow.classList.add('hidden');
+                renderRecursionTree(step);
+            } else {
+                el.treePanelHeading.textContent = 'Active Call Stack Path (Root → Current Call)';
+                el.recursionTreeWrap.classList.add('hidden');
+                el.branchPathRow.classList.remove('hidden');
+                if (!step.branchFrames.length) {
+                    el.branchPathRow.innerHTML = `<span class="text-slate-500 italic">${step.isDone ? `Finished! Total inversions = ${step.globalInv}.` : 'Active mergeSortAndCount(left, right) call chain will appear here...'}</span>`;
+                } else {
+                    el.branchPathRow.innerHTML = step.branchFrames.map((f, idx) => {
+                        const isTop = idx === step.branchFrames.length - 1;
+                        const cls = f.kind === 'merge'
+                            ? 'bg-rose-500/25 border-rose-400 text-rose-100 font-bold'
+                            : (isTop ? 'bg-amber-500/25 border-amber-300 text-amber-100 font-bold' : 'bg-purple-500/20 border-purple-400/55 text-purple-200');
+                        return `<span class="px-2 py-0.5 rounded-lg border ${cls}">${f.label}${f.inv !== undefined ? ` (inv:${f.inv})` : ''}</span>`;
+                    }).join('<span class="text-slate-500">→</span>');
+                }
+            }
+        }
+
+        function renderRecursionTree(step) {
+            const svg = el.recursionTreeSvg;
+            const nodes = step.treeNodes || [];
+            if (!nodes.length) {
+                svg.setAttribute('width', '280');
+                svg.setAttribute('height', '86');
+                svg.innerHTML = `<text x="140" y="46" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11">Recursion tree grows once mergeSortAndCount(0, n-1) starts...</text>`;
+                return;
+            }
+
+            const byId = {};
+            const childrenMap = {};
+            nodes.forEach((nd) => {
+                byId[nd.id] = nd;
+                childrenMap[nd.id] = [];
+            });
+            let rootId = null;
+            nodes.forEach((nd) => {
+                if (nd.parentId === null) rootId = nd.id;
+                else if (childrenMap[nd.parentId]) childrenMap[nd.parentId].push(nd.id);
+            });
+
+            const nodeW = 88;
+            const nodeH = 34;
+            const hGap = 10;
+            const vGap = 54;
+            let leafCursor = 0;
+            const pos = {};
+            let maxDepth = 0;
+
+            function layout(id) {
+                const nd = byId[id];
+                maxDepth = Math.max(maxDepth, nd.depth);
+                const kids = childrenMap[id];
+                if (!kids.length) {
+                    const x = leafCursor * (nodeW + hGap) + nodeW / 2 + 14;
+                    leafCursor++;
+                    pos[id] = { x, y: nd.depth * vGap + 24 };
+                } else {
+                    kids.forEach(layout);
+                    const firstX = pos[kids[0]].x;
+                    const lastX = pos[kids[kids.length - 1]].x;
+                    pos[id] = { x: (firstX + lastX) / 2, y: nd.depth * vGap + 24 };
+                }
+            }
+            if (rootId !== null) layout(rootId);
+
+            const totalW = Math.max(320, leafCursor * (nodeW + hGap) + 28);
+            const totalH = (maxDepth + 1) * vGap + 20;
+            svg.setAttribute('width', String(totalW));
+            svg.setAttribute('height', String(totalH));
+
+            let out = '';
+            nodes.forEach((nd) => {
+                if (nd.parentId === null || !pos[nd.parentId] || !pos[nd.id]) return;
+                const p = pos[nd.parentId];
+                const c = pos[nd.id];
+                const stroke = nd.status === 'done' ? '#34d399' : (nd.isActive || nd.onStack ? '#fb7185' : '#475569');
+                out += `<line x1="${p.x}" y1="${p.y + nodeH / 2}" x2="${c.x}" y2="${c.y - nodeH / 2}" stroke="${stroke}" stroke-width="${nd.isActive || nd.onStack ? 2.2 : 1.3}" />`;
+                if (nd.edgeLabel) {
+                    const mx = (p.x + c.x) / 2;
+                    const my = (p.y + c.y) / 2;
+                    out += `<circle cx="${mx}" cy="${my}" r="7" fill="rgba(5,9,20,0.92)" stroke="${stroke}" stroke-width="0.9" />`;
+                    out += `<text x="${mx}" y="${my + 2.5}" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700">${nd.edgeLabel}</text>`;
+                }
+            });
+
+            nodes.forEach((nd) => {
+                const pt = pos[nd.id];
+                if (!pt) return;
+                let fill = 'rgba(15, 23, 42, 0.9)';
+                let stroke = 'rgba(148, 163, 184, 0.45)';
+                let textCol = '#e2e8f0';
+                if (nd.isActive) {
+                    fill = 'rgba(245, 158, 11, 0.28)';
+                    stroke = '#fbbf24';
+                    textCol = '#fef08a';
+                } else if (nd.status === 'merging') {
+                    fill = 'rgba(244, 63, 94, 0.28)';
+                    stroke = '#fb7185';
+                    textCol = '#ffe4e6';
+                } else if (nd.status === 'done') {
+                    fill = 'rgba(16, 185, 129, 0.24)';
+                    stroke = '#34d399';
+                    textCol = '#a7f3d0';
+                } else if (nd.onStack) {
+                    fill = 'rgba(168, 85, 247, 0.26)';
+                    stroke = '#c084fc';
+                    textCol = '#f3e8ff';
+                }
+                const x = pt.x - nodeW / 2;
+                const y = pt.y - nodeH / 2;
+                const shortTxt = nd.sliceText.length > 13 ? `[${nd.left}..${nd.right}]` : nd.sliceText;
+                const sub = nd.retInv !== null ? `inv: ${nd.retInv} ✓` : (nd.status === 'merging' ? 'counting' : `[${nd.left}..${nd.right}]`);
+                out += `<rect x="${x}" y="${y}" width="${nodeW}" height="${nodeH}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${nd.isActive ? 2.2 : 1.4}" />`;
+                out += `<text x="${pt.x}" y="${pt.y - 2}" text-anchor="middle" fill="${textCol}" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700">${escapeHtml(shortTxt)}</text>`;
+                out += `<text x="${pt.x}" y="${pt.y + 10.5}" text-anchor="middle" fill="${nd.retInv !== null ? '#6ee7b7' : '#94a3b8'}" font-family="JetBrains Mono, monospace" font-size="7.8">${sub}</text>`;
+            });
+
+            svg.innerHTML = out;
+
+            const activeNd = nodes.find((nd) => nd.isActive);
+            if (activeNd && pos[activeNd.id]) {
+                const wrap = el.recursionTreeWrap;
+                wrap.scrollTo({
+                    left: Math.max(0, pos[activeNd.id].x - wrap.clientWidth / 2),
+                    top: Math.max(0, pos[activeNd.id].y - wrap.clientHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        function renderMemoryPanel(mem) {
+            el.memFrames.textContent = mem.framesActive;
+            el.memVars.textContent = mem.totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memAuxElems.textContent = mem.auxElems;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(N) — untouched arr[${currentArr.length}]`;
+            el.memAuxSpace.textContent = `O(N) — copy[${currentArr.length}] + temp[${currentArr.length}]`;
+            el.memStackSpace.textContent = `O(log N) — depth ${mem.framesActive}`;
+
+            el.stackStatusPill.textContent = mem.framesActive ? `DEPTH ${mem.framesActive}` : 'POPPED';
+            el.stackStatusPill.className = mem.framesActive >= 2
+                ? 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold'
+                : (mem.framesActive === 1
+                    ? 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
+                    : 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700');
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `<div class="text-slate-500 italic py-6 text-center">countInversionsOptimal() returned — 0 active stack frames.</div>`;
+            } else {
+                const ordered = [...mem.frames].reverse();
+                el.stackFramesHost.innerHTML = ordered.map((fr) => `
+                    <div class="rounded-xl p-2 border ${
+                        fr.isMerge
+                            ? 'border-rose-400/65 bg-rose-500/12'
+                            : (fr.isTop ? 'border-sky-400/60 bg-sky-500/10' : 'border-indigo-400/25 bg-slate-950/60')
+                    } space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px]">
+                            <span class="font-bold ${fr.isMerge ? 'text-rose-200' : (fr.isTop ? 'text-sky-200' : 'text-indigo-300')}">${fr.name}</span>
+                            <span class="text-[8.5px] px-1.5 py-0.5 rounded ${fr.isTop ? 'bg-sky-500/25 text-sky-200' : 'bg-slate-800 text-slate-400'}">${fr.isTop ? 'TOP / ACTIVE' : 'PAUSED'}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                            ${fr.vars.map((v) => `
+                                <div data-stack-target="${v.targetId || ''}"
+                                     class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-slate-950/80 border ${v.tone === 'rose' ? 'border-rose-400/70' : (v.highlight ? 'border-amber-400/65' : (v.isRef ? 'border-sky-400/45' : 'border-white/10'))}">
+                                    <span class="text-[10px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                    <span class="text-[10px] font-bold ${v.tone === 'rose' ? 'text-rose-300' : (v.isRef ? 'text-sky-300' : 'text-emerald-300')} shrink-0">${v.value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => {
+                const dimCls = !obj.reachable
+                    ? 'opacity-60 border-slate-700 bg-slate-900/50'
+                    : (obj.id === 'heap-temp'
+                        ? 'border-amber-400/45 bg-amber-500/10'
+                        : (obj.id === 'heap-copy'
+                            ? 'border-emerald-400/45 bg-emerald-500/10'
+                            : 'border-sky-400/40 bg-sky-500/10'));
+                return `
+                    <div id="${obj.id}" class="rounded-lg border p-2 ${dimCls}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-slate-100 text-[10.5px]">${obj.title}</span>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-950/70 text-slate-300">${obj.status}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-300 mt-0.5 break-all">${obj.detail}</div>
+                    </div>
+                `;
+            }).join('');
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                    <marker id="memArrowAmber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#fbbf24" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                let color = '#38bdf8';
+                let marker = 'memArrowSky';
+                if (targetId === 'heap-copy') { color = '#34d399'; marker = 'memArrowEmerald'; }
+                else if (targetId === 'heap-temp') { color = '#fbbf24'; marker = 'memArrowAmber'; }
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.9,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.2, fill: color }));
+            });
+        }
+
+        function renderStep(idx, animateFlight = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+            const tf = s.topFrame;
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeRangeTop.textContent = tf ? `Range: [${tf.left}..${tf.right}]` : 'Range: —';
+            el.badgeInvTop.textContent = `Inversions: ${s.globalInv}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiCall.textContent = s.activeCall;
+            el.kpiDepth.textContent = `Depth: ${s.memory.framesActive}`;
+            el.activeFrameBadge.textContent = `Frame: ${s.activeCall}`;
+
+            el.kpiBounds.textContent = tf ? `${tf.left}, ${tf.mid ?? '—'}, ${tf.right}` : '—';
+            el.kpiBoundsSub.textContent = 'left, mid, right';
+
+            el.kpiIJK.textContent = tf && tf.kind === 'merge' && tf.i !== undefined
+                ? `(${tf.i}, ${tf.j ?? '—'}, ${tf.k ?? '—'})`
+                : '—';
+            el.kpiIJKSub.textContent = 'arr[i], arr[j] → temp[k]';
+
+            if (s.invBatchAdded > 0) {
+                el.kpiBatch.textContent = `+${s.invBatchAdded} ★`;
+                el.kpiBatchSub.textContent = `${tf.mid} − ${tf.i} + 1`;
+                el.kpiBatchCard.classList.remove('flash-pop');
+                void el.kpiBatchCard.offsetWidth;
+                el.kpiBatchCard.classList.add('flash-pop');
+            } else {
+                el.kpiBatch.textContent = '—';
+                el.kpiBatchSub.textContent = 'mid − i + 1';
+            }
+
+            el.kpiTotalInv.textContent = `${s.globalInv}`;
+            el.kpiTotalSub.textContent = s.returnVal !== null ? 'Returned ✓' : 'Global count';
+            if (s.invBatchAdded > 0 || s.isDone) {
+                el.kpiTotalCard.classList.remove('flash-pop');
+                void el.kpiTotalCard.offsetWidth;
+                el.kpiTotalCard.classList.add('flash-pop');
+            }
+
+            el.arrTitle.textContent = `int[] copy (n = ${s.n}) — Rose Outline = Remaining Left Batch (mid − i + 1)`;
+            el.arrStatusBadge.textContent = s.arrStatus;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `Input: [${currentArr.join(', ')}]`;
+            el.ioReturn.textContent = `Optimal: ${s.returnVal !== null ? s.returnVal : 'pending'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => renderArcsAndFlights(s, animateFlight));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.invBatchAdded > 0 ? 740 : (curr?.flight ? 440 : 250);
+            const delay = Math.max(50, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(arrList, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentArr = [...arrList];
+            el.customArrInput.value = currentArr.join(', ');
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentArr);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>In: [${p.arr.join(', ')}]</div>
+                            <div class="text-emerald-300 font-bold">Out: ${p.expected} inversion${p.expected === 1 ? '' : 's'}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-rose-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.arr, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function parseIntList(raw) {
+            const trimmed = raw.trim();
+            if (!trimmed) return [];
+            const tokens = trimmed.split(/[\s,]+/).filter(Boolean);
+            const nums = tokens.map(Number);
+            if (nums.some((v) => Number.isNaN(v) || !Number.isInteger(v))) return null;
+            return nums;
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            document.querySelectorAll('.tree-mode-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    treeViewMode = btn.dataset.treeMode;
+                    document.querySelectorAll('.tree-mode-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.arr, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const parsed = parseIntList(el.customArrInput.value);
+                if (parsed === null) {
+                    showError('Please enter valid integers separated by commas or spaces.');
+                    return;
+                }
+                if (parsed.length > 8) {
+                    showError('Please enter 8 or fewer elements so the recursion tree and inversion pairs stay crisp.');
+                    return;
+                }
+                loadDataset(parsed);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].arr, 0);
+        });
+    </script>
+</body>
+</html>

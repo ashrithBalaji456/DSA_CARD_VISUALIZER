@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Q12. Sort 0s, 1s and 2s (Two-Pass Counting Sort) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.14), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(168, 85, 247, 0.3));
+            border: 1px solid rgba(125, 211, 252, 0.8);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Liquid-Glass Array Tile */
+        .arr-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(170%);
+            -webkit-backdrop-filter: blur(16px) saturate(170%);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        .arr-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.03) 42%, transparent 65%);
+            pointer-events: none;
+        }
+        .arr-tile.is-scan-active {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.52) !important;
+            transform: translateY(-5px) scale(1.07);
+            z-index: 26;
+        }
+        .arr-tile.is-write-active {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.56) !important;
+            transform: translateY(-5px) scale(1.07);
+            z-index: 27;
+        }
+        .arr-tile.is-written {
+            outline: 1.5px solid rgba(52, 211, 153, 0.65);
+            outline-offset: 1px;
+        }
+        .arr-tile.is-stale-pass2 {
+            opacity: 0.42;
+            filter: saturate(0.55);
+        }
+        .arr-tile.is-landing-hide {
+            opacity: 0.14 !important;
+            border-style: dashed !important;
+        }
+
+        .liquid-bar {
+            position: relative;
+            border-radius: 7px;
+            overflow: hidden;
+            transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+        }
+        .liquid-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3));
+        }
+
+        /* 3 Counting Buckets (c0, c1, c2) */
+        .bucket-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .bucket-card.is-bucket-active {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.38);
+            z-index: 20;
+        }
+        .bucket-fill {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.22;
+            pointer-events: none;
+            transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 580px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.7px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.7px;
+            line-height: 1.5;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.14));
+            border-left-color: #38bdf8;
+            box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #7dd3fc; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-amber-400 to-purple-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-sky-500/20 shrink-0">
+                        012
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-amber-200 bg-clip-text text-transparent truncate">
+                            Q12. Sort 0s, 1s and 2s — Normal Approach (Two-Pass Counting Sort)
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                            <span>Pass 1: Count c0, c1, c2 • Pass 2: Overwrite arr[] In-Place • O(N) Time (2 Passes) • O(1) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    Enter sort012Normal()
+                </span>
+                <span id="badgePassTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    Pass: Init
+                </span>
+                <span id="badgeCountsTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    c0=0, c1=0, c2=0
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM ARRAY INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-sky-400 min-w-[270px]">
+                        <option value="0">1: Supplied Case 1 ([2, 0, 2, 1, 1, 0] → [0, 0, 1, 1, 2, 2])</option>
+                        <option value="1">2: Supplied Case 2 ([2, 0, 1] → [0, 1, 2])</option>
+                        <option value="2">3: Supplied Case 3 ([0, 0, 0] → [0, 0, 0])</option>
+                        <option value="3">4: Supplied Case 4 ([2, 2, 1, 1, 0, 0] → [0, 0, 1, 1, 2, 2])</option>
+                        <option value="4">5: Derived — Missing 1s ([2, 0, 2, 0] → [0, 0, 2, 2])</option>
+                        <option value="5">6: Edge — Single Element ([1] → [1], guard return)</option>
+                        <option value="6">7: Edge — Empty Array ([] → [], guard return)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">arr[] (0–12 of {0,1,2}):</span>
+                    <input id="customArrInput" type="text" value="2, 0, 2, 1, 1, 0" class="glass-pill rounded-xl px-2.5 py-1.5 text-xs text-slate-100 w-44 sm:w-52 outline-none focus:border-sky-400" aria-label="Input array of 0s, 1s, 2s" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Run Normal
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE PASS</span>
+                            <span class="text-emerald-400 text-xs">2×</span>
+                        </div>
+                        <div id="kpiPass" class="font-mono-code text-xs sm:text-sm font-bold text-emerald-300 mt-1 truncate">Init</div>
+                        <div id="kpiPassSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Count → Overwrite</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-teal-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>VAL / IDX</span>
+                            <span class="text-teal-300 text-xs">↦</span>
+                        </div>
+                        <div id="kpiPtr" class="font-mono-code text-sm font-bold text-teal-200 mt-1 truncate">—</div>
+                        <div id="kpiPtrSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">val (P1) / idx (P2)</div>
+                    </div>
+
+                    <div id="kpiC0Card" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>COUNT c0</span>
+                            <span class="text-sky-400 text-xs">0</span>
+                        </div>
+                        <div id="kpiC0" class="font-mono-code text-base font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiC0Sub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">0s remaining</div>
+                    </div>
+
+                    <div id="kpiC1Card" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>COUNT c1</span>
+                            <span class="text-amber-400 text-xs">1</span>
+                        </div>
+                        <div id="kpiC1" class="font-mono-code text-base font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiC1Sub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1s remaining</div>
+                    </div>
+
+                    <div id="kpiC2Card" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>COUNT c2</span>
+                            <span class="text-purple-300 text-xs">2</span>
+                        </div>
+                        <div id="kpiC2" class="font-mono-code text-base font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiC2Sub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">2s remaining</div>
+                    </div>
+                </div>
+
+                <!-- MAIN STAGE: TWO-PASS PIPELINE + arr[] TAPE + 3 COUNTING BUCKETS (c0, c1, c2) -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sky-300 text-sm">012</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                In-Place Array (int[] arr) &amp; Three Frequency Counters (c0, c1, c2)
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3.5">
+
+                            <!-- PART A: TWO-PASS PIPELINE INDICATOR -->
+                            <div class="grid grid-cols-2 gap-2 font-mono-code text-[10.5px]">
+                                <div id="pass1Banner" class="glass-subcard rounded-xl px-3 py-1.5 border border-white/15 flex items-center justify-between transition-all">
+                                    <span class="font-bold text-slate-300">Pass 1: Count 0s, 1s, 2s</span>
+                                    <span id="pass1Pill" class="text-[9.5px] text-slate-400">Pending</span>
+                                </div>
+                                <div id="pass2Banner" class="glass-subcard rounded-xl px-3 py-1.5 border border-white/15 flex items-center justify-between transition-all">
+                                    <span class="font-bold text-slate-300">Pass 2: Overwrite arr[]</span>
+                                    <span id="pass2Pill" class="text-[9.5px] text-slate-400">Pending</span>
+                                </div>
+                            </div>
+
+                            <!-- PART B: ARRAY int[] arr -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="arrTitle">int[] arr (n = 6) — Sky: 0 | Amber: 1 | Purple: 2</span>
+                                    </span>
+                                    <span id="arrStatusBadge" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div id="arrStrip" class="stream-scroll px-3 pt-4 pb-2 rounded-xl bg-slate-950/50 border border-sky-400/20 min-h-[146px]">
+                                    <div id="arrStripInner" class="flex items-end gap-2.5 mx-auto w-max"></div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: THREE LIQUID-GLASS COUNTING BUCKETS (c0, c1, c2) -->
+                            <div class="grid grid-cols-3 gap-3 font-mono-code">
+                                <div id="bucket0" class="bucket-card glass-subcard rounded-2xl p-3 border border-sky-400/40 flex flex-col justify-between gap-1.5">
+                                    <div id="fill0" class="bucket-fill bg-sky-400" style="height:0%;"></div>
+                                    <div class="flex items-center justify-between text-[10px] relative z-10">
+                                        <span class="text-sky-300 font-bold uppercase">Bucket c0 (0s)</span>
+                                        <span id="b0Tag" class="text-slate-400 text-[9px]">val == 0</span>
+                                    </div>
+                                    <div id="b0Val" class="text-2xl font-extrabold text-white text-center relative z-10">0</div>
+                                    <div id="b0Pips" class="flex flex-wrap items-center justify-center gap-1 min-h-[18px] relative z-10"></div>
+                                </div>
+
+                                <div id="bucket1" class="bucket-card glass-subcard rounded-2xl p-3 border border-amber-400/40 flex flex-col justify-between gap-1.5">
+                                    <div id="fill1" class="bucket-fill bg-amber-400" style="height:0%;"></div>
+                                    <div class="flex items-center justify-between text-[10px] relative z-10">
+                                        <span class="text-amber-300 font-bold uppercase">Bucket c1 (1s)</span>
+                                        <span id="b1Tag" class="text-slate-400 text-[9px]">val == 1</span>
+                                    </div>
+                                    <div id="b1Val" class="text-2xl font-extrabold text-white text-center relative z-10">0</div>
+                                    <div id="b1Pips" class="flex flex-wrap items-center justify-center gap-1 min-h-[18px] relative z-10"></div>
+                                </div>
+
+                                <div id="bucket2" class="bucket-card glass-subcard rounded-2xl p-3 border border-purple-400/40 flex flex-col justify-between gap-1.5">
+                                    <div id="fill2" class="bucket-fill bg-purple-400" style="height:0%;"></div>
+                                    <div class="flex items-center justify-between text-[10px] relative z-10">
+                                        <span class="text-purple-300 font-bold uppercase">Bucket c2 (2s)</span>
+                                        <span id="b2Tag" class="text-slate-400 text-[9px]">else (2)</span>
+                                    </div>
+                                    <div id="b2Val" class="text-2xl font-extrabold text-white text-center relative z-10">0</div>
+                                    <div id="b2Pips" class="flex flex-wrap items-center justify-center gap-1 min-h-[18px] relative z-10"></div>
+                                </div>
+                            </div>
+
+                            <!-- PART D: LIVE OPERATION FORMULA BAR -->
+                            <div id="formulaBar" class="glass-subcard rounded-xl px-3 py-2 border border-white/15 flex flex-wrap items-center justify-between gap-2 font-mono-code text-xs transition-all">
+                                <span id="formulaExpr" class="text-slate-300">Pass 1 counts c0, c1, c2 → Pass 2 overwrites arr[idx++] with 0s, then 1s, then 2s</span>
+                                <span id="formulaVerdict" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10.5px] font-bold text-slate-400">Idle</span>
+                            </div>
+
+                        </div>
+
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                                <marker id="arrowPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Sorted Output</span>
+                                <span class="text-slate-500 text-[9.5px]">sort012Normal()</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">Input: [2, 0, 2, 1, 1, 0]</div>
+                            <div id="ioOutput" class="text-[10px] text-emerald-300 truncate">Normal : pending</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to count every 0, 1, and 2 into buckets c0, c1, c2 in Pass 1, then watch each bucket drain back into arr[] in sorted order in Pass 2!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Q12_Sort012.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Line 14
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-purple-500/15 text-purple-300 border border-purple-400/35">
+                                Frame: sort012Normal()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered sort012Normal(int[] arr).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE LOGICAL MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — Single Call Stack Frame &amp; In-Place Heap int[] arr
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture and stack frame layout). Zero auxiliary arrays are allocated—only 4 scalar integers (<code class="font-mono-code text-sky-300">c0, c1, c2, idx</code>) on the Call Stack (<code class="font-mono-code text-emerald-300">O(1)</code> space)!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Aux Arrays: <strong class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">1</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(N) — int[6] arr</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — c0, c1, c2, idx</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — iterative</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-emerald-300 font-semibold">In-place mutated arr[]</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[195px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-indigo-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Call Stack · sort012Normal()</span>
+                        <span id="stackStatusPill" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">ACTIVE</span>
+                    </div>
+                    <div id="stackVarsList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code"></div>
+                </div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">In-Place Overwrite</span>
+                    </div>
+                    <div id="heapObjectsList" class="flex flex-col gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Problem Statement &amp; Test Cases
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Two-Pass Counting &amp; Post-Decrement Note
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Vs. Dutch National Flag, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Day 01 - Arrays | Part 2, Q12: Sort 0s, 1s and 2s</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30">Normal Approach: Two-Pass Counting Sort</span>
+                    </div>
+                    <p>
+                        <strong>Problem:</strong> Sort an array containing only <code class="font-mono-code text-sky-300">0</code>, <code class="font-mono-code text-amber-300">1</code> and <code class="font-mono-code text-purple-300">2</code> without using library sorting (<code class="font-mono-code">Arrays.sort</code>).
+                    </p>
+                    <p class="text-xs text-slate-300">
+                        <strong>Normal Approach (<code class="font-mono-code">sort012Normal</code>):</strong> Two-pass Counting Sort — count all <code class="font-mono-code">0</code>s, <code class="font-mono-code">1</code>s, and <code class="font-mono-code">2</code>s in Pass 1, then overwrite <code class="font-mono-code">arr[]</code> in sorted order in Pass 2.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-1 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Test Cases (From main):</div>
+                        <div>• [2, 0, 2, 1, 1, 0] → <span class="text-emerald-300 font-bold">[0, 0, 1, 1, 2, 2]</span></div>
+                        <div>• [2, 0, 1] → <span class="text-emerald-300 font-bold">[0, 1, 2]</span></div>
+                        <div>• [0, 0, 0] → <span class="text-emerald-300 font-bold">[0, 0, 0]</span></div>
+                        <div>• [2, 2, 1, 1, 0, 0] → <span class="text-emerald-300 font-bold">[0, 0, 1, 1, 2, 2]</span></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Method Signature (Supplied)</div>
+                        <div class="font-mono-code text-[11px] p-2 rounded-lg bg-slate-950/75 border border-white/10 text-emerald-300">
+                            public static void sort012Normal(int[] arr)
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Complexity (Supplied)</div>
+                        <div class="font-mono-code text-slate-300 space-y-0.5 text-[11px]">
+                            <div>• Time Complexity: <code class="text-emerald-300">O(N)</code> (2 passes)</div>
+                            <div>• Space Complexity: <code class="text-emerald-300">O(1)</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Exact Java Semantics of <code class="font-mono-code">while (c0-- &gt; 0) arr[idx++] = 0;</code></h3>
+                    <p class="text-xs text-slate-300">
+                        Because the array only contains 3 distinct values (<code class="font-mono-code">0, 1, 2</code>), counting frequencies takes just 3 integer counters (<code class="font-mono-code">c0, c1, c2</code>):
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 text-xs text-slate-300 pl-1">
+                        <li><strong>Pass 1:</strong> Enhanced for-loop scans every element once and increments <code class="font-mono-code">c0</code>, <code class="font-mono-code">c1</code>, or <code class="font-mono-code">c2</code>.</li>
+                        <li><strong>Pass 2:</strong> Each <code class="font-mono-code">while (c0-- &gt; 0)</code> tests the <em>old</em> value of <code class="font-mono-code">c0</code> against <code class="font-mono-code">0</code> and then decrements <code class="font-mono-code">c0</code>! Notice that on the final terminating check when <code class="font-mono-code">c0 == 0</code>, the test <code class="font-mono-code">0 &gt; 0</code> is <code class="font-mono-code">false</code>, AND <code class="font-mono-code">c0</code> still decrements to <code class="font-mono-code text-rose-300">-1</code>—which you can watch live in the telemetry and memory panel!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Step-by-Step Walkthrough ([2, 0, 2, 1, 1, 0])</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">Pass 1 counts: 2→c2=1, 0→c0=1, 2→c2=2, 1→c1=1, 1→c1=2, 0→c0=2</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-sky-400/35">Pass 2 (c0=2): writes <strong>0, 0</strong> into arr[0], arr[1] (idx → 2)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-amber-400/35">Pass 2 (c1=2): writes <strong>1, 1</strong> into arr[2], arr[3] (idx → 4)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-purple-400/40">Pass 2 (c2=2): writes <strong>2, 2</strong> into arr[4], arr[5] → <strong class="text-emerald-300">[0, 0, 1, 1, 2, 2] ★</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Two-Pass Counting Sort vs. Dutch National Flag</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-sky-300">Two-Pass Counting Sort (Used here):</strong> Simple, bug-free, <code class="font-mono-code">O(N)</code> time and <code class="font-mono-code">O(1)</code> space, but reads/writes the array in <strong>2 passes</strong> and overwrites primitive values rather than swapping objects.</li>
+                        <li><strong class="text-emerald-300">Dutch National Flag (<code class="font-mono-code">sort012Optimal</code>):</strong> Uses 3 pointers (<code class="font-mono-code">low, mid, high</code>) to partition into 0s, 1s, and 2s in a <strong>single pass</strong> with in-place swaps—essential when sorting objects with satellite data!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(N) — Exactly 2N Ops</div>
+                            <p class="text-slate-400 mt-0.5"><code class="font-mono-code">N</code> reads in Pass 1 + <code class="font-mono-code">c0 + c1 + c2 = N</code> writes in Pass 2.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">Only 4 scalar ints (<code class="font-mono-code">c0, c1, c2, idx</code>) on the Call Stack.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Conservation &amp; Order Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>After Pass 1:</strong> c0, c1, c2 hold the exact counts of 0, 1, 2 in arr, with c0 + c1 + c2 == arr.length.
+                    </p>
+                    <p class="text-slate-300">
+                        Pass 2 writes <code class="font-mono-code">c0</code> zeros to <code class="font-mono-code">[0 .. c0 - 1]</code>, <code class="font-mono-code">c1</code> ones to <code class="font-mono-code">[c0 .. c0 + c1 - 1]</code>, and <code class="font-mono-code">c2</code> twos to <code class="font-mono-code">[c0 + c1 .. N - 1]</code>. Every original element frequency is conserved and the resulting array is guaranteed non-decreasing!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. SUPPLIED JAVA SOURCE CODE (COMPLETE RUNNABLE Q12_Sort012 CLASS)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.Arrays;',
+            '',
+            '/**',
+            ' * Day 01 - Arrays | Part 2, Q12: Sort 0s, 1s and 2s',
+            ' * Problem: Sort an array containing only 0, 1 and 2 in one pass without library sorting.',
+            ' */',
+            'public class Q12_Sort012 {',
+            '',
+            '    /**',
+            '     * Normal Approach: Two-pass Counting Sort (count 0s, 1s, 2s and overwrite array).',
+            '     * Time Complexity: O(N) (2 passes)',
+            '     * Space Complexity: O(1)',
+            '     */',
+            '    public static void sort012Normal(int[] arr) {',
+            '        if (arr == null || arr.length <= 1) {',
+            '            return;',
+            '        }',
+            '        int c0 = 0, c1 = 0, c2 = 0;',
+            '        for (int val : arr) {',
+            '            if (val == 0) c0++;',
+            '            else if (val == 1) c1++;',
+            '            else c2++;',
+            '        }',
+            '        int idx = 0;',
+            '        while (c0-- > 0) arr[idx++] = 0;',
+            '        while (c1-- > 0) arr[idx++] = 1;',
+            '        while (c2-- > 0) arr[idx++] = 2;',
+            '    }',
+            '',
+            '    public static void main(String[] args) {',
+            '        int[][] testCases = {',
+            '            {2, 0, 2, 1, 1, 0},',
+            '            {2, 0, 1},',
+            '            {0, 0, 0},',
+            '            {2, 2, 1, 1, 0, 0}',
+            '        };',
+            '',
+            '        for (int[] tc : testCases) {',
+            '            int[] a = Arrays.copyOf(tc, tc.length);',
+            '            sort012Normal(a);',
+            '            System.out.println("Input: " + Arrays.toString(tc));',
+            '            System.out.println("  Normal : " + Arrays.toString(a));',
+            '        }',
+            '    }',
+            '}'
+        ];
+
+        const VAL_STYLE = {
+            0: {
+                bg: 'linear-gradient(160deg, rgba(56,189,248,0.34), rgba(14,116,144,0.18) 55%, rgba(8,47,73,0.5))',
+                border: 'rgba(125,211,252,0.78)',
+                bar: 'linear-gradient(180deg, rgba(125,211,252,0.95), rgba(14,165,233,0.8) 55%, rgba(3,105,161,0.94))',
+                glow: 'rgba(56,189,248,0.28)',
+                barPct: 30,
+                hex: '#38bdf8',
+                marker: 'arrowSky'
+            },
+            1: {
+                bg: 'linear-gradient(160deg, rgba(251,191,36,0.34), rgba(180,83,9,0.18) 55%, rgba(69,26,3,0.5))',
+                border: 'rgba(253,224,71,0.78)',
+                bar: 'linear-gradient(180deg, rgba(253,224,71,0.95), rgba(245,158,11,0.8) 55%, rgba(180,83,9,0.94))',
+                glow: 'rgba(251,191,36,0.28)',
+                barPct: 62,
+                hex: '#fbbf24',
+                marker: 'arrowAmber'
+            },
+            2: {
+                bg: 'linear-gradient(160deg, rgba(168,85,247,0.34), rgba(109,40,217,0.18) 55%, rgba(46,16,101,0.5))',
+                border: 'rgba(196,181,253,0.78)',
+                bar: 'linear-gradient(180deg, rgba(196,181,253,0.95), rgba(139,92,246,0.8) 55%, rgba(91,33,182,0.94))',
+                glow: 'rgba(168,85,247,0.28)',
+                barPct: 94,
+                hex: '#c084fc',
+                marker: 'arrowPurple'
+            }
+        };
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Case 1',
+                title: '1. Mixed 0s, 1s, 2s ([2, 0, 2, 1, 1, 0])',
+                arr: [2, 0, 2, 1, 1, 0],
+                expected: '[0, 0, 1, 1, 2, 2]',
+                why: 'Classic LeetCode 75 / Dutch National Flag example: equal counts c0=2, c1=2, c2=2.',
+                how: 'Pass 1 counts (2, 2, 2); Pass 2 overwrites [0,0,1,1,2,2].'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Case 2',
+                title: '2. One of Each ([2, 0, 1])',
+                arr: [2, 0, 1],
+                expected: '[0, 1, 2]',
+                why: 'Minimal 3-element array exercising all 3 branches (val==0, val==1, else) once each.',
+                how: 'Counts (1, 1, 1) → overwrites [0, 1, 2].'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Case 3',
+                title: '3. All Zeros ([0, 0, 0])',
+                arr: [0, 0, 0],
+                expected: '[0, 0, 0]',
+                why: 'c1 = 0 and c2 = 0 so the 2nd and 3rd while loops terminate immediately on their first check.',
+                how: 'Counts (3, 0, 0) → overwrites [0, 0, 0].'
+            },
+            {
+                id: 3,
+                badge: 'Supplied Case 4',
+                title: '4. Reverse Grouped ([2, 2, 1, 1, 0, 0])',
+                arr: [2, 2, 1, 1, 0, 0],
+                expected: '[0, 0, 1, 1, 2, 2]',
+                why: 'Completely reversed order — Counting Sort takes the exact same 2N steps as any other permutation!',
+                how: 'Counts (2, 2, 2) → overwrites [0, 0, 1, 1, 2, 2].'
+            },
+            {
+                id: 4,
+                badge: 'Derived Case',
+                title: '5. Missing Middle Value ([2, 0, 2, 0])',
+                arr: [2, 0, 2, 0],
+                expected: '[0, 0, 2, 2]',
+                why: 'Shows c1 = 0 skipping the 1s overwrite loop cleanly while jumping straight from 0s to 2s.',
+                how: 'Counts (2, 0, 2) → overwrites [0, 0, 2, 2].'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Single Element ([1])',
+                arr: [1],
+                expected: '[1]',
+                why: 'Hits guard if (arr == null || arr.length <= 1) on Line 15 immediately.',
+                how: 'Returns in O(1) without entering either pass.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Empty Array ([])',
+                arr: [],
+                expected: '[]',
+                why: 'Hits guard arr.length <= 1 on Line 15 immediately.',
+                how: 'Returns safely in O(1).'
+            }
+        ];
+
+        let currentArr = [...PRESETS[0].arr];
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgePassTop: document.getElementById('badgePassTop'),
+            badgeCountsTop: document.getElementById('badgeCountsTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customArrInput: document.getElementById('customArrInput'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiPass: document.getElementById('kpiPass'),
+            kpiPassSub: document.getElementById('kpiPassSub'),
+            kpiPtr: document.getElementById('kpiPtr'),
+            kpiPtrSub: document.getElementById('kpiPtrSub'),
+            kpiC0Card: document.getElementById('kpiC0Card'),
+            kpiC0: document.getElementById('kpiC0'),
+            kpiC0Sub: document.getElementById('kpiC0Sub'),
+            kpiC1Card: document.getElementById('kpiC1Card'),
+            kpiC1: document.getElementById('kpiC1'),
+            kpiC1Sub: document.getElementById('kpiC1Sub'),
+            kpiC2Card: document.getElementById('kpiC2Card'),
+            kpiC2: document.getElementById('kpiC2'),
+            kpiC2Sub: document.getElementById('kpiC2Sub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            pass1Banner: document.getElementById('pass1Banner'),
+            pass1Pill: document.getElementById('pass1Pill'),
+            pass2Banner: document.getElementById('pass2Banner'),
+            pass2Pill: document.getElementById('pass2Pill'),
+            arrTitle: document.getElementById('arrTitle'),
+            arrStatusBadge: document.getElementById('arrStatusBadge'),
+            arrStripInner: document.getElementById('arrStripInner'),
+            bucket0: document.getElementById('bucket0'),
+            bucket1: document.getElementById('bucket1'),
+            bucket2: document.getElementById('bucket2'),
+            fill0: document.getElementById('fill0'),
+            fill1: document.getElementById('fill1'),
+            fill2: document.getElementById('fill2'),
+            b0Val: document.getElementById('b0Val'),
+            b1Val: document.getElementById('b1Val'),
+            b2Val: document.getElementById('b2Val'),
+            b0Pips: document.getElementById('b0Pips'),
+            b1Pips: document.getElementById('b1Pips'),
+            b2Pips: document.getElementById('b2Pips'),
+            formulaBar: document.getElementById('formulaBar'),
+            formulaExpr: document.getElementById('formulaExpr'),
+            formulaVerdict: document.getElementById('formulaVerdict'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioOutput: document.getElementById('ioOutput'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackStatusPill: document.getElementById('stackStatusPill'),
+            stackVarsList: document.getElementById('stackVarsList'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flight?.kind === 'toArr') {
+                playTone(step.flight.val === 0 ? 640 : (step.flight.val === 1 ? 740 : 840), 0.1, 'triangle', 0.14);
+                triggerHaptic(14);
+            } else if (step.flight?.kind === 'toBucket') {
+                playTone(step.flight.val === 0 ? 520 : (step.flight.val === 1 ? 600 : 680), 0.08, 'sine', 0.11);
+                triggerHaptic(11);
+            } else if (step.isDone) {
+                playTone(900, 0.18, 'sine', 0.16);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(430, 0.05, 'sine', 0.07);
+                triggerHaptic(7);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\*\*|\*\/|\s*\*.*$|\/\/.*$)|("[^"]*")|\b(import|public|class|static|void|int|if|else|for|while|return|null)\b|\b(Q12_Sort012|Arrays|String|System)\b|\b(sort012Normal|copyOf|toString|println|main)\b(?=\()|\b(\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =========================================================================
+           COMPLETE STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ========================================================================= */
+        function generateSteps(arrInput) {
+            const trace = [];
+            const n = arrInput.length;
+            let arr = [...arrInput];
+
+            let c0 = undefined;
+            let c1 = undefined;
+            let c2 = undefined;
+            let valVar = undefined;
+            let scanIdx = -1;
+            let idxVar = undefined;
+            let writtenCount = 0;
+            let activePass = 0; // 0=init, 1=Pass1, 2=Pass2, 3=done
+            let frameActive = true;
+
+            function snapshotMemory() {
+                const stackVars = [];
+                if (frameActive) {
+                    stackVars.push({ name: 'arr', type: 'int[]', value: `int[${n}]`, isRef: true, targetId: 'heap-arr' });
+                    if (c0 !== undefined) stackVars.push({ name: 'c0', type: 'int', value: String(c0), isRef: false, tone: 'sky' });
+                    if (c1 !== undefined) stackVars.push({ name: 'c1', type: 'int', value: String(c1), isRef: false, tone: 'amber' });
+                    if (c2 !== undefined) stackVars.push({ name: 'c2', type: 'int', value: String(c2), isRef: false, tone: 'purple' });
+                    if (valVar !== undefined) stackVars.push({ name: 'val', type: 'int', value: String(valVar), isRef: false });
+                    if (idxVar !== undefined) stackVars.push({ name: 'idx', type: 'int', value: String(idxVar), isRef: false, tone: 'emerald' });
+                }
+
+                const heapObjs = [
+                    {
+                        id: 'heap-arr',
+                        title: `int[${n}] arr`,
+                        status: activePass === 3 ? 'SORTED ✓' : (activePass === 2 ? 'OVERWRITING' : 'COUNTING'),
+                        detail: `[${arr.join(', ')}]`,
+                        reachable: true
+                    }
+                ];
+
+                return {
+                    framesActive: frameActive ? 1 : 0,
+                    stackVars,
+                    heapObjs,
+                    activeRefs: frameActive ? 1 : 0
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                arrStatus = 'Ready',
+                activeBucket = -1,
+                flight = null, // { kind: 'toBucket'|'toArr', arrIdx, bucketIdx, val }
+                formulaHtml = null,
+                formulaVerdict = null,
+                formulaTone = 'neutral',
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    arrStatus,
+                    activeBucket,
+                    flight: flight ? { ...flight } : null,
+                    formulaHtml,
+                    formulaVerdict,
+                    formulaTone,
+                    isDone,
+                    n,
+                    arr: [...arr],
+                    c0, c1, c2,
+                    valVar,
+                    scanIdx,
+                    idxVar,
+                    writtenCount,
+                    activePass,
+                    frameActive,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 14: method entry
+            pushStep({
+                line: 14,
+                phase: 'Enter sort012Normal()',
+                narration: `Invokes sort012Normal(arr = [${arr.join(', ')}]).`
+            });
+
+            // Line 15: if (arr == null || arr.length <= 1)
+            const trivial = n <= 1;
+            pushStep({
+                line: 15,
+                phase: trivial ? `arr.length (${n}) <= 1 (True)` : `arr.length (${n}) <= 1 (False)`,
+                narration: trivial
+                    ? `if (arr == null || arr.length <= 1) is TRUE → array of length ${n} is already sorted!`
+                    : `if (arr == null || arr.length <= 1) is FALSE (length = ${n}) → proceed to Two-Pass Counting Sort.`
+            });
+
+            if (trivial) {
+                activePass = 3;
+                pushStep({ line: 16, phase: 'return (Already Sorted)', narration: 'Returns immediately in O(1) without modifying arr[].' });
+                frameActive = false;
+                pushStep({ line: 28, phase: 'Completed ✓', narration: `sort012Normal() finishes. Output: [${arr.join(', ')}].`, isDone: true });
+                return trace;
+            }
+
+            // Line 18: int c0 = 0, c1 = 0, c2 = 0;
+            c0 = 0; c1 = 0; c2 = 0;
+            activePass = 1;
+            pushStep({
+                line: 18,
+                phase: 'Init c0=0, c1=0, c2=0',
+                narration: 'Initializes three scalar frequency counters c0 = 0, c1 = 0, c2 = 0 on the Call Stack (O(1) space!).',
+                arrStatus: 'Pass 1: Counting frequencies...'
+            });
+
+            // PASS 1 (Lines 19-23): Count 0s, 1s, 2s
+            for (let k = 0; k < n; k++) {
+                scanIdx = k;
+                valVar = arr[k];
+
+                pushStep({
+                    line: 19,
+                    phase: `Pass 1: val = arr[${k}] (${valVar})`,
+                    narration: `Enhanced for-loop reads val = arr[${k}] = ${valVar}.`,
+                    arrStatus: `Scanning arr[${k}] = ${valVar}`
+                });
+
+                if (valVar === 0) {
+                    c0++;
+                    pushStep({
+                        line: 20,
+                        phase: `val == 0 → c0++ (${c0})`,
+                        narration: `if (val == 0) is TRUE → increments c0++ to ${c0}!`,
+                        arrStatus: `Counted 0 → c0 = ${c0}`,
+                        activeBucket: 0,
+                        flight: { kind: 'toBucket', arrIdx: k, bucketIdx: 0, val: 0 },
+                        formulaHtml: `arr[${k}] == <strong class="text-sky-300">0</strong> ✓ &nbsp;⇒&nbsp; <strong class="text-sky-300">c0++ → ${c0}</strong>`,
+                        formulaVerdict: `c0 → ${c0}`,
+                        formulaTone: 'sky'
+                    });
+                } else {
+                    pushStep({
+                        line: 20,
+                        phase: `val(${valVar}) == 0 (False)`,
+                        narration: `if (val == 0) is FALSE (val is ${valVar}).`
+                    });
+
+                    if (valVar === 1) {
+                        c1++;
+                        pushStep({
+                            line: 21,
+                            phase: `val == 1 → c1++ (${c1})`,
+                            narration: `else if (val == 1) is TRUE → increments c1++ to ${c1}!`,
+                            arrStatus: `Counted 1 → c1 = ${c1}`,
+                            activeBucket: 1,
+                            flight: { kind: 'toBucket', arrIdx: k, bucketIdx: 1, val: 1 },
+                            formulaHtml: `arr[${k}] == <strong class="text-amber-300">1</strong> ✓ &nbsp;⇒&nbsp; <strong class="text-amber-300">c1++ → ${c1}</strong>`,
+                            formulaVerdict: `c1 → ${c1}`,
+                            formulaTone: 'amber'
+                        });
+                    } else {
+                        pushStep({
+                            line: 21,
+                            phase: `val(${valVar}) == 1 (False)`,
+                            narration: `else if (val == 1) is FALSE (val is 2) → falls through to else.`
+                        });
+
+                        c2++;
+                        pushStep({
+                            line: 22,
+                            phase: `else → c2++ (${c2})`,
+                            narration: `else branch executes → increments c2++ to ${c2}!`,
+                            arrStatus: `Counted 2 → c2 = ${c2}`,
+                            activeBucket: 2,
+                            flight: { kind: 'toBucket', arrIdx: k, bucketIdx: 2, val: 2 },
+                            formulaHtml: `arr[${k}] == <strong class="text-purple-300">2</strong> (else) &nbsp;⇒&nbsp; <strong class="text-purple-300">c2++ → ${c2}</strong>`,
+                            formulaVerdict: `c2 → ${c2}`,
+                            formulaTone: 'purple'
+                        });
+                    }
+                }
+            }
+
+            scanIdx = -1;
+            valVar = undefined;
+            pushStep({
+                line: 19,
+                phase: 'Pass 1 Complete ✓',
+                narration: `Pass 1 ends! Frequencies counted: c0 = ${c0}, c1 = ${c1}, c2 = ${c2} (sum = ${c0 + c1 + c2}).`,
+                arrStatus: `Counts: c0=${c0}, c1=${c1}, c2=${c2}`,
+                formulaHtml: `Pass 1 Done: <strong class="text-sky-300">c0=${c0}</strong>, <strong class="text-amber-300">c1=${c1}</strong>, <strong class="text-purple-300">c2=${c2}</strong>`,
+                formulaVerdict: 'Pass 1 ✓',
+                formulaTone: 'emerald'
+            });
+
+            // PASS 2 (Lines 24-27): Overwrite arr[] in sorted order
+            activePass = 2;
+            idxVar = 0;
+            pushStep({
+                line: 24,
+                phase: 'int idx = 0 (Pass 2)',
+                narration: 'Initializes write pointer idx = 0 to overwrite arr[] in place with all 0s, then 1s, then 2s!',
+                arrStatus: 'Pass 2: Overwriting arr[]...'
+            });
+
+            // Line 25: while (c0-- > 0) arr[idx++] = 0;
+            while (true) {
+                const oldC0 = c0;
+                c0--;
+                if (oldC0 > 0) {
+                    const writePos = idxVar;
+                    arr[writePos] = 0;
+                    idxVar++;
+                    writtenCount = idxVar;
+                    pushStep({
+                        line: 25,
+                        phase: `c0(${oldC0})>0 → arr[${writePos}] = 0`,
+                        narration: `c0-- > 0 (${oldC0} > 0 TRUE, c0 → ${c0}) → overwrites arr[${writePos}] = 0 and advances idx → ${idxVar}!`,
+                        arrStatus: `Wrote 0 → arr[${writePos}]`,
+                        activeBucket: 0,
+                        flight: { kind: 'toArr', arrIdx: writePos, bucketIdx: 0, val: 0 },
+                        formulaHtml: `c0-- (${oldC0}→${c0}) &gt; 0 ✓ &nbsp;⇒&nbsp; <strong class="text-sky-300">arr[${writePos}] = 0</strong> (idx → ${idxVar})`,
+                        formulaVerdict: `arr[${writePos}] = 0`,
+                        formulaTone: 'sky'
+                    });
+                } else {
+                    pushStep({
+                        line: 25,
+                        phase: `c0(${oldC0})>0 False (c0 → ${c0})`,
+                        narration: `Terminating check: old c0 (${oldC0}) > 0 is FALSE (post-decrement leaves c0 = ${c0}). All 0s written!`,
+                        formulaHtml: `c0-- (${oldC0}→${c0}) &gt; 0 is <strong>FALSE</strong> → moving to 1s`,
+                        formulaVerdict: '0s Done ✓',
+                        formulaTone: 'neutral'
+                    });
+                    break;
+                }
+            }
+
+            // Line 26: while (c1-- > 0) arr[idx++] = 1;
+            while (true) {
+                const oldC1 = c1;
+                c1--;
+                if (oldC1 > 0) {
+                    const writePos = idxVar;
+                    arr[writePos] = 1;
+                    idxVar++;
+                    writtenCount = idxVar;
+                    pushStep({
+                        line: 26,
+                        phase: `c1(${oldC1})>0 → arr[${writePos}] = 1`,
+                        narration: `c1-- > 0 (${oldC1} > 0 TRUE, c1 → ${c1}) → overwrites arr[${writePos}] = 1 and advances idx → ${idxVar}!`,
+                        arrStatus: `Wrote 1 → arr[${writePos}]`,
+                        activeBucket: 1,
+                        flight: { kind: 'toArr', arrIdx: writePos, bucketIdx: 1, val: 1 },
+                        formulaHtml: `c1-- (${oldC1}→${c1}) &gt; 0 ✓ &nbsp;⇒&nbsp; <strong class="text-amber-300">arr[${writePos}] = 1</strong> (idx → ${idxVar})`,
+                        formulaVerdict: `arr[${writePos}] = 1`,
+                        formulaTone: 'amber'
+                    });
+                } else {
+                    pushStep({
+                        line: 26,
+                        phase: `c1(${oldC1})>0 False (c1 → ${c1})`,
+                        narration: `Terminating check: old c1 (${oldC1}) > 0 is FALSE (post-decrement leaves c1 = ${c1}). All 1s written!`,
+                        formulaHtml: `c1-- (${oldC1}→${c1}) &gt; 0 is <strong>FALSE</strong> → moving to 2s`,
+                        formulaVerdict: '1s Done ✓',
+                        formulaTone: 'neutral'
+                    });
+                    break;
+                }
+            }
+
+            // Line 27: while (c2-- > 0) arr[idx++] = 2;
+            while (true) {
+                const oldC2 = c2;
+                c2--;
+                if (oldC2 > 0) {
+                    const writePos = idxVar;
+                    arr[writePos] = 2;
+                    idxVar++;
+                    writtenCount = idxVar;
+                    pushStep({
+                        line: 27,
+                        phase: `c2(${oldC2})>0 → arr[${writePos}] = 2`,
+                        narration: `c2-- > 0 (${oldC2} > 0 TRUE, c2 → ${c2}) → overwrites arr[${writePos}] = 2 and advances idx → ${idxVar}!`,
+                        arrStatus: `Wrote 2 → arr[${writePos}]`,
+                        activeBucket: 2,
+                        flight: { kind: 'toArr', arrIdx: writePos, bucketIdx: 2, val: 2 },
+                        formulaHtml: `c2-- (${oldC2}→${c2}) &gt; 0 ✓ &nbsp;⇒&nbsp; <strong class="text-purple-300">arr[${writePos}] = 2</strong> (idx → ${idxVar})`,
+                        formulaVerdict: `arr[${writePos}] = 2`,
+                        formulaTone: 'purple'
+                    });
+                } else {
+                    pushStep({
+                        line: 27,
+                        phase: `c2(${oldC2})>0 False (c2 → ${c2})`,
+                        narration: `Terminating check: old c2 (${oldC2}) > 0 is FALSE (post-decrement leaves c2 = ${c2}). All 2s written!`,
+                        formulaHtml: `c2-- (${oldC2}→${c2}) &gt; 0 is <strong>FALSE</strong> → array sorted!`,
+                        formulaVerdict: '2s Done ✓',
+                        formulaTone: 'emerald'
+                    });
+                    break;
+                }
+            }
+
+            // Line 28: method ends
+            activePass = 3;
+            frameActive = false;
+            pushStep({
+                line: 28,
+                phase: 'Completed ✓',
+                narration: `sort012Normal() finishes and pops its stack frame! Sorted in-place: [${arr.join(', ')}] (O(N) time, O(1) space).`,
+                arrStatus: `Sorted: [${arr.join(', ')}] ★`,
+                formulaHtml: `Sorted Result: <strong class="text-emerald-300">[${arr.join(', ')}] ★</strong>`,
+                formulaVerdict: 'Done ★',
+                formulaTone: 'emerald',
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+            document.querySelectorAll('.is-landing-hide').forEach((n) => n.classList.remove('is-landing-hide'));
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function renderArcsAndFlights(step, animateFlight) {
+            cancelActiveAnimations();
+            if (!step.flight) return;
+
+            const { kind, arrIdx, bucketIdx, val } = step.flight;
+            const arrNode = el.arrStripInner.querySelector(`[data-a="${arrIdx}"]`);
+            const bucketNode = bucketIdx === 0 ? el.bucket0 : (bucketIdx === 1 ? el.bucket1 : el.bucket2);
+            const rArr = getRelRect(arrNode, el.visualCanvas);
+            const rBkt = getRelRect(bucketNode, el.visualCanvas);
+            if (!rArr || !rBkt) return;
+
+            const isToArr = kind === 'toArr';
+            const st = VAL_STYLE[val];
+            const sx = isToArr ? rBkt.cx : rArr.cx;
+            const sy = isToArr ? rBkt.top - 2 : rArr.bottom + 2;
+            const ex = isToArr ? rArr.cx : rBkt.cx;
+            const ey = isToArr ? rArr.bottom + 3 : rBkt.top - 3;
+            const mx = (sx + ex) / 2;
+            const my = (sy + ey) / 2;
+
+            el.arcGroup.appendChild(svgEl('path', {
+                d: `M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`,
+                fill: 'none',
+                stroke: st.hex,
+                'stroke-width': 2.4,
+                class: 'arc-animated',
+                'marker-end': `url(#${st.marker})`
+            }));
+
+            if (!animateFlight) return;
+
+            if (isToArr) arrNode.classList.add('is-landing-hide');
+
+            const token = document.createElement('div');
+            token.className = 'flying-token px-3 py-1 rounded-full font-mono-code text-xs font-extrabold text-white border-2 shadow-2xl whitespace-nowrap';
+            token.style.left = '0px';
+            token.style.top = '0px';
+            token.style.background = st.bg;
+            token.style.borderColor = st.border;
+            token.textContent = isToArr ? `Write ${val} → arr[${arrIdx}]` : `+1 → c${val}`;
+            el.ghostLayer.appendChild(token);
+
+            const hw = token.offsetWidth / 2;
+            const hh = token.offsetHeight / 2;
+            const dur = Math.max(170, Math.round(440 / Math.min(speedMultiplier, 2.5)));
+            const wa = token.animate([
+                { transform: `translate(${sx - hw}px, ${sy - hh}px) scale(0.92)`, opacity: 0.96 },
+                { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.14)`, opacity: 1, offset: 0.5 },
+                { transform: `translate(${ex - hw}px, ${ey - hh}px) scale(1)`, opacity: 1 }
+            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+            wa.onfinish = () => {
+                if (isToArr) arrNode.classList.remove('is-landing-hide');
+                const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' });
+                fade.onfinish = () => token.remove();
+            };
+            activeAnimations.push(wa);
+        }
+
+        function renderStage(step) {
+            // 1. Two-Pass Pipeline Banners
+            if (step.activePass === 1) {
+                el.pass1Banner.className = 'glass-subcard rounded-xl px-3 py-1.5 border border-sky-400/75 bg-sky-500/15 flex items-center justify-between transition-all';
+                el.pass1Pill.textContent = 'ACTIVE';
+                el.pass1Pill.className = 'text-[9.5px] font-bold text-sky-200';
+                el.pass2Banner.className = 'glass-subcard rounded-xl px-3 py-1.5 border border-white/15 flex items-center justify-between transition-all';
+                el.pass2Pill.textContent = 'Pending';
+                el.pass2Pill.className = 'text-[9.5px] text-slate-400';
+            } else if (step.activePass === 2) {
+                el.pass1Banner.className = 'glass-subcard rounded-xl px-3 py-1.5 border border-emerald-400/45 bg-emerald-500/10 flex items-center justify-between transition-all';
+                el.pass1Pill.textContent = 'DONE ✓';
+                el.pass1Pill.className = 'text-[9.5px] font-bold text-emerald-300';
+                el.pass2Banner.className = 'glass-subcard rounded-xl px-3 py-1.5 border border-amber-400/75 bg-amber-500/15 flex items-center justify-between transition-all';
+                el.pass2Pill.textContent = 'ACTIVE';
+                el.pass2Pill.className = 'text-[9.5px] font-bold text-amber-200';
+            } else if (step.activePass === 3) {
+                el.pass1Banner.className = 'glass-subcard rounded-xl px-3 py-1.5 border border-emerald-400/45 bg-emerald-500/10 flex items-center justify-between transition-all';
+                el.pass1Pill.textContent = 'DONE ✓';
+                el.pass1Pill.className = 'text-[9.5px] font-bold text-emerald-300';
+                el.pass2Banner.className = 'glass-subcard rounded-xl px-3 py-1.5 border border-emerald-400/60 bg-emerald-500/12 flex items-center justify-between transition-all';
+                el.pass2Pill.textContent = 'DONE ✓';
+                el.pass2Pill.className = 'text-[9.5px] font-bold text-emerald-300';
+            } else {
+                el.pass1Banner.className = 'glass-subcard rounded-xl px-3 py-1.5 border border-white/15 flex items-center justify-between transition-all';
+                el.pass1Pill.textContent = 'Pending';
+                el.pass1Pill.className = 'text-[9.5px] text-slate-400';
+                el.pass2Banner.className = 'glass-subcard rounded-xl px-3 py-1.5 border border-white/15 flex items-center justify-between transition-all';
+                el.pass2Pill.textContent = 'Pending';
+                el.pass2Pill.className = 'text-[9.5px] text-slate-400';
+            }
+
+            // 2. Array int[] arr
+            if (step.arr.length === 0) {
+                el.arrStripInner.innerHTML = `<div class="text-xs font-mono-code text-slate-400 py-8">Empty array [] → returns immediately</div>`;
+            } else {
+                const tileH = viewMode === 'boxes' ? 'h-16' : 'h-[104px]';
+                el.arrStripInner.innerHTML = step.arr.map((val, idx) => {
+                    const st = VAL_STYLE[val] || VAL_STYLE[0];
+                    const isScan = !step.isDone && step.activePass === 1 && step.scanIdx === idx;
+                    const isWrite = step.flight && step.flight.kind === 'toArr' && step.flight.arrIdx === idx;
+                    const isWritten = step.activePass >= 2 && idx < step.writtenCount;
+                    const isStale = step.activePass === 2 && idx >= step.writtenCount && !isWrite;
+
+                    let cls = '';
+                    if (isWrite) cls += ' is-write-active';
+                    else if (isScan) cls += ' is-scan-active';
+                    else if (isWritten) cls += ' is-written';
+                    else if (isStale) cls += ' is-stale-pass2';
+
+                    const sub = isWrite ? 'wrote ✓' : (isWritten ? 'sorted' : (isScan ? 'val ↦' : (isStale ? 'old' : `v=${val}`)));
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-lg font-extrabold text-white">${val}</span><span class="text-[7px] font-bold mt-1 text-slate-200">${sub}</span></div>`
+                        : `<div class="h-[24px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-sm font-extrabold text-white">${val}</span><span class="text-[6.8px] font-bold mt-0.5 text-slate-200">${sub}</span></div><div class="w-full h-[62px] shrink-0 flex items-end px-0.5"><div class="liquid-bar w-full" style="height:${st.barPct}%;background:${st.bar};"></div></div>`;
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${st.bg};border-color:${st.border};box-shadow:0 8px 18px ${st.glow};`;
+
+                    let ptrTag = '<span class="h-[16px]"></span>';
+                    if (isScan) ptrTag = `<span class="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-300 text-[8.5px] font-bold text-amber-100">val</span>`;
+                    else if (isWrite) ptrTag = `<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-300 text-[8.5px] font-bold text-emerald-100">idx</span>`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-a="${idx}" class="arr-tile ${cls} w-12 sm:w-[56px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between font-mono-code" style="${boxStyle}">${inner}</div>
+                            <span class="text-[9px] font-mono-code ${isScan ? 'text-amber-300 font-bold' : (isWrite ? 'text-emerald-300 font-bold' : 'text-slate-400')}">[${idx}]</span>
+                            <div class="h-[16px] flex items-center justify-center">${ptrTag}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Three Counting Buckets (c0, c1, c2)
+            const maxCap = Math.max(1, step.n);
+            const buckets = [
+                { id: 0, card: el.bucket0, fill: el.fill0, valEl: el.b0Val, pips: el.b0Pips, cnt: step.c0, pipCls: 'bg-sky-400/80 text-slate-950' },
+                { id: 1, card: el.bucket1, fill: el.fill1, valEl: el.b1Val, pips: el.b1Pips, cnt: step.c1, pipCls: 'bg-amber-400/85 text-slate-950' },
+                { id: 2, card: el.bucket2, fill: el.fill2, valEl: el.b2Val, pips: el.b2Pips, cnt: step.c2, pipCls: 'bg-purple-400/85 text-slate-950' }
+            ];
+            buckets.forEach((b) => {
+                const displayCnt = b.cnt === undefined ? 0 : b.cnt;
+                const posCnt = Math.max(0, displayCnt);
+                b.valEl.textContent = b.cnt === undefined ? '—' : String(b.cnt);
+                b.valEl.className = b.cnt < 0
+                    ? 'text-2xl font-extrabold text-slate-500 text-center relative z-10'
+                    : 'text-2xl font-extrabold text-white text-center relative z-10';
+                b.fill.style.height = `${Math.round((posCnt / maxCap) * 100)}%`;
+                b.card.classList.toggle('is-bucket-active', step.activeBucket === b.id);
+                b.pips.innerHTML = posCnt > 0
+                    ? Array.from({ length: Math.min(posCnt, 12) }, () => `<span class="w-4 h-4 rounded-full ${b.pipCls} text-[9px] font-extrabold flex items-center justify-center">${b.id}</span>`).join('')
+                    : `<span class="text-[9px] text-slate-500">${b.cnt < 0 ? 'drained' : 'empty'}</span>`;
+            });
+
+            // 4. Formula Bar
+            el.formulaExpr.innerHTML = step.formulaHtml || 'Pass 1 counts c0, c1, c2 → Pass 2 overwrites arr[idx++] with 0s, then 1s, then 2s';
+            el.formulaVerdict.textContent = step.formulaVerdict || (step.isDone ? 'Done ★' : 'Idle');
+            if (step.formulaTone === 'emerald') {
+                el.formulaBar.className = 'glass-subcard rounded-xl px-3 py-2 border border-emerald-400/65 bg-emerald-500/12 flex flex-wrap items-center justify-between gap-2 font-mono-code text-xs transition-all';
+                el.formulaVerdict.className = 'px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-[10.5px] font-bold text-emerald-100';
+            } else if (step.formulaTone === 'sky') {
+                el.formulaBar.className = 'glass-subcard rounded-xl px-3 py-2 border border-sky-400/60 bg-sky-500/10 flex flex-wrap items-center justify-between gap-2 font-mono-code text-xs transition-all';
+                el.formulaVerdict.className = 'px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-[10.5px] font-bold text-sky-100';
+            } else if (step.formulaTone === 'amber') {
+                el.formulaBar.className = 'glass-subcard rounded-xl px-3 py-2 border border-amber-400/60 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 font-mono-code text-xs transition-all';
+                el.formulaVerdict.className = 'px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400 text-[10.5px] font-bold text-amber-100';
+            } else if (step.formulaTone === 'purple') {
+                el.formulaBar.className = 'glass-subcard rounded-xl px-3 py-2 border border-purple-400/60 bg-purple-500/10 flex flex-wrap items-center justify-between gap-2 font-mono-code text-xs transition-all';
+                el.formulaVerdict.className = 'px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400 text-[10.5px] font-bold text-purple-100';
+            } else {
+                el.formulaBar.className = 'glass-subcard rounded-xl px-3 py-2 border border-white/15 flex flex-wrap items-center justify-between gap-2 font-mono-code text-xs transition-all';
+                el.formulaVerdict.className = 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10.5px] font-bold text-slate-400';
+            }
+        }
+
+        function renderMemoryPanel(mem) {
+            el.memFrames.textContent = mem.framesActive;
+            el.memVars.textContent = mem.stackVars.length;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(N) — int[${currentArr.length}] arr`;
+
+            el.stackStatusPill.textContent = mem.framesActive ? 'ACTIVE' : 'POPPED';
+            el.stackStatusPill.className = mem.framesActive
+                ? 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
+                : 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+
+            if (!mem.stackVars.length) {
+                el.stackVarsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">sort012Normal() stack frame popped. 0 active frames.</div>`;
+            } else {
+                el.stackVarsList.innerHTML = mem.stackVars.map((v) => {
+                    const bCls = v.tone === 'sky'
+                        ? 'border-sky-400/65 bg-sky-500/10'
+                        : (v.tone === 'amber'
+                            ? 'border-amber-400/65 bg-amber-500/10'
+                            : (v.tone === 'purple'
+                                ? 'border-purple-400/65 bg-purple-500/10'
+                                : (v.tone === 'emerald'
+                                    ? 'border-emerald-400/65 bg-emerald-500/10'
+                                    : (v.isRef ? 'border-sky-400/45' : 'border-white/10'))));
+                    return `
+                        <div data-stack-target="${v.targetId || ''}"
+                             class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                            <span class="text-[10px] font-bold text-indigo-300 truncate">${v.name}</span>
+                            <span class="text-[10px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${v.value}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                <div id="${obj.id}" class="rounded-lg border p-2.5 border-emerald-400/35 bg-emerald-500/10">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-100 text-[10.5px]">${obj.title}</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-950/70 text-emerald-300">${obj.status}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-300 mt-1 break-all">${obj.detail}</div>
+                </div>
+            `).join('');
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: '#34d399',
+                    'stroke-width': 2,
+                    class: 'arc-animated',
+                    'marker-end': 'url(#memArrowEmerald)'
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.5, fill: '#34d399' }));
+            });
+        }
+
+        function renderStep(idx, animateFlight = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const passLabel = s.activePass === 1 ? 'Pass 1 (Count)' : (s.activePass === 2 ? 'Pass 2 (Overwrite)' : (s.activePass === 3 ? 'Done' : 'Init'));
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgePassTop.textContent = `Pass: ${passLabel}`;
+            el.badgeCountsTop.textContent = `c0=${s.c0 ?? 0}, c1=${s.c1 ?? 0}, c2=${s.c2 ?? 0}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiPass.textContent = passLabel;
+            el.kpiPassSub.textContent = 'Count → Overwrite';
+
+            if (s.activePass === 1 && s.valVar !== undefined) {
+                el.kpiPtr.textContent = `val = ${s.valVar}`;
+                el.kpiPtrSub.textContent = `arr[${s.scanIdx}]`;
+            } else if (s.activePass === 2 && s.idxVar !== undefined) {
+                el.kpiPtr.textContent = `idx = ${s.idxVar}`;
+                el.kpiPtrSub.textContent = 'Write cursor';
+            } else {
+                el.kpiPtr.textContent = '—';
+                el.kpiPtrSub.textContent = 'val (P1) / idx (P2)';
+            }
+
+            el.kpiC0.textContent = s.c0 !== undefined ? `${s.c0}` : '—';
+            el.kpiC0Sub.textContent = s.c0 < 0 ? 'Post-dec exit' : '0s remaining';
+            el.kpiC1.textContent = s.c1 !== undefined ? `${s.c1}` : '—';
+            el.kpiC1Sub.textContent = s.c1 < 0 ? 'Post-dec exit' : '1s remaining';
+            el.kpiC2.textContent = s.c2 !== undefined ? `${s.c2}` : '—';
+            el.kpiC2Sub.textContent = s.c2 < 0 ? 'Post-dec exit' : '2s remaining';
+
+            if (s.activeBucket === 0) {
+                el.kpiC0Card.classList.remove('flash-pop'); void el.kpiC0Card.offsetWidth; el.kpiC0Card.classList.add('flash-pop');
+            } else if (s.activeBucket === 1) {
+                el.kpiC1Card.classList.remove('flash-pop'); void el.kpiC1Card.offsetWidth; el.kpiC1Card.classList.add('flash-pop');
+            } else if (s.activeBucket === 2) {
+                el.kpiC2Card.classList.remove('flash-pop'); void el.kpiC2Card.offsetWidth; el.kpiC2Card.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = s.frameActive ? 'Frame: sort012Normal()' : 'Frame: popped';
+            el.arrTitle.textContent = `int[] arr (n = ${s.n}) — Sky: 0 | Amber: 1 | Purple: 2`;
+            el.arrStatusBadge.textContent = s.arrStatus;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `Input: [${currentArr.join(', ')}]`;
+            el.ioOutput.textContent = `Normal : ${s.isDone ? `[${s.arr.join(', ')}]` : 'in progress'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => renderArcsAndFlights(s, animateFlight));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flight ? 540 : 280;
+            const delay = Math.max(55, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(arrList, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentArr = [...arrList];
+            el.customArrInput.value = currentArr.join(', ');
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentArr);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>In: [${p.arr.join(', ')}]</div>
+                            <div class="text-emerald-300 font-bold">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-sky-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.arr, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function parse012List(raw) {
+            const trimmed = raw.trim();
+            if (!trimmed) return [];
+            const tokens = trimmed.split(/[\s,]+/).filter(Boolean);
+            const nums = tokens.map(Number);
+            if (nums.some((v) => !Number.isInteger(v) || v < 0 || v > 2)) return null;
+            return nums;
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.arr, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const parsed = parse012List(el.customArrInput.value);
+                if (parsed === null) {
+                    showError('Please enter only 0, 1, or 2 separated by commas or spaces.');
+                    return;
+                }
+                if (parsed.length > 12) {
+                    showError('Please enter 12 or fewer elements so the array and buckets stay crisp.');
+                    return;
+                }
+                loadDataset(parsed);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].arr, 0);
+        });
+    </script>
+</body>
+</html>
