@@ -11150,5 +11150,194 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/ransom-note/"
+  },
+  {
+    "id": "intersection-of-two-arrays-ii",
+    "number": 350,
+    "title": "Intersection of Two Arrays II",
+    "slug": "intersection-of-two-arrays-ii",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Hashing"
+    ],
+    "addedDate": "2026-12-16",
+    "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_bruteforce_visualizer.html",
+    "solutions": [
+      {
+        "id": "brute-force-visited-array",
+        "label": "Brute Force — Nested Loops + Visited Array",
+        "badge": "Approach 1 · O(n × m) · O(m) Space",
+        "approach": "Iterate through each element of nums1 and linearly scan nums2 for a matching value that has not been marked in a boolean[] visited array. When found, append the element to ArrayList<Integer> result, mark visited[j] = true so duplicate occurrences are matched one-to-one, and break out of the inner loop.",
+        "timeComplexity": "O(n × m)",
+        "spaceComplexity": "O(m)",
+        "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_bruteforce_visualizer.html",
+        "flowSteps": [
+          "Allocate boolean[] visited of length nums2.length and an empty ArrayList<Integer> result",
+          "For each index i in nums1, scan index j across nums2",
+          "If !visited[j] && nums1[i] == nums2[j], add nums1[i] to result, set visited[j] = true, and break",
+          "Convert result to int[] and return the intersection with multiplicities preserved"
+        ]
+      }
+    ],
+    "description": "Given two integer arrays `nums1` and `nums2`, return an array of their intersection. Each element in the result must appear as many times as it shows in both arrays and you may return the result in any order.",
+    "inputFormat": "Two integer arrays `nums1` and `nums2`.",
+    "outputFormat": "An integer array containing the multiset intersection of `nums1` and `nums2`.",
+    "constraints": [
+      "1 <= nums1.length, nums2.length <= 1000",
+      "0 <= nums1[i], nums2[j] <= 1000"
+    ],
+    "examples": [
+      {
+        "input": "nums1 = [1, 2, 2, 1], nums2 = [2, 2]",
+        "output": "[2, 2]"
+      },
+      {
+        "input": "nums1 = [4, 9, 5], nums2 = [9, 4, 9, 8, 4]",
+        "output": "[4, 9]",
+        "explanation": "[9, 4] is also accepted."
+      }
+    ],
+    "approach": "Use a `boolean[] visited` array of size `nums2.length` alongside nested loops. For each element in `nums1`, scan `nums2` for an unmatched equal element (`!visited[j] && nums1[i] == nums2[j]`), append it to `result`, mark `visited[j] = true`, and break immediately so each copy in `nums1` consumes at most one matching copy in `nums2`.",
+    "flowSteps": [
+      "Initialize boolean[] visited = new boolean[nums2.length] and List<Integer> result",
+      "Loop i from 0 to nums1.length - 1",
+      "Scan j from 0 to nums2.length - 1 checking !visited[j] && nums1[i] == nums2[j]",
+      "On match, add nums1[i] to result, mark visited[j] = true, and break",
+      "Convert result to int[] and return"
+    ],
+    "timeComplexity": "O(n × m)",
+    "timeComplexityExplanation": "For each of the n elements in nums1, the inner loop scans up to m elements in nums2.",
+    "spaceComplexity": "O(m)",
+    "spaceComplexityExplanation": "Uses a boolean[] visited array of size m = nums2.length (excluding the output array).",
+    "keyObservations": [
+      "Without a visited[] flag (or decrementing counts), duplicate matches in nums1 would reuse the same index in nums2.",
+      "Breaking out of the inner loop immediately after the first unused match guarantees one-to-one pairing."
+    ],
+    "importantPattern": "Visited Tracking for Multiset Matching",
+    "commonMistakes": [
+      "Forgetting to mark visited[j] = true or forgetting to break after a match, producing extra duplicates.",
+      "Returning a Set-style unique intersection instead of preserving duplicate frequencies."
+    ],
+    "optimalApproach": "Store frequencies of the smaller array in a HashMap (or int[1001] count array) and decrement counts while scanning the other array for O(n + m) time.",
+    "relatedProblems": [
+      {
+        "number": 349,
+        "title": "Intersection of Two Arrays",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 383,
+        "title": "Ransom Note",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/intersection-of-two-arrays-ii/"
+  },
+  {
+    "id": "word-pattern",
+    "number": 290,
+    "title": "Word Pattern",
+    "slug": "word-pattern",
+    "difficulty": "Easy",
+    "categories": [
+      "Strings",
+      "Hashing"
+    ],
+    "addedDate": "2026-12-16",
+    "visualizerUrl": "/visualizers/word_pattern_two_hashmaps_visualizer.html",
+    "solutions": [
+      {
+        "id": "two-hashmaps",
+        "label": "Optimized Two HashMaps",
+        "badge": "Optimal · O(n) · O(n) Space",
+        "approach": "Split string s by spaces into words and verify words.length == pattern.length(). Maintain two HashMaps: mapPattern (Character -> String) and mapWord (String -> Character). At each index i, reject if either existing mapping conflicts with the current (char, word) pair; otherwise record both directions.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/word_pattern_two_hashmaps_visualizer.html",
+        "flowSteps": [
+          "Split s by single space into String[] words; return false if pattern.length() != words.length",
+          "Initialize mapPattern (Character -> String) and mapWord (String -> Character)",
+          "For each i, check if mapPattern contains ch with a different word or mapWord contains word with a different ch",
+          "Insert (ch -> word) and (word -> ch) into both maps; return true after loop finishes"
+        ]
+      },
+      {
+        "id": "brute-force-pairwise",
+        "label": "Brute Force — Pairwise Comparison",
+        "badge": "Approach 1 · O(n² × L) · O(n) Space",
+        "approach": "Split s into words and verify equal length with pattern. Compare every pair of indices (i, j) with 0 <= i < j < n and check whether (pattern.charAt(i) == pattern.charAt(j)) matches words[i].equals(words[j]). If samePattern != sameWord for any pair, return false.",
+        "timeComplexity": "O(n² × L)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/word_pattern_bruteforce_visualizer.html",
+        "flowSteps": [
+          "Split s into String[] words; return false if words.length != pattern.length()",
+          "Loop over all index pairs i < j from 0 to n - 1",
+          "Compute samePattern = (pattern.charAt(i) == pattern.charAt(j)) and sameWord = words[i].equals(words[j])",
+          "If samePattern != sameWord, return false immediately; return true if all pairs match"
+        ]
+      }
+    ],
+    "description": "Given a `pattern` and a string `s`, find if `s` follows the same pattern. Here follow means a full match, such that there is a bijection between a letter in `pattern` and a non-empty word in `s`.",
+    "inputFormat": "A string `pattern` of lowercase English letters and a space-separated string `s` of words.",
+    "outputFormat": "`true` if `s` follows `pattern` via a bijection, otherwise `false`.",
+    "constraints": [
+      "1 <= pattern.length <= 300",
+      "1 <= s.length <= 3000",
+      "pattern contains only lowercase English letters",
+      "s contains only lowercase English letters and spaces ' ' with no leading/trailing spaces"
+    ],
+    "examples": [
+      {
+        "input": "pattern = \"abba\", s = \"dog cat cat dog\"",
+        "output": "true"
+      },
+      {
+        "input": "pattern = \"abba\", s = \"dog cat cat fish\"",
+        "output": "false"
+      },
+      {
+        "input": "pattern = \"aaaa\", s = \"dog cat cat dog\"",
+        "output": "false"
+      },
+      {
+        "input": "pattern = \"ab\", s = \"dog dog\"",
+        "output": "false"
+      }
+    ],
+    "approach": "Check bijection between pattern characters and words using two complementary approaches: (1) Optimized Two HashMaps enforcing consistent `char -> word` and `word -> char` mappings in `O(n)` time, or (2) Brute Force pairwise equality comparison (`samePattern == sameWord`) across all `i < j`.",
+    "flowSteps": [
+      "Split s into String[] words and verify words.length == pattern.length()",
+      "Compare two-way mappings (mapPattern and mapWord) or pairwise equality across indices",
+      "Return false on any mismatch or conflict in bijection",
+      "Return true if all character-to-word correspondences hold"
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Two HashMaps verify each character-word pair in O(1) average time per position (plus O(L) string hashing/equality).",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Stores the split String[] words array and up to 26 character-word entries in the two HashMaps.",
+    "keyObservations": [
+      "A single HashMap (char -> word) is insufficient because two different pattern characters could map to the same word (e.g., pattern=\"ab\", s=\"dog dog\").",
+      "Pairwise checking (samePattern == sameWord) captures the exact mathematical definition of a bijection without auxiliary maps."
+    ],
+    "importantPattern": "Bijection / Two-Way Mapping",
+    "commonMistakes": [
+      "Forgetting to check if words.length != pattern.length() before indexing.",
+      "Using only one HashMap or comparing Strings with == instead of .equals() in Java."
+    ],
+    "optimalApproach": "Maintain two HashMaps (Character -> String and String -> Character) for O(n) average time bijection verification.",
+    "relatedProblems": [
+      {
+        "number": 205,
+        "title": "Isomorphic Strings",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 242,
+        "title": "Valid Anagram",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/word-pattern/"
   }
 ];

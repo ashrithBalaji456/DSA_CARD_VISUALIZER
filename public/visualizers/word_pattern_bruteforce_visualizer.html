@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Word Pattern (Brute Force — Pairwise Comparison O(n² × L)) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.15), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.14), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(245, 158, 11, 0.3));
+            border: 1px solid rgba(125, 211, 252, 0.82);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Bulky Liquid-Glass Tiles */
+        .item-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.48), rgba(15, 23, 42, 0.74));
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+        }
+        .item-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .item-tile.is-ptr-i {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.56) !important;
+            transform: translateY(-4px) scale(1.05);
+            z-index: 25;
+        }
+        .item-tile.is-ptr-j {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.56) !important;
+            transform: translateY(-4px) scale(1.05);
+            z-index: 25;
+        }
+        .item-tile.is-conflict {
+            outline: 3px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 26px rgba(244, 63, 94, 0.72) !important;
+            transform: scale(1.07);
+            z-index: 28;
+        }
+        .item-tile.is-passed {
+            outline: 2px solid rgba(52, 211, 153, 0.85) !important;
+            outline-offset: 1px;
+        }
+
+        /* Chunky, Wide, Glossy Bulky Liquid Bar */
+        .bulky-bar {
+            position: relative;
+            width: 100%;
+            border-radius: 11px 11px 6px 6px;
+            overflow: hidden;
+            box-shadow:
+                inset 0 3px 6px rgba(255, 255, 255, 0.42),
+                inset 0 -5px 11px rgba(2, 6, 23, 0.52),
+                0 6px 14px rgba(2, 6, 23, 0.46);
+            transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+        }
+        .bulky-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.35));
+        }
+        .bulky-bar::after {
+            content: '';
+            position: absolute;
+            top: 4px; left: 10%; width: 22%; bottom: 4px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.05));
+            pointer-events: none;
+        }
+
+        /* Upper-Triangular Pairwise Matrix Cell */
+        .pair-cell {
+            min-width: 44px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(15, 23, 42, 0.55);
+            color: #64748b;
+            transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+        }
+        .pair-cell.is-ok {
+            border-color: rgba(52, 211, 153, 0.52);
+            background: rgba(16, 185, 129, 0.22);
+            color: #a7f3d0;
+        }
+        .pair-cell.is-active {
+            outline: 2px solid #fbbf24;
+            background: rgba(245, 158, 11, 0.3) !important;
+            color: #ffffff !important;
+            transform: scale(1.08);
+            z-index: 10;
+        }
+        .pair-cell.is-fail {
+            outline: 2.5px solid #fb7185;
+            background: rgba(244, 63, 94, 0.42) !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 14px rgba(244, 63, 94, 0.55);
+            transform: scale(1.1);
+            z-index: 12;
+        }
+
+        /* Smoothly Gliding Pointers */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 575px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.7px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.7px;
+            line-height: 1.5;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(245, 158, 11, 0.14));
+            border-left-color: #38bdf8;
+            box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #7dd3fc; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #fbbf24);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #fbbf24);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-amber-400 to-purple-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-sky-500/20 shrink-0">
+                        n²
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-amber-200 bg-clip-text text-transparent truncate">
+                            Word Pattern — Approach 1: Brute Force (Pairwise Comparison)
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                            <span>Split Sentence • Compare Every Pair (i, j): samePattern == sameWord • O(n² × L) Time • O(n) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgePairTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    Pair (i, j): —
+                </span>
+                <span id="badgeValidTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    valid: true
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-amber-400 min-w-[270px]">
+                        <option value="0">1: Example 1 ("abba", "dog cat cat dog" → true)</option>
+                        <option value="1">2: Example 2 ("abba", "dog cat cat fish" → false)</option>
+                        <option value="2">3: Example 3 ("aaaa", "dog cat cat dog" → false)</option>
+                        <option value="3">4: Reverse Bijection Trap ("abba", "dog dog dog dog" → false)</option>
+                        <option value="4">5: Edge — Length Mismatch ("abc", "dog cat" → false early!)</option>
+                        <option value="5">6: Edge — Single Word ("a", "dog" → true, 0 pairs)</option>
+                        <option value="6">7: 4-Word Distinct Match ("abca", "sun moon star sun" → true)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">pattern:</span>
+                    <input id="customPattern" type="text" value="abba" maxlength="7" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-20 outline-none focus:border-sky-400" aria-label="Pattern string" />
+                    <span class="text-purple-300 font-semibold">s (words):</span>
+                    <input id="customSentence" type="text" value="dog cat cat dog" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-44 sm:w-52 outline-none focus:border-purple-400" aria-label="Sentence string" />
+                    <button id="btnLoadCustom" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-200">
+                        Run O(n²)
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>INDEX i</span>
+                            <span class="text-sky-400 text-xs">i</span>
+                        </div>
+                        <div id="kpiI" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiISub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">First position</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>INDEX j</span>
+                            <span class="text-amber-400 text-xs">j</span>
+                        </div>
+                        <div id="kpiJ" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiJSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Second position</div>
+                    </div>
+
+                    <div id="kpiPatCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>samePattern</span>
+                            <span class="text-sky-300 text-xs">==</span>
+                        </div>
+                        <div id="kpiSamePat" class="font-mono-code text-base font-bold text-sky-200 mt-1 truncate">—</div>
+                        <div id="kpiSamePatSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">p[i] == p[j]</div>
+                    </div>
+
+                    <div id="kpiWordCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>sameWord</span>
+                            <span class="text-purple-300 text-xs">eq</span>
+                        </div>
+                        <div id="kpiSameWord" class="font-mono-code text-base font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiSameWordSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">w[i].equals(w[j])</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>VALID ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">?</span>
+                        </div>
+                        <div id="kpiValid" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">true</div>
+                        <div id="kpiValidSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">stdout: pending</div>
+                    </div>
+                </div>
+
+                <!-- MAIN STAGE: ALIGNED BULKY PATTERN & WORDS TAPES + EQUIVALENCE GATE + O(n²) PAIRWISE MATRIX -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-amber-300 text-sm">n²</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Bulky Aligned Pattern &amp; Words Tapes, Equivalence Gate &amp; Pairwise Matrix
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: ALIGNED BULKY PATTERN & WORDS TAPES -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="tapesTitle">pattern = "abba" ↔ words = ["dog", "cat", "cat", "dog"]</span>
+                                    </span>
+                                    <span id="tapesStatus" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div class="stream-scroll px-3 py-3 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[246px] flex items-center">
+                                    <div id="tapesInnerWrap" class="relative mx-auto w-max pt-10 pb-8 px-2">
+                                        <div id="ptrI" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">i ↓</div>
+                                        <div id="ptrJ" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-amber-500/30 border border-amber-300 text-amber-100 shadow-lg shadow-amber-500/30">j ↓</div>
+                                        <div id="alignedColumnsHost" class="flex items-center gap-3 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART B: LIVE samePattern == sameWord EQUIVALENCE GATE -->
+                            <div id="equivGateBox" class="glass-subcard rounded-2xl p-3 border border-white/15 grid grid-cols-1 md:grid-cols-12 gap-2 items-center font-mono-code text-xs transition-all">
+                                <div id="patPillBox" class="md:col-span-5 rounded-xl px-3 py-2 bg-slate-950/70 border border-sky-400/25 flex items-center justify-between gap-2">
+                                    <span class="text-[10.5px] text-sky-300 font-bold">samePattern</span>
+                                    <span id="patPillVal" class="text-xs font-extrabold text-slate-400">—</span>
+                                </div>
+                                <div class="md:col-span-2 flex items-center justify-center">
+                                    <span id="equivCenterBadge" class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-white/15 text-[11px] font-extrabold text-slate-400">≟</span>
+                                </div>
+                                <div id="wordPillBox" class="md:col-span-5 rounded-xl px-3 py-2 bg-slate-950/70 border border-purple-400/25 flex items-center justify-between gap-2">
+                                    <span class="text-[10.5px] text-purple-300 font-bold">sameWord</span>
+                                    <span id="wordPillVal" class="text-xs font-extrabold text-slate-400">—</span>
+                                </div>
+                            </div>
+
+                            <!-- PART C: UPPER-TRIANGULAR PAIRWISE MATRIX (i < j) -->
+                            <div class="glass-subcard rounded-2xl p-3 border border-amber-400/25 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                                    <span class="text-amber-300 font-bold uppercase tracking-wider">★ O(n²) Pairwise Check Matrix — Row i × Col j (i &lt; j)</span>
+                                    <span id="matrixBadge" class="text-amber-200 font-bold">0 / 6 pairs checked</span>
+                                </div>
+                                <div class="stream-scroll py-0.5">
+                                    <div id="pairMatrixHost" class="mx-auto w-max font-mono-code"></div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrowPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Standard I/O Console</span>
+                                <span class="text-slate-500 text-[9.5px]">Scanner / stdout</span>
+                            </div>
+                            <div id="ioStdin" class="text-[10px] text-slate-400 truncate">stdin: "abba" | "dog cat cat dog"</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to split the sentence into String[] words and compare every pair (i, j) so samePattern and sameWord always agree!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Line 4
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE LOGICAL MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — Call Stack Frame &amp; Heap String[] words
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture and <code class="font-mono-code">String</code> internals). Auxiliary space is <code class="font-mono-code text-purple-300">O(n)</code> for <code class="font-mono-code">String[] words = s.split(" ")</code>, with zero HashMaps allocated!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Words Array: <strong id="memWordsLen" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">pattern + s</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-purple-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span id="memAuxSpace" class="text-purple-300 font-bold">O(n) — String[4] words</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — 1 frame</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — boolean</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[210px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-indigo-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Call Stack · main(String[])</span>
+                        <span id="stackStatusPill" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">ACTIVE</span>
+                    </div>
+                    <div id="stackVarsList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code"></div>
+                </div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Strings &amp; String[] words</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Pairwise Logic &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Word Pattern — Approach 1: Brute Force</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Pairwise Comparison • O(n² × L) Time • O(n) Space</span>
+                    </div>
+                    <p>
+                        Given a <code class="font-mono-code text-sky-300">pattern</code> and a string <code class="font-mono-code text-purple-300">s</code> containing words, determine whether the words follow the same pattern. The mapping must be <strong>one-to-one in both directions (bijection)</strong>.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold mb-1">Supplied Examples:</div>
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-white/15 text-slate-400">
+                                    <th class="py-1">Pattern</th>
+                                    <th class="py-1">String</th>
+                                    <th class="py-1 text-right">Output</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10 text-slate-200">
+                                <tr><td class="py-1">abba</td><td class="py-1">dog cat cat dog</td><td class="py-1 text-right text-emerald-300 font-bold">true</td></tr>
+                                <tr><td class="py-1">abba</td><td class="py-1">dog cat cat fish</td><td class="py-1 text-right text-rose-300 font-bold">false</td></tr>
+                                <tr><td class="py-1">aaaa</td><td class="py-1">dog cat cat dog</td><td class="py-1 text-right text-rose-300 font-bold">false</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Approach 1: Brute Force (Supplied)</div>
+                        <p class="text-slate-300 text-[11px] mb-1.5">First split the sentence into <code class="font-mono-code">words[]</code>. For every pair of positions <code class="font-mono-code">(i, j)</code>:</p>
+                        <ul class="space-y-1 text-slate-300 list-disc list-inside text-[11px]">
+                            <li>If <code class="font-mono-code">pattern[i] == pattern[j]</code>, then <code class="font-mono-code">words[i]</code> must equal <code class="font-mono-code">words[j]</code>.</li>
+                            <li>If <code class="font-mono-code">pattern[i] != pattern[j]</code>, then <code class="font-mono-code">words[i]</code> must be different from <code class="font-mono-code">words[j]</code>.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Complexity (Supplied)</div>
+                        <div class="font-mono-code text-slate-300 space-y-0.5 text-[11px]">
+                            <div>• Time: <code class="text-amber-300">O(n² × L)</code> (L = cost of <code class="text-white">equals()</code>)</div>
+                            <div>• Space: <code class="text-purple-300">O(n)</code> for <code class="text-white">String[] words</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Why <code class="font-mono-code">samePattern != sameWord</code> Enforces Both Directions!</h3>
+                    <p class="text-xs text-slate-300">
+                        Notice how clean the single boolean XOR check <code class="font-mono-code text-amber-300">if (samePattern != sameWord)</code> is:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong>Case 1 (<code class="font-mono-code">samePattern = true, sameWord = false</code>):</strong> Same pattern letter mapped to two different words (e.g., <code class="font-mono-code">"abba"</code> vs <code class="font-mono-code">"dog cat cat fish"</code> at pair <code class="font-mono-code">(0, 3)</code>) ⇒ fails!</li>
+                        <li><strong>Case 2 (<code class="font-mono-code">samePattern = false, sameWord = true</code>):</strong> Two different pattern letters mapped to the same word (e.g., <code class="font-mono-code">"abba"</code> vs <code class="font-mono-code">"dog dog dog dog"</code> at pair <code class="font-mono-code">(0, 1)</code>) ⇒ fails!</li>
+                        <li>Also note Line 28 uses <code class="font-mono-code text-emerald-300">words[i].equals(words[j])</code> (content equality) rather than <code class="font-mono-code">==</code> (reference equality)!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Walkthrough (Example 1: "abba", "dog cat cat dog")</h3>
+                    <div class="text-xs font-mono-code space-y-1 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">Split → words = ["dog", "cat", "cat", "dog"] (length 4 == 4 ✓)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">(0,1) 'a'!='b', "dog"!="cat" → F == F ✓ | (0,2) F == F ✓ | (0,3) 'a'=='a', "dog"=="dog" → T == T ✓</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">(1,2) 'b'=='b', "cat"=="cat" → T == T ✓ | (1,3) F == F ✓</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/45">(2,3) 'b'!='a', "cat"!="dog" → F == F ✓ ⇒ Output: <strong class="text-emerald-300">true ★</strong>!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Brute Force vs. Two HashMaps</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-amber-300">Pairwise Brute Force (<code class="font-mono-code">O(n² × L)</code>, Used here):</strong> Requires no HashMaps at all and directly tests the mathematical definition of bijection, but checks all <code class="font-mono-code">n(n - 1)/2</code> pairs.</li>
+                        <li><strong class="text-emerald-300">Two HashMaps (<code class="font-mono-code">O(n × L)</code>):</strong> Maps <code class="font-mono-code">char → word</code> and <code class="font-mono-code">word → char</code> in a single linear pass—much faster for large <code class="font-mono-code">n</code>.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-amber-300">O(n² × L)</div>
+                            <p class="text-slate-400 mt-0.5">Up to <code class="font-mono-code">n(n - 1)/2</code> pairs; each calls <code class="font-mono-code">words[i].equals(words[j])</code> costing up to <code class="font-mono-code">O(L)</code>.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-purple-300">O(n)</div>
+                            <p class="text-slate-400 mt-0.5">Stores the split <code class="font-mono-code">String[] words</code> array of length <code class="font-mono-code">n</code>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Bijection Equivalence Theorem)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        A bijection f: chars → words with f(pattern[k]) = words[k] exists iff len(pattern) == len(words) and ∀ i &lt; j, (pattern[i] == pattern[j]) ⇔ (words[i].equals(words[j])).
+                    </p>
+                    <p class="text-slate-300">
+                        Because the nested loops test every pair <code class="font-mono-code">0 &le; i &lt; j &lt; n</code> and immediately break with <code class="font-mono-code">valid = false</code> if <code class="font-mono-code">samePattern != sameWord</code>, the program prints <code class="font-mono-code">true</code> if and only if a valid two-way bijection exists!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (44 LINES, 4-SPACE INDENTATION)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '    public static void main(String[] args) {',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        String pattern = sc.nextLine();',
+            '        String s = sc.nextLine();',
+            '',
+            '        String[] words = s.split(" ");',
+            '',
+            '        if (pattern.length() != words.length) {',
+            '            System.out.println(false);',
+            '            sc.close();',
+            '            return;',
+            '        }',
+            '',
+            '        boolean valid = true;',
+            '',
+            '        for (int i = 0; i < pattern.length(); i++) {',
+            '',
+            '            for (int j = i + 1; j < pattern.length(); j++) {',
+            '',
+            '                boolean samePattern =',
+            '                    pattern.charAt(i) == pattern.charAt(j);',
+            '',
+            '                boolean sameWord =',
+            '                    words[i].equals(words[j]);',
+            '',
+            '                if (samePattern != sameWord) {',
+            '                    valid = false;',
+            '                    break;',
+            '                }',
+            '            }',
+            '',
+            '            if (!valid) {',
+            '                break;',
+            '            }',
+            '        }',
+            '',
+            '        System.out.println(valid);',
+            '        sc.close();',
+            '    }',
+            '}'
+        ];
+
+        const LIQUID_PALETTE = [
+            { bg: 'linear-gradient(160deg, rgba(56,189,248,0.38), rgba(14,116,144,0.22) 55%, rgba(8,47,73,0.52))', border: 'rgba(125,211,252,0.82)', bar: 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))', glow: 'rgba(56,189,248,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(167,139,250,0.38), rgba(109,40,217,0.22) 55%, rgba(46,16,101,0.52))', border: 'rgba(196,181,253,0.82)', bar: 'linear-gradient(180deg, rgba(196,181,253,0.96), rgba(139,92,246,0.84) 55%, rgba(91,33,182,0.96))', glow: 'rgba(167,139,250,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(16,185,129,0.38), rgba(6,95,70,0.22) 55%, rgba(6,78,59,0.52))', border: 'rgba(110,231,183,0.82)', bar: 'linear-gradient(180deg, rgba(110,231,183,0.96), rgba(16,185,129,0.84) 55%, rgba(4,120,87,0.96))', glow: 'rgba(16,185,129,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(251,191,36,0.38), rgba(180,83,9,0.22) 55%, rgba(69,26,3,0.52))', border: 'rgba(253,224,71,0.82)', bar: 'linear-gradient(180deg, rgba(253,224,71,0.96), rgba(245,158,11,0.84) 55%, rgba(180,83,9,0.96))', glow: 'rgba(251,191,36,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(232,121,249,0.38), rgba(162,28,175,0.22) 55%, rgba(74,4,78,0.52))', border: 'rgba(245,208,254,0.82)', bar: 'linear-gradient(180deg, rgba(245,208,254,0.96), rgba(217,70,239,0.84) 55%, rgba(134,25,143,0.96))', glow: 'rgba(232,121,249,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(45,212,191,0.38), rgba(15,118,110,0.22) 55%, rgba(4,47,46,0.52))', border: 'rgba(153,246,228,0.82)', bar: 'linear-gradient(180deg, rgba(153,246,228,0.96), rgba(20,184,166,0.84) 55%, rgba(15,118,110,0.96))', glow: 'rgba(45,212,191,0.34)' }
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. Example 1 ("abba", "dog cat cat dog" → true)',
+                pattern: 'abba', sentence: 'dog cat cat dog',
+                expected: 'true',
+                why: 'All 6 pairs (i, j) satisfy samePattern == sameWord (a ↔ dog, b ↔ cat).',
+                how: 'Completes nested loops and prints true.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. Example 2 ("abba", "dog cat cat fish" → false)',
+                pattern: 'abba', sentence: 'dog cat cat fish',
+                expected: 'false',
+                why: 'At pair (0, 3): pattern[0]==\'a\'==pattern[3] (true), but "dog" != "fish" (false) → true != false triggers break!',
+                how: 'Sets valid = false, breaks both loops → false.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 3',
+                title: '3. Example 3 ("aaaa", "dog cat cat dog" → false)',
+                pattern: 'aaaa', sentence: 'dog cat cat dog',
+                expected: 'false',
+                why: 'Fails immediately on pair (0, 1): samePattern = true (\'a\'==\'a\') while sameWord = false ("dog"!="cat").',
+                how: 'Breaks on very first pair → prints false.'
+            },
+            {
+                id: 3,
+                badge: 'Reverse Bijection ★',
+                title: '4. Two-to-One ("abba", "dog dog dog dog" → false)',
+                pattern: 'abba', sentence: 'dog dog dog dog',
+                expected: 'false',
+                why: 'At pair (0, 1): samePattern = false (\'a\'!=\'b\') while sameWord = true ("dog"=="dog") — proves pairwise check catches reverse collisions!',
+                how: 'Fails on (0, 1) → false.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. Length Mismatch ("abc", "dog cat" → false)',
+                pattern: 'abc', sentence: 'dog cat',
+                expected: 'false',
+                why: 'Tests Line 12 guard: pattern.length() (3) != words.length (2) returns false immediately in O(1)!',
+                how: 'Early return on Line 15.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Single Word ("a", "dog" → true)',
+                pattern: 'a', sentence: 'dog',
+                expected: 'true',
+                why: 'Minimum n = 1: inner loop j = 1 < 1 never runs (0 pairs) → vacuously true.',
+                how: 'Prints true.'
+            },
+            {
+                id: 6,
+                badge: '4-Word Showcase',
+                title: '7. 4-Word ("abca", "sun moon star sun" → true)',
+                pattern: 'abca', sentence: 'sun moon star sun',
+                expected: 'true',
+                why: 'Three distinct words with varying lengths (3, 4, 4, 3) and a repeat at (0, 3).',
+                how: 'All 6 pairs pass → prints true.'
+            }
+        ];
+
+        let cfg = { pattern: PRESETS[0].pattern, sentence: PRESETS[0].sentence };
+        let patColorMap = {};
+        let wordColorMap = {};
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgePairTop: document.getElementById('badgePairTop'),
+            badgeValidTop: document.getElementById('badgeValidTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customPattern: document.getElementById('customPattern'),
+            customSentence: document.getElementById('customSentence'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiI: document.getElementById('kpiI'),
+            kpiISub: document.getElementById('kpiISub'),
+            kpiJ: document.getElementById('kpiJ'),
+            kpiJSub: document.getElementById('kpiJSub'),
+            kpiPatCard: document.getElementById('kpiPatCard'),
+            kpiSamePat: document.getElementById('kpiSamePat'),
+            kpiSamePatSub: document.getElementById('kpiSamePatSub'),
+            kpiWordCard: document.getElementById('kpiWordCard'),
+            kpiSameWord: document.getElementById('kpiSameWord'),
+            kpiSameWordSub: document.getElementById('kpiSameWordSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiValid: document.getElementById('kpiValid'),
+            kpiValidSub: document.getElementById('kpiValidSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            tapesTitle: document.getElementById('tapesTitle'),
+            tapesStatus: document.getElementById('tapesStatus'),
+            tapesInnerWrap: document.getElementById('tapesInnerWrap'),
+            ptrI: document.getElementById('ptrI'),
+            ptrJ: document.getElementById('ptrJ'),
+            alignedColumnsHost: document.getElementById('alignedColumnsHost'),
+            equivGateBox: document.getElementById('equivGateBox'),
+            patPillBox: document.getElementById('patPillBox'),
+            patPillVal: document.getElementById('patPillVal'),
+            equivCenterBadge: document.getElementById('equivCenterBadge'),
+            wordPillBox: document.getElementById('wordPillBox'),
+            wordPillVal: document.getElementById('wordPillVal'),
+            matrixBadge: document.getElementById('matrixBadge'),
+            pairMatrixHost: document.getElementById('pairMatrixHost'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioStdin: document.getElementById('ioStdin'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memWordsLen: document.getElementById('memWordsLen'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            memAuxSpace: document.getElementById('memAuxSpace'),
+            stackStatusPill: document.getElementById('stackStatusPill'),
+            stackVarsList: document.getElementById('stackVarsList'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        function buildColorMaps(pattern, words) {
+            const pm = {};
+            const wm = {};
+            let pi = 0;
+            let wi = 0;
+            for (const c of pattern) {
+                if (pm[c] === undefined) pm[c] = (pi++) % LIQUID_PALETTE.length;
+            }
+            for (const w of words) {
+                if (wm[w] === undefined) wm[w] = (wi++) % LIQUID_PALETTE.length;
+            }
+            patColorMap = pm;
+            wordColorMap = wm;
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.conflictNow) {
+                playTone(240, 0.16, 'sawtooth', 0.12);
+                triggerHaptic([22, 14, 28]);
+            } else if (step.flightEvent) {
+                playTone(step.flightEvent.kind === 'pat' ? 680 : 780, 0.1, 'triangle', 0.13);
+                triggerHaptic(12);
+            } else if (step.isDone) {
+                playTone(step.stdoutVal === 'true' ? 900 : 300, 0.18, 'sine', 0.15);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(430, 0.055, 'sine', 0.07);
+                triggerHaptic(8);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Single-pass Java syntax highlighter
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|('[^']*')|\b(import|public|class|static|void|int|boolean|for|if|break|return|new|true|false)\b|\b(Main|Scanner|String|System)\b|\b(main|nextLine|split|length|charAt|equals|println|close)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, chr, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str || chr) return `<span class="tok-str">${str || chr}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        // Supports single line OR a single wrapped multi-line Java statement (e.g., [24, 25] or [27, 28])
+        function highlightLines(linesInput) {
+            const lineArr = Array.isArray(linesInput) ? linesInput : [linesInput];
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            el.activeLinePill.textContent = lineArr.length > 1 ? `Lines ${lineArr[0]}–${lineArr[lineArr.length - 1]}` : `Line ${lineArr[0]}`;
+
+            let firstRow = null;
+            lineArr.forEach((ln) => {
+                const row = el.codeContainer.querySelector(`.code-line[data-line="${ln}"]`);
+                if (row) {
+                    row.classList.add('active-line');
+                    if (!firstRow) firstRow = row;
+                }
+            });
+            if (!firstRow) return;
+
+            const container = el.codeContainer;
+            const rowTop = firstRow.offsetTop;
+            const rowBottom = rowTop + firstRow.offsetHeight * lineArr.length;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + firstRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =========================================================================
+           COMPLETE STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ========================================================================= */
+        function generateSteps({ pattern, sentence }) {
+            const trace = [];
+            const wordsArr = sentence.split(' ');
+            const n = pattern.length;
+            const m = wordsArr.length;
+            const totalPairs = n === m ? (n * (n - 1)) / 2 : 0;
+
+            let scState = null;
+            let patLoaded = false;
+            let sLoaded = false;
+            let wordsSplit = false;
+            let validVal = undefined;
+            let iPtr = undefined;
+            let jPtr = undefined;
+            let samePattern = undefined;
+            let sameWord = undefined;
+            let pairMatrix = Array.from({ length: n }, () => Array(n).fill(null)); // null | 'ok' | 'fail'
+            let checkedPairs = 0;
+            let conflictPair = null;
+            let stdoutVal = null;
+            let frameActive = true;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return {
+                        jvmExited: true,
+                        framesActive: 0,
+                        stackVars: [],
+                        heapObjs: [],
+                        wordsLen: 0,
+                        activeRefs: 0
+                    };
+                }
+
+                const stackVars = [];
+                if (frameActive) {
+                    stackVars.push({ name: 'args', type: 'String[]', value: 'String[]', isRef: false });
+                    if (scState !== null) stackVars.push({ name: 'sc', type: 'Scanner', value: 'Scanner', isRef: true, targetId: 'heap-sc' });
+                    if (patLoaded) stackVars.push({ name: 'pattern', type: 'String', value: 'String', isRef: true, targetId: 'heap-pat' });
+                    if (sLoaded) stackVars.push({ name: 's', type: 'String', value: 'String', isRef: true, targetId: 'heap-s' });
+                    if (wordsSplit) stackVars.push({ name: 'words', type: 'String[]', value: `String[${m}]`, isRef: true, targetId: 'heap-words' });
+                    if (validVal !== undefined) stackVars.push({ name: 'valid', type: 'boolean', value: String(validVal), isRef: false, tone: validVal ? 'emerald' : 'rose' });
+                    if (iPtr !== undefined) stackVars.push({ name: 'i', type: 'int', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (jPtr !== undefined) stackVars.push({ name: 'j', type: 'int', value: String(jPtr), isRef: false, tone: 'amber' });
+                    if (samePattern !== undefined) stackVars.push({ name: 'samePat', type: 'boolean', value: String(samePattern), isRef: false });
+                    if (sameWord !== undefined) stackVars.push({ name: 'sameWord', type: 'boolean', value: String(sameWord), isRef: false });
+                }
+
+                const heapObjs = [];
+                if (scState !== null) heapObjs.push({ id: 'heap-sc', title: 'Scanner', status: scState, detail: scState === 'OPEN' ? 'System.in' : 'Closed', reachable: frameActive });
+                if (patLoaded) heapObjs.push({ id: 'heap-pat', title: `String pattern (${n})`, status: 'INPUT', detail: `"${pattern}"`, reachable: frameActive });
+                if (sLoaded) heapObjs.push({ id: 'heap-s', title: `String s`, status: 'INPUT', detail: `"${sentence}"`, reachable: frameActive });
+                if (wordsSplit) heapObjs.push({ id: 'heap-words', title: `String[${m}] words`, status: 'AUX O(n)', detail: `[${wordsArr.map((w) => `"${w}"`).join(', ')}]`, isAux: true, reachable: frameActive });
+
+                return {
+                    jvmExited: false,
+                    framesActive: frameActive ? 1 : 0,
+                    stackVars,
+                    heapObjs,
+                    wordsLen: wordsSplit ? m : 0,
+                    activeRefs: frameActive ? stackVars.filter((v) => v.isRef).length : 0
+                };
+            }
+
+            function pushStep({
+                lines,
+                phase,
+                narration,
+                tapesStatus = 'Ready',
+                arcMode = null,      // 'pat' | 'word' | 'both' | 'conflict' | null
+                flightEvent = null,  // { kind: 'pat'|'word', i, j, val }
+                equivState = null,   // 'ok' | 'fail' | null
+                conflictNow = false,
+                isDone = false
+            }) {
+                trace.push({
+                    lines: Array.isArray(lines) ? [...lines] : [lines],
+                    phase,
+                    narration,
+                    tapesStatus,
+                    arcMode,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    equivState,
+                    conflictNow,
+                    isDone,
+                    pattern,
+                    sentence,
+                    wordsArr: [...wordsArr],
+                    n, m, totalPairs,
+                    patLoaded,
+                    sLoaded,
+                    wordsSplit,
+                    validVal,
+                    iPtr,
+                    jPtr,
+                    samePattern,
+                    sameWord,
+                    pairMatrix: pairMatrix.map((r) => [...r]),
+                    checkedPairs,
+                    conflictPair: conflictPair ? { ...conflictPair } : null,
+                    stdoutVal,
+                    frameActive,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 4 & 5: main start & Scanner
+            pushStep({ lines: 4, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            scState = 'OPEN';
+            pushStep({ lines: 5, phase: 'Init Scanner', narration: 'Allocates Scanner on the Heap to read pattern and sentence s.' });
+
+            // Line 7 & 8: Read pattern & s
+            patLoaded = true;
+            pushStep({ lines: 7, phase: `Read pattern = "${pattern}"`, narration: `Reads pattern = "${pattern}" (length ${n}).`, tapesStatus: `Loaded pattern "${pattern}"` });
+
+            sLoaded = true;
+            pushStep({ lines: 8, phase: `Read s = "${sentence}"`, narration: `Reads sentence s = "${sentence}".`, tapesStatus: 'Sentence loaded' });
+
+            // Line 10: String[] words = s.split(" ");
+            wordsSplit = true;
+            pushStep({
+                lines: 10,
+                phase: `s.split(" ") → ${m} words`,
+                narration: `Splits s by spaces into String[${m}] words = [${wordsArr.map((w) => `"${w}"`).join(', ')}] on the Heap (O(n) space).`,
+                tapesStatus: `Split into ${m} words`
+            });
+
+            // Line 12: if (pattern.length() != words.length)
+            const lenMismatch = n !== m;
+            pushStep({
+                lines: 12,
+                phase: lenMismatch ? `Length ${n} != ${m} ✗` : `Length ${n} == ${m} ✓`,
+                narration: lenMismatch
+                    ? `if (pattern.length() != words.length) → ${n} != ${m} is TRUE! A bijection is impossible when counts differ — print false immediately!`
+                    : `if (pattern.length() != words.length) → ${n} != ${m} is FALSE → lengths match (${n}), proceed to check all ${totalPairs} pairs!`,
+                tapesStatus: lenMismatch ? `Length mismatch (${n} vs ${m}) ✗` : `Lengths match (${n}) ✓`,
+                conflictNow: lenMismatch
+            });
+
+            if (lenMismatch) {
+                stdoutVal = 'false';
+                pushStep({ lines: 13, phase: 'Print false ✗', narration: 'Prints false to stdout due to length mismatch.' });
+                scState = 'CLOSED';
+                pushStep({ lines: 14, phase: 'sc.close()', narration: 'Closes Scanner via sc.close() before early return.' });
+                frameActive = false;
+                pushStep({ lines: 15, phase: 'return (Early Exit)', narration: 'Returns immediately from main() and pops its stack frame.' });
+                jvmExited = true;
+                pushStep({ lines: 44, phase: 'JVM Exit ✓', narration: 'JVM process terminates and reclaims all Heap memory! Output: false.', isDone: true });
+                return trace;
+            }
+
+            // Line 18: boolean valid = true;
+            validVal = true;
+            pushStep({ lines: 18, phase: 'boolean valid = true', narration: 'Initializes valid = true unless any pair (i, j) violates samePattern == sameWord.' });
+
+            // Lines 20-39: Nested O(n²) loops
+            let brokeOuter = false;
+            for (let i = 0; i < n; i++) {
+                iPtr = i;
+                jPtr = undefined;
+                samePattern = undefined;
+                sameWord = undefined;
+
+                pushStep({
+                    lines: 20,
+                    phase: `Outer i = ${i} (< ${n})`,
+                    narration: `Outer loop check: i = ${i} < ${n} is TRUE → anchor position i = ${i} ('${pattern[i]}' ↔ "${wordsArr[i]}").`,
+                    tapesStatus: `Anchored i = ${i}`
+                });
+
+                let brokeInner = false;
+                for (let j = i + 1; j < n; j++) {
+                    jPtr = j;
+                    samePattern = undefined;
+                    sameWord = undefined;
+
+                    pushStep({
+                        lines: 22,
+                        phase: `Inner j = ${j} (< ${n})`,
+                        narration: `Inner loop check: j = ${j} < ${n} is TRUE → comparing pair (${i}, ${j}): ('${pattern[i]}', "${wordsArr[i]}") vs ('${pattern[j]}', "${wordsArr[j]}").`,
+                        tapesStatus: `Comparing pair (${i}, ${j})`
+                    });
+
+                    // Lines 24-25: boolean samePattern = pattern.charAt(i) == pattern.charAt(j);
+                    const sp = pattern[i] === pattern[j];
+                    samePattern = sp;
+                    pushStep({
+                        lines: [24, 25],
+                        phase: `samePattern = ${sp}`,
+                        narration: `pattern.charAt(${i}) ('${pattern[i]}') == pattern.charAt(${j}) ('${pattern[j]}') evaluates to ${sp}.`,
+                        tapesStatus: `'${pattern[i]}' ${sp ? '==' : '!='} '${pattern[j]}'`,
+                        arcMode: 'pat',
+                        flightEvent: { kind: 'pat', i, j, val: sp }
+                    });
+
+                    // Lines 27-28: boolean sameWord = words[i].equals(words[j]);
+                    const sw = wordsArr[i] === wordsArr[j];
+                    sameWord = sw;
+                    pushStep({
+                        lines: [27, 28],
+                        phase: `sameWord = ${sw}`,
+                        narration: `words[${i}].equals(words[${j}]) → "${wordsArr[i]}".equals("${wordsArr[j]}") evaluates to ${sw}.`,
+                        tapesStatus: `"${wordsArr[i]}" ${sw ? '==' : '!='} "${wordsArr[j]}"`,
+                        arcMode: 'both',
+                        flightEvent: { kind: 'word', i, j, val: sw }
+                    });
+
+                    // Line 30: if (samePattern != sameWord)
+                    const mismatch = sp !== sw;
+                    checkedPairs++;
+                    pairMatrix[i][j] = mismatch ? 'fail' : 'ok';
+                    if (mismatch) conflictPair = { i, j };
+
+                    pushStep({
+                        lines: 30,
+                        phase: mismatch ? `CONFLICT! ${sp} != ${sw} ✗` : `AGREE! ${sp} == ${sw} ✓`,
+                        narration: mismatch
+                            ? `if (samePattern != sameWord) → ${sp} != ${sw} is TRUE! Pair (${i}, ${j}) violates bijection ('${pattern[i]}'${sp ? '==' : '!='}'${pattern[j]}' while "${wordsArr[i]}"${sw ? '==' : '!='}"${wordsArr[j]}")!`
+                            : `if (samePattern != sameWord) → ${sp} != ${sw} is FALSE! Pair (${i}, ${j}) is consistent ✓.`,
+                        tapesStatus: mismatch ? `Bijection broken at (${i}, ${j}) ✗` : `Pair (${i}, ${j}) consistent ✓`,
+                        arcMode: mismatch ? 'conflict' : 'both',
+                        equivState: mismatch ? 'fail' : 'ok',
+                        conflictNow: mismatch
+                    });
+
+                    if (mismatch) {
+                        validVal = false;
+                        pushStep({
+                            lines: 31,
+                            phase: 'valid = false',
+                            narration: 'Sets valid = false.',
+                            tapesStatus: 'valid = false ✗',
+                            arcMode: 'conflict',
+                            equivState: 'fail'
+                        });
+
+                        pushStep({
+                            lines: 32,
+                            phase: 'break (Inner Loop)',
+                            narration: 'Breaks out of the inner j loop immediately.',
+                            tapesStatus: 'Exiting inner loop...',
+                            arcMode: 'conflict',
+                            equivState: 'fail'
+                        });
+                        brokeInner = true;
+                        break;
+                    }
+                }
+
+                if (!brokeInner) {
+                    jPtr = n;
+                    samePattern = undefined;
+                    sameWord = undefined;
+                    pushStep({
+                        lines: 22,
+                        phase: `Inner exit (j = ${n})`,
+                        narration: `Inner loop ends (j = ${n} < ${n} is FALSE). All pairs starting at i = ${i} were consistent.`
+                    });
+                }
+                jPtr = undefined;
+
+                // Line 36: if (!valid)
+                pushStep({
+                    lines: 36,
+                    phase: !validVal ? 'if (!valid) True → break' : 'if (!valid) False ✓',
+                    narration: !validVal
+                        ? 'if (!valid) is TRUE → execute break to exit the outer loop too!'
+                        : 'if (!valid) is FALSE (valid is still true) → continue outer loop.'
+                });
+
+                if (!validVal) {
+                    pushStep({
+                        lines: 37,
+                        phase: 'break (Outer Loop)',
+                        narration: 'Breaks out of the outer i loop immediately.'
+                    });
+                    brokeOuter = true;
+                    break;
+                }
+            }
+
+            if (!brokeOuter) {
+                iPtr = n;
+                samePattern = undefined;
+                sameWord = undefined;
+                pushStep({
+                    lines: 20,
+                    phase: `Outer exit (i = ${n})`,
+                    narration: `Outer loop ends (i = ${n} < ${n} is FALSE). All ${totalPairs} pairs satisfied samePattern == sameWord → valid = true ★!`,
+                    tapesStatus: `All ${totalPairs} pairs valid ★`
+                });
+            }
+            iPtr = undefined;
+            jPtr = undefined;
+            samePattern = undefined;
+            sameWord = undefined;
+
+            // Line 41: System.out.println(valid);
+            stdoutVal = String(validVal);
+            pushStep({
+                lines: 41,
+                phase: `Print ${stdoutVal} ${validVal ? '★' : '✗'}`,
+                narration: `Prints valid = ${stdoutVal} to stdout!`,
+                tapesStatus: `Output: ${stdoutVal}`
+            });
+
+            // Line 42: sc.close();
+            scState = 'CLOSED';
+            pushStep({ lines: 42, phase: 'sc.close()', narration: 'Closes Scanner via sc.close().' });
+
+            // Line 43: main() returns
+            frameActive = false;
+            pushStep({ lines: 43, phase: 'main() Returns', narration: 'main() finishes and its stack frame is popped.' });
+
+            // Line 44: JVM Exit
+            jvmExited = true;
+            pushStep({
+                lines: 44,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims all Heap memory! Checked ${checkedPairs} / ${totalPairs} pairs → Output: ${stdoutVal}.`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getCol = (idx) => el.alignedColumnsHost.querySelector(`[data-col="${idx}"]`);
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            // 1. Smoothly gliding pointers i and j
+            if (!step.isDone && step.patLoaded) {
+                if (step.iPtr !== undefined && step.iPtr < step.n) {
+                    const rI = getRelRect(getCol(step.iPtr), el.tapesInnerWrap);
+                    if (rI) {
+                        el.ptrI.textContent = `i=${step.iPtr} ↓`;
+                        const pw = el.ptrI.offsetWidth || 44;
+                        el.ptrI.style.transform = `translate3d(${Math.round(rI.cx - pw / 2)}px, ${Math.round(rI.top - 26)}px, 0)`;
+                        el.ptrI.style.opacity = '1';
+                    } else hide(el.ptrI);
+                } else hide(el.ptrI);
+
+                if (step.jPtr !== undefined && step.jPtr < step.n) {
+                    const rJ = getRelRect(getCol(step.jPtr), el.tapesInnerWrap);
+                    if (rJ) {
+                        el.ptrJ.textContent = `j=${step.jPtr} ↓`;
+                        const pw = el.ptrJ.offsetWidth || 44;
+                        el.ptrJ.style.transform = `translate3d(${Math.round(rJ.cx - pw / 2)}px, ${Math.round(rJ.top - 26)}px, 0)`;
+                        el.ptrJ.style.opacity = '1';
+                    } else hide(el.ptrJ);
+                } else hide(el.ptrJ);
+            } else {
+                hide(el.ptrI);
+                hide(el.ptrJ);
+            }
+
+            // 2. Curved Comparison Arcs (Overhead for pattern[i] vs pattern[j], Underneath for words[i] vs words[j])
+            if (step.arcMode && step.iPtr !== undefined && step.jPtr !== undefined && step.jPtr < step.n) {
+                const colI = getCol(step.iPtr);
+                const colJ = getCol(step.jPtr);
+                if (colI && colJ) {
+                    const patI = getRelRect(colI.querySelector('[data-tile="p"]'), el.visualCanvas);
+                    const patJ = getRelRect(colJ.querySelector('[data-tile="p"]'), el.visualCanvas);
+                    const wordI = getRelRect(colI.querySelector('[data-tile="w"]'), el.visualCanvas);
+                    const wordJ = getRelRect(colJ.querySelector('[data-tile="w"]'), el.visualCanvas);
+
+                    const isConf = step.arcMode === 'conflict';
+
+                    if (patI && patJ && (step.arcMode === 'pat' || step.arcMode === 'both' || isConf)) {
+                        const mx = (patI.cx + patJ.cx) / 2;
+                        const my = Math.min(patI.top, patJ.top) - 34;
+                        const stroke = isConf ? '#fb7185' : '#38bdf8';
+                        const marker = isConf ? 'arrowRose' : 'arrowSky';
+                        el.arcGroup.appendChild(svgEl('path', {
+                            d: `M ${patI.cx} ${patI.top - 2} Q ${mx} ${my} ${patJ.cx} ${patJ.top - 2}`,
+                            fill: 'none',
+                            stroke,
+                            'stroke-width': 2.5,
+                            class: 'arc-animated',
+                            'marker-end': `url(#${marker})`
+                        }));
+                        const lbl = step.samePattern ? '==' : '!=';
+                        el.arcGroup.appendChild(svgEl('rect', { x: mx - 18, y: my - 4, width: 36, height: 15, rx: 7.5, fill: 'rgba(5,9,20,0.92)', stroke, 'stroke-width': 1 }));
+                        const t = svgEl('text', { x: mx, y: my + 7, 'text-anchor': 'middle', fill: isConf ? '#fda4af' : '#7dd3fc', 'font-family': 'JetBrains Mono, monospace', 'font-size': '9', 'font-weight': '700' });
+                        t.textContent = lbl;
+                        el.arcGroup.appendChild(t);
+                    }
+
+                    if (wordI && wordJ && (step.arcMode === 'both' || isConf)) {
+                        const mx = (wordI.cx + wordJ.cx) / 2;
+                        const my = Math.max(wordI.bottom, wordJ.bottom) + 32;
+                        const stroke = isConf ? '#fb7185' : '#c084fc';
+                        const marker = isConf ? 'arrowRose' : 'arrowPurple';
+                        el.arcGroup.appendChild(svgEl('path', {
+                            d: `M ${wordI.cx} ${wordI.bottom + 2} Q ${mx} ${my} ${wordJ.cx} ${wordJ.bottom + 2}`,
+                            fill: 'none',
+                            stroke,
+                            'stroke-width': 2.5,
+                            class: 'arc-animated',
+                            'marker-end': `url(#${marker})`
+                        }));
+                        const lbl = step.sameWord ? 'equals' : '!equals';
+                        el.arcGroup.appendChild(svgEl('rect', { x: mx - 25, y: my - 12, width: 50, height: 15, rx: 7.5, fill: 'rgba(5,9,20,0.92)', stroke, 'stroke-width': 1 }));
+                        const t = svgEl('text', { x: mx, y: my - 1.5, 'text-anchor': 'middle', fill: isConf ? '#fda4af' : '#e9d5ff', 'font-family': 'JetBrains Mono, monospace', 'font-size': '8.5', 'font-weight': '700' });
+                        t.textContent = lbl;
+                        el.arcGroup.appendChild(t);
+                    }
+                }
+            }
+
+            // 3. Smooth, Deliberate Token Glide into Equivalence Gate
+            if (step.flightEvent && animate) {
+                const { kind, i, j, val } = step.flightEvent;
+                const colJ = getCol(j);
+                const srcEl = colJ ? colJ.querySelector(kind === 'pat' ? '[data-tile="p"]' : '[data-tile="w"]') : null;
+                const dstEl = kind === 'pat' ? el.patPillBox : el.wordPillBox;
+                const rS = getRelRect(srcEl, el.visualCanvas);
+                const rD = getRelRect(dstEl, el.visualCanvas);
+                if (rS && rD) {
+                    const dur = Math.max(400, Math.round(860 / Math.min(speedMultiplier, 2.5)));
+                    const token = document.createElement('div');
+                    token.className = kind === 'pat'
+                        ? 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-sky-300 to-cyan-200 border-2 border-white shadow-2xl whitespace-nowrap'
+                        : 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-purple-300 to-fuchsia-200 border-2 border-white shadow-2xl whitespace-nowrap';
+                    token.textContent = kind === 'pat' ? `samePattern = ${val}` : `sameWord = ${val}`;
+                    token.style.left = '0px';
+                    token.style.top = '0px';
+                    el.ghostLayer.appendChild(token);
+
+                    const hw = token.offsetWidth / 2;
+                    const hh = token.offsetHeight / 2;
+                    const mx = (rS.cx + rD.cx) / 2;
+                    const my = (rS.bottom + rD.top) / 2 - 16;
+                    const wa = token.animate([
+                        { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.92)`, opacity: 0.96 },
+                        { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.12)`, opacity: 1, offset: 0.55 },
+                        { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                    ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                    wa.onfinish = () => {
+                        const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+                        fade.onfinish = () => token.remove();
+                    };
+                    activeAnimations.push(wa);
+                }
+            }
+        }
+
+        function renderStage(step) {
+            // 1. Bulky Aligned Pattern & Words Columns
+            if (!step.patLoaded) {
+                el.alignedColumnsHost.innerHTML = `<div class="text-xs text-slate-500 italic py-10">Waiting for sc.nextLine() to load pattern and s...</div>`;
+            } else {
+                const maxCols = Math.max(step.n, step.m);
+                const patCodes = step.pattern.split('').map((c) => c.charCodeAt(0));
+                const minCode = Math.min(...patCodes);
+                const maxCode = Math.max(...patCodes);
+                const spanCode = maxCode - minCode;
+                const maxWordLen = Math.max(1, ...step.wordsArr.map((w) => w.length));
+                const tileH = viewMode === 'boxes' ? 'h-14' : 'h-[86px]';
+
+                el.alignedColumnsHost.innerHTML = Array.from({ length: maxCols }, (_, idx) => {
+                    const hasPat = idx < step.n;
+                    const hasWord = step.wordsSplit && idx < step.m;
+                    const ch = hasPat ? step.pattern[idx] : '—';
+                    const wd = hasWord ? step.wordsArr[idx] : (step.sLoaded ? '…' : '?');
+                    const palP = hasPat ? LIQUID_PALETTE[(patColorMap[ch] || 0) % LIQUID_PALETTE.length] : LIQUID_PALETTE[0];
+                    const palW = hasWord ? LIQUID_PALETTE[(wordColorMap[wd] || 0) % LIQUID_PALETTE.length] : LIQUID_PALETTE[1];
+
+                    const isI = !step.isDone && step.iPtr === idx;
+                    const isJ = !step.isDone && step.jPtr === idx;
+                    const isConf = step.conflictPair && (step.conflictPair.i === idx || step.conflictPair.j === idx);
+
+                    const barPctP = !hasPat ? 16 : (spanCode === 0 ? 78 : Math.round(38 + ((ch.charCodeAt(0) - minCode) / spanCode) * 58));
+                    const barPctW = !hasWord ? 16 : Math.max(36, Math.round((wd.length / maxWordLen) * 94));
+
+                    let cls = isConf ? 'is-conflict' : (isI ? 'is-ptr-i' : (isJ ? 'is-ptr-j' : ''));
+                    if (step.isDone && step.validVal) cls = 'is-passed';
+
+                    const makeInner = (txt, barPct, pal, isWord) => {
+                        if (viewMode === 'boxes') {
+                            return `<div class="w-full h-full flex flex-col items-center justify-center px-1"><span class="${isWord ? 'text-xs' : 'text-base'} font-extrabold text-white truncate max-w-full">${txt}</span></div>`;
+                        }
+                        return `<div class="h-[20px] shrink-0 flex items-center justify-center leading-none max-w-full px-0.5"><span class="${isWord ? 'text-[11px]' : 'text-sm'} font-extrabold text-white truncate">${txt}</span></div><div class="w-full h-[54px] shrink-0 flex items-end px-0.5"><div class="bulky-bar" style="height:${barPct}%;background:${pal.bar};"></div></div>`;
+                    };
+
+                    const styleP = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : (hasPat ? `background:${palP.bg};border-color:${palP.border};box-shadow:0 8px 16px ${palP.glow};` : 'background:rgba(30,41,59,0.3);border-color:rgba(244,63,94,0.5);border-style:dashed;');
+                    const styleW = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : (hasWord ? `background:${palW.bg};border-color:${palW.border};box-shadow:0 8px 16px ${palW.glow};` : 'background:rgba(30,41,59,0.3);border-color:rgba(148,163,184,0.35);border-style:dashed;');
+
+                    return `
+                        <div data-col="${idx}" class="flex flex-col items-center gap-1 shrink-0">
+                            <div data-tile="p" class="item-tile ${cls} w-[76px] sm:w-[86px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${styleP}">
+                                ${makeInner(ch, barPctP, palP, false)}
+                            </div>
+                            <span class="text-[9.5px] ${isI ? 'text-sky-300 font-bold' : (isJ ? 'text-amber-300 font-bold' : 'text-slate-400')}">[${idx}]</span>
+                            <div data-tile="w" class="item-tile ${cls} w-[76px] sm:w-[86px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between ${hasWord ? '' : 'opacity-45'}" style="${styleW}">
+                                ${makeInner(wd, barPctW, palW, true)}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Equivalence Gate
+            el.patPillVal.textContent = step.samePattern !== undefined ? String(step.samePattern) : '—';
+            el.patPillVal.className = step.samePattern === true ? 'text-xs font-extrabold text-emerald-300' : (step.samePattern === false ? 'text-xs font-extrabold text-amber-300' : 'text-xs font-extrabold text-slate-400');
+
+            el.wordPillVal.textContent = step.sameWord !== undefined ? String(step.sameWord) : '—';
+            el.wordPillVal.className = step.sameWord === true ? 'text-xs font-extrabold text-emerald-300' : (step.sameWord === false ? 'text-xs font-extrabold text-amber-300' : 'text-xs font-extrabold text-slate-400');
+
+            if (step.equivState === 'ok') {
+                el.equivGateBox.className = 'glass-subcard rounded-2xl p-3 border border-emerald-400/70 bg-emerald-500/12 grid grid-cols-1 md:grid-cols-12 gap-2 items-center font-mono-code text-xs transition-all';
+                el.equivCenterBadge.textContent = '== ✓';
+                el.equivCenterBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/25 border border-emerald-400 text-[11px] font-extrabold text-emerald-100';
+            } else if (step.equivState === 'fail') {
+                el.equivGateBox.className = 'glass-subcard rounded-2xl p-3 border border-rose-400/75 bg-rose-500/14 grid grid-cols-1 md:grid-cols-12 gap-2 items-center font-mono-code text-xs transition-all';
+                el.equivCenterBadge.textContent = '!= ✗';
+                el.equivCenterBadge.className = 'px-2.5 py-1 rounded-lg bg-rose-500/25 border border-rose-400 text-[11px] font-extrabold text-rose-100';
+            } else {
+                el.equivGateBox.className = 'glass-subcard rounded-2xl p-3 border border-white/15 grid grid-cols-1 md:grid-cols-12 gap-2 items-center font-mono-code text-xs transition-all';
+                el.equivCenterBadge.textContent = '≟';
+                el.equivCenterBadge.className = 'px-2.5 py-1 rounded-lg bg-slate-900/90 border border-white/15 text-[11px] font-extrabold text-slate-400';
+            }
+
+            // 3. Upper-Triangular Pairwise Matrix (i < j)
+            el.matrixBadge.textContent = `${step.checkedPairs} / ${step.totalPairs} pairs checked`;
+            if (step.n !== step.m) {
+                el.pairMatrixHost.innerHTML = `<div class="text-[11px] text-rose-300 font-semibold py-2">Length mismatch (${step.n} vs ${step.m}) — skipped O(n²) pairwise loop!</div>`;
+            } else if (step.n <= 1) {
+                el.pairMatrixHost.innerHTML = `<div class="text-[11px] text-emerald-300 font-semibold py-2">n = ${step.n} → 0 pairs to compare (vacuously true)!</div>`;
+            } else {
+                const colHeaders = Array.from({ length: step.n }, (_, c) =>
+                    `<th class="px-1 pb-1 text-center text-[9px] ${step.jPtr === c ? 'text-amber-300 font-bold' : 'text-slate-500'}">j=${c}</th>`
+                ).join('');
+                const rowsHtml = Array.from({ length: step.n - 1 }, (_, r) => {
+                    const cells = Array.from({ length: step.n }, (_, c) => {
+                        if (c <= r) return `<td class="p-0.5"><div class="w-11 h-7"></div></td>`;
+                        const st = step.pairMatrix[r][c];
+                        const isAct = !step.isDone && step.iPtr === r && step.jPtr === c;
+                        let cls = st === 'ok' ? 'is-ok' : (st === 'fail' ? 'is-fail' : '');
+                        if (isAct && st !== 'fail') cls += ' is-active';
+                        const txt = st === 'ok' ? '✓' : (st === 'fail' ? '✗' : (isAct ? '…' : '·'));
+                        return `<td class="p-0.5"><div class="pair-cell ${cls}">${txt}</div></td>`;
+                    }).join('');
+                    return `<tr><td class="pr-1.5 text-right text-[9px] ${step.iPtr === r ? 'text-sky-300 font-bold' : 'text-slate-500'}">i=${r}</td>${cells}</tr>`;
+                }).join('');
+                el.pairMatrixHost.innerHTML = `<table class="border-collapse"><thead><tr><th></th>${colHeaders}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+            }
+        }
+
+        function renderMemoryPanel(mem) {
+            el.memFrames.textContent = mem.framesActive;
+            el.memVars.textContent = mem.stackVars.length;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memWordsLen.textContent = mem.wordsLen;
+            el.memRefs.textContent = mem.activeRefs;
+            const wCount = cfg.sentence.split(' ').length;
+            el.memInputSpace.textContent = `pattern(${cfg.pattern.length}) + s`;
+            el.memAuxSpace.textContent = `O(n) — String[${wCount}] words`;
+
+            el.stackStatusPill.textContent = mem.jvmExited ? 'JVM EXITED' : (mem.framesActive ? 'ACTIVE' : 'POPPED');
+            el.stackStatusPill.className = mem.framesActive
+                ? 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
+                : 'text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+
+            if (!mem.stackVars.length) {
+                el.stackVarsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — Call Stack unloaded (0 frames).' : 'main() stack frame popped. 0 active frames.'}</div>`;
+            } else {
+                el.stackVarsList.innerHTML = mem.stackVars.map((v) => {
+                    const bCls = v.tone === 'emerald'
+                        ? 'border-emerald-400/70 bg-emerald-500/12'
+                        : (v.tone === 'rose'
+                            ? 'border-rose-400/70 bg-rose-500/12'
+                            : (v.tone === 'amber'
+                                ? 'border-amber-400/65 bg-amber-500/10'
+                                : (v.tone === 'sky'
+                                    ? 'border-sky-400/65 bg-sky-500/10'
+                                    : (v.isRef ? 'border-sky-400/45' : 'border-white/10'))));
+                    return `
+                        <div data-stack-target="${v.targetId || ''}"
+                             class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                            <span class="text-[10px] font-bold text-indigo-300 truncate">${v.name}</span>
+                            <span class="text-[10px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${v.value}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => {
+                    const cls = !obj.reachable || obj.status === 'CLOSED'
+                        ? 'opacity-60 border-slate-700 bg-slate-900/50'
+                        : (obj.isAux ? 'border-purple-400/50 bg-purple-500/12' : 'border-emerald-400/35 bg-emerald-500/10');
+                    return `
+                        <div id="${obj.id}" class="rounded-lg border p-2 ${cls}">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                                <span class="text-[8.5px] px-1 py-0.5 rounded bg-slate-950/70 text-slate-300 shrink-0">${obj.status}</span>
+                            </div>
+                            <div class="text-[9.5px] text-slate-300 mt-0.5 break-all">${obj.detail}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowPurple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#c084fc" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isWords = targetId === 'heap-words';
+                const color = isWords ? '#c084fc' : '#38bdf8';
+                const marker = isWords ? 'memArrowPurple' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.8,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.2, fill: color }));
+            });
+        }
+
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const validTxt = s.validVal !== undefined ? String(s.validVal) : '—';
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgePairTop.textContent = s.iPtr !== undefined && s.jPtr !== undefined && s.jPtr < s.n ? `Pair: (${s.iPtr}, ${s.jPtr})` : 'Pair (i, j): —';
+            el.badgeValidTop.textContent = `valid: ${validTxt}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiI.textContent = s.iPtr !== undefined && s.iPtr < s.n ? `${s.iPtr} ('${s.pattern[s.iPtr]}')` : '—';
+            el.kpiISub.textContent = s.iPtr !== undefined && s.iPtr < s.m ? `"${s.wordsArr[s.iPtr]}"` : 'First position';
+
+            el.kpiJ.textContent = s.jPtr !== undefined && s.jPtr < s.n ? `${s.jPtr} ('${s.pattern[s.jPtr]}')` : '—';
+            el.kpiJSub.textContent = s.jPtr !== undefined && s.jPtr < s.m ? `"${s.wordsArr[s.jPtr]}"` : 'Second position';
+
+            el.kpiSamePat.textContent = s.samePattern !== undefined ? String(s.samePattern) : '—';
+            if (s.flightEvent?.kind === 'pat') {
+                el.kpiPatCard.classList.remove('flash-pop');
+                void el.kpiPatCard.offsetWidth;
+                el.kpiPatCard.classList.add('flash-pop');
+            }
+
+            el.kpiSameWord.textContent = s.sameWord !== undefined ? String(s.sameWord) : '—';
+            if (s.flightEvent?.kind === 'word') {
+                el.kpiWordCard.classList.remove('flash-pop');
+                void el.kpiWordCard.offsetWidth;
+                el.kpiWordCard.classList.add('flash-pop');
+            }
+
+            el.kpiValid.textContent = validTxt;
+            el.kpiValid.className = s.validVal === false
+                ? 'font-mono-code text-base font-bold text-rose-300 mt-1 truncate'
+                : 'font-mono-code text-base font-bold text-emerald-300 mt-1 truncate';
+            el.kpiValidSub.textContent = s.stdoutVal !== null ? `stdout: ${s.stdoutVal} ✓` : 'stdout: pending';
+            if (s.conflictNow || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = s.frameActive ? 'Frame: main()' : 'Frame: none';
+            el.tapesTitle.textContent = `pattern = "${s.pattern}" ↔ words = [${s.wordsArr.map((w) => `"${w}"`).join(', ')}]`;
+            el.tapesStatus.textContent = s.tapesStatus;
+
+            renderStage(s);
+
+            el.ioStdin.textContent = `stdin: "${cfg.pattern}" | "${cfg.sentence}"`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightLines(s.lines);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = (curr?.flightEvent || curr?.conflictNow) ? 1050 : 480;
+            const delay = Math.max(90, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            cfg = { pattern: nextCfg.pattern, sentence: nextCfg.sentence };
+            buildColorMaps(cfg.pattern, cfg.sentence.split(' '));
+            el.customPattern.value = cfg.pattern;
+            el.customSentence.value = cfg.sentence;
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(cfg);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.includes('Reverse')
+                                    ? 'bg-purple-500/20 text-purple-200 border border-purple-400/40'
+                                    : (p.badge.startsWith('Supplied')
+                                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>pattern="${p.pattern}" | s="${p.sentence}"</div>
+                            <div class="${p.expected === 'true' ? 'text-emerald-300' : 'text-rose-300'} font-bold">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-amber-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const pat = el.customPattern.value.trim();
+                const sent = el.customSentence.value.trim().replace(/\s+/g, ' ');
+                const words = sent ? sent.split(' ') : [];
+                if (!pat.length || pat.length > 7 || /\s/.test(pat)) {
+                    showError('Pattern must be 1 to 7 non-whitespace characters so the O(n²) matrix stays crisp.');
+                    return;
+                }
+                if (!words.length || words.length > 7) {
+                    showError('Sentence must contain 1 to 7 space-separated words.');
+                    return;
+                }
+                loadDataset({ pattern: pat, sentence: sent });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+        });
+    </script>
+</body>
+</html>
