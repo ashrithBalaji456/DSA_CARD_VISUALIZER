@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>804. Unique Morse Code Words (Optimized — HashSet O(n × L)) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.36), rgba(56, 189, 248, 0.32));
+            border: 1px solid rgba(110, 231, 183, 0.82);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Bulky Liquid-Glass Word Tiles */
+        .word-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.48), rgba(15, 23, 42, 0.74));
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.28s ease;
+        }
+        .word-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .word-tile.is-active {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.56) !important;
+            transform: translateY(-4px) scale(1.06);
+            z-index: 25;
+        }
+        .word-tile.is-unique-done {
+            outline: 2px solid rgba(52, 211, 153, 0.85) !important;
+            outline-offset: 1px;
+        }
+        .word-tile.is-dup-done {
+            outline: 2px solid rgba(251, 113, 133, 0.8) !important;
+            outline-offset: 1px;
+            opacity: 0.72;
+        }
+
+        /* Chunky, Wide, Glossy Bulky Liquid Bar */
+        .bulky-bar {
+            position: relative;
+            width: 100%;
+            border-radius: 11px 11px 6px 6px;
+            overflow: hidden;
+            box-shadow:
+                inset 0 3px 6px rgba(255, 255, 255, 0.42),
+                inset 0 -5px 11px rgba(2, 6, 23, 0.52),
+                0 6px 14px rgba(2, 6, 23, 0.46);
+            transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+        }
+        .bulky-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.35));
+        }
+        .bulky-bar::after {
+            content: '';
+            position: absolute;
+            top: 4px; left: 10%; width: 22%; bottom: 4px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.05));
+            pointer-events: none;
+        }
+
+        /* Active Word Letter Cell inside Telegraph Encoder */
+        .ch-chip {
+            border-radius: 12px;
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.55), rgba(7, 13, 28, 0.85));
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+        }
+        .ch-chip.is-encoding {
+            outline: 2.5px solid #fbbf24;
+            outline-offset: 1px;
+            background: linear-gradient(160deg, rgba(245, 158, 11, 0.3), rgba(120, 53, 15, 0.6));
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.52);
+            transform: translateY(-4px) scale(1.07);
+            z-index: 20;
+        }
+        .ch-chip.is-encoded {
+            border-color: rgba(52, 211, 153, 0.65);
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.2), rgba(6, 78, 59, 0.5));
+        }
+
+        /* Visual Morse Dot & Dash Pills */
+        .morse-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #fde047;
+            box-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
+        }
+        .morse-dash {
+            display: inline-block;
+            width: 18px;
+            height: 7px;
+            border-radius: 999px;
+            background: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+        }
+
+        /* HashSet Entry Card */
+        .set-card {
+            border-radius: 14px;
+            border: 1.5px solid rgba(168, 85, 247, 0.34);
+            background: linear-gradient(155deg, rgba(46, 16, 101, 0.38), rgba(7, 13, 28, 0.88));
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .set-card.is-added {
+            outline: 2.5px solid #34d399;
+            border-color: #34d399;
+            background: linear-gradient(155deg, rgba(16, 185, 129, 0.28), rgba(6, 78, 59, 0.64));
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.55);
+            transform: scale(1.04);
+        }
+        .set-card.is-ignored {
+            outline: 2.5px solid #fb7185;
+            border-color: #fb7185;
+            background: linear-gradient(155deg, rgba(244, 63, 94, 0.3), rgba(136, 19, 55, 0.66));
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.58);
+            transform: scale(1.04);
+        }
+
+        /* Smoothly Gliding Pointers */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 580px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.85px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.8px;
+            line-height: 1.54;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(168, 85, 247, 0.14));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #6ee7b7; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-400 to-purple-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 shrink-0">
+                        {•▬}
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-purple-200 bg-clip-text text-transparent truncate">
+                            804. Unique Morse Code Words — Approach 2: Optimized (HashSet)
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>Encode via morse[ch − 'a'] &amp; StringBuilder • Automatic Deduplication via HashSet.add() • O(n × L) Avg Time</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeSbTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    sb: —
+                </span>
+                <span id="badgeSetTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    set.size(): 0
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM WORDS INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[270px]">
+                        <option value="0">1: Supplied Dry Run (["gin", "zen", "gig", "msg"] → 2)</option>
+                        <option value="1">2: Single Word (["a"] → 1)</option>
+                        <option value="2">3: 4 Different Words, 1 Morse! (["d", "ti", "ne", "tee"] → 1)</option>
+                        <option value="3">4: All Distinct Morse (["cab", "dog", "sun"] → 3)</option>
+                        <option value="4">5: Identical Words (["sos", "sos", "sos"] → 1)</option>
+                        <option value="5">6: Prefix Collision (["a", "et", "e", "t"] → 3)</option>
+                        <option value="6">7: Edge — Empty Array ([] → 0)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">words (0–6 lowercase):</span>
+                    <input id="customWords" type="text" value="gin, zen, gig, msg" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-44 sm:w-52 outline-none focus:border-sky-400" aria-label="Words list" />
+                    <button id="btnLoadCustom" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Run HashSet
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>WORD / ch</span>
+                            <span class="text-sky-400 text-xs">c</span>
+                        </div>
+                        <div id="kpiWordCh" class="font-mono-code text-xs sm:text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiWordChSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">ch − 'a' index</div>
+                    </div>
+
+                    <div id="kpiMorseCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>MORSE[IDX]</span>
+                            <span class="text-amber-400 text-xs">•▬</span>
+                        </div>
+                        <div id="kpiMorseTok" class="font-mono-code text-base font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiMorseSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(1) array lookup</div>
+                    </div>
+
+                    <div id="kpiAddCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>SET.ADD()</span>
+                            <span class="text-purple-300 text-xs">O(L)</span>
+                        </div>
+                        <div id="kpiSetAdd" class="font-mono-code text-xs sm:text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiSetAddSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Auto deduplication</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>SET.SIZE() ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">#</span>
+                        </div>
+                        <div id="kpiUnique" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0</div>
+                        <div id="kpiUniqueSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">stdout: pending</div>
+                    </div>
+                </div>
+
+                <!-- MAIN STAGE: BULKY WORDS CONVEYOR + MORSE TELEGRAPH ENCODER + HASHSET VAULT + DRY-RUN LOG -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-300 text-sm">{•▬}</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Words Conveyor, Morse Telegraph Encoder (sb) &amp; HashSet&lt;String&gt; set Vault
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: INPUT String[] words CONVEYOR (BULKY LIQUID-GLASS TILES) -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="wordsTitle">String[] words (n = 4)</span>
+                                    </span>
+                                    <span id="wordsStatus" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div class="stream-scroll px-3 py-2 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[138px] flex items-center">
+                                    <div id="wordsInnerWrap" class="relative mx-auto w-max pt-6 pb-1 px-2">
+                                        <div id="ptrWord" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">word ↓</div>
+                                        <div id="wordsStripInner" class="flex items-end gap-3 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART B: LIVE MORSE TELEGRAPH ENCODER (ch -> morse[ch-'a'] -> StringBuilder sb) -->
+                            <div id="encoderBox" class="glass-subcard rounded-2xl p-3 border border-amber-400/30 space-y-2.5 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                        <span>Morse Telegraph Encoder — ch → morse[ch − 'a'] → StringBuilder sb</span>
+                                    </span>
+                                    <span id="encoderBadge" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-slate-300 font-bold">Idle</span>
+                                </div>
+
+                                <!-- Active Word Letters -->
+                                <div class="stream-scroll py-1">
+                                    <div id="activeWordCharsHost" class="flex items-center gap-2 mx-auto w-max min-h-[54px]">
+                                        <span class="text-[11px] text-slate-500 italic">Active word characters will appear here during encoding...</span>
+                                    </div>
+                                </div>
+
+                                <!-- StringBuilder sb Output Strip -->
+                                <div id="sbChamber" class="rounded-xl px-3 py-2 bg-slate-950/75 border border-sky-400/25 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="text-[10px] font-bold text-sky-300 shrink-0">sb:</span>
+                                        <span id="sbTextVal" class="text-sm font-extrabold text-amber-200 tracking-wider truncate">""</span>
+                                    </div>
+                                    <div id="sbVisualDots" class="flex flex-wrap items-center gap-1"></div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: Set<String> set (HashSet Automatic Deduplication Vault) -->
+                            <div id="setVaultBox" class="glass-subcard rounded-2xl p-3 border border-purple-400/35 space-y-2 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10.5px]">
+                                    <span class="text-purple-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                        <span>Set&lt;String&gt; set = new HashSet&lt;&gt;() (O(L) Avg Automatic Deduplication)</span>
+                                    </span>
+                                    <span id="setCountBadge" class="text-emerald-200 font-bold">not allocated</span>
+                                </div>
+                                <div id="setHost" class="grid grid-cols-1 sm:grid-cols-2 gap-2 min-h-[56px] p-2 rounded-xl bg-slate-950/65 border border-white/10 font-mono-code">
+                                    <span class="col-span-full text-[11px] text-slate-500 italic py-2 text-center">Not yet allocated</span>
+                                </div>
+                            </div>
+
+                            <!-- PART D: LIVE DRY-RUN LEDGER -->
+                            <div class="glass-subcard rounded-2xl p-2.5 border border-emerald-400/25 space-y-1.5">
+                                <div class="flex items-center justify-between font-mono-code text-[10px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider">★ Live Dry-Run Trace (Word → Morse → HashSet Action)</span>
+                                    <span id="ledgerBadge" class="text-emerald-200 font-bold">0 / 4 words</span>
+                                </div>
+                                <div id="dryRunHost" class="flex flex-wrap items-center gap-1.5 min-h-[26px] px-2 py-1 rounded-xl bg-slate-950/60 border border-white/10 font-mono-code text-[10.5px]">
+                                    <span class="text-slate-500 italic">Each word's set.add() result (Added vs. Ignored) will log here...</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">main() / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">words = ["gin","zen","gig","msg"]</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to convert every word into Morse code via StringBuilder and insert it into HashSet&lt;String&gt; set — duplicates are ignored automatically in O(L) average time!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Line 31
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack &amp; Heap (morse[26], HashSet set, sb)
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture and <code class="font-mono-code">HashSet</code> internal <code class="font-mono-code">HashMap</code> capacity). Auxiliary space is <code class="font-mono-code text-purple-300">O(n × L)</code> for storing unique Morse code strings in <code class="font-mono-code">HashSet</code> + fixed <code class="font-mono-code">O(1)</code> <code class="font-mono-code">morse[26]</code>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Set Entries: <strong id="memCodesCnt" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n × L) — words[4]</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-purple-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-purple-300 font-bold">O(n × L) — HashSet set</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — single int</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[235px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2.5 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">words[], morse[26], HashSet &amp; sb</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Approach &amp; Interview Takeaway
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Dry Run &amp; morse[ch − 'a'] Concept
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">804. Unique Morse Code Words — Approach 2: Optimized (HashSet)</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Recommended • O(n × L) Avg Time • O(n × L) Space</span>
+                    </div>
+                    <p>
+                        <strong>Idea:</strong> Use a <code class="font-mono-code text-purple-300">HashSet&lt;String&gt;</code> because it automatically stores only <strong>unique values</strong>. Instead of manually checking whether a transformation already exists via linear search, simply call <code class="font-mono-code text-emerald-300">set.add(sb.toString())</code>. If the same transformation is added again, the <code class="font-mono-code">HashSet</code> ignores the duplicate!
+                    </p>
+                    <div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-400/35 text-xs text-emerald-100">
+                        <strong class="text-emerald-300">Interview Takeaway (Supplied):</strong> When you need to count distinct strings, consider using a <code class="font-mono-code text-white">HashSet</code>. It handles duplicate removal automatically in <code class="font-mono-code text-white">O(L)</code> average time per string.
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Complexity (Supplied)</div>
+                        <div class="font-mono-code text-slate-300 space-y-0.5 text-[11px]">
+                            <div>• Time: <code class="text-emerald-300">O(n × L)</code> average</div>
+                            <div>• Space: <code class="text-purple-300">O(n × L)</code> for storing unique transformations</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Final HashSet (Supplied Example)</div>
+                        <div class="font-mono-code text-slate-300 text-[11px] bg-slate-950/60 p-2 rounded-lg border border-white/10">
+                            [ "--...-.", "--...--." ] ⇒ Output: <strong class="text-emerald-300">2</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Supplied Dry Run (["gin", "zen", "gig", "msg"])</h3>
+                    <table class="w-full font-mono-code text-[11px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/15 text-slate-400">
+                                <th class="text-left py-1">Word</th>
+                                <th class="text-center py-1">Morse Transformation</th>
+                                <th class="text-right py-1">HashSet</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-slate-200">
+                            <tr><td class="py-1.5 text-sky-300 font-bold">gin</td><td class="text-center text-amber-200">--...-.</td><td class="text-right text-emerald-300 font-bold">Add</td></tr>
+                            <tr><td class="py-1.5 text-sky-300">zen</td><td class="text-center text-amber-200">--...-.</td><td class="text-right text-rose-300">Already exists</td></tr>
+                            <tr><td class="py-1.5 text-sky-300 font-bold">gig</td><td class="text-center text-amber-200">--...--.</td><td class="text-right text-emerald-300 font-bold">Add</td></tr>
+                            <tr><td class="py-1.5 text-sky-300">msg</td><td class="text-center text-amber-200">--...--.</td><td class="text-right text-rose-300">Already exists</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">Important Java Concept: <code class="font-mono-code text-amber-300">morse[ch - 'a']</code></h3>
+                    <p class="text-xs text-slate-300">
+                        Characters have numeric ASCII values. Subtracting <code class="font-mono-code">'a'</code> (97) maps any lowercase letter directly to its <code class="font-mono-code">0..25</code> alphabet index without needing a <code class="font-mono-code">HashMap&lt;Character, String&gt;</code>:
+                    </p>
+                    <table class="w-full font-mono-code text-[11px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/15 text-slate-400">
+                                <th class="text-left py-1">Character</th>
+                                <th class="text-center py-1">Calculation</th>
+                                <th class="text-right py-1">Index</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-slate-200">
+                            <tr><td class="py-1">a</td><td class="text-center">'a' − 'a'</td><td class="text-right text-emerald-300 font-bold">0</td></tr>
+                            <tr><td class="py-1">b</td><td class="text-center">'b' − 'a'</td><td class="text-right text-emerald-300 font-bold">1</td></tr>
+                            <tr><td class="py-1">c</td><td class="text-center">'c' − 'a'</td><td class="text-right text-emerald-300 font-bold">2</td></tr>
+                            <tr><td class="py-1">z</td><td class="text-center">'z' − 'a'</td><td class="text-right text-emerald-300 font-bold">25</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. HashSet vs. Brute Force (<code class="font-mono-code">ArrayList</code>)</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-emerald-300"><code class="font-mono-code">HashSet&lt;String&gt;</code> (Recommended):</strong> Computes the string's hash in <code class="font-mono-code">O(L)</code> and inserts/deduplicates in <code class="font-mono-code">O(1)</code> bucket probes → <code class="font-mono-code">O(n × L)</code> total average time and cleaner 1-line code!</li>
+                        <li><strong class="text-amber-300"><code class="font-mono-code">ArrayList.contains()</code>:</strong> Linearly compares against every previously stored string → <code class="font-mono-code">O(n² × L)</code> worst-case time.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(n × L) average</div>
+                            <p class="text-slate-400 mt-0.5">Each of the <code class="font-mono-code">n</code> words takes <code class="font-mono-code">O(L)</code> to encode into <code class="font-mono-code">StringBuilder</code> + <code class="font-mono-code">O(L)</code> average for <code class="font-mono-code">HashSet.add()</code>.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-purple-300">O(n × L)</div>
+                            <p class="text-slate-400 mt-0.5">Stores up to <code class="font-mono-code">n</code> unique Morse strings (each up to <code class="font-mono-code">4L</code> chars) + constant <code class="font-mono-code">morse[26]</code>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Set Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant after processing words[0..k]:</strong> <code>set</code> contains the exact mathematical set of Morse encodings <code>{ encode(w) | w ∈ words[0..k] }</code>.
+                    </p>
+                    <p class="text-slate-300">
+                        By Java's <code class="font-mono-code">Set</code> contract (using <code class="font-mono-code">String.hashCode()</code> and <code class="font-mono-code">String.equals()</code>), <code class="font-mono-code">set.add(s)</code> inserts <code class="font-mono-code">s</code> iff no equal string is already present. After all <code class="font-mono-code">n</code> words are processed, <code class="font-mono-code">set.size()</code> is the exact count of distinct Morse code transformations!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (37 LINES, 4-SPACE INDENTATION)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '',
+            '    public static int uniqueMorseRepresentations(String[] words) {',
+            '',
+            '        String[] morse = {',
+            '            ".-", "-...", "-.-.", "-..", ".", "..-.",',
+            '            "--.", "....", "..", ".---", "-.-", ".-..",',
+            '            "--", "-.", "---", ".--.", "--.-", ".-.",',
+            '            "...", "-", "..-", "...-", ".--", "-..-",',
+            '            "-.--", "--.."',
+            '        };',
+            '',
+            '        Set<String> set = new HashSet<>();',
+            '',
+            '        for (String word : words) {',
+            '',
+            '            StringBuilder sb = new StringBuilder();',
+            '',
+            '            for (char ch : word.toCharArray()) {',
+            '                sb.append(morse[ch - \'a\']);',
+            '            }',
+            '',
+            '            set.add(sb.toString());',
+            '        }',
+            '',
+            '        return set.size();',
+            '    }',
+            '',
+            '    public static void main(String[] args) {',
+            '',
+            '        String[] words = {"gin", "zen", "gig", "msg"};',
+            '',
+            '        System.out.println(uniqueMorseRepresentations(words));',
+            '    }',
+            '}'
+        ];
+
+        const MORSE_TABLE = [
+            '.-', '-...', '-.-.', '-..', '.', '..-.',
+            '--.', '....', '..', '.---', '-.-', '.-..',
+            '--', '-.', '---', '.--.', '--.-', '.-.',
+            '...', '-', '..-', '...-', '.--', '-..-',
+            '-.--', '--..'
+        ];
+
+        const LIQUID_PALETTE = [
+            { bg: 'linear-gradient(160deg, rgba(16,185,129,0.38), rgba(6,95,70,0.22) 55%, rgba(6,78,59,0.52))', border: 'rgba(110,231,183,0.82)', bar: 'linear-gradient(180deg, rgba(110,231,183,0.96), rgba(16,185,129,0.84) 55%, rgba(4,120,87,0.96))', glow: 'rgba(16,185,129,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(56,189,248,0.38), rgba(14,116,144,0.22) 55%, rgba(8,47,73,0.52))', border: 'rgba(125,211,252,0.82)', bar: 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))', glow: 'rgba(56,189,248,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(167,139,250,0.38), rgba(109,40,217,0.22) 55%, rgba(46,16,101,0.52))', border: 'rgba(196,181,253,0.82)', bar: 'linear-gradient(180deg, rgba(196,181,253,0.96), rgba(139,92,246,0.84) 55%, rgba(91,33,182,0.96))', glow: 'rgba(167,139,250,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(251,191,36,0.38), rgba(180,83,9,0.22) 55%, rgba(69,26,3,0.52))', border: 'rgba(253,224,71,0.82)', bar: 'linear-gradient(180deg, rgba(253,224,71,0.96), rgba(245,158,11,0.84) 55%, rgba(180,83,9,0.96))', glow: 'rgba(251,191,36,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(232,121,249,0.38), rgba(162,28,175,0.22) 55%, rgba(74,4,78,0.52))', border: 'rgba(245,208,254,0.82)', bar: 'linear-gradient(180deg, rgba(245,208,254,0.96), rgba(217,70,239,0.84) 55%, rgba(134,25,143,0.96))', glow: 'rgba(232,121,249,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(45,212,191,0.38), rgba(15,118,110,0.22) 55%, rgba(4,47,46,0.52))', border: 'rgba(153,246,228,0.82)', bar: 'linear-gradient(180deg, rgba(153,246,228,0.96), rgba(20,184,166,0.84) 55%, rgba(15,118,110,0.96))', glow: 'rgba(45,212,191,0.34)' }
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Dry Run',
+                title: '1. Supplied Dry Run (["gin", "zen", "gig", "msg"] → 2)',
+                words: ['gin', 'zen', 'gig', 'msg'],
+                expected: 2,
+                why: '"gin" & "zen" both produce "--...-.", while "gig" & "msg" both produce "--...--." — HashSet.add() automatically ignores the two duplicates!',
+                how: 'set.size() returns 2 in O(n × L) average time.'
+            },
+            {
+                id: 1,
+                badge: 'LC 804 Example 2',
+                title: '2. Single Word (["a"] → 1)',
+                words: ['a'],
+                expected: 1,
+                why: 'Minimum non-empty input: "a" → ".-" → set.add(".-") returns true.',
+                how: 'Returns 1.'
+            },
+            {
+                id: 2,
+                badge: '4-Way Collision ★',
+                title: '3. 4 Words, 1 Code (["d", "ti", "ne", "tee"] → 1)',
+                words: ['d', 'ti', 'ne', 'tee'],
+                expected: 1,
+                why: 'All 4 distinct words encode to "-.." — HashSet ignores the last 3 automatically!',
+                how: 'Returns 1.'
+            },
+            {
+                id: 3,
+                badge: 'All Unique',
+                title: '4. All Distinct (["cab", "dog", "sun"] → 3)',
+                words: ['cab', 'dog', 'sun'],
+                expected: 3,
+                why: 'Every word produces a unique Morse code, growing HashSet to size 3 in O(n × L) instead of O(n² × L)!',
+                how: 'Returns 3.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. Identical Words (["sos", "sos", "sos"] → 1)',
+                words: ['sos', 'sos', 'sos'],
+                expected: 1,
+                why: '"...---..." is added once; the 2nd and 3rd set.add() calls return false and are ignored.',
+                how: 'Returns 1.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Short Prefix Collision (["a", "et", "e", "t"] → 3)',
+                words: ['a', 'et', 'e', 't'],
+                expected: 3,
+                why: '"a" and "et" collide on ".-", while "e" (".") and "t" ("-") are distinct.',
+                how: 'Returns 3.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Empty Array ([] → 0)',
+                words: [],
+                expected: 0,
+                why: 'Loop executes 0 times and returns set.size() = 0.',
+                how: 'Returns 0.'
+            }
+        ];
+
+        let currentWords = [...PRESETS[0].words];
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeSbTop: document.getElementById('badgeSbTop'),
+            badgeSetTop: document.getElementById('badgeSetTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customWords: document.getElementById('customWords'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiWordCh: document.getElementById('kpiWordCh'),
+            kpiWordChSub: document.getElementById('kpiWordChSub'),
+            kpiMorseCard: document.getElementById('kpiMorseCard'),
+            kpiMorseTok: document.getElementById('kpiMorseTok'),
+            kpiMorseSub: document.getElementById('kpiMorseSub'),
+            kpiAddCard: document.getElementById('kpiAddCard'),
+            kpiSetAdd: document.getElementById('kpiSetAdd'),
+            kpiSetAddSub: document.getElementById('kpiSetAddSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiUnique: document.getElementById('kpiUnique'),
+            kpiUniqueSub: document.getElementById('kpiUniqueSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            wordsTitle: document.getElementById('wordsTitle'),
+            wordsStatus: document.getElementById('wordsStatus'),
+            wordsInnerWrap: document.getElementById('wordsInnerWrap'),
+            ptrWord: document.getElementById('ptrWord'),
+            wordsStripInner: document.getElementById('wordsStripInner'),
+            encoderBox: document.getElementById('encoderBox'),
+            encoderBadge: document.getElementById('encoderBadge'),
+            activeWordCharsHost: document.getElementById('activeWordCharsHost'),
+            sbChamber: document.getElementById('sbChamber'),
+            sbTextVal: document.getElementById('sbTextVal'),
+            sbVisualDots: document.getElementById('sbVisualDots'),
+            setVaultBox: document.getElementById('setVaultBox'),
+            setCountBadge: document.getElementById('setCountBadge'),
+            setHost: document.getElementById('setHost'),
+            ledgerBadge: document.getElementById('ledgerBadge'),
+            dryRunHost: document.getElementById('dryRunHost'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memCodesCnt: document.getElementById('memCodesCnt'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'add-new') {
+                playTone(860, 0.14, 'triangle', 0.15);
+                triggerHaptic([16, 12, 24]);
+            } else if (step.flightEvent?.kind === 'add-dup') {
+                playTone(280, 0.13, 'sawtooth', 0.09);
+                triggerHaptic([16, 12, 16]);
+            } else if (step.flightEvent?.kind === 'append') {
+                playTone(680, 0.09, 'sine', 0.12);
+                triggerHaptic(11);
+            } else if (step.isDone) {
+                playTone(900, 0.18, 'sine', 0.15);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(430, 0.055, 'sine', 0.07);
+                triggerHaptic(8);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Single-pass Java syntax highlighter
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|('[^']*')|\b(import|public|class|static|void|int|char|for|return|new)\b|\b(Main|String|Set|HashSet|StringBuilder|System)\b|\b(uniqueMorseRepresentations|main|toCharArray|append|toString|add|size|println)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, chr, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str || chr) return `<span class="tok-str">${str || chr}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightLines(linesInput) {
+            const lineArr = Array.isArray(linesInput) ? linesInput : [linesInput];
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            el.activeLinePill.textContent = lineArr.length > 1 ? `Lines ${lineArr[0]}–${lineArr[lineArr.length - 1]}` : `Line ${lineArr[0]}`;
+
+            let firstRow = null;
+            lineArr.forEach((ln) => {
+                const row = el.codeContainer.querySelector(`.code-line[data-line="${ln}"]`);
+                if (row) {
+                    row.classList.add('active-line');
+                    if (!firstRow) firstRow = row;
+                }
+            });
+            if (!firstRow) return;
+
+            const container = el.codeContainer;
+            const rowTop = firstRow.offsetTop;
+            const rowBottom = rowTop + firstRow.offsetHeight * lineArr.length;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + firstRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        function renderMorseDotsHtml(codeStr) {
+            if (!codeStr) return '<span class="text-[10px] text-slate-500 italic">empty</span>';
+            return codeStr.split('').map((c) => (c === '.' ? '<span class="morse-dot"></span>' : '<span class="morse-dash"></span>')).join('');
+        }
+
+        /* =========================================================================
+           COMPLETE 2-FRAME STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ========================================================================= */
+        function generateSteps(wordsInput) {
+            const trace = [];
+            const n = wordsInput.length;
+
+            let mainActive = true;
+            let helperActive = false;
+            let wordsLoaded = false;
+            let morseInit = false;
+            let setItems = null; // [{ code, words: [...] }]
+            let wordStates = Array(n).fill(null); // null | 'unique' | 'dup'
+            let dryRunLog = [];
+            let activeWordIdx = -1;
+            let activeCharIdx = -1;
+            let encodedCharCount = 0;
+            let curWord = undefined;
+            let curCh = undefined;
+            let curMorseTok = undefined;
+            let sbStr = null;
+            let returnVal = null;
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return {
+                        jvmExited: true,
+                        frames: [],
+                        heapObjs: [],
+                        codesCnt: 0,
+                        activeRefs: 0
+                    };
+                }
+
+                const frames = [];
+                if (helperActive) {
+                    const hvars = [{ name: 'words', value: `String[${n}]`, isRef: true, targetId: 'heap-words', tone: 'sky' }];
+                    if (morseInit) hvars.push({ name: 'morse', value: 'String[26]', isRef: true, targetId: 'heap-morse', tone: 'amber' });
+                    if (setItems !== null) hvars.push({ name: 'set', value: `Set(${setItems.length})`, isRef: true, targetId: 'heap-set', tone: 'purple' });
+                    if (curWord !== undefined) hvars.push({ name: 'word', value: `"${curWord}"`, isRef: false, tone: 'sky' });
+                    if (sbStr !== null) hvars.push({ name: 'sb', value: `SB(${sbStr.length})`, isRef: true, targetId: 'heap-sb', tone: 'emerald' });
+                    if (curCh !== undefined) hvars.push({ name: 'ch', value: `'${curCh}'`, isRef: false });
+                    frames.push({ title: 'uniqueMorseRepresentations()', badge: 'TOP FRAME', active: true, vars: hvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (wordsLoaded) mvars.push({ name: 'words', value: `String[${n}]`, isRef: true, targetId: 'heap-words', tone: 'sky' });
+                    frames.push({ title: 'main(String[])', badge: helperActive ? 'WAITING' : 'ACTIVE', active: !helperActive, vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (wordsLoaded) heapObjs.push({ id: 'heap-words', title: `String[${n}] words`, status: 'INPUT', detail: `[${wordsInput.map((w) => `"${w}"`).join(', ')}]`, tone: 'sky', reachable: mainActive || helperActive });
+                if (morseInit) heapObjs.push({ id: 'heap-morse', title: 'String[26] morse', status: 'CONST O(1)', detail: 'a:".-", b:"-...", … z:"--.."', tone: 'amber', reachable: helperActive });
+                if (setItems !== null) heapObjs.push({ id: 'heap-set', title: `HashSet set (${setItems.length})`, status: helperActive ? 'O(n·L)' : 'GC ELIGIBLE', detail: `{ ${setItems.map((t) => `"${t.code}"`).join(', ')} }`, tone: 'purple', reachable: helperActive });
+                if (sbStr !== null) heapObjs.push({ id: 'heap-sb', title: 'StringBuilder sb', status: helperActive ? 'MUTABLE' : 'GC ELIGIBLE', detail: `"${sbStr}"`, tone: 'emerald', reachable: helperActive });
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return {
+                    jvmExited: false,
+                    frames,
+                    heapObjs,
+                    codesCnt: setItems ? setItems.length : 0,
+                    activeRefs
+                };
+            }
+
+            function pushStep({
+                lines,
+                phase,
+                narration,
+                wordsStatus = 'Ready',
+                encoderBadge = 'Idle',
+                setAddResult = null, // 'true (ADD ★)' | 'false (IGN ✗)' | null
+                addedSetIdx = -1,
+                ignoredSetIdx = -1,
+                flightEvent = null,  // { kind: 'append'|'add-new'|'add-dup', chIdx, tok, code }
+                isDone = false
+            }) {
+                trace.push({
+                    lines: Array.isArray(lines) ? [...lines] : [lines],
+                    phase,
+                    narration,
+                    wordsStatus,
+                    encoderBadge,
+                    setAddResult,
+                    addedSetIdx,
+                    ignoredSetIdx,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    wordsInput: [...wordsInput],
+                    n,
+                    mainActive,
+                    helperActive,
+                    wordsLoaded,
+                    setItems: setItems ? setItems.map((t) => ({ code: t.code, words: [...t.words] })) : null,
+                    wordStates: [...wordStates],
+                    dryRunLog: dryRunLog.map((x) => ({ ...x })),
+                    activeWordIdx,
+                    activeCharIdx,
+                    encodedCharCount,
+                    curWord,
+                    curCh,
+                    curMorseTok,
+                    sbStr,
+                    returnVal,
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 31: main() start
+            pushStep({ lines: 31, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 33: String[] words = ...
+            wordsLoaded = true;
+            pushStep({
+                lines: 33,
+                phase: `Init words[${n}]`,
+                narration: `Allocates String[${n}] words = [${wordsInput.map((w) => `"${w}"`).join(', ')}] on the Heap.`,
+                wordsStatus: `Loaded ${n} word${n === 1 ? '' : 's'}`
+            });
+
+            // Line 35: Call uniqueMorseRepresentations(words)
+            pushStep({
+                lines: 35,
+                phase: 'Call uniqueMorseRepresentations()',
+                narration: 'Calls uniqueMorseRepresentations(words) — pushing a 2nd Call Stack frame!',
+                wordsStatus: 'Calling helper...'
+            });
+
+            // Line 5: Enter helper
+            helperActive = true;
+            pushStep({
+                lines: 5,
+                phase: 'Enter uniqueMorseRepresentations()',
+                narration: 'uniqueMorseRepresentations() frame pushed onto the Call Stack with reference to words[].'
+            });
+
+            // Lines 7-13: String[] morse = { ... };
+            morseInit = true;
+            pushStep({
+                lines: [7, 8, 9, 10, 11, 12, 13],
+                phase: 'Init morse[26] Table',
+                narration: 'Initializes the 26-entry Morse code lookup array (morse[0] = ".-" for \'a\' through morse[25] = "--.." for \'z\').',
+                wordsStatus: 'Morse table ready ✓'
+            });
+
+            // Line 15: Set<String> set = new HashSet<>();
+            setItems = [];
+            pushStep({
+                lines: 15,
+                phase: 'Init HashSet<String> set',
+                narration: 'Allocates empty HashSet<String> set — automatically stores unique Morse strings in O(L) average time!'
+            });
+
+            // Lines 17-26: Outer word loop
+            for (let wIdx = 0; wIdx < n; wIdx++) {
+                const word = wordsInput[wIdx];
+                activeWordIdx = wIdx;
+                curWord = word;
+                activeCharIdx = -1;
+                encodedCharCount = 0;
+                curCh = undefined;
+                curMorseTok = undefined;
+                sbStr = null;
+
+                pushStep({
+                    lines: 17,
+                    phase: `Word "${word}" (${wIdx + 1}/${n})`,
+                    narration: `Outer loop: selects word = "${word}" (index ${wIdx}).`,
+                    wordsStatus: `Encoding "${word}"`,
+                    encoderBadge: `Word: "${word}"`
+                });
+
+                // Line 19: StringBuilder sb = new StringBuilder();
+                sbStr = '';
+                pushStep({
+                    lines: 19,
+                    phase: 'new StringBuilder()',
+                    narration: `Creates fresh StringBuilder sb = "" to accumulate Morse symbols for "${word}".`,
+                    wordsStatus: `Encoding "${word}"`,
+                    encoderBadge: 'sb = ""'
+                });
+
+                // Lines 21-23: Inner character loop
+                for (let cIdx = 0; cIdx < word.length; cIdx++) {
+                    const ch = word[cIdx];
+                    const mIdx = ch.charCodeAt(0) - 97;
+                    const tok = MORSE_TABLE[mIdx];
+                    activeCharIdx = cIdx;
+                    curCh = ch;
+                    curMorseTok = tok;
+
+                    pushStep({
+                        lines: 21,
+                        phase: `char ch = '${ch}'`,
+                        narration: `Inner loop: reads ch = '${ch}' from "${word}" → index '${ch}' - 'a' = ${mIdx} → morse[${mIdx}] = "${tok}".`,
+                        wordsStatus: `Encoding '${ch}'`,
+                        encoderBadge: `'${ch}' → "${tok}"`
+                    });
+
+                    sbStr += tok;
+                    encodedCharCount = cIdx + 1;
+                    pushStep({
+                        lines: 22,
+                        phase: `sb.append("${tok}")`,
+                        narration: `Appends morse[${mIdx}] ("${tok}") to sb → now "${sbStr}".`,
+                        wordsStatus: `sb = "${sbStr}"`,
+                        encoderBadge: `+ "${tok}"`,
+                        flightEvent: { kind: 'append', chIdx: cIdx, tok, code: sbStr }
+                    });
+                }
+
+                activeCharIdx = -1;
+                curCh = undefined;
+                curMorseTok = undefined;
+
+                // Line 25: set.add(sb.toString());
+                const codeStr = sbStr;
+                const existingIdx = setItems.findIndex((t) => t.code === codeStr);
+                const isNew = existingIdx === -1;
+
+                if (isNew) {
+                    setItems.push({ code: codeStr, words: [word] });
+                    wordStates[wIdx] = 'unique';
+                    dryRunLog.push({ word, code: codeStr, added: true });
+                } else {
+                    setItems[existingIdx].words.push(word);
+                    wordStates[wIdx] = 'dup';
+                    dryRunLog.push({ word, code: codeStr, added: false });
+                }
+
+                pushStep({
+                    lines: 25,
+                    phase: isNew ? `set.add("${codeStr}") → true ★` : `set.add("${codeStr}") → false (Ignored)`,
+                    narration: isNew
+                        ? `set.add("${codeStr}") hashes in O(L) and inserts brand-new code into HashSet (size now ${setItems.length}) ★!`
+                        : `set.add("${codeStr}") detects "${codeStr}" already exists in HashSet (from "${setItems[existingIdx].words[0]}") and automatically ignores the duplicate (size stays ${setItems.length})!`,
+                    wordsStatus: isNew ? `Added "${codeStr}" ★` : `Ignored duplicate ✗`,
+                    encoderBadge: isNew ? 'ADDED TO SET ★' : 'ALREADY EXISTS',
+                    setAddResult: isNew ? 'true (ADD ★)' : 'false (IGN ✗)',
+                    addedSetIdx: isNew ? setItems.length - 1 : -1,
+                    ignoredSetIdx: isNew ? -1 : existingIdx,
+                    flightEvent: { kind: isNew ? 'add-new' : 'add-dup', chIdx: -1, tok: codeStr, code: codeStr }
+                });
+            }
+
+            // Outer loop exit
+            activeWordIdx = -1;
+            curWord = undefined;
+            sbStr = null;
+            pushStep({
+                lines: 17,
+                phase: 'All Words Processed ✓',
+                narration: `Finished encoding all ${n} word${n === 1 ? '' : 's'} in O(n × L) average time! HashSet holds ${setItems.length} unique transformation${setItems.length === 1 ? '' : 's'}.`,
+                wordsStatus: `Done (${setItems.length} unique ★)`,
+                encoderBadge: 'Complete ✓'
+            });
+
+            // Line 28: return set.size();
+            returnVal = setItems.length;
+            pushStep({
+                lines: 28,
+                phase: `return set.size() = ${returnVal} ★`,
+                narration: `Returns set.size() = ${returnVal} back to main()!`,
+                wordsStatus: `Returning ${returnVal} ★`
+            });
+
+            // Pop helper frame & print in main() on Line 35
+            helperActive = false;
+            stdoutVal = String(returnVal);
+            pushStep({
+                lines: 35,
+                phase: `Print ${stdoutVal} ★`,
+                narration: `uniqueMorseRepresentations() frame popped! main() prints ${stdoutVal} to stdout!`,
+                wordsStatus: `Printed ${stdoutVal} ★`
+            });
+
+            // Line 36: main() returns
+            mainActive = false;
+            pushStep({ lines: 36, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.' });
+
+            // Line 37: JVM Exit
+            jvmExited = true;
+            pushStep({
+                lines: 37,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims all Heap memory! Output: ${stdoutVal} (O(n × L) average time, O(n × L) space).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getWordTile = (idx) => el.wordsStripInner.querySelector(`[data-widx="${idx}"]`);
+            const getChTile = (idx) => el.activeWordCharsHost.querySelector(`[data-cidx="${idx}"]`);
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            // 1. Gliding word pointer
+            if (!step.isDone && step.activeWordIdx >= 0 && step.wordsLoaded) {
+                const rW = getRelRect(getWordTile(step.activeWordIdx), el.wordsInnerWrap);
+                if (rW) {
+                    el.ptrWord.textContent = `"${step.wordsInput[step.activeWordIdx]}" ↓`;
+                    const pw = el.ptrWord.offsetWidth || 56;
+                    el.ptrWord.style.transform = `translate3d(${Math.round(rW.cx - pw / 2)}px, ${Math.round(rW.top - 22)}px, 0)`;
+                    el.ptrWord.style.opacity = '1';
+                } else hide(el.ptrWord);
+            } else hide(el.ptrWord);
+
+            // 2. Smooth, Deliberate Element Glides (letter Morse -> sb, or sb -> HashSet)
+            if (step.flightEvent) {
+                const { kind, chIdx, tok, code } = step.flightEvent;
+                const srcEl = kind === 'append' ? getChTile(chIdx) : el.sbChamber;
+                const dstEl = kind === 'append' ? el.sbChamber : el.setVaultBox;
+                const rS = getRelRect(srcEl, el.visualCanvas);
+                const rD = getRelRect(dstEl, el.visualCanvas);
+
+                if (rS && rD) {
+                    const stroke = kind === 'append' ? '#fbbf24' : (kind === 'add-new' ? '#34d399' : '#fb7185');
+                    const marker = kind === 'append' ? 'arrowAmber' : (kind === 'add-new' ? 'arrowEmerald' : 'arrowRose');
+                    const mx = (rS.cx + rD.cx) / 2 + 24;
+                    const my = (rS.bottom + rD.top) / 2 - 14;
+
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top + 8}`,
+                        fill: 'none',
+                        stroke,
+                        'stroke-width': 2.4,
+                        class: 'arc-animated',
+                        'marker-end': `url(#${marker})`
+                    }));
+
+                    if (animate) {
+                        const dur = Math.max(400, Math.round(860 / Math.min(speedMultiplier, 2.5)));
+                        const token = document.createElement('div');
+                        token.className = kind === 'append'
+                            ? 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-200 border-2 border-white shadow-2xl whitespace-nowrap'
+                            : (kind === 'add-new'
+                                ? 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 via-teal-200 to-purple-200 border-2 border-white shadow-2xl whitespace-nowrap'
+                                : 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-white bg-gradient-to-r from-rose-500 to-pink-500 border-2 border-white shadow-2xl whitespace-nowrap');
+                        token.textContent = kind === 'append'
+                            ? `+ "${tok}"`
+                            : (kind === 'add-new' ? `set.add("${code}") ★` : `dup "${code}" (ignored)`);
+                        token.style.left = '0px';
+                        token.style.top = '0px';
+                        el.ghostLayer.appendChild(token);
+
+                        const hw = token.offsetWidth / 2;
+                        const hh = token.offsetHeight / 2;
+                        const wa = token.animate([
+                            { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.92)`, opacity: 0.96 },
+                            { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.14)`, opacity: 1, offset: 0.55 },
+                            { transform: `translate(${rD.cx - hw}px, ${rD.top + 20 - hh}px) scale(1)`, opacity: 1 }
+                        ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                        wa.onfinish = () => {
+                            const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+                            fade.onfinish = () => token.remove();
+                        };
+                        activeAnimations.push(wa);
+                    }
+                }
+            }
+        }
+
+        function renderStage(step) {
+            // 1. Words Conveyor (Bulky Tiles)
+            if (!step.wordsLoaded) {
+                el.wordsStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-6">Waiting to allocate String[] words...</div>`;
+            } else if (!step.wordsInput.length) {
+                el.wordsStripInner.innerHTML = `<div class="px-4 py-4 rounded-xl border border-dashed border-sky-400/40 text-xs text-slate-400">words = [] (empty array)</div>`;
+            } else {
+                const maxLen = Math.max(1, ...step.wordsInput.map((w) => w.length));
+                const tileH = viewMode === 'boxes' ? 'h-14' : 'h-[86px]';
+
+                el.wordsStripInner.innerHTML = step.wordsInput.map((word, idx) => {
+                    const pal = LIQUID_PALETTE[idx % LIQUID_PALETTE.length];
+                    const isAct = !step.isDone && step.activeWordIdx === idx;
+                    const st = step.wordStates[idx];
+                    let cls = '';
+                    if (isAct) cls = ' is-active';
+                    else if (st === 'unique') cls = ' is-unique-done';
+                    else if (st === 'dup') cls = ' is-dup-done';
+
+                    const pct = Math.max(38, Math.round((word.length / maxLen) * 94));
+                    const sub = isAct ? 'active' : (st === 'unique' ? 'ADDED ★' : (st === 'dup' ? 'IGNORED' : `len ${word.length}`));
+                    const subCol = st === 'unique' ? 'text-emerald-200' : (st === 'dup' ? 'text-rose-200' : 'text-sky-200');
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center px-1"><span class="text-xs font-extrabold text-white truncate max-w-full">"${word}"</span><span class="text-[7px] font-bold mt-0.5 ${subCol}">${sub}</span></div>`
+                        : `<div class="h-[22px] shrink-0 flex flex-col items-center justify-center leading-none max-w-full px-0.5"><span class="text-[11px] font-extrabold text-white truncate">"${word}"</span><span class="text-[6.5px] font-bold mt-0.5 ${subCol}">${sub}</span></div><div class="w-full h-[50px] shrink-0 flex items-end px-0.5"><div class="bulky-bar" style="height:${pct}%;background:${pal.bar};"></div></div>`;
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${pal.bg};border-color:${pal.border};box-shadow:0 8px 16px ${pal.glow};`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-widx="${idx}" class="word-tile ${cls} w-[76px] sm:w-[86px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${boxStyle}">
+                                ${inner}
+                            </div>
+                            <span class="text-[9px] ${isAct ? 'text-sky-300 font-bold' : 'text-slate-400'}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Morse Telegraph Encoder Chamber
+            el.encoderBadge.textContent = step.encoderBadge;
+            if (!step.curWord) {
+                el.activeWordCharsHost.innerHTML = `<span class="text-[11px] text-slate-500 italic">${step.isDone ? 'All words encoded!' : 'Active word characters will appear here during encoding...'}</span>`;
+            } else {
+                el.activeWordCharsHost.innerHTML = step.curWord.split('').map((ch, idx) => {
+                    const mIdx = ch.charCodeAt(0) - 97;
+                    const tok = MORSE_TABLE[mIdx];
+                    const isEnc = step.activeCharIdx === idx;
+                    const isDone = idx < step.encodedCharCount;
+                    const cls = isEnc ? 'is-encoding' : (isDone ? 'is-encoded' : '');
+                    return `
+                        <div data-cidx="${idx}" class="ch-chip ${cls} px-3 py-1.5 flex flex-col items-center gap-0.5 shrink-0 min-w-[66px]">
+                            <div class="flex items-center gap-1">
+                                <span class="text-sm font-extrabold text-white">'${ch}'</span>
+                                <span class="text-[9px] text-slate-400">[${mIdx}]</span>
+                            </div>
+                            <span class="text-[11px] font-bold ${isEnc ? 'text-amber-200' : (isDone ? 'text-emerald-200' : 'text-sky-300')} tracking-wider">${tok}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            el.sbTextVal.textContent = step.sbStr !== null ? `"${step.sbStr}"` : '—';
+            el.sbVisualDots.innerHTML = step.sbStr !== null ? renderMorseDotsHtml(step.sbStr) : '';
+
+            // 3. HashSet<String> set Vault
+            const items = step.setItems;
+            el.setCountBadge.textContent = items ? `set.size() = ${items.length}` : 'not allocated';
+            if (!items || !items.length) {
+                el.setHost.innerHTML = `<span class="col-span-full text-[11px] text-slate-500 italic py-2 text-center">${items ? 'Empty HashSet {}' : 'Not yet allocated'}</span>`;
+            } else {
+                el.setHost.innerHTML = items.map((item, idx) => {
+                    const isNew = step.addedSetIdx === idx;
+                    const isIgn = step.ignoredSetIdx === idx;
+                    const cls = isIgn ? 'is-ignored' : (isNew ? 'is-added' : '');
+                    return `
+                        <div class="set-card ${cls} p-2.5 flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[9.5px] font-bold ${isIgn ? 'text-rose-200' : (isNew ? 'text-emerald-200' : 'text-purple-300')}">${isIgn ? 'ALREADY IN SET (IGNORED)' : (isNew ? 'ADDED ★' : 'UNIQUE KEY')}</span>
+                                <span class="text-[9px] text-slate-300 truncate">${item.words.map((w) => `"${w}"`).join(', ')}</span>
+                            </div>
+                            <div class="text-xs font-extrabold text-white tracking-wider break-all">"${item.code}"</div>
+                            <div class="flex flex-wrap items-center gap-1 pt-0.5">${renderMorseDotsHtml(item.code)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. Dry-Run Ledger
+            el.ledgerBadge.textContent = `${step.dryRunLog.length} / ${step.n} words`;
+            if (!step.dryRunLog.length) {
+                el.dryRunHost.innerHTML = `<span class="text-slate-500 italic">Each word's set.add() result (Added vs. Ignored) will log here...</span>`;
+            } else {
+                el.dryRunHost.innerHTML = step.dryRunLog.map((row) => {
+                    const cls = row.added
+                        ? 'bg-emerald-500/20 border-emerald-400/65 text-emerald-100 font-bold'
+                        : 'bg-rose-500/15 border-rose-400/45 text-rose-200';
+                    return `<span class="px-2 py-0.5 rounded-lg border ${cls}">"${row.word}" → "${row.code}" (${row.added ? 'Add ★' : 'Exists'})</span>`;
+                }).join('');
+            }
+        }
+
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memCodesCnt.textContent = mem.codesCnt;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n × L) — words[${currentWords.length}]`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        ${mem.jvmExited ? 'JVM process exited — Call Stack unloaded (0 frames).' : 'All stack frames popped (0 active frames).'}
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/50 bg-emerald-500/8' : 'border-indigo-400/30';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-3 flex flex-col gap-2 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'amber'
+                                                ? 'border-amber-400/65 bg-amber-500/10'
+                                                : (v.tone === 'sky'
+                                                    ? 'border-sky-400/65 bg-sky-500/10'
+                                                    : 'border-white/10')));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0 truncate max-w-[78px]">${v.value}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => {
+                    const cls = !obj.reachable
+                        ? 'opacity-55 border-slate-700 bg-slate-900/50'
+                        : (obj.tone === 'purple'
+                            ? 'border-purple-400/45 bg-purple-500/10'
+                            : (obj.tone === 'emerald'
+                                ? 'border-emerald-400/45 bg-emerald-500/10'
+                                : (obj.tone === 'amber'
+                                    ? 'border-amber-400/45 bg-amber-500/10'
+                                    : 'border-sky-400/40 bg-sky-500/10')));
+                    return `
+                        <div id="${obj.id}" class="rounded-lg border p-2 ${cls}">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                                <span class="text-[8px] px-1 py-0.5 rounded bg-slate-950/70 text-slate-300 shrink-0">${obj.status}</span>
+                            </div>
+                            <div class="text-[9.5px] text-slate-300 mt-0.5 break-all">${obj.detail}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowAmber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#fbbf24" />
+                    </marker>
+                    <marker id="memArrowPurple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#c084fc" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const color = targetId === 'heap-set'
+                    ? '#c084fc'
+                    : (targetId === 'heap-morse'
+                        ? '#fbbf24'
+                        : (targetId === 'heap-sb' ? '#34d399' : '#38bdf8'));
+                const marker = targetId === 'heap-set'
+                    ? 'memArrowPurple'
+                    : (targetId === 'heap-morse'
+                        ? 'memArrowAmber'
+                        : (targetId === 'heap-sb' ? 'memArrowEmerald' : 'memArrowSky'));
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.7,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.1, fill: color }));
+            });
+        }
+
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const uniqCnt = s.setItems ? s.setItems.length : 0;
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeSbTop.textContent = s.sbStr !== null ? `sb: "${s.sbStr}"` : 'sb: —';
+            el.badgeSetTop.textContent = `set.size(): ${uniqCnt}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = s.helperActive ? 'uniqueMorse()' : (s.mainActive ? 'main()' : 'none');
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiWordCh.textContent = s.curWord !== undefined
+                ? (s.curCh !== undefined ? `"${s.curWord}" · '${s.curCh}'` : `"${s.curWord}"`)
+                : '—';
+            el.kpiWordChSub.textContent = s.curCh !== undefined ? `'${s.curCh}' − 'a' = ${s.curCh.charCodeAt(0) - 97}` : 'ch − \'a\' index';
+
+            el.kpiMorseTok.textContent = s.curMorseTok ?? '—';
+            if (s.flightEvent?.kind === 'append') {
+                el.kpiMorseCard.classList.remove('flash-pop');
+                void el.kpiMorseCard.offsetWidth;
+                el.kpiMorseCard.classList.add('flash-pop');
+            }
+
+            el.kpiSetAdd.textContent = s.setAddResult ?? '—';
+            if (s.setAddResult) {
+                el.kpiAddCard.classList.remove('flash-pop');
+                void el.kpiAddCard.offsetWidth;
+                el.kpiAddCard.classList.add('flash-pop');
+            }
+
+            el.kpiUnique.textContent = `${uniqCnt}`;
+            el.kpiUniqueSub.textContent = s.stdoutVal !== null ? `stdout: ${s.stdoutVal} ✓` : 'stdout: pending';
+            if (s.flightEvent?.kind === 'add-new' || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = s.helperActive ? 'Frame: uniqueMorse()' : (s.mainActive ? 'Frame: main()' : 'Frame: none');
+            el.wordsTitle.textContent = `String[] words (n = ${s.n})`;
+            el.wordsStatus.textContent = s.wordsStatus;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `words = [${currentWords.map((w) => `"${w}"`).join(', ')}]`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightLines(s.lines);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent ? 1020 : 450;
+            const delay = Math.max(85, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(wordsArr, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentWords = [...wordsArr];
+            el.customWords.value = currentWords.join(', ');
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentWords);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.includes('Collision')
+                                    ? 'bg-purple-500/20 text-purple-200 border border-purple-400/40'
+                                    : (p.badge.startsWith('Supplied')
+                                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>words = [${p.words.map((w) => `"${w}"`).join(', ')}]</div>
+                            <div class="text-emerald-300 font-bold">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.words, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.words, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const raw = el.customWords.value.trim();
+                const words = raw ? raw.split(/[\s,]+/).filter(Boolean) : [];
+                if (words.length > 6) {
+                    showError('Please enter at most 6 words so the step-by-step Morse trace stays crisp.');
+                    return;
+                }
+                if (words.some((w) => !/^[a-z]{1,8}$/.test(w))) {
+                    showError('Each word must contain 1 to 8 lowercase English letters (a–z).');
+                    return;
+                }
+                loadDataset(words);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].words, 0);
+        });
+    </script>
+</body>
+</html>

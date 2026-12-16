@@ -11159,11 +11159,58 @@ export const PROBLEMS: DSAProblem[] = [
     "difficulty": "Easy",
     "categories": [
       "Arrays",
-      "Hashing"
+      "Hashing",
+      "Two Pointers",
+      "Sorting"
     ],
     "addedDate": "2026-12-16",
-    "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_bruteforce_visualizer.html",
+    "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_smaller_hashmap_visualizer.html",
     "solutions": [
+      {
+        "id": "smaller-array-hashmap",
+        "label": "Follow-up 2 — Smaller-Array HashMap",
+        "badge": "Optimal · O(n + m) · O(min(n, m)) Space",
+        "approach": "If nums1 is longer than nums2, swap references so we always index the smaller array in a HashMap<Integer, Integer>. Count frequencies from the smaller array, then stream the larger array (ideal when one array is stored on disk) and append matching values while decrementing counts.",
+        "timeComplexity": "O(n + m)",
+        "spaceComplexity": "O(min(n, m))",
+        "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_smaller_hashmap_visualizer.html",
+        "flowSteps": [
+          "Ensure nums1 is the shorter array by swapping references if nums1.length > nums2.length",
+          "Build HashMap<Integer, Integer> freq over the shorter array",
+          "Stream through nums2: if freq.getOrDefault(x, 0) > 0, append x to result and decrement freq[x]",
+          "Convert result to int[] and return the intersection"
+        ]
+      },
+      {
+        "id": "hashmap-frequency",
+        "label": "Optimized HashMap Frequency",
+        "badge": "Approach 2 · O(n + m) · O(n) Space",
+        "approach": "Store frequency counts of every element in nums1 inside a HashMap<Integer, Integer>. Iterate through nums2 and whenever an element has remaining count > 0, append it to result and decrement its map count by 1.",
+        "timeComplexity": "O(n + m)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_hashmap_visualizer.html",
+        "flowSteps": [
+          "Build HashMap<Integer, Integer> map recording counts of each value in nums1",
+          "Iterate over each value x in nums2",
+          "If map.getOrDefault(x, 0) > 0, add x to result and decrement map count",
+          "Copy collected elements into int[] and return"
+        ]
+      },
+      {
+        "id": "sorted-two-pointers",
+        "label": "Follow-up 1 — Sorted Two Pointers",
+        "badge": "Sorted · O(n + m) · O(1) Space",
+        "approach": "When nums1 and nums2 are already sorted (or after sorting both), advance two pointers i and j simultaneously: if nums1[i] == nums2[j], record the element and advance both pointers; if nums1[i] < nums2[j], advance i; otherwise advance j.",
+        "timeComplexity": "O(n + m)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_sorted_two_pointers_visualizer.html",
+        "flowSteps": [
+          "Sort nums1 and nums2 if not already sorted, and initialize i = 0, j = 0",
+          "While i < nums1.length && j < nums2.length, compare nums1[i] and nums2[j]",
+          "If equal, append nums1[i] to result and increment both i and j; otherwise advance the pointer at the smaller value",
+          "Convert result list to int[] and return"
+        ]
+      },
       {
         "id": "brute-force-visited-array",
         "label": "Brute Force — Nested Loops + Visited Array",
@@ -11198,28 +11245,29 @@ export const PROBLEMS: DSAProblem[] = [
         "explanation": "[9, 4] is also accepted."
       }
     ],
-    "approach": "Use a `boolean[] visited` array of size `nums2.length` alongside nested loops. For each element in `nums1`, scan `nums2` for an unmatched equal element (`!visited[j] && nums1[i] == nums2[j]`), append it to `result`, mark `visited[j] = true`, and break immediately so each copy in `nums1` consumes at most one matching copy in `nums2`.",
+    "approach": "Ensure `nums1` references the smaller array so auxiliary memory stays bounded by `O(min(n, m))`, count frequencies of `nums1` in a `HashMap<Integer, Integer>`, and then stream `nums2` while decrementing matching counts. When both inputs are already sorted, a two-pointer scan achieves `O(n + m)` time and `O(1)` extra space.",
     "flowSteps": [
-      "Initialize boolean[] visited = new boolean[nums2.length] and List<Integer> result",
-      "Loop i from 0 to nums1.length - 1",
-      "Scan j from 0 to nums2.length - 1 checking !visited[j] && nums1[i] == nums2[j]",
-      "On match, add nums1[i] to result, mark visited[j] = true, and break",
-      "Convert result to int[] and return"
+      "If nums1.length > nums2.length, swap references so the smaller array is hashed",
+      "Build frequency map over the smaller array",
+      "Stream the larger array: append x and decrement its map count whenever freq > 0",
+      "Convert collected intersection elements into int[] and return"
     ],
-    "timeComplexity": "O(n × m)",
-    "timeComplexityExplanation": "For each of the n elements in nums1, the inner loop scans up to m elements in nums2.",
-    "spaceComplexity": "O(m)",
-    "spaceComplexityExplanation": "Uses a boolean[] visited array of size m = nums2.length (excluding the output array).",
+    "timeComplexity": "O(n + m)",
+    "timeComplexityExplanation": "One pass over the smaller array to build frequencies plus one pass over the larger array with O(1) average HashMap lookups (or O(n + m) two-pointer merge when pre-sorted).",
+    "spaceComplexity": "O(min(n, m))",
+    "spaceComplexityExplanation": "Storing frequencies of only the shorter array bounds the HashMap to at most min(n, m) entries (or O(1) extra space with pre-sorted Two Pointers).",
     "keyObservations": [
-      "Without a visited[] flag (or decrementing counts), duplicate matches in nums1 would reuse the same index in nums2.",
-      "Breaking out of the inner loop immediately after the first unused match guarantees one-to-one pairing."
+      "Hashing the smaller array minimizes memory footprint when one array is huge or streamed from disk.",
+      "Decrementing counts preserves exact multiset multiplicity without a separate visited[] array.",
+      "Pre-sorted arrays allow an O(1) extra-space two-pointer scan by advancing the smaller element."
     ],
-    "importantPattern": "Visited Tracking for Multiset Matching",
+    "importantPattern": "Frequency HashMap / Sorted Two Pointers",
     "commonMistakes": [
-      "Forgetting to mark visited[j] = true or forgetting to break after a match, producing extra duplicates.",
-      "Returning a Set-style unique intersection instead of preserving duplicate frequencies."
+      "Forgetting to decrement the HashMap count on match, causing duplicate output elements.",
+      "Using a HashSet instead of frequency counts, which loses duplicate occurrences.",
+      "Hashing the larger array when Follow-up 2 specifically asks to minimize extra memory."
     ],
-    "optimalApproach": "Store frequencies of the smaller array in a HashMap (or int[1001] count array) and decrement counts while scanning the other array for O(n + m) time.",
+    "optimalApproach": "Hash frequencies of the smaller array for O(n + m) time and O(min(n, m)) space, or use Two Pointers in O(1) extra space if inputs are already sorted.",
     "relatedProblems": [
       {
         "number": 349,
@@ -11339,5 +11387,209 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/word-pattern/"
+  },
+  {
+    "id": "distribute-candies",
+    "number": 575,
+    "title": "Distribute Candies",
+    "slug": "distribute-candies",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Hashing"
+    ],
+    "addedDate": "2026-12-16",
+    "visualizerUrl": "/visualizers/distribute_candies_hashset_visualizer.html",
+    "solutions": [
+      {
+        "id": "hashset-unique-cap",
+        "label": "Optimized HashSet + Half-Cap",
+        "badge": "Optimal · O(n) · O(n) Space",
+        "approach": "Insert every candy type ID into a HashSet<Integer> to deduplicate unique types in O(1) average time per element. Since Alice can only eat candyType.length / 2 candies, the maximum number of distinct types she can eat is Math.min(set.size(), candyType.length / 2).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/distribute_candies_hashset_visualizer.html",
+        "flowSteps": [
+          "Create an empty HashSet<Integer> uniqueTypes",
+          "Iterate through each type in candyType and add it to uniqueTypes (duplicates ignored in O(1))",
+          "Compute allowed = candyType.length / 2",
+          "Return Math.min(uniqueTypes.size(), allowed)"
+        ]
+      },
+      {
+        "id": "brute-force-arraylist-contains",
+        "label": "Brute Force — ArrayList.contains()",
+        "badge": "Approach 1 · O(n²) · O(n) Space",
+        "approach": "Maintain an ArrayList<Integer> of distinct candy types seen so far. For each candy in candyType, linearly scan the list via !unique.contains(candy); if absent, append it. Return Math.min(unique.size(), candyType.length / 2).",
+        "timeComplexity": "O(n²)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/distribute_candies_bruteforce_visualizer.html",
+        "flowSteps": [
+          "Create ArrayList<Integer> unique to hold distinct candy types",
+          "For each candy in candyType, call !unique.contains(candy) (O(k) linear scan)",
+          "If not present, add candy to unique",
+          "Return Math.min(unique.size(), candyType.length / 2)"
+        ]
+      }
+    ],
+    "description": "Alice has `n` candies, where the `i`-th candy is of type `candyType[i]`. Her doctor advised her to only eat `n / 2` of them (`n` is always even). Return the maximum number of different types of candies she can eat if she only eats `n / 2` of them.",
+    "inputFormat": "An even-length integer array `candyType` representing candy type IDs.",
+    "outputFormat": "An integer equal to the maximum number of distinct candy types Alice can eat.",
+    "constraints": [
+      "n == candyType.length",
+      "2 <= n <= 10^4",
+      "n is even",
+      "-10^5 <= candyType[i] <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "candyType = [1, 1, 2, 2, 3, 3]",
+        "output": "3",
+        "explanation": "Alice can eat 6 / 2 = 3 candies and there are 3 distinct types (1, 2, 3), so min(3, 3) = 3."
+      },
+      {
+        "input": "candyType = [1, 1, 2, 3]",
+        "output": "2",
+        "explanation": "Alice can eat 2 candies from 3 types, so max distinct types is 2."
+      },
+      {
+        "input": "candyType = [6, 6, 6, 6]",
+        "output": "1",
+        "explanation": "Only type 6 exists, so Alice can eat 2 candies of type 6 → 1 distinct type."
+      }
+    ],
+    "approach": "Notice that picking `n / 2` candies greedily starts by picking one candy from each distinct type first. Thus the answer never depends on frequency counts beyond distinguishing whether a type exists: insert all elements into a `HashSet<Integer>` and return `Math.min(set.size(), candyType.length / 2)`.",
+    "flowSteps": [
+      "Create HashSet<Integer> set",
+      "For every integer candy in candyType, add candy to set",
+      "Return Math.min(set.size(), candyType.length / 2)"
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Each of the n candy types is inserted into the HashSet in O(1) average time.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "In the worst case where all n candies are distinct types, the HashSet stores n elements.",
+    "keyObservations": [
+      "Exact frequencies do not matter once each type appears at least once.",
+      "The answer is strictly capped by both distinct type count (set.size()) and doctor limit (n / 2).",
+      "Replacing ArrayList.contains() with HashSet eliminates the O(n²) linear scan bottleneck."
+    ],
+    "importantPattern": "HashSet Deduplication + Cap Bound",
+    "commonMistakes": [
+      "Returning set.size() directly without capping by n / 2.",
+      "Assuming candy values are always non-negative or small enough to index an unshifted array without handling [-10^5, 10^5]."
+    ],
+    "optimalApproach": "Insert elements into a HashSet and return Math.min(set.size(), n / 2) in O(n) average time (or early-return n / 2 as soon as set.size() >= n / 2).",
+    "relatedProblems": [
+      {
+        "number": 217,
+        "title": "Contains Duplicate",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 1207,
+        "title": "Unique Number of Occurrences",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/distribute-candies/"
+  },
+  {
+    "id": "unique-morse-code-words",
+    "number": 804,
+    "title": "Unique Morse Code Words",
+    "slug": "unique-morse-code-words",
+    "difficulty": "Easy",
+    "categories": [
+      "Strings",
+      "Hashing"
+    ],
+    "addedDate": "2026-12-16",
+    "visualizerUrl": "/visualizers/unique_morse_code_words_hashset_visualizer.html",
+    "solutions": [
+      {
+        "id": "morse-table-hashset",
+        "label": "Optimized Morse Table + HashSet",
+        "badge": "Optimal · O(n × L) · O(n × L) Space",
+        "approach": "Store the 26 Morse codes in a static lookup array indexed by (ch - 'a'). For each word, build its concatenated Morse code using a StringBuilder and add it directly to a HashSet<String> to deduplicate in O(L) average time per word. Return set.size().",
+        "timeComplexity": "O(n × L)",
+        "spaceComplexity": "O(n × L)",
+        "visualizerUrl": "/visualizers/unique_morse_code_words_hashset_visualizer.html",
+        "flowSteps": [
+          "Define static String[] MORSE lookup table for 'a' through 'z'",
+          "Initialize HashSet<String> seen = new HashSet<>()",
+          "For each word, append MORSE[ch - 'a'] into StringBuilder sb for every character ch",
+          "Add sb.toString() into seen and finally return seen.size()"
+        ]
+      },
+      {
+        "id": "brute-force-arraylist-contains",
+        "label": "Brute Force — ArrayList.contains()",
+        "badge": "Approach 1 · O(n² × L) · O(n × L) Space",
+        "approach": "Encode each word into its Morse transformation string via MORSE[ch - 'a'], then call !uniqueTransformations.contains(morseWord) on an ArrayList<String> before appending. Because contains() compares strings linearly across prior unique words, worst-case checking scales quadratically with n.",
+        "timeComplexity": "O(n² × L)",
+        "spaceComplexity": "O(n × L)",
+        "visualizerUrl": "/visualizers/unique_morse_code_words_bruteforce_visualizer.html",
+        "flowSteps": [
+          "Define MORSE[26] lookup table and ArrayList<String> unique",
+          "Encode each word character-by-character into its Morse string",
+          "Scan unique via !unique.contains(code); if absent, add code to unique",
+          "Return unique.size()"
+        ]
+      }
+    ],
+    "description": "International Morse Code maps each lowercase English letter `'a'` through `'z'` to a series of dots and dashes. Given an array of strings `words` where each word is written as the concatenation of the Morse codes of its letters (its transformation), return the number of different transformations among all words.",
+    "inputFormat": "A string array `words` containing lowercase English words.",
+    "outputFormat": "An integer equal to the number of unique Morse code transformations.",
+    "constraints": [
+      "1 <= words.length <= 100",
+      "1 <= words[i].length <= 12",
+      "words[i] consists of lowercase English letters"
+    ],
+    "examples": [
+      {
+        "input": "words = [\"gin\", \"zen\", \"gig\", \"msg\"]",
+        "output": "2",
+        "explanation": "\"gin\" and \"zen\" both transform to \"--...-.\", while \"gig\" and \"msg\" both transform to \"--...--.\"."
+      },
+      {
+        "input": "words = [\"a\"]",
+        "output": "1"
+      }
+    ],
+    "approach": "Use a 26-entry constant `MORSE` string table indexed directly by `ch - 'a'`. Build each word's Morse transformation with `StringBuilder` to avoid quadratic immutable `String` concatenation, and store all transformations in a `HashSet<String>` whose final size is the answer.",
+    "flowSteps": [
+      "Create constant 26-element MORSE table mapping 'a'..'z' to dot-dash codes",
+      "Create HashSet<String> set = new HashSet<>()",
+      "For each word, append MORSE[ch - 'a'] to StringBuilder sb and call set.add(sb.toString())",
+      "Return set.size()"
+    ],
+    "timeComplexity": "O(n × L)",
+    "timeComplexityExplanation": "Encoding and hashing each of n words of average length L visits every character once and computes a hash over O(L) Morse symbols.",
+    "spaceComplexity": "O(n × L)",
+    "spaceComplexityExplanation": "Stores up to n distinct Morse strings in the HashSet, each up to 4 × L characters long.",
+    "keyObservations": [
+      "Different English words can collide onto identical concatenated Morse strings because letter boundaries have no separator.",
+      "ch - 'a' gives an O(1) direct array lookup for each lowercase letter.",
+      "StringBuilder prevents repeated immutable String allocations per character."
+    ],
+    "importantPattern": "Direct Alphabet Lookup + HashSet Deduplication",
+    "commonMistakes": [
+      "Mis-typing any of the 26 Morse code entries in the lookup table.",
+      "Appending words using '+' inside nested loops instead of StringBuilder, or skipping deduplication."
+    ],
+    "optimalApproach": "Encode each word with StringBuilder and MORSE[ch - 'a'] and insert into a HashSet<String> in O(n × L) time.",
+    "relatedProblems": [
+      {
+        "number": 929,
+        "title": "Unique Email Addresses",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 217,
+        "title": "Contains Duplicate",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/unique-morse-code-words/"
   }
 ];
