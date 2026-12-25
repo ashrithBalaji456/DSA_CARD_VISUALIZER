@@ -20,6 +20,23 @@ export const FlowVisualization: React.FC<Props> = ({ steps, problemTitle }) => {
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
+  const stepCount = steps?.length ?? 0;
+
+  // Auto-play timer
+  useEffect(() => {
+    if (stepCount === 0 || !isPlaying) return;
+    const timer = setInterval(() => {
+      setActiveStepIndex((prev) => {
+        if (prev >= stepCount - 1) {
+          setIsPlaying(false);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 2500);
+    return () => clearInterval(timer);
+  }, [isPlaying, stepCount]);
+
   if (!steps || steps.length === 0) {
     return (
       <div className="glass-card rounded-2xl p-6 text-center text-slate-400">
@@ -27,23 +44,6 @@ export const FlowVisualization: React.FC<Props> = ({ steps, problemTitle }) => {
       </div>
     );
   }
-
-  // Auto-play timer
-  useEffect(() => {
-    let timer: any;
-    if (isPlaying) {
-      timer = setInterval(() => {
-        setActiveStepIndex((prev) => {
-          if (prev >= steps.length - 1) {
-            setIsPlaying(false);
-            return prev;
-          }
-          return prev + 1;
-        });
-      }, 2500);
-    }
-    return () => clearInterval(timer);
-  }, [isPlaying, steps.length]);
 
   const currentStep = steps[activeStepIndex] || steps[0];
 

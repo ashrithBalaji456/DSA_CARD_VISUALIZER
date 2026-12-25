@@ -105,6 +105,7 @@
       border-radius: 4px;
     }
   </style>
+  <script src="./_shared/dsa-ui-enhancements.js"></script>
 </head>
 <body class="p-3 sm:p-5 text-slate-100 flex flex-col justify-between relative min-h-screen">
 
@@ -131,28 +132,32 @@
       </div>
 
       <!-- Dataset & Target Configuration -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1.5 glass-input px-3 py-1.5 rounded-xl text-xs">
-          <span class="text-cyan-400 font-semibold font-mono">arr:</span>
-          <input id="inputArray" type="text" value="2, 7, 11, 15" class="bg-transparent px-1.5 py-0.5 rounded text-cyan-200 font-mono w-28 sm:w-40 text-center border-none focus:outline-none">
+      <div class="flex flex-col gap-1 items-end">
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="inputArrayWrap" class="flex items-center gap-1.5 glass-input px-3 py-1.5 rounded-xl text-xs transition-colors">
+            <span class="text-cyan-400 font-semibold font-mono">arr:</span>
+            <input id="inputArray" type="text" value="2, 7, 11, 15" aria-label="Custom array numbers" class="bg-transparent px-1.5 py-0.5 rounded text-cyan-200 font-mono w-28 sm:w-40 text-center border-none focus:outline-none">
+          </div>
+
+          <div id="inputTargetWrap" class="flex items-center gap-1.5 glass-input px-3 py-1.5 rounded-xl text-xs transition-colors">
+            <span class="text-emerald-400 font-semibold font-mono">target:</span>
+            <input id="inputTarget" type="text" inputmode="numeric" value="9" aria-label="Custom target sum" class="bg-transparent px-1.5 py-0.5 rounded text-emerald-300 font-mono w-16 text-center border-none focus:outline-none">
+          </div>
+
+          <button id="btnApply" class="px-3.5 py-1.5 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 active:scale-95 text-white font-semibold rounded-xl text-xs transition shadow-md shadow-cyan-500/25 flex items-center gap-1.5">
+            <i class="fa-solid fa-arrows-rotate text-[11px]"></i> Load
+          </button>
+
+          <button id="btnPreset" class="glass-btn px-3 py-1.5 text-slate-300 rounded-xl text-xs transition" title="Cycle sample datasets">
+            <i class="fa-solid fa-shuffle text-amber-400 mr-1"></i> Sample
+          </button>
+
+          <button id="btnSoundToggle" class="glass-btn px-2.5 py-1.5 text-slate-300 rounded-xl text-xs transition" title="Toggle Sound">
+            <i id="soundIcon" class="fa-solid fa-volume-high text-cyan-400"></i>
+          </button>
         </div>
-
-        <div class="flex items-center gap-1.5 glass-input px-3 py-1.5 rounded-xl text-xs">
-          <span class="text-emerald-400 font-semibold font-mono">target:</span>
-          <input id="inputTarget" type="number" value="9" class="bg-transparent px-1.5 py-0.5 rounded text-emerald-300 font-mono w-16 text-center border-none focus:outline-none">
-        </div>
-
-        <button id="btnApply" class="px-3.5 py-1.5 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 active:scale-95 text-white font-semibold rounded-xl text-xs transition shadow-md shadow-cyan-500/25 flex items-center gap-1.5">
-          <i class="fa-solid fa-arrows-rotate text-[11px]"></i> Load
-        </button>
-
-        <button id="btnPreset" class="glass-btn px-3 py-1.5 text-slate-300 rounded-xl text-xs transition" title="Cycle sample datasets">
-          <i class="fa-solid fa-shuffle text-amber-400 mr-1"></i> Sample
-        </button>
-
-        <button id="btnSoundToggle" class="glass-btn px-2.5 py-1.5 text-slate-300 rounded-xl text-xs transition" title="Toggle Sound">
-          <i id="soundIcon" class="fa-solid fa-volume-high text-cyan-400"></i>
-        </button>
+        <p id="customInputError" role="alert" aria-live="polite" class="hidden text-[11px] font-mono text-rose-300 bg-rose-500/15 border border-rose-500/35 rounded-lg px-2.5 py-1 leading-snug"></p>
+      </div>
       </div>
     </div>
   </header>
@@ -1046,22 +1051,78 @@
     ];
     let presetIdx = 0;
 
+    const customInputError = document.getElementById('customInputError');
+    const inputArrayWrap = document.getElementById('inputArrayWrap');
+    const inputTargetWrap = document.getElementById('inputTargetWrap');
+
+    function setCustomError(message, badField = null) {
+      inputArrayWrap.classList.remove('border-rose-500/70', 'ring-1', 'ring-rose-500/50');
+      inputTargetWrap.classList.remove('border-rose-500/70', 'ring-1', 'ring-rose-500/50');
+      if (!message) {
+        customInputError.textContent = '';
+        customInputError.classList.add('hidden');
+        return;
+      }
+      customInputError.textContent = message;
+      customInputError.classList.remove('hidden');
+      if (badField === 'arr' || badField === 'both') {
+        inputArrayWrap.classList.add('border-rose-500/70', 'ring-1', 'ring-rose-500/50');
+      }
+      if (badField === 'target' || badField === 'both') {
+        inputTargetWrap.classList.add('border-rose-500/70', 'ring-1', 'ring-rose-500/50');
+      }
+    }
+
     function parseInputArray() {
       const raw = inputArray.value.trim();
-      if (!raw) return [2, 7, 11, 15];
-      const parsed = raw.split(/[\s,]+/).map(v => parseInt(v, 10)).filter(v => !isNaN(v));
-      return parsed.length > 0 ? parsed : [2, 7, 11, 15];
+      if (!raw) return { error: 'Enter at least 2 comma-separated integers (e.g. 2, 7, 11, 15).' };
+      const tokens = raw.split(',');
+      const parsed = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i].trim();
+        if (token === '') {
+          return { error: `Empty entry at position ${i + 1}. Remove extra or trailing commas.` };
+        }
+        if (!/^-?\d+$/.test(token)) {
+          return { error: `Invalid integer "${token}" at position ${i + 1}. Enter whole numbers only.` };
+        }
+        const num = Number(token);
+        if (!Number.isSafeInteger(num)) {
+          return { error: `Integer "${token}" at position ${i + 1} is out of safe range.` };
+        }
+        parsed.push(num);
+      }
+      if (parsed.length < 2) {
+        return { error: 'Enter at least 2 integers separated by commas.' };
+      }
+      return { values: parsed };
     }
 
     function parseInputTarget() {
-      const val = parseInt(inputTarget.value.trim(), 10);
-      return isNaN(val) ? 9 : val;
+      const raw = inputTarget.value.trim();
+      if (raw === '') return { error: 'Enter a whole number for target.' };
+      if (!/^-?\d+$/.test(raw)) return { error: `Invalid integer "${raw}" for target.` };
+      const val = Number(raw);
+      if (!Number.isSafeInteger(val)) return { error: `Target "${raw}" is out of safe range.` };
+      return { value: val };
     }
 
     function initializeSimulation() {
+      const arrResult = parseInputArray();
+      if (arrResult.error) {
+        setCustomError(arrResult.error, 'arr');
+        return;
+      }
+      const targetResult = parseInputTarget();
+      if (targetResult.error) {
+        setCustomError(targetResult.error, 'target');
+        return;
+      }
+
+      setCustomError('');
       stopAutoPlay();
-      activeArray = parseInputArray();
-      activeTarget = parseInputTarget();
+      activeArray = arrResult.values;
+      activeTarget = targetResult.value;
 
       inputArray.value = activeArray.join(', ');
       inputTarget.value = activeTarget;
@@ -1082,6 +1143,12 @@
     btnPrev.addEventListener('click', () => { stopAutoPlay(); prevStep(); });
     btnReset.addEventListener('click', () => { stopAutoPlay(); goToStep(0); });
     btnApply.addEventListener('click', initializeSimulation);
+    inputArray.addEventListener('input', () => {
+      if (!customInputError.classList.contains('hidden')) setCustomError('');
+    });
+    inputTarget.addEventListener('input', () => {
+      if (!customInputError.classList.contains('hidden')) setCustomError('');
+    });
 
     btnPreset.addEventListener('click', () => {
       presetIdx = (presetIdx + 1) % sampleDatasets.length;

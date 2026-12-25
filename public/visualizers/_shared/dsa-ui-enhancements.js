@@ -1,0 +1,597 @@
+/**
+ * DSA Atlas Shared Visualizer UI Enhancements
+ * 1. Upgrades native <select> elements into curved glassmorphic dropdowns
+ *    while preserving the underlying <select> DOM node, ID, value, options,
+ *    and 'change' events for full script & accessibility compatibility.
+ * 2. Provides strict integer-list validation helpers with a clean curved
+ *    inline/floating alert banner so malformed tokens are never silently dropped.
+ */
+(function () {
+  if (window.__dsaUiEnhanced) return;
+  window.__dsaUiEnhanced = true;
+
+  // --- 1. Inject Shared Styles ---
+  const STYLE_ID = 'dsa-curved-ui-styles';
+  if (!document.getElementById(STYLE_ID)) {
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = `
+      .dsa-cselect-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        vertical-align: middle;
+        max-width: 100%;
+        min-width: 0;
+      }
+      .dsa-cselect-native {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 1px !important;
+        height: 1px !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        overflow: hidden !important;
+      }
+      .dsa-cselect-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        min-height: 34px;
+        padding: 6px 11px 6px 13px;
+        border-radius: 12px;
+        background: rgba(13, 19, 36, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        color: #e2e8f0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.25;
+        text-align: left;
+        cursor: pointer;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        box-sizing: border-box;
+      }
+      .dsa-cselect-trigger:hover {
+        border-color: rgba(56, 189, 248, 0.45);
+        background: rgba(15, 23, 42, 0.96);
+      }
+      .dsa-cselect-trigger:focus-visible,
+      .dsa-cselect-trigger[aria-expanded="true"] {
+        outline: none;
+        border-color: rgba(56, 189, 248, 0.72);
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18), 0 6px 20px rgba(0, 0, 0, 0.4);
+      }
+      .dsa-cselect-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .dsa-cselect-chevron {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 auto;
+        color: #94a3b8;
+        transition: transform 0.18s ease, color 0.16s ease;
+      }
+      .dsa-cselect-trigger[aria-expanded="true"] .dsa-cselect-chevron {
+        transform: rotate(180deg);
+        color: #38bdf8;
+      }
+      .dsa-cselect-menu {
+        position: fixed;
+        z-index: 2147483640;
+        min-width: 220px;
+        max-width: min(520px, calc(100vw - 16px));
+        max-height: min(320px, calc(100vh - 24px));
+        overflow-y: auto;
+        padding: 6px;
+        border-radius: 16px;
+        background: rgba(11, 17, 33, 0.96);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+        box-sizing: border-box;
+      }
+      .dsa-cselect-menu::-webkit-scrollbar {
+        width: 6px;
+      }
+      .dsa-cselect-menu::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.35);
+        border-radius: 999px;
+      }
+      .dsa-cselect-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 11px;
+        margin: 1px 0;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #cbd5e1;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.35;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 0.12s ease, color 0.12s ease;
+        box-sizing: border-box;
+      }
+      .dsa-cselect-option:hover,
+      .dsa-cselect-option.is-active {
+        background: rgba(56, 189, 248, 0.14);
+        color: #f8fafc;
+      }
+      .dsa-cselect-option.is-selected {
+        background: rgba(56, 189, 248, 0.2);
+        color: #7dd3fc;
+        font-weight: 600;
+      }
+      .dsa-cselect-option-text {
+        flex: 1 1 auto;
+        white-space: normal;
+        word-break: break-word;
+      }
+      .dsa-cselect-check {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 auto;
+        color: #38bdf8;
+      }
+      .dsa-input-error-popover {
+        position: fixed;
+        z-index: 2147483641;
+        max-width: min(420px, calc(100vw - 24px));
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: rgba(69, 10, 25, 0.94);
+        border: 1px solid rgba(251, 113, 133, 0.55);
+        color: #fecdd3;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 11.5px;
+        line-height: 1.4;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .dsa-input-error-ring {
+        outline: 2px solid rgba(251, 113, 133, 0.72) !important;
+        outline-offset: 1px;
+        border-color: rgba(251, 113, 133, 0.75) !important;
+      }
+      /* Ensure rounded select inside bare wrappers looks crisp even before JS upgrade */
+      select {
+        border-radius: 12px;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // --- 2. Strict Integer Validation + Error Popover Helper ---
+  let activeErrorEl = null;
+  let activeErrorInput = null;
+  let errorHideTimer = null;
+
+  function clearInputError() {
+    if (errorHideTimer) {
+      clearTimeout(errorHideTimer);
+      errorHideTimer = null;
+    }
+    if (activeErrorEl) {
+      activeErrorEl.remove();
+      activeErrorEl = null;
+    }
+    if (activeErrorInput) {
+      activeErrorInput.classList.remove('dsa-input-error-ring');
+      activeErrorInput = null;
+    }
+  }
+
+  function showInputError(message, inputEl) {
+    clearInputError();
+    const pop = document.createElement('div');
+    pop.className = 'dsa-input-error-popover';
+    pop.setAttribute('role', 'alert');
+    pop.setAttribute('aria-live', 'assertive');
+    pop.textContent = message;
+    document.body.appendChild(pop);
+    activeErrorEl = pop;
+
+    if (inputEl && inputEl.getBoundingClientRect) {
+      activeErrorInput = inputEl;
+      inputEl.classList.add('dsa-input-error-ring');
+      const rect = inputEl.getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      let top = rect.bottom + 6;
+      if (top + popRect.height > window.innerHeight - 10) {
+        top = Math.max(10, rect.top - popRect.height - 6);
+      }
+      let left = rect.left;
+      if (left + popRect.width > window.innerWidth - 12) {
+        left = Math.max(12, window.innerWidth - popRect.width - 12);
+      }
+      pop.style.top = top + 'px';
+      pop.style.left = Math.max(12, left) + 'px';
+      const onFix = () => {
+        clearInputError();
+        inputEl.removeEventListener('input', onFix);
+      };
+      inputEl.addEventListener('input', onFix);
+    } else {
+      pop.style.top = '16px';
+      pop.style.right = '16px';
+    }
+
+    errorHideTimer = setTimeout(clearInputError, 6000);
+  }
+
+  function parseIntListStrict(raw, opts) {
+    const o = opts || {};
+    const label = o.label || 'array';
+    const minLen = typeof o.minLen === 'number' ? o.minLen : 1;
+    const inputEl = o.inputEl || null;
+    const allowWhitespaceSep = !!o.allowWhitespaceSep;
+    const trimmed = String(raw ?? '').trim();
+
+    if (trimmed === '') {
+      if (o.allowEmpty) return [];
+      showInputError(`Enter at least ${minLen} integer${minLen === 1 ? '' : 's'} for ${label}.`, inputEl);
+      return null;
+    }
+
+    const tokens = allowWhitespaceSep
+      ? (trimmed.includes(',') ? trimmed.split(',') : trimmed.split(/\s+/))
+      : trimmed.split(',');
+    const values = [];
+
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i].trim();
+      if (token === '') {
+        showInputError(`Empty entry at position ${i + 1} in ${label}. Remove extra or trailing commas.`, inputEl);
+        return null;
+      }
+      if (!/^-?\d+$/.test(token)) {
+        showInputError(`Invalid integer "${token}" at position ${i + 1} in ${label}. Use whole numbers only.`, inputEl);
+        return null;
+      }
+      const num = Number(token);
+      if (!Number.isSafeInteger(num)) {
+        showInputError(`Integer "${token}" at position ${i + 1} in ${label} is out of safe range.`, inputEl);
+        return null;
+      }
+      if (typeof o.minVal === 'number' && num < o.minVal) {
+        showInputError(`Value ${num} at position ${i + 1} in ${label} must be >= ${o.minVal}.`, inputEl);
+        return null;
+      }
+      if (typeof o.maxVal === 'number' && num > o.maxVal) {
+        showInputError(`Value ${num} at position ${i + 1} in ${label} must be <= ${o.maxVal}.`, inputEl);
+        return null;
+      }
+      values.push(num);
+    }
+
+    if (values.length < minLen) {
+      showInputError(`Enter at least ${minLen} integer${minLen === 1 ? '' : 's'} for ${label}.`, inputEl);
+      return null;
+    }
+
+    clearInputError();
+    return values;
+  }
+
+  function parseIntStrict(raw, opts) {
+    const o = opts || {};
+    const label = o.label || 'value';
+    const inputEl = o.inputEl || null;
+    const trimmed = String(raw ?? '').trim();
+    if (trimmed === '') {
+      showInputError(`Enter a whole number for ${label}.`, inputEl);
+      return null;
+    }
+    if (!/^-?\d+$/.test(trimmed)) {
+      showInputError(`Invalid integer "${trimmed}" for ${label}. Use a whole number.`, inputEl);
+      return null;
+    }
+    const num = Number(trimmed);
+    if (!Number.isSafeInteger(num)) {
+      showInputError(`${label} "${trimmed}" is out of safe range.`, inputEl);
+      return null;
+    }
+    if (typeof o.minVal === 'number' && num < o.minVal) {
+      showInputError(`${label} must be >= ${o.minVal}.`, inputEl);
+      return null;
+    }
+    if (typeof o.maxVal === 'number' && num > o.maxVal) {
+      showInputError(`${label} must be <= ${o.maxVal}.`, inputEl);
+      return null;
+    }
+    clearInputError();
+    return num;
+  }
+
+  window.__dsaShowInputError = showInputError;
+  window.__dsaClearInputError = clearInputError;
+  window.__dsaParseIntList = parseIntListStrict;
+  window.__dsaParseInt = parseIntStrict;
+
+  // --- 3. Curved Glassmorphic Select Upgrader ---
+  let openMenuState = null;
+
+  function closeOpenMenu(returnFocus) {
+    if (!openMenuState) return;
+    const st = openMenuState;
+    openMenuState = null;
+    st.menu.remove();
+    st.trigger.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('mousedown', st.onOutside, true);
+    document.removeEventListener('keydown', st.onKey, true);
+    window.removeEventListener('resize', st.onReposition);
+    window.removeEventListener('scroll', st.onReposition, true);
+    if (returnFocus) st.trigger.focus();
+  }
+
+  function enhanceSelect(selectEl) {
+    if (!selectEl || selectEl.dataset.dsaCurved === '1') return;
+    if (selectEl.multiple || (selectEl.size && selectEl.size > 1)) return;
+    selectEl.dataset.dsaCurved = '1';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'dsa-cselect-wrap';
+    // Match parent sizing intent cleanly
+    const parent = selectEl.parentNode;
+    if (!parent) return;
+
+    const cs = window.getComputedStyle(selectEl);
+    const widthStyle = selectEl.className.includes('w-full') ? '100%' : null;
+    if (widthStyle) wrap.style.width = '100%';
+    else if (cs.maxWidth && cs.maxWidth !== 'none') {
+      wrap.style.maxWidth = cs.maxWidth;
+    }
+    // Preserve flex shrink/grow hints gently
+    if (/\bflex-1\b/.test(selectEl.className)) wrap.style.flex = '1 1 0%';
+    else if (/\bflex-grow\b/.test(selectEl.className)) wrap.style.flexGrow = '1';
+    if (/\bmin-w-0\b/.test(selectEl.className)) wrap.style.minWidth = '0';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'dsa-cselect-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (selectEl.getAttribute('aria-label')) {
+      trigger.setAttribute('aria-label', selectEl.getAttribute('aria-label'));
+    }
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'dsa-cselect-label';
+    trigger.appendChild(labelSpan);
+
+    const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chevron.setAttribute('viewBox', '0 0 20 20');
+    chevron.setAttribute('fill', 'none');
+    chevron.setAttribute('stroke', 'currentColor');
+    chevron.setAttribute('stroke-width', '2');
+    chevron.setAttribute('stroke-linecap', 'round');
+    chevron.setAttribute('stroke-linejoin', 'round');
+    chevron.classList.add('dsa-cselect-chevron');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M6 8l4 4 4-4');
+    chevron.appendChild(path);
+    trigger.appendChild(chevron);
+
+    // Sync accent border tone from original select when clearly tinted
+    if (/\btext-(emerald|amber|purple|rose|indigo|blue|cyan)-\d+/.test(selectEl.className)) {
+      const m = selectEl.className.match(/\btext-((?:emerald|amber|purple|rose|indigo|blue|cyan)-\d+)\b/);
+      if (m) trigger.style.color = '';
+      if (m && m[1].startsWith('emerald')) labelSpan.style.color = '#a7f3d0';
+      else if (m && m[1].startsWith('amber')) labelSpan.style.color = '#fde68a';
+      else if (m && m[1].startsWith('purple')) labelSpan.style.color = '#ddd6fe';
+      else if (m && m[1].startsWith('rose')) labelSpan.style.color = '#fecdd3';
+      else if (m && m[1].startsWith('indigo')) labelSpan.style.color = '#c7d2fe';
+      else if (m && m[1].startsWith('blue')) labelSpan.style.color = '#bfdbfe';
+      else if (m && m[1].startsWith('cyan')) labelSpan.style.color = '#a5f3fc';
+    }
+
+    // Wrap select without breaking sibling layout
+    parent.insertBefore(wrap, selectEl);
+    wrap.appendChild(selectEl);
+    selectEl.classList.add('dsa-cselect-native');
+    selectEl.tabIndex = -1;
+    selectEl.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(trigger);
+
+    function syncLabel() {
+      const opt = selectEl.options[selectEl.selectedIndex];
+      const text = opt ? opt.textContent.trim() : '';
+      labelSpan.textContent = text || 'Select...';
+      trigger.title = text;
+    }
+
+    function positionMenu(menu) {
+      const rect = trigger.getBoundingClientRect();
+      const desiredMin = Math.max(rect.width, 220);
+      menu.style.minWidth = Math.min(desiredMin, window.innerWidth - 16) + 'px';
+      menu.style.maxWidth = Math.min(540, window.innerWidth - 16) + 'px';
+
+      const mRect = menu.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom - 10;
+      const spaceAbove = rect.top - 10;
+      let top = rect.bottom + 6;
+      if (spaceBelow < Math.min(mRect.height, 200) && spaceAbove > spaceBelow) {
+        top = Math.max(8, rect.top - mRect.height - 6);
+      }
+      let left = rect.left;
+      if (left + mRect.width > window.innerWidth - 8) {
+        left = Math.max(8, rect.right - mRect.width);
+      }
+      menu.style.top = Math.max(8, top) + 'px';
+      menu.style.left = Math.max(8, left) + 'px';
+    }
+
+    function openMenu() {
+      closeOpenMenu(false);
+      const menu = document.createElement('div');
+      menu.className = 'dsa-cselect-menu';
+      menu.setAttribute('role', 'listbox');
+
+      let activeIdx = Math.max(0, selectEl.selectedIndex);
+      const optBtns = [];
+
+      Array.from(selectEl.options).forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dsa-cselect-option';
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', idx === selectEl.selectedIndex ? 'true' : 'false');
+        if (idx === selectEl.selectedIndex) btn.classList.add('is-selected');
+        if (opt.disabled) btn.disabled = true;
+
+        const txt = document.createElement('span');
+        txt.className = 'dsa-cselect-option-text';
+        txt.textContent = opt.textContent.trim();
+        btn.appendChild(txt);
+
+        if (idx === selectEl.selectedIndex) {
+          const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          check.setAttribute('viewBox', '0 0 20 20');
+          check.setAttribute('fill', 'none');
+          check.setAttribute('stroke', 'currentColor');
+          check.setAttribute('stroke-width', '2.2');
+          check.setAttribute('stroke-linecap', 'round');
+          check.setAttribute('stroke-linejoin', 'round');
+          check.classList.add('dsa-cselect-check');
+          const cpath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          cpath.setAttribute('d', 'M5 10.5l3.2 3.2L15 7');
+          check.appendChild(cpath);
+          btn.appendChild(check);
+        }
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectEl.selectedIndex = idx;
+          selectEl.value = opt.value;
+          syncLabel();
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          closeOpenMenu(true);
+        });
+        btn.addEventListener('mouseenter', () => {
+          setActive(idx);
+        });
+        menu.appendChild(btn);
+        optBtns.push(btn);
+      });
+
+      function setActive(idx) {
+        optBtns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
+        activeIdx = idx;
+        if (optBtns[idx] && optBtns[idx].scrollIntoView) {
+          optBtns[idx].scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      document.body.appendChild(menu);
+      positionMenu(menu);
+      setActive(activeIdx);
+      trigger.setAttribute('aria-expanded', 'true');
+
+      const onOutside = (e) => {
+        if (!menu.contains(e.target) && !trigger.contains(e.target)) {
+          closeOpenMenu(false);
+        }
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeOpenMenu(true);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          e.stopPropagation();
+          setActive((activeIdx + 1) % optBtns.length);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          e.stopPropagation();
+          setActive((activeIdx - 1 + optBtns.length) % optBtns.length);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (optBtns[activeIdx]) optBtns[activeIdx].click();
+        }
+      };
+      const onReposition = () => positionMenu(menu);
+
+      document.addEventListener('mousedown', onOutside, true);
+      document.addEventListener('keydown', onKey, true);
+      window.addEventListener('resize', onReposition);
+      window.addEventListener('scroll', onReposition, true);
+      openMenuState = { menu, trigger, onOutside, onKey, onReposition };
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (openMenuState && openMenuState.trigger === trigger) {
+        closeOpenMenu(false);
+      } else {
+        openMenu();
+      }
+    });
+
+    selectEl.addEventListener('change', syncLabel);
+
+    // Watch for programmatic option updates
+    const mo = new MutationObserver(syncLabel);
+    mo.observe(selectEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['selected'] });
+
+    // Intercept programmatic .value = ... writes so custom trigger stays synced
+    const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    if (valDesc && valDesc.set && valDesc.get) {
+      Object.defineProperty(selectEl, 'value', {
+        configurable: true,
+        get() { return valDesc.get.call(this); },
+        set(v) {
+          valDesc.set.call(this, v);
+          syncLabel();
+        }
+      });
+    }
+
+    syncLabel();
+  }
+
+  function enhanceAll() {
+    document.querySelectorAll('select').forEach(enhanceSelect);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enhanceAll);
+  } else {
+    enhanceAll();
+  }
+
+  // Also enhance selects inserted later by JS
+  const bodyMo = new MutationObserver(() => {
+    enhanceAll();
+  });
+  if (document.body) {
+    bodyMo.observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.addEventListener('DOMContentLoaded', () => {
+      bodyMo.observe(document.body, { childList: true, subtree: true });
+    });
+  }
+})();

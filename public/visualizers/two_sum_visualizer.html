@@ -86,6 +86,7 @@
       animation: matchSuccess 1s ease-in-out infinite;
     }
   </style>
+  <script src="./_shared/dsa-ui-enhancements.js"></script>
 </head>
 <body class="relative flex flex-col justify-between p-3 sm:p-5 selection:bg-cyan-500 selection:text-white">
 
@@ -198,12 +199,15 @@
         </div>
 
         <!-- Custom Inputs for nums and target -->
-        <div class="flex items-center gap-2 flex-grow max-w-md">
-          <input id="customNumsInput" type="text" placeholder="nums = 2, 7, 11, 15" class="glass-input rounded-xl px-2.5 py-1.5 text-xs font-mono text-cyan-200 placeholder-slate-500 w-2/3">
-          <input id="customTargetInput" type="number" placeholder="target = 9" class="glass-input rounded-xl px-2.5 py-1.5 text-xs font-mono text-amber-200 placeholder-slate-500 w-1/3">
-          <button id="applyCustomBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 text-xs font-mono shrink-0 transition-all">
-            Load
-          </button>
+        <div class="flex flex-col gap-1 flex-grow max-w-md">
+          <div class="flex items-center gap-2">
+            <input id="customNumsInput" type="text" placeholder="nums = 2, 7, 11, 15" aria-label="Custom array numbers" class="glass-input rounded-xl px-2.5 py-1.5 text-xs font-mono text-cyan-200 placeholder-slate-500 w-2/3 transition-colors">
+            <input id="customTargetInput" type="text" inputmode="numeric" placeholder="target = 9" aria-label="Custom target sum" class="glass-input rounded-xl px-2.5 py-1.5 text-xs font-mono text-amber-200 placeholder-slate-500 w-1/3 transition-colors">
+            <button id="applyCustomBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 text-xs font-mono shrink-0 transition-all">
+              Load
+            </button>
+          </div>
+          <p id="customInputError" role="alert" aria-live="polite" class="hidden text-[11px] font-mono text-rose-300 bg-rose-500/15 border border-rose-500/35 rounded-lg px-2.5 py-1 leading-snug"></p>
         </div>
       </div>
 
@@ -352,7 +356,7 @@
             <span class="text-amber-400 font-bold text-[11px] uppercase tracking-wider">Algorithmic Mechanics (One-Pass Hash Table)</span>
             <p class="text-slate-300 leading-relaxed font-sans text-xs">
               1. <strong>Complement Formula:</strong> For each element <code class="text-cyan-300 font-mono">nums[i]</code>, calculate <code class="text-amber-300 font-mono">complement = target - nums[i]</code>.<br>
-              2. <strong>Instant Lookup:</strong> Query <code class="text-indigo-300 font-mono">map.containsKey(complement)</code> in $\mathcal{O}(1)$ average time. If found, return <code class="text-emerald-400 font-mono">[map.get(complement), i]</code>.<br>
+              2. <strong>Instant Lookup:</strong> Query <code class="text-indigo-300 font-mono">map.containsKey(complement)</code> in <code class="text-emerald-400 font-mono">O(1)</code> average time. If found, return <code class="text-emerald-400 font-mono">[map.get(complement), i]</code>.<br>
               3. <strong>Record State:</strong> Otherwise, register <code class="text-cyan-300 font-mono">map.put(nums[i], i)</code> and continue. This eliminates nested brute-force loops.
             </p>
           </div>
@@ -442,8 +446,8 @@
         target: 0
       },
       {
-        name: '6: Match at Last Element (nums=[1,5,8,12,7,10], target=15 -> [1,5])',
-        nums: [1, 5, 8, 12, 7, 10],
+        name: '6: Match at Last Element (nums=[1,5,8,12,6,10], target=15 -> [1,5])',
+        nums: [1, 5, 8, 12, 6, 10],
         target: 15
       },
       {
@@ -904,23 +908,99 @@
       });
     });
 
+    const customInputError = document.getElementById('customInputError');
+
+    function setCustomError(message, badField = null) {
+      customNumsInput.classList.remove('border-rose-500/70', 'ring-1', 'ring-rose-500/50');
+      customTargetInput.classList.remove('border-rose-500/70', 'ring-1', 'ring-rose-500/50');
+      if (!message) {
+        customInputError.textContent = '';
+        customInputError.classList.add('hidden');
+        return;
+      }
+      customInputError.textContent = message;
+      customInputError.classList.remove('hidden');
+      if (badField === 'nums' || badField === 'both') {
+        customNumsInput.classList.add('border-rose-500/70', 'ring-1', 'ring-rose-500/50');
+      }
+      if (badField === 'target' || badField === 'both') {
+        customTargetInput.classList.add('border-rose-500/70', 'ring-1', 'ring-rose-500/50');
+      }
+    }
+
+    function parseStrictIntegerList(raw) {
+      if (!raw) {
+        return { error: 'Enter at least 2 comma-separated integers (e.g. 2, 7, 11, 15).' };
+      }
+      const tokens = raw.split(',');
+      const values = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i].trim();
+        if (token === '') {
+          return { error: `Empty entry at position ${i + 1}. Remove extra or trailing commas.` };
+        }
+        if (!/^-?\d+$/.test(token)) {
+          return { error: `Invalid integer "${token}" at position ${i + 1}. Enter whole numbers only (e.g. 2, -3, 15).` };
+        }
+        const num = Number(token);
+        if (!Number.isSafeInteger(num)) {
+          return { error: `Integer "${token}" at position ${i + 1} is out of safe range.` };
+        }
+        values.push(num);
+      }
+      if (values.length < 2) {
+        return { error: 'Enter at least 2 integers separated by commas.' };
+      }
+      return { values };
+    }
+
+    function parseStrictInteger(raw, label) {
+      if (raw === '') {
+        return { error: `Enter a whole number for ${label}.` };
+      }
+      if (!/^-?\d+$/.test(raw)) {
+        return { error: `Invalid integer "${raw}" for ${label}. Enter a whole number.` };
+      }
+      const num = Number(raw);
+      if (!Number.isSafeInteger(num)) {
+        return { error: `${label} "${raw}" is out of safe range.` };
+      }
+      return { value: num };
+    }
+
     presetSelect.addEventListener('change', (e) => {
       currentPresetIdx = parseInt(e.target.value);
       customNumsInput.value = '';
       customTargetInput.value = '';
+      setCustomError('');
       initSimulation(presets[currentPresetIdx].nums, presets[currentPresetIdx].target);
     });
 
     applyCustomBtn.addEventListener('click', () => {
       const rawNums = customNumsInput.value.trim();
       const rawTarget = customTargetInput.value.trim();
-      if (!rawNums) return;
 
-      const parsedNums = rawNums.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
-      const parsedTarget = rawTarget !== '' ? parseInt(rawTarget) : 9;
+      const numsResult = parseStrictIntegerList(rawNums);
+      if (numsResult.error) {
+        setCustomError(numsResult.error, 'nums');
+        return;
+      }
 
-      if (parsedNums.length < 2) return;
-      initSimulation(parsedNums, parsedTarget);
+      const targetResult = parseStrictInteger(rawTarget, 'target');
+      if (targetResult.error) {
+        setCustomError(targetResult.error, 'target');
+        return;
+      }
+
+      setCustomError('');
+      initSimulation(numsResult.values, targetResult.value);
+    });
+
+    customNumsInput.addEventListener('input', () => {
+      if (!customInputError.classList.contains('hidden')) setCustomError('');
+    });
+    customTargetInput.addEventListener('input', () => {
+      if (!customInputError.classList.contains('hidden')) setCustomError('');
     });
 
     customTargetInput.addEventListener('keydown', (e) => {

@@ -1,0 +1,378 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const visDir = path.join(process.cwd(), 'public', 'visualizers');
+const sharedPath = path.join(visDir, '_shared', 'dsa-ui-enhancements.js');
+
+let totalChecks = 0;
+let totalFails = 0;
+
+function check(label, ok, detail = '') {
+  totalChecks++;
+  if (!ok) {
+    totalFails++;
+    console.error(`FAIL | ${label}${detail ? ' — ' + detail : ''}`);
+  }
+}
+
+// =========================================================================
+// 1. Shared UI Enhancement Script: Syntax + Validation Unit Tests
+// =========================================================================
+const sharedCode = fs.readFileSync(sharedPath, 'utf8');
+check('shared script exists', fs.existsSync(sharedPath));
+try {
+  new vm.Script(sharedCode, { filename: 'dsa-ui-enhancements.js' });
+  check('shared script syntax', true);
+} catch (e) {
+  check('shared script syntax', false, e.message);
+}
+
+// Build minimal mock DOM to test both validation helpers AND curved select widget!
+function makeMockEl(tag = 'div') {
+  const listeners = {};
+  const attrs = {};
+  const classes = new Set();
+  const children = [];
+  const el = {
+    tagName: tag.toUpperCase(),
+    nodeName: tag.toUpperCase(),
+    className: '',
+    id: '',
+    textContent: '',
+    title: '',
+    style: {},
+    dataset: {},
+    tabIndex: 0,
+    disabled: false,
+    type: '',
+    multiple: false,
+    size: 0,
+    parentNode: null,
+    children,
+    options: [],
+    selectedIndex: 0,
+    _val: '',
+    get value() { return this._val; },
+    set value(v) { this._val = String(v); },
+    classList: {
+      add: (...cs) => cs.forEach((c) => classes.add(c)),
+      remove: (...cs) => cs.forEach((c) => classes.delete(c)),
+      contains: (c) => classes.has(c),
+      toggle: (c, force) => {
+        const should = force === undefined ? !classes.has(c) : !!force;
+        if (should) classes.add(c);
+        else classes.delete(c);
+      },
+    },
+    setAttribute: (k, v) => { attrs[k] = String(v); },
+    getAttribute: (k) => attrs[k] ?? null,
+    appendChild: (child) => {
+      child.parentNode = el;
+      children.push(child);
+      if (el.tagName === 'SELECT' && child.tagName === 'OPTION') el.options.push(child);
+      return child;
+    },
+    insertBefore: (newNode, refNode) => {
+      newNode.parentNode = el;
+      const idx = children.indexOf(refNode);
+      if (idx >= 0) children.splice(idx, 0, newNode);
+      else children.push(newNode);
+      return newNode;
+    },
+    remove: () => {
+      if (el.parentNode) {
+        const i = el.parentNode.children.indexOf(el);
+        if (i >= 0) el.parentNode.children.splice(i, 1);
+      }
+    },
+    addEventListener: (ev, fn) => {
+      (listeners[ev] ||= []).push(fn);
+    },
+    removeEventListener: (ev, fn) => {
+      if (listeners[ev]) listeners[ev] = listeners[ev].filter((f) => f !== fn);
+    },
+    dispatchEvent: (e) => {
+      (listeners[e.type] || []).forEach((fn) => fn(e));
+    },
+    click: () => {
+      (listeners['click'] || []).forEach((fn) => fn({ stopPropagation() {}, preventDefault() {}, target: el }));
+    },
+    focus: () => {},
+    scrollIntoView: () => {},
+    contains: (other) => other === el || children.some((c) => c.contains && c.contains(other)),
+    getBoundingClientRect: () => ({ top: 80, left: 40, right: 320, bottom: 114, width: 280, height: 34 }),
+  };
+  return el;
+}
+
+const head = makeMockEl('head');
+const body = makeMockEl('body');
+const select = makeMockEl('select');
+select.id = 'presetSelect';
+select.className = 'rounded-xl text-cyan-200';
+['Preset 0: [2,7] -> [0,1]', 'Preset 1: [3,2,4] -> [1,2]', 'Preset 2: [3,3] -> [0,1]'].forEach((t, i) => {
+  const opt = makeMockEl('option');
+  opt.value = String(i);
+  opt._val = String(i);
+  opt.textContent = t;
+  select.appendChild(opt);
+});
+select.selectedIndex = 0;
+select._val = '0';
+body.appendChild(select);
+
+let lastAlert = '';
+const mockWindow = {
+  innerWidth: 1280,
+  innerHeight: 800,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  getComputedStyle: () => ({ maxWidth: 'none' }),
+};
+function HTMLSelectElement() {}
+HTMLSelectElement.prototype = {
+  get value() { return this._val; },
+  set value(v) { this._val = String(v); },
+};
+
+const mockDocument = {
+  readyState: 'complete',
+  head,
+  body,
+  getElementById: (id) => (head.children.find((c) => c.id === id) || null),
+  createElement: (tag) => makeMockEl(tag),
+  createElementNS: (_ns, tag) => makeMockEl(tag),
+  querySelectorAll: (sel) => (sel === 'select' ? [select] : []),
+  addEventListener: () => {},
+  removeEventListener: () => {},
+};
+class MockMutationObserver {
+  observe() {}
+  disconnect() {}
+}
+class MockEvent {
+  constructor(type) { this.type = type; }
+}
+
+const sandbox = vm.createContext({
+  window: mockWindow,
+  document: mockDocument,
+  MutationObserver: MockMutationObserver,
+  Event: MockEvent,
+  HTMLSelectElement,
+  setTimeout: () => 1,
+  clearTimeout: () => {},
+});
+vm.runInContext(sharedCode, sandbox);
+
+// Capture error alerts through mock
+const origShow = mockWindow.__dsaShowInputError;
+mockWindow.__dsaShowInputError = (msg, el) => { lastAlert = msg; return origShow(msg, el); };
+
+// Validation unit tests
+const listCases = [
+  ['2, 7, 11, 15', { minLen: 2 }, [2, 7, 11, 15], 'valid list'],
+  ['-3, 4, 0, -90', { minLen: 2 }, [-3, 4, 0, -90], 'valid negatives'],
+  ['1,abc,4', { minLen: 2 }, null, 'reject alphabetic token'],
+  ['1,2a,4', { minLen: 2 }, null, 'reject mixed alphanumeric'],
+  ['1,2.5,4', { minLen: 2 }, null, 'reject decimal'],
+  ['1,2,', { minLen: 1 }, null, 'reject trailing comma'],
+  [',1,2', { minLen: 1 }, null, 'reject leading comma'],
+  ['1,,2', { minLen: 1 }, null, 'reject double comma'],
+  ['', { minLen: 1 }, null, 'reject blank'],
+  ['   ', { minLen: 1 }, null, 'reject whitespace'],
+  ['', { allowEmpty: true }, [], 'allow empty when flagged'],
+  ['5', { minLen: 2 }, null, 'reject below minLen'],
+  ['1, -2, 3', { minVal: 0 }, null, 'reject below minVal'],
+  ['1, 200', { maxVal: 150 }, null, 'reject above maxVal'],
+  ['1 2 3', { allowWhitespaceSep: true }, [1, 2, 3], 'allow whitespace sep'],
+  ['1 abc 3', { allowWhitespaceSep: true }, null, 'reject alpha with whitespace sep'],
+  ['1,2,', { allowWhitespaceSep: true }, null, 'reject trailing comma with whitespace sep'],
+  ['99999999999999999999', { minLen: 1 }, null, 'reject unsafe integer'],
+];
+for (const [raw, opts, expected, label] of listCases) {
+  const actual = mockWindow.__dsaParseIntList(raw, opts);
+  check(`__dsaParseIntList: ${label}`, JSON.stringify(actual) === JSON.stringify(expected), `got ${JSON.stringify(actual)}`);
+}
+
+const intCases = [
+  ['9', {}, 9, 'valid positive'],
+  ['-8', {}, -8, 'valid negative'],
+  ['0', {}, 0, 'valid zero'],
+  ['', {}, null, 'reject empty'],
+  ['abc', {}, null, 'reject alpha'],
+  ['3.5', {}, null, 'reject decimal'],
+  ['0', { minVal: 1 }, null, 'reject below minVal'],
+  ['200', { maxVal: 100 }, null, 'reject above maxVal'],
+];
+for (const [raw, opts, expected, label] of intCases) {
+  const actual = mockWindow.__dsaParseInt(raw, opts);
+  check(`__dsaParseInt: ${label}`, actual === expected, `got ${actual}`);
+}
+
+// Curved dropdown behavior tests
+check('curved select wraps native select', select.dataset.dsaCurved === '1' && select.classList.contains('dsa-cselect-native'));
+const wrap = body.children[0];
+const trigger = wrap.children.find((c) => c.className === 'dsa-cselect-trigger');
+check('curved select trigger created', !!trigger && trigger.getAttribute('aria-haspopup') === 'listbox');
+check('curved select initial label synced', trigger.children[0].textContent === 'Preset 0: [2,7] -> [0,1]');
+
+let changeFired = 0;
+select.addEventListener('change', () => { changeFired++; });
+trigger.click();
+const menu = body.children.find((c) => c.className === 'dsa-cselect-menu');
+check('curved select opens floating menu', !!menu && menu.children.length === 3);
+menu.children[2].click();
+check('curved select click updates value + label + fires change',
+  select.value === '2' && trigger.children[0].textContent === 'Preset 2: [3,3] -> [0,1]' && changeFired === 1);
+check('curved select closes menu after pick', !body.children.some((c) => c.className === 'dsa-cselect-menu'));
+
+// =========================================================================
+// 2. All 189 Visualizer HTML Files Audit
+// =========================================================================
+const htmlFiles = fs.readdirSync(visDir).filter((f) => f.endsWith('.html')).sort();
+check('visualizer count >= 189', htmlFiles.length >= 189, `found ${htmlFiles.length}`);
+
+let jsSyntaxFails = 0;
+let latexFails = 0;
+let nanFilterFails = 0;
+let missingSharedFails = 0;
+let structFails = 0;
+
+for (const f of htmlFiles) {
+  const html = fs.readFileSync(path.join(visDir, f), 'utf8');
+  if (!html.includes('<script src="./_shared/dsa-ui-enhancements.js"></script>')) {
+    missingSharedFails++;
+    check(`shared script wired (non-defer): ${f}`, false);
+  }
+  if (!/<title>[^<]+<\/title>/i.test(html) || !/<body[\s>]/i.test(html) || !/<\/html>\s*$/i.test(html)) {
+    structFails++;
+    check(`HTML structure valid: ${f}`, false);
+  }
+  const lines = html.split(/\r?\n/);
+  lines.forEach((l, i) => {
+    if (/\$\\|\\mathcal|\\lfloor|\\rfloor|\\frac|\\leq|\\geq/.test(l)) {
+      latexFails++;
+      check(`no raw LaTeX: ${f}:${i + 1}`, false, l.trim().slice(0, 80));
+    }
+    if (/\.filter\([^)]*isNaN/.test(l)) {
+      nanFilterFails++;
+      check(`no silent isNaN filter: ${f}:${i + 1}`, false, l.trim().slice(0, 80));
+    }
+  });
+  const openSelects = (html.match(/<select\b/gi) || []).length;
+  const closeSelects = (html.match(/<\/select>/gi) || []).length;
+  check(`balanced <select> tags: ${f}`, openSelects === closeSelects, `${openSelects} open vs ${closeSelects} close`);
+
+  const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  let m, sIdx = 0;
+  while ((m = scriptRe.exec(html)) !== null) {
+    sIdx++;
+    if (!m[1].trim()) continue;
+    try {
+      new vm.Script(m[1], { filename: `${f}#script${sIdx}` });
+    } catch (e) {
+      jsSyntaxFails++;
+      check(`JS syntax: ${f}#script${sIdx}`, false, e.message);
+    }
+  }
+}
+check(`all ${htmlFiles.length} visualizers JS syntax clean`, jsSyntaxFails === 0);
+check(`all ${htmlFiles.length} visualizers raw-LaTeX clean`, latexFails === 0);
+check(`all ${htmlFiles.length} visualizers silent-isNaN-filter clean`, nanFilterFails === 0);
+check(`all ${htmlFiles.length} visualizers include shared UI script`, missingSharedFails === 0);
+check(`all ${htmlFiles.length} visualizers structurally complete`, structFails === 0);
+
+// Specific regression: max_sum_subarray_size_k_bruteforce_visualizer.html ReferenceError fixed
+const maxSumBf = fs.readFileSync(path.join(visDir, 'max_sum_subarray_size_k_bruteforce_visualizer.html'), 'utf8');
+check('max_sum_subarray_size_k_bruteforce defines parsedNums', /const parsedNums = window\.__dsaParseIntList/.test(maxSumBf));
+
+// =========================================================================
+// 3. Algorithm Preset Oracle Checks
+// =========================================================================
+// Two Sum
+const ts1 = fs.readFileSync(path.join(visDir, 'two_sum_visualizer.html'), 'utf8');
+const ts1Presets = vm.runInNewContext(ts1.match(/const presets = (\[[\s\S]*?\n    \]);/)[1]);
+for (const p of ts1Presets) {
+  const expected = JSON.parse(p.name.match(/->\s*(\[[^\]]*\])/)[1]);
+  const map = new Map();
+  let actual = [];
+  for (let i = 0; i < p.nums.length; i++) {
+    const c = p.target - p.nums[i];
+    if (map.has(c)) { actual = [map.get(c), i]; break; }
+    map.set(p.nums[i], i);
+  }
+  check(`Two Sum preset: ${p.name}`, JSON.stringify(actual) === JSON.stringify(expected), `expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+}
+
+// Two Sum II
+const ts2 = fs.readFileSync(path.join(visDir, 'two_sum_ii_visualizer.html'), 'utf8');
+const ts2Presets = vm.runInNewContext(ts2.match(/const PRESETS = (\[[\s\S]*?\n    \]);/)[1]);
+const ts2Opts = [...ts2.matchAll(/<option value="(\d+)">([\s\S]*?)<\/option>/g)].map((m) => ({
+  idx: Number(m[1]),
+  text: m[2].replace(/&rarr;/g, '->').replace(/&amp;/g, '&').trim(),
+}));
+for (const opt of ts2Opts) {
+  const p = ts2Presets[opt.idx];
+  const expected = JSON.parse(opt.text.match(/->\s*(\[[^\]]*\])/)[1]);
+  let l = 0, r = p.numbers.length - 1, actual = [];
+  while (l < r) {
+    const s = p.numbers[l] + p.numbers[r];
+    if (s === p.target) { actual = [l + 1, r + 1]; break; }
+    if (s < p.target) l++; else r--;
+  }
+  const sorted = p.numbers.every((v, i, a) => i === 0 || a[i - 1] <= v);
+  const labelOk = opt.text.includes('[' + p.numbers.join(', ') + ']');
+  check(`Two Sum II preset #${opt.idx + 1}`, sorted && labelOk && JSON.stringify(actual) === JSON.stringify(expected),
+    `sorted=${sorted} labelOk=${labelOk} expected=${JSON.stringify(expected)} actual=${JSON.stringify(actual)}`);
+}
+
+// Distribute Candies & Unique Morse Code Words & Intersection II presence check
+for (const reqVis of [
+  'distribute_candies_hashset_visualizer.html',
+  'distribute_candies_bruteforce_visualizer.html',
+  'unique_morse_code_words_hashset_visualizer.html',
+  'unique_morse_code_words_bruteforce_visualizer.html',
+  'intersection_of_two_arrays_ii_smaller_hashmap_visualizer.html',
+  'intersection_of_two_arrays_ii_hashmap_visualizer.html',
+  'intersection_of_two_arrays_ii_sorted_two_pointers_visualizer.html',
+  'intersection_of_two_arrays_ii_bruteforce_visualizer.html',
+]) {
+  check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
+}
+
+// =========================================================================
+// 4. All 111 Catalog Problems Integrity Check
+// =========================================================================
+const probsRaw = fs.readFileSync('src/data/problems.ts', 'utf8');
+const arrText = probsRaw.slice(probsRaw.indexOf('export const PROBLEMS'), probsRaw.lastIndexOf(';'));
+const ids = [...arrText.matchAll(/^\s{4}"id":\s*"([^"]+)"/gm)].map((m) => m[1]);
+const nums = [...arrText.matchAll(/^\s{4}"number":\s*(\d+)/gm)].map((m) => Number(m[1]));
+const visUrls = [...arrText.matchAll(/"visualizerUrl":\s*"([^"]+)"/g)].map((m) => m[1]);
+const dupIds = ids.filter((x, i) => ids.indexOf(x) !== i);
+const dupNums = nums.filter((x, i) => nums.indexOf(x) !== i);
+const missingVis = [...new Set(visUrls)].filter((u) => !fs.existsSync(path.join('public', u.replace(/^\//, ''))));
+
+check('problems.ts non-empty', ids.length === 111, `count=${ids.length}`);
+check('problems.ts unique IDs', dupIds.length === 0, JSON.stringify(dupIds));
+check('problems.ts unique numbers', dupNums.length === 0, JSON.stringify(dupNums));
+check('problems.ts all visualizerUrls exist', missingVis.length === 0, JSON.stringify(missingVis));
+
+const compRaw = fs.readFileSync('src/data/companyProblems.ts', 'utf8');
+const idSet = new Set(ids);
+const linkedBlock = compRaw.match(/COMPANY_LINKED_PROBLEM_IDS[^=]*=\s*new Set\(\[([\s\S]*?)\]\)/);
+if (linkedBlock) {
+  const linkedIds = [...linkedBlock[1].matchAll(/'([^']+)'|"([^"]+)"/g)].map((m) => m[1] || m[2]);
+  const brokenLinks = linkedIds.filter((id) => !idSet.has(id));
+  check('companyProblems.ts linked IDs all valid', brokenLinks.length === 0, JSON.stringify(brokenLinks));
+}
+
+// Unified JSON catalog check
+const unified = JSON.parse(fs.readFileSync('public/data/unified-coding-catalog.json', 'utf8'));
+check('unified-coding-catalog.json valid', Array.isArray(unified) ? unified.length > 4000 : (unified.problems?.length || unified.items?.length || Object.keys(unified).length) > 0);
+
+console.log(`\n========================================`);
+console.log(`QA SUITE COMPLETE: ${totalChecks} checks run | ${totalChecks - totalFails} PASSED | ${totalFails} FAILED`);
+console.log(`========================================`);
+process.exit(totalFails > 0 ? 1 : 0);

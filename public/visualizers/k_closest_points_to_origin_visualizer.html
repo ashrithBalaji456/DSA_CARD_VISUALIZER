@@ -74,6 +74,7 @@
       border-radius: 4px;
     }
   </style>
+  <script src="./_shared/dsa-ui-enhancements.js"></script>
 </head>
 <body class="p-3 sm:p-5 text-slate-100 flex flex-col justify-between relative min-h-screen">
 
@@ -1239,11 +1240,14 @@
       // parse semicolon or newline separated points like "1,3; -2,2"
       const pairs = raw.split(/[;\n]/).map(item => item.trim()).filter(Boolean);
       const parsed = [];
-      for (const pair of pairs) {
-        const parts = pair.split(/[,\s]+/).map(Number).filter(v => !isNaN(v));
-        if (parts.length >= 2) {
-          parsed.push([parts[0], parts[1]]);
+      for (let pi = 0; pi < pairs.length; pi++) {
+        const parts = window.__dsaParseIntList(pairs[pi], { label: 'point #' + (pi + 1), minLen: 2, allowWhitespaceSep: true, inputEl: typeof customPointsInput !== 'undefined' ? customPointsInput : null });
+        if (!parts) return;
+        if (parts.length !== 2) {
+          window.__dsaShowInputError('Point #' + (pi + 1) + ' must have exactly 2 integers (x, y).', typeof customPointsInput !== 'undefined' ? customPointsInput : null);
+          return;
         }
+        parsed.push([parts[0], parts[1]]);
       }
       if (parsed.length > 0) {
         currentRawPoints = parsed;

@@ -230,6 +230,7 @@
       background: rgba(255, 255, 255, 0.3);
     }
   </style>
+  <script src="./_shared/dsa-ui-enhancements.js"></script>
 </head>
 <body class="p-2.5 sm:p-4 lg:px-5 lg:py-4 flex flex-col items-center justify-start min-h-screen">
 
@@ -1975,13 +1976,12 @@
     });
 
     btnApplyCustom.addEventListener('click', () => {
-      const parsedTarget = parseInt(customTargetInput.value, 10);
-      const parsedPos = customPosInput.value.split(',')
-        .map(s => parseInt(s.trim(), 10))
-        .filter(n => !isNaN(n) && n >= 0 && n < parsedTarget);
-      const parsedSpd = customSpdInput.value.split(',')
-        .map(s => parseInt(s.trim(), 10))
-        .filter(n => !isNaN(n) && n >= 1);
+      const parsedTarget = window.__dsaParseInt(customTargetInput.value, { label: 'target', minVal: 1, inputEl: customTargetInput });
+      if (parsedTarget === null) return;
+      const parsedPos = window.__dsaParseIntList(customPosInput.value, { label: 'positions', minLen: 1, minVal: 0, maxVal: parsedTarget - 1, inputEl: customPosInput });
+      if (!parsedPos) return;
+      const parsedSpd = window.__dsaParseIntList(customSpdInput.value, { label: 'speeds', minLen: 1, minVal: 1, inputEl: customSpdInput });
+      if (!parsedSpd) return;
 
       // Ensure unique positions matching LeetCode 853 constraint
       const uniquePos = Array.from(new Set(parsedPos));
