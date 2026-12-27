@@ -3,7 +3,7 @@ import type { CompanyQuestion } from './companyIndex';
 
 export const COMPANY_LINKED_PROBLEM_IDS: readonly string[] = [
   '3sum', '3sum-closest', '4sum', 'assign-cookies', 'balanced-split-array',
-  'best-time-to-buy-and-sell-stock', 'best-time-to-buy-and-sell-stock-ii',
+  'best-time-to-buy-and-sell-stock', 'best-time-to-buy-and-sell-stock-ii', 'binary-search',
   'binary-subarrays-with-sum', 'buy-two-chocolates', 'calculate-digit-sum-of-a-string',
   'car-fleet', 'container-with-most-water', 'contains-duplicate',
   'count-number-of-nice-subarrays', 'daily-temperatures', 'distribute-candies',

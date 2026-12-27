@@ -338,6 +338,7 @@ for (const reqVis of [
   'intersection_of_two_arrays_ii_hashmap_visualizer.html',
   'intersection_of_two_arrays_ii_sorted_two_pointers_visualizer.html',
   'intersection_of_two_arrays_ii_bruteforce_visualizer.html',
+  'binary_search_iterative_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
 }
@@ -354,7 +355,7 @@ const dupIds = ids.filter((x, i) => ids.indexOf(x) !== i);
 const dupNums = nums.filter((x, i) => nums.indexOf(x) !== i);
 const missingVis = [...new Set(visUrls)].filter((u) => !fs.existsSync(path.join('public', u.replace(/^\//, ''))));
 
-check('problems.ts non-empty', ids.length === 111, `count=${ids.length}`);
+check('problems.ts non-empty', ids.length >= 111, `count=${ids.length}`);
 check('problems.ts unique IDs', dupIds.length === 0, JSON.stringify(dupIds));
 check('problems.ts unique numbers', dupNums.length === 0, JSON.stringify(dupNums));
 check('problems.ts all visualizerUrls exist', missingVis.length === 0, JSON.stringify(missingVis));

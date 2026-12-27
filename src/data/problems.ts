@@ -11591,5 +11591,98 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/unique-morse-code-words/"
+  },
+  {
+    "id": "binary-search",
+    "number": 704,
+    "title": "Binary Search",
+    "slug": "binary-search",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Binary Search"
+    ],
+    "addedDate": "2026-12-28",
+    "visualizerUrl": "/visualizers/binary_search_iterative_visualizer.html",
+    "solutions": [
+      {
+        "id": "iterative-binary-search",
+        "label": "Approach 1 — Iterative Binary Search",
+        "badge": "Optimal · O(log n) · O(1) Space",
+        "approach": "Maintain search bounds low = 0 and high = arr.length - 1 over a sorted ascending array. While low <= high, compute overflow-safe mid = low + (high - low) / 2. Return mid if arr[mid] == target; if arr[mid] < target, discard the left half (low = mid + 1); otherwise discard the right half (high = mid - 1). Return -1 if the range becomes empty.",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/binary_search_iterative_visualizer.html",
+        "flowSteps": [
+          "Initialize low = 0 and high = arr.length - 1",
+          "While low <= high, calculate overflow-safe mid = low + (high - low) / 2",
+          "If arr[mid] == target, return mid immediately",
+          "If arr[mid] < target, set low = mid + 1; else set high = mid - 1",
+          "When low > high, target is absent — return -1"
+        ]
+      }
+    ],
+    "description": "Given an array of integers `arr` sorted in ascending order and an integer `target`, write a function to search `target` in `arr`. If `target` exists, return its index; otherwise return `-1`. You must write an algorithm with `O(log n)` runtime complexity.",
+    "inputFormat": "A sorted integer array `arr` and an integer `target`.",
+    "outputFormat": "The 0-based index of `target` if present, otherwise `-1`.",
+    "constraints": [
+      "1 <= arr.length <= 10^4",
+      "arr is sorted in ascending (non-decreasing) order",
+      "All integers in arr are unique (classic LeetCode 704 variant)"
+    ],
+    "examples": [
+      {
+        "input": "arr = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target = 23",
+        "output": "5",
+        "explanation": "mid=4 (16 < 23) → mid=7 (56 > 23) → mid=5 (23 == 23), found in 3 iterations."
+      },
+      {
+        "input": "arr = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target = 16",
+        "output": "4",
+        "explanation": "Best case O(1): target matches the very first middle element at index 4."
+      },
+      {
+        "input": "arr = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target = 25",
+        "output": "-1",
+        "explanation": "Search window shrinks until low > high (6 > 5), proving 25 is absent."
+      }
+    ],
+    "approach": "Repeatedly halve the active sorted search interval `[low .. high]` using the overflow-safe middle formula `mid = low + (high - low) / 2`. Comparing `arr[mid]` with `target` eliminates half the remaining elements on each iteration while using only three scalar integer variables on the call stack (`O(1)` auxiliary space).",
+    "flowSteps": [
+      "Initialize low = 0, high = arr.length - 1",
+      "Loop while low <= high",
+      "Compute mid = low + (high - low) / 2 to avoid integer overflow",
+      "Return mid on match; set low = mid + 1 if arr[mid] < target; else set high = mid - 1",
+      "Return -1 if loop terminates without finding target"
+    ],
+    "timeComplexity": "O(log n)",
+    "timeComplexityExplanation": "Best case O(1) when target is at the first mid; average and worst case O(log n) because each iteration cuts the remaining interval roughly in half (at most ⌊log₂ n⌋ + 1 comparisons).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Iterative implementation uses zero extra heap allocations and only constant stack variables (low, high, mid).",
+    "keyObservations": [
+      "Always prefer low + (high - low) / 2 over (low + high) / 2 to prevent signed 32-bit overflow.",
+      "The loop condition must be low <= high so the single-element interval [low == high] is checked.",
+      "Loop invariant: if target exists in arr, its index always remains within [low .. high]."
+    ],
+    "importantPattern": "Halving Sorted Search Space (Iterative Binary Search)",
+    "commonMistakes": [
+      "Using while (low < high) instead of while (low <= high), which misses single-element boundary matches.",
+      "Computing mid = (low + high) / 2, which can overflow for large indices.",
+      "Updating low = mid or high = mid instead of mid ± 1, causing an infinite loop."
+    ],
+    "optimalApproach": "Iterative Binary Search runs in O(log n) time and O(1) auxiliary space with zero recursion overhead.",
+    "relatedProblems": [
+      {
+        "number": 35,
+        "title": "Search Insert Position",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 852,
+        "title": "Peak Index in a Mountain Array",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/binary-search/"
   }
 ];
