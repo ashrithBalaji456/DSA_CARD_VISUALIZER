@@ -11175,10 +11175,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(min(n, m))",
         "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_smaller_hashmap_visualizer.html",
         "flowSteps": [
-          "Ensure nums1 is the shorter array by swapping references if nums1.length > nums2.length",
-          "Build HashMap<Integer, Integer> freq over the shorter array",
-          "Stream through nums2: if freq.getOrDefault(x, 0) > 0, append x to result and decrement freq[x]",
-          "Convert result to int[] and return the intersection"
+          {
+            "step": 1,
+            "title": "Ensure nums1 is the",
+            "description": "Ensure nums1 is the shorter array by swapping references if nums1.length > nums2.length"
+          },
+          {
+            "step": 2,
+            "title": "Build HashMap<Integer, Integer> freq",
+            "description": "Build HashMap<Integer, Integer> freq over the shorter array"
+          },
+          {
+            "step": 3,
+            "title": "Stream through nums2",
+            "description": "Stream through nums2: if freq.getOrDefault(x, 0) > 0, append x to result and decrement freq[x]"
+          },
+          {
+            "step": 4,
+            "title": "Convert result to int[]",
+            "description": "Convert result to int[] and return the intersection"
+          }
         ]
       },
       {
@@ -11190,10 +11206,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_hashmap_visualizer.html",
         "flowSteps": [
-          "Build HashMap<Integer, Integer> map recording counts of each value in nums1",
-          "Iterate over each value x in nums2",
-          "If map.getOrDefault(x, 0) > 0, add x to result and decrement map count",
-          "Copy collected elements into int[] and return"
+          {
+            "step": 1,
+            "title": "Build HashMap<Integer, Integer> map",
+            "description": "Build HashMap<Integer, Integer> map recording counts of each value in nums1"
+          },
+          {
+            "step": 2,
+            "title": "Iterate over each value",
+            "description": "Iterate over each value x in nums2"
+          },
+          {
+            "step": 3,
+            "title": "If map.getOrDefault(x, 0) >",
+            "description": "If map.getOrDefault(x, 0) > 0, add x to result and decrement map count"
+          },
+          {
+            "step": 4,
+            "title": "Copy collected elements into",
+            "description": "Copy collected elements into int[] and return"
+          }
         ]
       },
       {
@@ -11205,10 +11237,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(1)",
         "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_sorted_two_pointers_visualizer.html",
         "flowSteps": [
-          "Sort nums1 and nums2 if not already sorted, and initialize i = 0, j = 0",
-          "While i < nums1.length && j < nums2.length, compare nums1[i] and nums2[j]",
-          "If equal, append nums1[i] to result and increment both i and j; otherwise advance the pointer at the smaller value",
-          "Convert result list to int[] and return"
+          {
+            "step": 1,
+            "title": "Sort nums1 and nums2",
+            "description": "Sort nums1 and nums2 if not already sorted, and initialize i = 0, j = 0"
+          },
+          {
+            "step": 2,
+            "title": "While i < nums1.length",
+            "description": "While i < nums1.length && j < nums2.length, compare nums1[i] and nums2[j]"
+          },
+          {
+            "step": 3,
+            "title": "If equal, append nums1[i]",
+            "description": "If equal, append nums1[i] to result and increment both i and j; otherwise advance the pointer at the smaller value"
+          },
+          {
+            "step": 4,
+            "title": "Convert result list to",
+            "description": "Convert result list to int[] and return"
+          }
         ]
       },
       {
@@ -11220,10 +11268,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(m)",
         "visualizerUrl": "/visualizers/intersection_of_two_arrays_ii_bruteforce_visualizer.html",
         "flowSteps": [
-          "Allocate boolean[] visited of length nums2.length and an empty ArrayList<Integer> result",
-          "For each index i in nums1, scan index j across nums2",
-          "If !visited[j] && nums1[i] == nums2[j], add nums1[i] to result, set visited[j] = true, and break",
-          "Convert result to int[] and return the intersection with multiplicities preserved"
+          {
+            "step": 1,
+            "title": "Allocate boolean[] visited of",
+            "description": "Allocate boolean[] visited of length nums2.length and an empty ArrayList<Integer> result"
+          },
+          {
+            "step": 2,
+            "title": "For each index i",
+            "description": "For each index i in nums1, scan index j across nums2"
+          },
+          {
+            "step": 3,
+            "title": "If !visited[j] && nums1[i]",
+            "description": "If !visited[j] && nums1[i] == nums2[j], add nums1[i] to result, set visited[j] = true, and break"
+          },
+          {
+            "step": 4,
+            "title": "Convert result to int[]",
+            "description": "Convert result to int[] and return the intersection with multiplicities preserved"
+          }
         ]
       }
     ],
@@ -11236,21 +11300,42 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "nums1 = [1, 2, 2, 1], nums2 = [2, 2]",
-        "output": "[2, 2]"
+        "output": "[2, 2]",
+        "explanation": "Output is [2, 2] for input nums1 = [1, 2, 2, 1], nums2 = [2, 2].",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "nums1 = [4, 9, 5], nums2 = [9, 4, 9, 8, 4]",
         "output": "[4, 9]",
-        "explanation": "[9, 4] is also accepted."
+        "explanation": "[9, 4] is also accepted.",
+        "type": "official"
       }
     ],
     "approach": "Ensure `nums1` references the smaller array so auxiliary memory stays bounded by `O(min(n, m))`, count frequencies of `nums1` in a `HashMap<Integer, Integer>`, and then stream `nums2` while decrementing matching counts. When both inputs are already sorted, a two-pointer scan achieves `O(n + m)` time and `O(1)` extra space.",
     "flowSteps": [
-      "If nums1.length > nums2.length, swap references so the smaller array is hashed",
-      "Build frequency map over the smaller array",
-      "Stream the larger array: append x and decrement its map count whenever freq > 0",
-      "Convert collected intersection elements into int[] and return"
+      {
+        "step": 1,
+        "title": "If nums1.length > nums2.length",
+        "description": "If nums1.length > nums2.length, swap references so the smaller array is hashed"
+      },
+      {
+        "step": 2,
+        "title": "Build frequency map over",
+        "description": "Build frequency map over the smaller array"
+      },
+      {
+        "step": 3,
+        "title": "Stream the larger array",
+        "description": "Stream the larger array: append x and decrement its map count whenever freq > 0"
+      },
+      {
+        "step": 4,
+        "title": "Convert collected intersection elements",
+        "description": "Convert collected intersection elements into int[] and return"
+      }
     ],
     "timeComplexity": "O(n + m)",
     "timeComplexityExplanation": "One pass over the smaller array to build frequencies plus one pass over the larger array with O(1) average HashMap lookups (or O(n + m) two-pointer merge when pre-sorted).",
@@ -11304,10 +11389,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/word_pattern_two_hashmaps_visualizer.html",
         "flowSteps": [
-          "Split s by single space into String[] words; return false if pattern.length() != words.length",
-          "Initialize mapPattern (Character -> String) and mapWord (String -> Character)",
-          "For each i, check if mapPattern contains ch with a different word or mapWord contains word with a different ch",
-          "Insert (ch -> word) and (word -> ch) into both maps; return true after loop finishes"
+          {
+            "step": 1,
+            "title": "Split s by single",
+            "description": "Split s by single space into String[] words; return false if pattern.length() != words.length"
+          },
+          {
+            "step": 2,
+            "title": "Initialize mapPattern (Character ->",
+            "description": "Initialize mapPattern (Character -> String) and mapWord (String -> Character)"
+          },
+          {
+            "step": 3,
+            "title": "For each i, check",
+            "description": "For each i, check if mapPattern contains ch with a different word or mapWord contains word with a different ch"
+          },
+          {
+            "step": 4,
+            "title": "Insert (ch -> word)",
+            "description": "Insert (ch -> word) and (word -> ch) into both maps; return true after loop finishes"
+          }
         ]
       },
       {
@@ -11319,10 +11420,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/word_pattern_bruteforce_visualizer.html",
         "flowSteps": [
-          "Split s into String[] words; return false if words.length != pattern.length()",
-          "Loop over all index pairs i < j from 0 to n - 1",
-          "Compute samePattern = (pattern.charAt(i) == pattern.charAt(j)) and sameWord = words[i].equals(words[j])",
-          "If samePattern != sameWord, return false immediately; return true if all pairs match"
+          {
+            "step": 1,
+            "title": "Split s into String[] words",
+            "description": "Split s into String[] words; return false if words.length != pattern.length()"
+          },
+          {
+            "step": 2,
+            "title": "Loop over all index",
+            "description": "Loop over all index pairs i < j from 0 to n - 1"
+          },
+          {
+            "step": 3,
+            "title": "Compute samePattern = (pattern.charAt(i)",
+            "description": "Compute samePattern = (pattern.charAt(i) == pattern.charAt(j)) and sameWord = words[i].equals(words[j])"
+          },
+          {
+            "step": 4,
+            "title": "If samePattern != sameWord",
+            "description": "If samePattern != sameWord, return false immediately; return true if all pairs match"
+          }
         ]
       }
     ],
@@ -11337,28 +11454,56 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "pattern = \"abba\", s = \"dog cat cat dog\"",
-        "output": "true"
+        "output": "true",
+        "explanation": "Output is true for input pattern = \"abba\", s = \"dog cat cat dog\".",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "pattern = \"abba\", s = \"dog cat cat fish\"",
-        "output": "false"
+        "output": "false",
+        "explanation": "Output is false for input pattern = \"abba\", s = \"dog cat cat fish\".",
+        "type": "official"
       },
       {
+        "exampleNumber": 3,
         "input": "pattern = \"aaaa\", s = \"dog cat cat dog\"",
-        "output": "false"
+        "output": "false",
+        "explanation": "Output is false for input pattern = \"aaaa\", s = \"dog cat cat dog\".",
+        "type": "official"
       },
       {
+        "exampleNumber": 4,
         "input": "pattern = \"ab\", s = \"dog dog\"",
-        "output": "false"
+        "output": "false",
+        "explanation": "Output is false for input pattern = \"ab\", s = \"dog dog\".",
+        "type": "official"
       }
     ],
     "approach": "Check bijection between pattern characters and words using two complementary approaches: (1) Optimized Two HashMaps enforcing consistent `char -> word` and `word -> char` mappings in `O(n)` time, or (2) Brute Force pairwise equality comparison (`samePattern == sameWord`) across all `i < j`.",
     "flowSteps": [
-      "Split s into String[] words and verify words.length == pattern.length()",
-      "Compare two-way mappings (mapPattern and mapWord) or pairwise equality across indices",
-      "Return false on any mismatch or conflict in bijection",
-      "Return true if all character-to-word correspondences hold"
+      {
+        "step": 1,
+        "title": "Split s into String[]",
+        "description": "Split s into String[] words and verify words.length == pattern.length()"
+      },
+      {
+        "step": 2,
+        "title": "Compare two-way mappings (mapPattern",
+        "description": "Compare two-way mappings (mapPattern and mapWord) or pairwise equality across indices"
+      },
+      {
+        "step": 3,
+        "title": "Return false on any",
+        "description": "Return false on any mismatch or conflict in bijection"
+      },
+      {
+        "step": 4,
+        "title": "Return true if all",
+        "description": "Return true if all character-to-word correspondences hold"
+      }
     ],
     "timeComplexity": "O(n)",
     "timeComplexityExplanation": "Two HashMaps verify each character-word pair in O(1) average time per position (plus O(L) string hashing/equality).",
@@ -11410,10 +11555,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/distribute_candies_hashset_visualizer.html",
         "flowSteps": [
-          "Create an empty HashSet<Integer> uniqueTypes",
-          "Iterate through each type in candyType and add it to uniqueTypes (duplicates ignored in O(1))",
-          "Compute allowed = candyType.length / 2",
-          "Return Math.min(uniqueTypes.size(), allowed)"
+          {
+            "step": 1,
+            "title": "Create an empty HashSet<Integer> uniqueTypes",
+            "description": "Create an empty HashSet<Integer> uniqueTypes"
+          },
+          {
+            "step": 2,
+            "title": "Iterate through each type",
+            "description": "Iterate through each type in candyType and add it to uniqueTypes (duplicates ignored in O(1))"
+          },
+          {
+            "step": 3,
+            "title": "Compute allowed = candyType.length",
+            "description": "Compute allowed = candyType.length / 2"
+          },
+          {
+            "step": 4,
+            "title": "Return Math.min(uniqueTypes.size(), allowed)",
+            "description": "Return Math.min(uniqueTypes.size(), allowed)"
+          }
         ]
       },
       {
@@ -11425,10 +11586,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/distribute_candies_bruteforce_visualizer.html",
         "flowSteps": [
-          "Create ArrayList<Integer> unique to hold distinct candy types",
-          "For each candy in candyType, call !unique.contains(candy) (O(k) linear scan)",
-          "If not present, add candy to unique",
-          "Return Math.min(unique.size(), candyType.length / 2)"
+          {
+            "step": 1,
+            "title": "Create ArrayList<Integer> unique to",
+            "description": "Create ArrayList<Integer> unique to hold distinct candy types"
+          },
+          {
+            "step": 2,
+            "title": "For each candy in",
+            "description": "For each candy in candyType, call !unique.contains(candy) (O(k) linear scan)"
+          },
+          {
+            "step": 3,
+            "title": "If not present, add",
+            "description": "If not present, add candy to unique"
+          },
+          {
+            "step": 4,
+            "title": "Return Math.min(unique.size(), candyType.length / 2)",
+            "description": "Return Math.min(unique.size(), candyType.length / 2)"
+          }
         ]
       }
     ],
@@ -11443,26 +11620,44 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "candyType = [1, 1, 2, 2, 3, 3]",
         "output": "3",
-        "explanation": "Alice can eat 6 / 2 = 3 candies and there are 3 distinct types (1, 2, 3), so min(3, 3) = 3."
+        "explanation": "Alice can eat 6 / 2 = 3 candies and there are 3 distinct types (1, 2, 3), so min(3, 3) = 3.",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "candyType = [1, 1, 2, 3]",
         "output": "2",
-        "explanation": "Alice can eat 2 candies from 3 types, so max distinct types is 2."
+        "explanation": "Alice can eat 2 candies from 3 types, so max distinct types is 2.",
+        "type": "official"
       },
       {
+        "exampleNumber": 3,
         "input": "candyType = [6, 6, 6, 6]",
         "output": "1",
-        "explanation": "Only type 6 exists, so Alice can eat 2 candies of type 6 → 1 distinct type."
+        "explanation": "Only type 6 exists, so Alice can eat 2 candies of type 6 → 1 distinct type.",
+        "type": "official"
       }
     ],
     "approach": "Notice that picking `n / 2` candies greedily starts by picking one candy from each distinct type first. Thus the answer never depends on frequency counts beyond distinguishing whether a type exists: insert all elements into a `HashSet<Integer>` and return `Math.min(set.size(), candyType.length / 2)`.",
     "flowSteps": [
-      "Create HashSet<Integer> set",
-      "For every integer candy in candyType, add candy to set",
-      "Return Math.min(set.size(), candyType.length / 2)"
+      {
+        "step": 1,
+        "title": "Create HashSet<Integer> set",
+        "description": "Create HashSet<Integer> set"
+      },
+      {
+        "step": 2,
+        "title": "For every integer candy",
+        "description": "For every integer candy in candyType, add candy to set"
+      },
+      {
+        "step": 3,
+        "title": "Return Math.min(set.size(), candyType.length / 2)",
+        "description": "Return Math.min(set.size(), candyType.length / 2)"
+      }
     ],
     "timeComplexity": "O(n)",
     "timeComplexityExplanation": "Each of the n candy types is inserted into the HashSet in O(1) average time.",
@@ -11515,10 +11710,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n × L)",
         "visualizerUrl": "/visualizers/unique_morse_code_words_hashset_visualizer.html",
         "flowSteps": [
-          "Define static String[] MORSE lookup table for 'a' through 'z'",
-          "Initialize HashSet<String> seen = new HashSet<>()",
-          "For each word, append MORSE[ch - 'a'] into StringBuilder sb for every character ch",
-          "Add sb.toString() into seen and finally return seen.size()"
+          {
+            "step": 1,
+            "title": "Define static String[] MORSE",
+            "description": "Define static String[] MORSE lookup table for 'a' through 'z'"
+          },
+          {
+            "step": 2,
+            "title": "Initialize HashSet<String> seen =",
+            "description": "Initialize HashSet<String> seen = new HashSet<>()"
+          },
+          {
+            "step": 3,
+            "title": "For each word, append",
+            "description": "For each word, append MORSE[ch - 'a'] into StringBuilder sb for every character ch"
+          },
+          {
+            "step": 4,
+            "title": "Add sb.toString() into seen",
+            "description": "Add sb.toString() into seen and finally return seen.size()"
+          }
         ]
       },
       {
@@ -11530,10 +11741,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n × L)",
         "visualizerUrl": "/visualizers/unique_morse_code_words_bruteforce_visualizer.html",
         "flowSteps": [
-          "Define MORSE[26] lookup table and ArrayList<String> unique",
-          "Encode each word character-by-character into its Morse string",
-          "Scan unique via !unique.contains(code); if absent, add code to unique",
-          "Return unique.size()"
+          {
+            "step": 1,
+            "title": "Define MORSE[26] lookup table",
+            "description": "Define MORSE[26] lookup table and ArrayList<String> unique"
+          },
+          {
+            "step": 2,
+            "title": "Encode each word character-by-character",
+            "description": "Encode each word character-by-character into its Morse string"
+          },
+          {
+            "step": 3,
+            "title": "Scan unique via !unique.contains(code)",
+            "description": "Scan unique via !unique.contains(code); if absent, add code to unique"
+          },
+          {
+            "step": 4,
+            "title": "Return unique.size()",
+            "description": "Return unique.size()"
+          }
         ]
       }
     ],
@@ -11547,21 +11774,42 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "words = [\"gin\", \"zen\", \"gig\", \"msg\"]",
         "output": "2",
-        "explanation": "\"gin\" and \"zen\" both transform to \"--...-.\", while \"gig\" and \"msg\" both transform to \"--...--.\"."
+        "explanation": "\"gin\" and \"zen\" both transform to \"--...-.\", while \"gig\" and \"msg\" both transform to \"--...--.\".",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "words = [\"a\"]",
-        "output": "1"
+        "output": "1",
+        "explanation": "Output is 1 for input words = [\"a\"].",
+        "type": "official"
       }
     ],
     "approach": "Use a 26-entry constant `MORSE` string table indexed directly by `ch - 'a'`. Build each word's Morse transformation with `StringBuilder` to avoid quadratic immutable `String` concatenation, and store all transformations in a `HashSet<String>` whose final size is the answer.",
     "flowSteps": [
-      "Create constant 26-element MORSE table mapping 'a'..'z' to dot-dash codes",
-      "Create HashSet<String> set = new HashSet<>()",
-      "For each word, append MORSE[ch - 'a'] to StringBuilder sb and call set.add(sb.toString())",
-      "Return set.size()"
+      {
+        "step": 1,
+        "title": "Create constant 26-element MORSE",
+        "description": "Create constant 26-element MORSE table mapping 'a'..'z' to dot-dash codes"
+      },
+      {
+        "step": 2,
+        "title": "Create HashSet<String> set =",
+        "description": "Create HashSet<String> set = new HashSet<>()"
+      },
+      {
+        "step": 3,
+        "title": "For each word, append",
+        "description": "For each word, append MORSE[ch - 'a'] to StringBuilder sb and call set.add(sb.toString())"
+      },
+      {
+        "step": 4,
+        "title": "Return set.size()",
+        "description": "Return set.size()"
+      }
     ],
     "timeComplexity": "O(n × L)",
     "timeComplexityExplanation": "Encoding and hashing each of n words of average length L visits every character once and computes a hash over O(L) Morse symbols.",
@@ -11614,11 +11862,31 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(1)",
         "visualizerUrl": "/visualizers/binary_search_iterative_visualizer.html",
         "flowSteps": [
-          "Initialize low = 0 and high = arr.length - 1",
-          "While low <= high, calculate overflow-safe mid = low + (high - low) / 2",
-          "If arr[mid] == target, return mid immediately",
-          "If arr[mid] < target, set low = mid + 1; else set high = mid - 1",
-          "When low > high, target is absent — return -1"
+          {
+            "step": 1,
+            "title": "Initialize low = 0",
+            "description": "Initialize low = 0 and high = arr.length - 1"
+          },
+          {
+            "step": 2,
+            "title": "While low <= high",
+            "description": "While low <= high, calculate overflow-safe mid = low + (high - low) / 2"
+          },
+          {
+            "step": 3,
+            "title": "If arr[mid] == target",
+            "description": "If arr[mid] == target, return mid immediately"
+          },
+          {
+            "step": 4,
+            "title": "If arr[mid] < target",
+            "description": "If arr[mid] < target, set low = mid + 1; else set high = mid - 1"
+          },
+          {
+            "step": 5,
+            "title": "When low > high",
+            "description": "When low > high, target is absent — return -1"
+          }
         ]
       }
     ],
@@ -11632,28 +11900,54 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "arr = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target = 23",
         "output": "5",
-        "explanation": "mid=4 (16 < 23) → mid=7 (56 > 23) → mid=5 (23 == 23), found in 3 iterations."
+        "explanation": "mid=4 (16 < 23) → mid=7 (56 > 23) → mid=5 (23 == 23), found in 3 iterations.",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "arr = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target = 16",
         "output": "4",
-        "explanation": "Best case O(1): target matches the very first middle element at index 4."
+        "explanation": "Best case O(1): target matches the very first middle element at index 4.",
+        "type": "official"
       },
       {
+        "exampleNumber": 3,
         "input": "arr = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target = 25",
         "output": "-1",
-        "explanation": "Search window shrinks until low > high (6 > 5), proving 25 is absent."
+        "explanation": "Search window shrinks until low > high (6 > 5), proving 25 is absent.",
+        "type": "official"
       }
     ],
     "approach": "Repeatedly halve the active sorted search interval `[low .. high]` using the overflow-safe middle formula `mid = low + (high - low) / 2`. Comparing `arr[mid]` with `target` eliminates half the remaining elements on each iteration while using only three scalar integer variables on the call stack (`O(1)` auxiliary space).",
     "flowSteps": [
-      "Initialize low = 0, high = arr.length - 1",
-      "Loop while low <= high",
-      "Compute mid = low + (high - low) / 2 to avoid integer overflow",
-      "Return mid on match; set low = mid + 1 if arr[mid] < target; else set high = mid - 1",
-      "Return -1 if loop terminates without finding target"
+      {
+        "step": 1,
+        "title": "Initialize low = 0",
+        "description": "Initialize low = 0, high = arr.length - 1"
+      },
+      {
+        "step": 2,
+        "title": "Loop while low <= high",
+        "description": "Loop while low <= high"
+      },
+      {
+        "step": 3,
+        "title": "Compute mid = low",
+        "description": "Compute mid = low + (high - low) / 2 to avoid integer overflow"
+      },
+      {
+        "step": 4,
+        "title": "Return mid on match",
+        "description": "Return mid on match; set low = mid + 1 if arr[mid] < target; else set high = mid - 1"
+      },
+      {
+        "step": 5,
+        "title": "Return -1 if loop",
+        "description": "Return -1 if loop terminates without finding target"
+      }
     ],
     "timeComplexity": "O(log n)",
     "timeComplexityExplanation": "Best case O(1) when target is at the first mid; average and worst case O(log n) because each iteration cuts the remaining interval roughly in half (at most ⌊log₂ n⌋ + 1 comparisons).",
@@ -11709,10 +12003,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/first_n_fibonacci_tabulation_visualizer.html",
         "flowSteps": [
-          "Initialize ArrayList<Integer> dp = new ArrayList<>(Collections.nCopies(n, 0))",
-          "Guard and set base cases: if (n >= 1) dp.set(0, 0); if (n >= 2) dp.set(1, 1)",
-          "For i from 2 to n - 1, compute dp.set(i, dp.get(i - 1) + dp.get(i - 2))",
-          "Return dp directly (single list, O(1) call stack)"
+          {
+            "step": 1,
+            "title": "Initialize ArrayList<Integer> dp =",
+            "description": "Initialize ArrayList<Integer> dp = new ArrayList<>(Collections.nCopies(n, 0))"
+          },
+          {
+            "step": 2,
+            "title": "Guard and set base cases",
+            "description": "Guard and set base cases: if (n >= 1) dp.set(0, 0); if (n >= 2) dp.set(1, 1)"
+          },
+          {
+            "step": 3,
+            "title": "For i from 2",
+            "description": "For i from 2 to n - 1, compute dp.set(i, dp.get(i - 1) + dp.get(i - 2))"
+          },
+          {
+            "step": 4,
+            "title": "Return dp directly (single",
+            "description": "Return dp directly (single list, O(1) call stack)"
+          }
         ]
       },
       {
@@ -11724,10 +12034,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(n)",
         "visualizerUrl": "/visualizers/first_n_fibonacci_memoization_visualizer.html",
         "flowSteps": [
-          "Initialize dp filled with -1 (uncomputed sentinel) and empty output list res",
-          "For i = 0 to n - 1, append fib(i, dp) to res",
-          "In fib(n, dp): return n if n <= 1; return dp.get(n) if dp.get(n) != -1",
-          "Otherwise store dp.set(n, fib(n - 1, dp) + fib(n - 2, dp)) and return dp.get(n)"
+          {
+            "step": 1,
+            "title": "Initialize dp filled with",
+            "description": "Initialize dp filled with -1 (uncomputed sentinel) and empty output list res"
+          },
+          {
+            "step": 2,
+            "title": "For i = 0",
+            "description": "For i = 0 to n - 1, append fib(i, dp) to res"
+          },
+          {
+            "step": 3,
+            "title": "In fib(n, dp)",
+            "description": "In fib(n, dp): return n if n <= 1; return dp.get(n) if dp.get(n) != -1"
+          },
+          {
+            "step": 4,
+            "title": "Otherwise store dp.set(n, fib(n",
+            "description": "Otherwise store dp.set(n, fib(n - 1, dp) + fib(n - 2, dp)) and return dp.get(n)"
+          }
         ]
       }
     ],
@@ -11740,25 +12066,49 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "n = 7",
         "output": "[0, 1, 1, 2, 3, 5, 8]",
-        "explanation": "Base cases dp[0]=0, dp[1]=1, then fill dp[2..6] iteratively."
+        "explanation": "Base cases dp[0]=0, dp[1]=1, then fill dp[2..6] iteratively.",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "n = 5",
-        "output": "[0, 1, 1, 2, 3]"
+        "output": "[0, 1, 1, 2, 3]",
+        "explanation": "Output is [0, 1, 1, 2, 3] for input n = 5.",
+        "type": "official"
       },
       {
+        "exampleNumber": 3,
         "input": "n = 3",
-        "output": "[0, 1, 1]"
+        "output": "[0, 1, 1]",
+        "explanation": "Output is [0, 1, 1] for input n = 3.",
+        "type": "official"
       }
     ],
     "approach": "Build the Fibonacci sequence from left to right using bottom-up **Tabulation** so every dependency (`dp[i - 1]` and `dp[i - 2]`) is already computed before reading it. Guard `n >= 1` and `n >= 2` to prevent `IndexOutOfBoundsException`, and return the single `dp` list directly with zero recursion overhead. Compare with the top-down **Recursion + Memoization** variant to see overlapping subproblems pruned in real time.",
     "flowSteps": [
-      "Allocate dp of size n filled with 0s",
-      "If n >= 1 set dp[0] = 0; if n >= 2 set dp[1] = 1",
-      "Loop i = 2..n - 1 setting dp[i] = dp[i - 1] + dp[i - 2]",
-      "Return dp"
+      {
+        "step": 1,
+        "title": "Allocate dp of size",
+        "description": "Allocate dp of size n filled with 0s"
+      },
+      {
+        "step": 2,
+        "title": "If n >= 1",
+        "description": "If n >= 1 set dp[0] = 0; if n >= 2 set dp[1] = 1"
+      },
+      {
+        "step": 3,
+        "title": "Loop i = 2..n",
+        "description": "Loop i = 2..n - 1 setting dp[i] = dp[i - 1] + dp[i - 2]"
+      },
+      {
+        "step": 4,
+        "title": "Return dp",
+        "description": "Return dp"
+      }
     ],
     "timeComplexity": "O(n)",
     "timeComplexityExplanation": "Both Tabulation and Memoization compute each Fibonacci state from 0 to n - 1 at most once in O(n) total time.",
@@ -11786,7 +12136,8 @@ export const PROBLEMS: DSAProblem[] = [
         "title": "Climbing Stairs",
         "difficulty": "Easy"
       }
-    ]
+    ],
+    "leetcodeUrl": "https://www.geeksforgeeks.org/problems/print-first-n-fibonacci-numbers1002/1"
   },
   {
     "id": "stream-first-non-repeating",
@@ -11811,10 +12162,26 @@ export const PROBLEMS: DSAProblem[] = [
         "spaceComplexity": "O(1) to O(n)",
         "visualizerUrl": "/visualizers/stream_first_non_repeating_queue_visualizer.html",
         "flowSteps": [
-          "Allocate StringBuilder sb, int[26] freq, and Queue<Character> q = new LinkedList<>()",
-          "For each character ch in s: increment freq[ch - 'a'] and call q.add(ch)",
-          "While !q.isEmpty() && freq[q.peek() - 'a'] > 1, evict stale front with q.poll()",
-          "Append '#' if q is empty, else append q.peek(); return sb.toString()"
+          {
+            "step": 1,
+            "title": "Allocate StringBuilder sb, int[26]",
+            "description": "Allocate StringBuilder sb, int[26] freq, and Queue<Character> q = new LinkedList<>()"
+          },
+          {
+            "step": 2,
+            "title": "For each character ch in s",
+            "description": "For each character ch in s: increment freq[ch - 'a'] and call q.add(ch)"
+          },
+          {
+            "step": 3,
+            "title": "While !q.isEmpty() && freq[q.peek()",
+            "description": "While !q.isEmpty() && freq[q.peek() - 'a'] > 1, evict stale front with q.poll()"
+          },
+          {
+            "step": 4,
+            "title": "Append '#' if q",
+            "description": "Append '#' if q is empty, else append q.peek(); return sb.toString()"
+          }
         ]
       }
     ],
@@ -11827,25 +12194,49 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "examples": [
       {
+        "exampleNumber": 1,
         "input": "s = \"aabc\"",
         "output": "\"a#bb\"",
-        "explanation": "i=0 ('a'): 'a'; i=1 ('aa'): '#'; i=2 ('aab'): 'b'; i=3 ('aabc'): 'b' (appeared before 'c')."
+        "explanation": "i=0 ('a'): 'a'; i=1 ('aa'): '#'; i=2 ('aab'): 'b'; i=3 ('aabc'): 'b' (appeared before 'c').",
+        "type": "official"
       },
       {
+        "exampleNumber": 2,
         "input": "s = \"bb\"",
-        "output": "\"b#\""
+        "output": "\"b#\"",
+        "explanation": "Output is \"b#\" for input s = \"bb\".",
+        "type": "official"
       },
       {
+        "exampleNumber": 3,
         "input": "s = \"abacbc\"",
-        "output": "\"aabbc#\""
+        "output": "\"aabbc#\"",
+        "explanation": "Output is \"aabbc#\" for input s = \"abacbc\".",
+        "type": "official"
       }
     ],
     "approach": "Combine an `int[26] freq` array (O(1) uniqueness check) with a FIFO `Queue<Character> q` (preserves first-seen arrival order). Instead of removing duplicates from the middle of the queue, use **lazy deletion**: only `q.poll()` repeating characters when they reach the front. Each character enters and leaves the queue at most once, guaranteeing `O(n)` amortized time.",
     "flowSteps": [
-      "Initialize StringBuilder sb, int[] freq = new int[26], and Queue<Character> q",
-      "Read each char ch, increment freq[ch - 'a'], and enqueue ch",
-      "Lazy-poll while !q.isEmpty() && freq[q.peek() - 'a'] > 1",
-      "Append q.isEmpty() ? '#' : q.peek() to sb and return sb.toString()"
+      {
+        "step": 1,
+        "title": "Initialize StringBuilder sb, int[]",
+        "description": "Initialize StringBuilder sb, int[] freq = new int[26], and Queue<Character> q"
+      },
+      {
+        "step": 2,
+        "title": "Read each char ch",
+        "description": "Read each char ch, increment freq[ch - 'a'], and enqueue ch"
+      },
+      {
+        "step": 3,
+        "title": "Lazy-poll while !q.isEmpty() &&",
+        "description": "Lazy-poll while !q.isEmpty() && freq[q.peek() - 'a'] > 1"
+      },
+      {
+        "step": 4,
+        "title": "Append q.isEmpty() ? '#'",
+        "description": "Append q.isEmpty() ? '#' : q.peek() to sb and return sb.toString()"
+      }
     ],
     "timeComplexity": "O(n)",
     "timeComplexityExplanation": "Amortized O(n): each character is enqueued once and polled at most once across the entire stream (at most 2n total queue operations).",
@@ -11873,6 +12264,7 @@ export const PROBLEMS: DSAProblem[] = [
         "title": "Ransom Note",
         "difficulty": "Easy"
       }
-    ]
+    ],
+    "leetcodeUrl": "https://www.geeksforgeeks.org/problems/first-non-repeating-character-in-a-stream1216/1"
   }
 ];

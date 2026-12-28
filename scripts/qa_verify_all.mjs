@@ -376,6 +376,58 @@ if (linkedBlock) {
 const unified = JSON.parse(fs.readFileSync('public/data/unified-coding-catalog.json', 'utf8'));
 check('unified-coding-catalog.json valid', Array.isArray(unified) ? unified.length > 4000 : (unified.problems?.length || unified.items?.length || Object.keys(unified).length) > 0);
 
+// Strict TypeScript DSAProblem schema check (prevents Vercel tsc -b failures)
+const { PROBLEMS } = await import('../src/data/problems.ts');
+const ALLOWED_PROBLEM_KEYS = new Set([
+  'id','number','title','slug','difficulty','categories','description',
+  'inputFormat','outputFormat','constraints','examples','approach','flowSteps',
+  'timeComplexity','timeComplexityExplanation','spaceComplexity','spaceComplexityExplanation',
+  'visualizerUrl','solutions','infosys','addedDate','keyObservations','importantPattern',
+  'commonMistakes','optimalApproach','relatedProblems','leetcodeUrl'
+]);
+const ALLOWED_EXAMPLE_KEYS = new Set(['exampleNumber','input','output','explanation','type']);
+const ALLOWED_FLOW_KEYS = new Set(['step','title','description','stateSnapshot','highlight']);
+const ALLOWED_SOL_KEYS = new Set(['id','label','badge','approach','timeComplexity','spaceComplexity','visualizerUrl','flowSteps']);
+const ALLOWED_DIFF = new Set(['Easy','Medium','Hard']);
+let schemaFails = 0;
+for (const p of PROBLEMS) {
+  const tag = `#${p.number} ${p.id}`;
+  const bad = (msg) => { schemaFails++; check(`schema ${tag}: ${msg}`, false); };
+  for (const k of Object.keys(p)) if (!ALLOWED_PROBLEM_KEYS.has(k)) bad(`unknown key ${k}`);
+  for (const req of ['id','number','title','slug','difficulty','categories','description','examples','timeComplexity','timeComplexityExplanation','spaceComplexity','spaceComplexityExplanation','leetcodeUrl']) {
+    if (p[req] === undefined) bad(`missing required field ${req}`);
+  }
+  if (!ALLOWED_DIFF.has(p.difficulty)) bad(`invalid difficulty ${p.difficulty}`);
+  if (typeof p.leetcodeUrl !== 'string') bad('leetcodeUrl must be string');
+  for (const [i, ex] of (p.examples || []).entries()) {
+    if (typeof ex !== 'object' || ex === null) { bad(`examples[${i}] not object`); continue; }
+    for (const k of Object.keys(ex)) if (!ALLOWED_EXAMPLE_KEYS.has(k)) bad(`examples[${i}] unknown key ${k}`);
+    if (typeof ex.exampleNumber !== 'number' || typeof ex.input !== 'string' || typeof ex.output !== 'string' || typeof ex.explanation !== 'string' || (ex.type !== 'official' && ex.type !== 'illustrative')) {
+      bad(`examples[${i}] invalid ProblemExample shape`);
+    }
+  }
+  const checkFlowArr = (arr, loc) => {
+    for (const [i, fsItem] of arr.entries()) {
+      if (typeof fsItem !== 'object' || fsItem === null) { bad(`${loc}[${i}] expected FlowStep object, got ${typeof fsItem}`); continue; }
+      for (const k of Object.keys(fsItem)) if (!ALLOWED_FLOW_KEYS.has(k)) bad(`${loc}[${i}] unknown key ${k}`);
+      if (typeof fsItem.step !== 'number' || typeof fsItem.title !== 'string' || typeof fsItem.description !== 'string') {
+        bad(`${loc}[${i}] invalid FlowStep shape`);
+      }
+    }
+  };
+  if (p.flowSteps) checkFlowArr(p.flowSteps, 'flowSteps');
+  if (p.solutions) {
+    for (const [si, sol] of p.solutions.entries()) {
+      for (const k of Object.keys(sol)) if (!ALLOWED_SOL_KEYS.has(k)) bad(`solutions[${si}] unknown key ${k}`);
+      for (const req of ['id','label','approach','timeComplexity','spaceComplexity']) {
+        if (typeof sol[req] !== 'string') bad(`solutions[${si}] missing/bad ${req}`);
+      }
+      if (sol.flowSteps) checkFlowArr(sol.flowSteps, `solutions[${si}].flowSteps`);
+    }
+  }
+}
+check(`all ${PROBLEMS.length} problems match DSAProblem TypeScript schema`, schemaFails === 0, `${schemaFails} issues`);
+
 console.log(`\n========================================`);
 console.log(`QA SUITE COMPLETE: ${totalChecks} checks run | ${totalChecks - totalFails} PASSED | ${totalFails} FAILED`);
 console.log(`========================================`);
