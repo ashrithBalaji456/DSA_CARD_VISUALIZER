@@ -339,6 +339,9 @@ for (const reqVis of [
   'intersection_of_two_arrays_ii_sorted_two_pointers_visualizer.html',
   'intersection_of_two_arrays_ii_bruteforce_visualizer.html',
   'binary_search_iterative_visualizer.html',
+  'first_n_fibonacci_tabulation_visualizer.html',
+  'first_n_fibonacci_memoization_visualizer.html',
+  'stream_first_non_repeating_queue_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
 }

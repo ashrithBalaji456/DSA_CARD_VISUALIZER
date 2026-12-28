@@ -6,11 +6,11 @@ export interface UnifiedCategoryMeta {
   total: number;
 }
 
-export const UNIFIED_CATALOG_TOTAL_ITEMS = 4716;
+export const UNIFIED_CATALOG_TOTAL_ITEMS = 4718;
 
 export const UNIFIED_DIFFICULTY_TOTALS = {
-  "Easy": 1010,
-  "Medium": 2521,
+  "Easy": 1011,
+  "Medium": 2522,
   "Hard": 933,
   "PracticeModule": 252
 } as const;
@@ -20,19 +20,19 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "arrays",
     "name": "Arrays",
     "color": "#38bdf8",
-    "total": 2225
+    "total": 2226
   },
   {
     "id": "strings",
     "name": "Strings",
     "color": "#a855f7",
-    "total": 936
+    "total": 937
   },
   {
     "id": "hashing",
     "name": "Hashing",
     "color": "#ec4899",
-    "total": 868
+    "total": 869
   },
   {
     "id": "two-pointers",
@@ -74,7 +74,7 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "queues",
     "name": "Queues",
     "color": "#84cc16",
-    "total": 98
+    "total": 99
   },
   {
     "id": "trees",
@@ -98,7 +98,7 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "dynamic-programming",
     "name": "Dynamic Programming",
     "color": "#8b5cf6",
-    "total": 767
+    "total": 768
   },
   {
     "id": "greedy",
@@ -110,7 +110,7 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "backtracking",
     "name": "Backtracking",
     "color": "#f43f5e",
-    "total": 223
+    "total": 224
   },
   {
     "id": "heaps",
@@ -134,7 +134,7 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "math",
     "name": "Math",
     "color": "#be123c",
-    "total": 956
+    "total": 957
   },
   {
     "id": "sql-databases",

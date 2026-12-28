@@ -4,9 +4,9 @@
 
 <br/><br/>
 
-[![Curated DSA Problems](https://img.shields.io/badge/DSA_Play_Cards-112_Problems-0EA5E9?style=for-the-badge&logo=leetcode&logoColor=white)](#4--complete-dsa-problem-library--play-cards-by-category)
-[![Approach Visualizers](https://img.shields.io/badge/Interactive_Play_Card_Views-186_Visualizers-8B5CF6?style=for-the-badge&logo=youtube&logoColor=white)](#2--what-are-play-cards--where-are-they-available)
-[![Unified Coding Catalog](https://img.shields.io/badge/Unified_Coding_Items-4,716-10B981?style=for-the-badge&logo=databricks&logoColor=white)](#1--website-services-at-a-glance)
+[![Curated DSA Problems](https://img.shields.io/badge/DSA_Play_Cards-114_Problems-0EA5E9?style=for-the-badge&logo=leetcode&logoColor=white)](#4--complete-dsa-problem-library--play-cards-by-category)
+[![Approach Visualizers](https://img.shields.io/badge/Interactive_Play_Card_Views-189_Visualizers-8B5CF6?style=for-the-badge&logo=youtube&logoColor=white)](#2--what-are-play-cards--where-are-they-available)
+[![Unified Coding Catalog](https://img.shields.io/badge/Unified_Coding_Items-4,718-10B981?style=for-the-badge&logo=databricks&logoColor=white)](#1--website-services-at-a-glance)
 [![Companies Covered](https://img.shields.io/badge/Companies_%26_Sheets-693-F59E0B?style=for-the-badge&logo=glassdoor&logoColor=white)](#7--company-prep-directory-693-companies--sheets)
 [![Infosys Prep](https://img.shields.io/badge/Infosys_Bank-649_Questions-06B6D4?style=for-the-badge&logo=infosys&logoColor=white)](#6--infosys-prep-hub--6th-december-3d-exam-pack)
 [![SQL Zero to Hero](https://img.shields.io/badge/SQL_Zero_to_Hero-29_Modules-EC4899?style=for-the-badge&logo=mysql&logoColor=white)](#9--sql-zero-to-hero--visualizers)
@@ -24,9 +24,9 @@
 | Section | What You'll Find Inside |
 | :--- | :--- |
 | [**1. Website Services Overview**](#-1-website-services-at-a-glance) | All 10 learning hubs, interactive sandbox, progress tracking & search tools |
-| [**2. Play Cards Coverage Map**](#-2-what-are-play-cards--where-are-they-available) | Exact breakdown of all **186** interactive Play Card visualizers across DSA, Companies & Infosys |
-| [**3. Category Distribution**](#-3-category-coverage-summary) | All **22 unified coding topics** & **112 curated Play Card problems** at a glance |
-| [**4. All 112 DSA Problems by Category**](#-4-complete-dsa-problem-library--play-cards-by-category) | Every single problem in category-separated tables with Difficulty, Play Cards, Patterns & Complexities |
+| [**2. Play Cards Coverage Map**](#-2-what-are-play-cards--where-are-they-available) | Exact breakdown of all **189** interactive Play Card visualizers across DSA, Companies & Infosys |
+| [**3. Category Distribution**](#-3-category-coverage-summary) | All **22 unified coding topics** & **114 curated Play Card problems** at a glance |
+| [**4. All 114 DSA Problems by Category**](#-4-complete-dsa-problem-library--play-cards-by-category) | Every single problem in category-separated tables with Difficulty, Play Cards, Patterns & Complexities |
 | [**5. Live Java Code Sandbox**](#-5-live-java-code-sandbox--bug-debugger) | Trace your own Java code (Java 8–22), **11 ready presets**, memory & recursion tree visualizers |
 | [**6. Infosys Prep + 6th Dec Exam**](#-6-infosys-prep-hub--6th-december-3d-exam-pack) | **649** Infosys questions, **5 animated 3D Dec 6th visualizers** & **30-Day Study Plan** |
 | [**7. Company Prep Directory**](#-7-company-prep-directory-693-companies--sheets) | **3,883** unique questions across **689 companies** & **4 curated sheets** (`30d` / `3m` / `6m` / `>6m`) |
@@ -44,14 +44,14 @@
 
 ```mermaid
 flowchart LR
-    A["🧭 DSA Atlas Hub"] --> B["🎬 112 DSA Problems<br/>181 Play Card Views"]
+    A["🧭 DSA Atlas Hub"] --> B["🎬 114 DSA Problems<br/>184 Play Card Views"]
     A --> C["💼 Infosys Prep<br/>649 Qs + 30-Day Plan + 5 Dec 6 3D Cards"]
     A --> D["🏢 Company Prep<br/>693 Companies/Sheets • 3,883 Unique Qs"]
     A --> E["🧪 OA Code Bank<br/>223 Solutions • 38 Companies"]
     A --> F["🗄️ SQL Zero to Hero<br/>29 Modules + ER & Clause Visualizers"]
     A --> G["⚡ Live Java Sandbox<br/>Step Debugger + Bars/Trees/Graphs/Heap"]
     A --> H["🎓 Aptitude & Placement<br/>1,612 Qs • 43 Topics • 8 Exam Guides"]
-    A --> I["📊 Unified Analytics<br/>4,716 Trackable Items + JSON Backup"]
+    A --> I["📊 Unified Analytics<br/>4,718 Trackable Items + JSON Backup"]
 ```
 
 ### Complete Service Directory
@@ -59,15 +59,15 @@ flowchart LR
 | Service / Section | What It Offers Learners | Scale & Highlights |
 | :--- | :--- | :--- |
 | **🏠 Dashboard & Latest Additions** | Quick-launch hub featuring recently added visualizers, solve streaks, and direct jumps to every study track | Live recent drops feed sorted by date |
-| **📚 DSA Problem Library** | Hand-crafted problem cards with input/output specs, official & edge-case examples, step-by-step memory snapshots, key observations, common pitfalls & related problems | **112 Problems** • **181 Approach Visualizers** |
-| **🎬 Interactive Play Cards** | Dedicated animated HTML visualizers embedded directly in problems with step-by-step controls, variable states, pointers & multi-approach comparison tabs | **100% Play Card coverage** across all **112** DSA problems + **5** Infosys Dec 6 3D cards |
+| **📚 DSA Problem Library** | Hand-crafted problem cards with input/output specs, official & edge-case examples, step-by-step memory snapshots, key observations, common pitfalls & related problems | **114 Problems** • **184 Approach Visualizers** |
+| **🎬 Interactive Play Cards** | Dedicated animated HTML visualizers embedded directly in problems with step-by-step controls, variable states, pointers & multi-approach comparison tabs | **100% Play Card coverage** across all **114** DSA problems + **5** Infosys Dec 6 3D cards |
 | **⚡ Live Java Code Sandbox** | Paste any Java code or method (Java 8, 11, 17, 21, 22 auto-detected), step forward/backward line-by-line, inspect live Call Stack & Heap objects, Recursion Trees & Runtime Crashes | **11 Ready Presets** + Custom Input Args + Audio/Haptic Step Feedback |
 | **💼 Infosys Prep Hub** | Real campus & off-campus question bank filterable by **SP**, **DSE**, **System Engineer**, and **Power Programmer** roles, exam years & frequency citations | **649 Questions** • **1,246 Citations** • **30-Day Plan** • **5 Dec 6 3D Cards** |
 | **🏢 Company Prep Explorer** | Filter real interview questions by company, curated sheet, difficulty, topic, or **When Asked** recency (`30d`, `3m`, `6m`, `>6m`, `All`) | **693 Companies & Sheets** • **3,883 Unique Problems** • **88 Linked Play Cards** |
 | **🧪 OA Code Bank** | Real Online Assessment problem statements with complete working code solutions organized by company | **223 OA Solutions** across **38 Companies** |
 | **🗄️ SQL Zero to Hero** | End-to-end MySQL curriculum from sample database & filtering to Window Functions, Recursive CTEs, Indexes, **LeetCode SQL 50** & company SQL interviews | **29 Study Modules** + Interactive **ER Diagrams** & **SQL Clause Execution Visualizers** |
 | **🎓 Aptitude & Placement Hub** | Isolated placement prep track with **Topic Drills** (Formulas + Notes + Common Mistakes), **Company Exam Guides**, **Company Placement Banks**, **Shuffle by Topic** & **All Questions** mode | **1,612 Questions** • **43 Topics** • **8 Guides** • **13 Company Banks** |
-| **🔖 Bookmarks, Search & Progress** | Save revision problems, search instantly across problem IDs/titles/patterns, track unified mastery across **4,716 items**, export/import JSON backups & consult the built-in **Glossary** (`OA`, `OOD`, `DSE/SP`, `Play Card`, `PK/FK`) | Unified Coding Analytics + Separate Aptitude Analytics Report |
+| **🔖 Bookmarks, Search & Progress** | Save revision problems, search instantly across problem IDs/titles/patterns, track unified mastery across **4,718 items**, export/import JSON backups & consult the built-in **Glossary** (`OA`, `OOD`, `DSE/SP`, `Play Card`, `PK/FK`) | Unified Coding Analytics + Separate Aptitude Analytics Report |
 
 <img src="./docs/assets/animated-wave-divider.svg" alt="Animated Divider" width="100%" />
 
@@ -83,7 +83,7 @@ flowchart LR
 
 | Platform Section | Questions Covered | Play Card Availability | Play Card Details |
 | :--- | :---: | :---: | :--- |
-| **DSA Problem Library** | **112** | ✅ **100% Covered (112/112)** | **181 individual approach Play Cards** (**48 problems** let you switch between multiple animated approaches like Optimal vs. Brute Force!) |
+| **DSA Problem Library** | **114** | ✅ **100% Covered (114/114)** | **184 individual approach Play Cards** (**49 problems** let you switch between multiple animated approaches like Optimal vs. Brute Force!) |
 | **Infosys 6th Dec Exam Archive** | **5** | ✅ **100% Covered (5/5)** | **5 dedicated 3D & interactive animated visualizers** tailored to the 6th December Infosys exam questions |
 | **Company Prep Explorer** | **3,883** | 🎯 **88 Directly Linked Play Cards** | Shows a live **Play Card** badge directly inside Google, Amazon, Meta, Microsoft, NeetCode 150, Blind 75, Final 450 & other company tables |
 | **Infosys Prep Bank** | **649** | 🎯 **103 Directly Linked Play Cards** | High-frequency Infosys questions link straight to interactive Play Cards (plus one-click **"Visualize My Code"** into the Live Java Sandbox) |
@@ -94,13 +94,13 @@ flowchart LR
 
 ## 📊 3. Category Coverage Summary
 
-Every problem in DSA Atlas is tagged across **20 Core DSA Categories** plus **Unified Coding Tracks (`4,716` total trackable items)**:
+Every problem in DSA Atlas is tagged across **20 Core DSA Categories** plus **Unified Coding Tracks (`4,718` total trackable items)**:
 
 ```mermaid
 pie showData
-    title Curated Play Card Problems by Difficulty (112 Total)
-    "Easy (52)" : 52
-    "Medium (55)" : 55
+    title Curated Play Card Problems by Difficulty (114 Total)
+    "Easy (53)" : 53
+    "Medium (56)" : 56
     "Hard (5)" : 5
 ```
 
@@ -108,26 +108,26 @@ pie showData
 
 | # | Topic / Category | Curated Play Card Problems (Tagged) | Unified Coding Catalog Items |
 | :---: | :--- | :---: | :---: |
-| 1 | **Arrays** | 🎬 **69** Play Card problems | **2,225** items |
-| 2 | **Strings** | 🎬 **23** Play Card problems | **936** items |
-| 3 | **Hashing** | 🎬 **20** Play Card problems | **868** items |
+| 1 | **Arrays** | 🎬 **70** Play Card problems | **2,226** items |
+| 2 | **Strings** | 🎬 **24** Play Card problems | **937** items |
+| 3 | **Hashing** | 🎬 **21** Play Card problems | **869** items |
 | 4 | **Two Pointers** | 🎬 **31** Play Card problems | **263** items |
 | 5 | **Sliding Window** | 🎬 **15** Play Card problems | **158** items |
 | 6 | **Binary Search** | 🎬 **2** Play Card problems | **360** items |
 | 7 | **Sorting** | 🎬 **18** Play Card problems | **631** items |
 | 8 | **Linked Lists** | 🎬 **3** Play Card problems | **121** items |
 | 9 | **Stacks** | 🎬 **7** Play Card problems | **189** items |
-| 10 | **Queues** | 🎬 **2** Play Card problems | **98** items |
+| 10 | **Queues** | 🎬 **3** Play Card problems | **99** items |
 | 11 | **Trees** | 🏢 Covered via Company / OA Banks | **414** items |
 | 12 | **Binary Search Trees** | 🏢 Covered via Company / OA Banks | **68** items |
 | 13 | **Graphs** | 🎬 **1** Play Card problems | **644** items |
-| 14 | **Dynamic Programming** | 🎬 **8** Play Card problems | **767** items |
+| 14 | **Dynamic Programming** | 🎬 **9** Play Card problems | **768** items |
 | 15 | **Greedy** | 🎬 **19** Play Card problems | **598** items |
-| 16 | **Backtracking** | 🎬 **1** Play Card problems | **223** items |
+| 16 | **Backtracking** | 🎬 **1** Play Card problems | **224** items |
 | 17 | **Heaps / Priority Queues** | 🎬 **2** Play Card problems | **242** items |
 | 18 | **Tries** | 🏢 Covered via Company / OA Banks | **71** items |
 | 19 | **Bit Manipulation** | 🏢 Covered via Company / OA Banks | **311** items |
-| 20 | **Math** | 🎬 **5** Play Card problems | **956** items |
+| 20 | **Math** | 🎬 **6** Play Card problems | **957** items |
 | 21 | **SQL / Databases** | 🏢 Covered via Company / OA Banks | **223** items |
 | 22 | **Online Assessments (OA)** | 🏢 Covered via Company / OA Banks | **223** items |
 
@@ -135,7 +135,7 @@ pie showData
 
 ## 📚 4. Complete DSA Problem Library & Play Cards by Category
 
-All **112 curated DSA problems** are listed below in **category-separated tables** (grouped by primary category; all secondary topic tags are shown in the **Tags** column). Every single entry includes a **🎬 Play Card**!
+All **114 curated DSA problems** are listed below in **category-separated tables** (grouped by primary category; all secondary topic tags are shown in the **Tags** column). Every single entry includes a **🎬 Play Card**!
 
 ### 🧊 Arrays
 
@@ -192,7 +192,7 @@ All **112 curated DSA problems** are listed below in **category-separated tables
 
 ### 🔤 Strings
 
-[![Problems](https://img.shields.io/badge/Problems-13-A855F7?style=flat-square)](#) [![Play Cards](https://img.shields.io/badge/Play_Cards-25_Views-10B981?style=flat-square)](#)
+[![Problems](https://img.shields.io/badge/Problems-14-A855F7?style=flat-square)](#) [![Play Cards](https://img.shields.io/badge/Play_Cards-26_Views-10B981?style=flat-square)](#)
 
 > *Anagrams, Bijections, Frequency Arrays, Isomorphic Mappings & Palindrome Patterns*
 
@@ -211,6 +211,7 @@ All **112 curated DSA problems** are listed below in **category-separated tables
 | `#383` | **Ransom Note** | 🟢 Easy | `Strings` `Hashing` | **2 Play Cards:**<br/>🎬 Optimized Frequency Array (int[26])<br/>🎬 Brute Force (StringBuilder Cutout) | Frequency Array Supply-vs-Demand (Fixed int[26] Histogram) | `O(n + m)` / `O(1)` |
 | `#290` | **Word Pattern** | 🟢 Easy | `Strings` `Hashing` | **2 Play Cards:**<br/>🎬 Optimized Two HashMaps<br/>🎬 Brute Force — Pairwise Comparison | Bijection / Two-Way Mapping | `O(n)` / `O(n)` |
 | `#804` | **Unique Morse Code Words** | 🟢 Easy | `Strings` `Hashing` | **2 Play Cards:**<br/>🎬 Optimized Morse Table + HashSet<br/>🎬 Brute Force — ArrayList.contains() | Direct Alphabet Lookup + HashSet Deduplication | `O(n × L)` / `O(n × L)` |
+| `#9027` *(Bank)* | **Stream First Non-Repeating** | 🟡 Medium | `Strings` `Queues` `Hashing` | 🎬 FIFO Queue + int[26] Frequency Array | FIFO Queue + Frequency Array (Lazy Deletion) | `O(n)` / `O(1) to O(n)` |
 
 ### 🎯 Two Pointers
 
@@ -296,6 +297,16 @@ All **112 curated DSA problems** are listed below in **category-separated tables
 | # | Problem Title | Difficulty | Tags | Play Cards & Approaches | Core Pattern | Time / Space |
 | :---: | :--- | :---: | :--- | :--- | :--- | :---: |
 | `#1091` | **Shortest Path in Binary Matrix (Grid Reachability BFS)** | 🟡 Medium | `Graphs` `Queues` | 🎬 Interactive Play Card | Multi-Directional BFS Grid Traversal | `O(n^2)` / `O(n^2)` |
+
+### 🧠 Dynamic Programming
+
+[![Problems](https://img.shields.io/badge/Problems-1-8B5CF6?style=flat-square)](#) [![Play Cards](https://img.shields.io/badge/Play_Cards-2_Views-10B981?style=flat-square)](#)
+
+> *State Transitions, Memoization, Tabulation & Space Optimization*
+
+| # | Problem Title | Difficulty | Tags | Play Cards & Approaches | Core Pattern | Time / Space |
+| :---: | :--- | :---: | :--- | :--- | :--- | :---: |
+| `#9026` *(Bank)* | **Find First n Fibonacci Numbers** | 🟢 Easy | `Dynamic Programming` `Arrays` `Math` `Recursion` | **2 Play Cards:**<br/>🎬 Expected — Tabulation (Bottom-Up DP)<br/>🎬 Better — Recursion with Memoization | 1D Dynamic Programming (Tabulation vs Memoization) | `O(n)` / `O(n)` |
 
 ### ⚡ Greedy
 
@@ -642,6 +653,6 @@ Designed as an **isolated placement readiness workspace** (tracked separately fr
 <div align="center">
 
 ### 🧭 Built for Complete Coding, SQL, Company & Placement Mastery
-**112 DSA Play Card Problems** • **186 Animated Visualizers** • **693 Companies & Sheets** • **649 Infosys Questions** • **29 SQL Modules** • **1,612 Aptitude Questions**
+**114 DSA Play Card Problems** • **189 Animated Visualizers** • **693 Companies & Sheets** • **649 Infosys Questions** • **29 SQL Modules** • **1,612 Aptitude Questions**
 
 </div>

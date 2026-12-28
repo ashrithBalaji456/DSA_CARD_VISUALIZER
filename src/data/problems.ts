@@ -11684,5 +11684,195 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/binary-search/"
+  },
+  {
+    "id": "first-n-fibonacci-numbers",
+    "number": 9026,
+    "title": "Find First n Fibonacci Numbers",
+    "slug": "first-n-fibonacci-numbers",
+    "difficulty": "Easy",
+    "categories": [
+      "Dynamic Programming",
+      "Arrays",
+      "Math",
+      "Recursion"
+    ],
+    "addedDate": "2026-12-29",
+    "visualizerUrl": "/visualizers/first_n_fibonacci_tabulation_visualizer.html",
+    "solutions": [
+      {
+        "id": "tabulation-bottom-up-dp",
+        "label": "Expected — Tabulation (Bottom-Up DP)",
+        "badge": "Optimal · O(n) · O(1) Call Stack",
+        "approach": "Allocate a single ArrayList<Integer> dp of size n initialized to 0 via Collections.nCopies(n, 0). Guard base cases with if (n >= 1) dp.set(0, 0) and if (n >= 2) dp.set(1, 1), then iteratively fill dp.set(i, dp.get(i - 1) + dp.get(i - 2)) for i = 2..n - 1. Return dp directly with zero recursion.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/first_n_fibonacci_tabulation_visualizer.html",
+        "flowSteps": [
+          "Initialize ArrayList<Integer> dp = new ArrayList<>(Collections.nCopies(n, 0))",
+          "Guard and set base cases: if (n >= 1) dp.set(0, 0); if (n >= 2) dp.set(1, 1)",
+          "For i from 2 to n - 1, compute dp.set(i, dp.get(i - 1) + dp.get(i - 2))",
+          "Return dp directly (single list, O(1) call stack)"
+        ]
+      },
+      {
+        "id": "recursion-memoization",
+        "label": "Better — Recursion with Memoization",
+        "badge": "Top-Down DP · O(n) · O(n) Stack",
+        "approach": "Allocate a memoization cache dp initialized to -1 and an output list res. For each i from 0 to n - 1, call fib(i, dp) which returns n for base cases (n <= 1), reuses cached dp.get(n) when != -1, or computes and stores fib(n - 1, dp) + fib(n - 2, dp) in dp.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/first_n_fibonacci_memoization_visualizer.html",
+        "flowSteps": [
+          "Initialize dp filled with -1 (uncomputed sentinel) and empty output list res",
+          "For i = 0 to n - 1, append fib(i, dp) to res",
+          "In fib(n, dp): return n if n <= 1; return dp.get(n) if dp.get(n) != -1",
+          "Otherwise store dp.set(n, fib(n - 1, dp) + fib(n - 2, dp)) and return dp.get(n)"
+        ]
+      }
+    ],
+    "description": "Given a non-negative integer `n`, return a list containing the first `n` Fibonacci numbers, starting with `0` and `1`, where each subsequent term is the sum of the previous two (`F(i) = F(i - 1) + F(i - 2)`).",
+    "inputFormat": "A single integer `n` representing the number of Fibonacci terms to generate.",
+    "outputFormat": "An `ArrayList<Integer>` containing the first `n` Fibonacci numbers (`0, 1, 1, 2, 3, ...`).",
+    "constraints": [
+      "0 <= n <= 30 (visualizer accepts 0 <= n <= 10 for Tabulation and 0 <= n <= 9 for Memoization)",
+      "F(0) = 0, F(1) = 1"
+    ],
+    "examples": [
+      {
+        "input": "n = 7",
+        "output": "[0, 1, 1, 2, 3, 5, 8]",
+        "explanation": "Base cases dp[0]=0, dp[1]=1, then fill dp[2..6] iteratively."
+      },
+      {
+        "input": "n = 5",
+        "output": "[0, 1, 1, 2, 3]"
+      },
+      {
+        "input": "n = 3",
+        "output": "[0, 1, 1]"
+      }
+    ],
+    "approach": "Build the Fibonacci sequence from left to right using bottom-up **Tabulation** so every dependency (`dp[i - 1]` and `dp[i - 2]`) is already computed before reading it. Guard `n >= 1` and `n >= 2` to prevent `IndexOutOfBoundsException`, and return the single `dp` list directly with zero recursion overhead. Compare with the top-down **Recursion + Memoization** variant to see overlapping subproblems pruned in real time.",
+    "flowSteps": [
+      "Allocate dp of size n filled with 0s",
+      "If n >= 1 set dp[0] = 0; if n >= 2 set dp[1] = 1",
+      "Loop i = 2..n - 1 setting dp[i] = dp[i - 1] + dp[i - 2]",
+      "Return dp"
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Both Tabulation and Memoization compute each Fibonacci state from 0 to n - 1 at most once in O(n) total time.",
+    "spaceComplexity": "O(n)",
+    "spaceComplexityExplanation": "Tabulation stores only a single ArrayList dp of size n (returned directly as output) with O(1) call stack; Memoization uses dp + res + recursion stack.",
+    "keyObservations": [
+      "Tabulation removes all recursive call-stack frames, avoiding StackOverflowError for large n.",
+      "Checking if (n >= 1) and if (n >= 2) prevents IndexOutOfBoundsException on n = 0 and n = 1.",
+      "In the memoized version, computing fib(0)..fib(n-1) sequentially ensures every recursive call hits the dp cache in O(1)."
+    ],
+    "importantPattern": "1D Dynamic Programming (Tabulation vs Memoization)",
+    "commonMistakes": [
+      "Setting dp[0] = 0 or dp[1] = 1 unconditionally without checking n >= 1 and n >= 2.",
+      "Using naive recursion fib(n - 1) + fib(n - 2) without memoization, resulting in O(2^n) runtime."
+    ],
+    "optimalApproach": "Bottom-up Tabulation computes the first n terms in O(n) time, O(1) call stack, and reuses the single dp list as the returned output.",
+    "relatedProblems": [
+      {
+        "number": 509,
+        "title": "Nth Fibonacci Number",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 70,
+        "title": "Climbing Stairs",
+        "difficulty": "Easy"
+      }
+    ]
+  },
+  {
+    "id": "stream-first-non-repeating",
+    "number": 9027,
+    "title": "Stream First Non-Repeating",
+    "slug": "stream-first-non-repeating",
+    "difficulty": "Medium",
+    "categories": [
+      "Strings",
+      "Queues",
+      "Hashing"
+    ],
+    "addedDate": "2026-12-29",
+    "visualizerUrl": "/visualizers/stream_first_non_repeating_queue_visualizer.html",
+    "solutions": [
+      {
+        "id": "queue-frequency-array",
+        "label": "FIFO Queue + int[26] Frequency Array",
+        "badge": "Optimal · O(n) Amortized",
+        "approach": "Track character counts in a fixed int[26] freq array and maintain arrival order with a Queue<Character> q. For each incoming character ch, increment freq[ch - 'a'], enqueue ch, lazy-poll from the front while freq[q.peek() - 'a'] > 1, then append '#' if q is empty or q.peek() otherwise.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1) to O(n)",
+        "visualizerUrl": "/visualizers/stream_first_non_repeating_queue_visualizer.html",
+        "flowSteps": [
+          "Allocate StringBuilder sb, int[26] freq, and Queue<Character> q = new LinkedList<>()",
+          "For each character ch in s: increment freq[ch - 'a'] and call q.add(ch)",
+          "While !q.isEmpty() && freq[q.peek() - 'a'] > 1, evict stale front with q.poll()",
+          "Append '#' if q is empty, else append q.peek(); return sb.toString()"
+        ]
+      }
+    ],
+    "description": "Given a lowercase string `s` representing a stream of characters, for each index `i` (`0 <= i < s.length()`), determine the **first non-repeating character** in the prefix `s[0..i]`. If every character in the prefix has appeared more than once, append `'#'`.",
+    "inputFormat": "A string `s` consisting of lowercase English letters `'a'`–`'z'`.",
+    "outputFormat": "A string of length `s.length()` where the `i`-th character is the first non-repeating character in `s[0..i]`, or `'#'` if none exists.",
+    "constraints": [
+      "1 <= s.length() <= 10^5",
+      "s consists only of lowercase English letters ('a'–'z')"
+    ],
+    "examples": [
+      {
+        "input": "s = \"aabc\"",
+        "output": "\"a#bb\"",
+        "explanation": "i=0 ('a'): 'a'; i=1 ('aa'): '#'; i=2 ('aab'): 'b'; i=3 ('aabc'): 'b' (appeared before 'c')."
+      },
+      {
+        "input": "s = \"bb\"",
+        "output": "\"b#\""
+      },
+      {
+        "input": "s = \"abacbc\"",
+        "output": "\"aabbc#\""
+      }
+    ],
+    "approach": "Combine an `int[26] freq` array (O(1) uniqueness check) with a FIFO `Queue<Character> q` (preserves first-seen arrival order). Instead of removing duplicates from the middle of the queue, use **lazy deletion**: only `q.poll()` repeating characters when they reach the front. Each character enters and leaves the queue at most once, guaranteeing `O(n)` amortized time.",
+    "flowSteps": [
+      "Initialize StringBuilder sb, int[] freq = new int[26], and Queue<Character> q",
+      "Read each char ch, increment freq[ch - 'a'], and enqueue ch",
+      "Lazy-poll while !q.isEmpty() && freq[q.peek() - 'a'] > 1",
+      "Append q.isEmpty() ? '#' : q.peek() to sb and return sb.toString()"
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Amortized O(n): each character is enqueued once and polled at most once across the entire stream (at most 2n total queue operations).",
+    "spaceComplexity": "O(1) to O(n)",
+    "spaceComplexityExplanation": "int[26] freq is strictly O(1). Unconditional q.add(ch) can temporarily hold O(n) nodes; guarding with if (freq[ch - 'a'] == 1) caps q at <= 26 nodes (strict O(1) auxiliary space excluding output sb).",
+    "keyObservations": [
+      "FIFO queue preserves arrival order while int[26] gives O(1) frequency checks.",
+      "Lazy eviction guarantees amortized O(n) runtime despite the nested while loop.",
+      "Adding if (freq[ch - 'a'] == 1) before q.add(ch) strictly bounds queue size to at most 26 characters."
+    ],
+    "importantPattern": "FIFO Queue + Frequency Array (Lazy Deletion)",
+    "commonMistakes": [
+      "Using an if instead of a while loop when polling stale fronts, leaving repeating characters behind the front.",
+      "Scanning the entire prefix s[0..i] on every index, degrading runtime to O(n²)."
+    ],
+    "optimalApproach": "Queue + int[26] freq runs in amortized O(n) time; guard enqueue with freq == 1 for strict O(1) auxiliary space.",
+    "relatedProblems": [
+      {
+        "number": 387,
+        "title": "First Unique Character in a String",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 383,
+        "title": "Ransom Note",
+        "difficulty": "Easy"
+      }
+    ]
   }
 ];
