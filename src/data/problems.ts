@@ -72,6 +72,168 @@ export const PROBLEMS: DSAProblem[] = [
     "spaceComplexity": "O(n)",
     "spaceComplexityExplanation": "Stores at most n elements in the hash map.",
     "visualizerUrl": "/visualizers/two_sum_visualizer.html",
+    "solutions": [
+      {
+        "id": "one-pass-hashmap-indices",
+        "label": "One-Pass HashMap (Return Indices)",
+        "badge": "Optimal · LeetCode 1",
+        "approach": "Single-pass Hash Map: Store each value with its index. For each x = nums[i], compute complement = target - x. If complement is already in the map, return [map.get(complement), i]; otherwise put (x, i).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/two_sum_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize HashMap",
+            "description": "Create an empty HashMap<Integer, Integer> seen = new HashMap<>().",
+            "stateSnapshot": "seen = {}, target = 9",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Lookup Complement",
+            "description": "At index i, compute complement = target - nums[i] and check seen.containsKey(complement).",
+            "stateSnapshot": "seen.containsKey(complement)?",
+            "highlight": "Check"
+          },
+          {
+            "step": 3,
+            "title": "Return Pair Indices",
+            "description": "Return [seen.get(complement), i] on hit, else insert seen.put(nums[i], i).",
+            "stateSnapshot": "return [seen.get(complement), i]",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "hashset-boolean",
+        "label": "HashSet Complement Lookup (Boolean Pair Check)",
+        "badge": "Expected · GFG O(n)",
+        "approach": "GFG Pair with given Sum (boolean): Maintain a HashSet<Integer> seen. For each num in arr, compute complement = target - num; check seen.contains(complement) BEFORE calling seen.add(num) to prevent self-pairing.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/two_sum_pair_hashset_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize HashSet",
+            "description": "Create an empty HashSet<Integer> seen = new HashSet<>().",
+            "stateSnapshot": "seen = {}",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Check Before Add",
+            "description": "For each num in arr, compute complement = target - num and test seen.contains(complement) before adding num.",
+            "stateSnapshot": "if (seen.contains(target - num)) return true;",
+            "highlight": "Check"
+          },
+          {
+            "step": 3,
+            "title": "Insert or Finish",
+            "description": "Call seen.add(num) on miss; return false after scanning the entire array with no hit.",
+            "stateSnapshot": "seen.add(num)",
+            "highlight": "Insert"
+          }
+        ]
+      },
+      {
+        "id": "sorting-two-pointers",
+        "label": "Sorting & Two-Pointer (Boolean Pair Check)",
+        "badge": "Better · O(n log n), O(1)",
+        "approach": "Sort arr in ascending order, then place left = 0 and right = n - 1. While left < right, compare sum = arr[left] + arr[right] to target: return true on match, increment left if sum < target, decrement right if sum > target.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/two_sum_pair_two_pointers_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Sort Array",
+            "description": "Sort arr in ascending order so pointer movement is monotonic.",
+            "stateSnapshot": "Arrays.sort(arr)",
+            "highlight": "Sort"
+          },
+          {
+            "step": 2,
+            "title": "Converge Pointers",
+            "description": "Initialize left = 0 and right = n - 1; loop strictly while left < right to avoid self-pairing.",
+            "stateSnapshot": "sum = arr[left] + arr[right]",
+            "highlight": "Check"
+          },
+          {
+            "step": 3,
+            "title": "Shrink Window or Return",
+            "description": "Return true if sum == target, else left++ when sum < target or right-- when sum > target.",
+            "stateSnapshot": "return true / false",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "sorting-binary-search",
+        "label": "Sorting & Binary Search (Boolean Pair Check)",
+        "badge": "Better · O(n log n), O(1)",
+        "approach": "Sort arr ascending. For each index i from 0 to n - 1, binary-search the suffix [i + 1 .. n - 1] for complement = target - arr[i]. Restricting left = i + 1 strictly prevents pairing arr[i] with itself.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/two_sum_pair_binary_search_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Sort Array",
+            "description": "Sort arr ascending so binary search applies on the suffix.",
+            "stateSnapshot": "Arrays.sort(arr)",
+            "highlight": "Sort"
+          },
+          {
+            "step": 2,
+            "title": "Search Suffix [i+1..n-1]",
+            "description": "For each i, set complement = target - arr[i] and binary-search indices [i + 1, n - 1].",
+            "stateSnapshot": "mid = left + (right - left) / 2",
+            "highlight": "Search"
+          },
+          {
+            "step": 3,
+            "title": "Return Boolean Result",
+            "description": "Return true on arr[mid] == complement; return false if no index i finds a match.",
+            "stateSnapshot": "return true / false",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "naive-nested-loops",
+        "label": "Naive All Possible Pairs (Nested Loops)",
+        "badge": "Brute Force · O(n²), O(1)",
+        "approach": "Test every distinct pair (i, j) with 0 <= i < j < n using two nested loops. Return true as soon as arr[i] + arr[j] == target, otherwise return false after exhausting all n(n - 1)/2 pairs.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/two_sum_pair_naive_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Outer Loop (i)",
+            "description": "Pick the first element arr[i] for i = 0 .. n - 1.",
+            "stateSnapshot": "i = 0 .. n - 1",
+            "highlight": "Loop"
+          },
+          {
+            "step": 2,
+            "title": "Inner Loop (j = i + 1)",
+            "description": "Start j at i + 1 so each distinct pair is tested once and self-pairing is impossible.",
+            "stateSnapshot": "arr[i] + arr[j] == target?",
+            "highlight": "Check"
+          },
+          {
+            "step": 3,
+            "title": "Return Match or False",
+            "description": "Return true on first matching pair, or false after all pairs fail.",
+            "stateSnapshot": "return true / false",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
     "addedDate": "2026-11-09",
     "keyObservations": [
       "Look backward using a hash table in O(1) instead of nested loops in O(n^2)."
@@ -12151,8 +12313,47 @@ export const PROBLEMS: DSAProblem[] = [
       "Hashing"
     ],
     "addedDate": "2026-12-29",
-    "visualizerUrl": "/visualizers/stream_first_non_repeating_queue_visualizer.html",
+    "visualizerUrl": "/visualizers/stream_first_non_repeating_firstpos_visualizer.html",
     "solutions": [
+      {
+        "id": "freq-firstpos-o26n",
+        "label": "Freq + FirstPos Arrays (int[26])",
+        "badge": "Expected · O(26·n), O(1) Aux",
+        "approach": "Maintain two constant-size arrays: freq[26] for character counts and firstPos[26] initialized to -1 for each character's first appearance index. At each prefix index i, update freq and firstPos (if -1), then scan all 26 letters and choose the unique char (freq[c] == 1) with the smallest firstPos[c], or '#' if none.",
+        "timeComplexity": "O(26 * n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/stream_first_non_repeating_firstpos_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize freq[26] & firstPos[26]",
+            "description": "Allocate freq[26] (zeros) and firstPos[26] (filled with -1) plus StringBuilder sb.",
+            "stateSnapshot": "freq = [0..0], firstPos = [-1..-1]",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Update Seen Character",
+            "description": "At index i, increment freq[c]; if firstPos[c] == -1, record firstPos[c] = i.",
+            "stateSnapshot": "freq[c]++; if (firstPos[c] == -1) firstPos[c] = i;",
+            "highlight": "Update"
+          },
+          {
+            "step": 3,
+            "title": "Pick Earliest Unique in 26 Slots",
+            "description": "Scan c = 0..25 to find freq[c] == 1 with minimal firstPos[c], else output '#'.",
+            "stateSnapshot": "sb.append(bestChar)",
+            "highlight": "Select"
+          },
+          {
+            "step": 4,
+            "title": "Return Result String",
+            "description": "After processing all n characters, return sb.toString().",
+            "stateSnapshot": "return sb.toString()",
+            "highlight": "Result"
+          }
+        ]
+      },
       {
         "id": "queue-frequency-array",
         "label": "FIFO Queue + int[26] Frequency Array",
@@ -12181,6 +12382,45 @@ export const PROBLEMS: DSAProblem[] = [
             "step": 4,
             "title": "Append '#' if q",
             "description": "Append '#' if q is empty, else append q.peek(); return sb.toString()"
+          }
+        ]
+      },
+      {
+        "id": "naive-nested-loop",
+        "label": "Naive Nested Loop (Prefix Rescan)",
+        "badge": "Brute Force · O(n²)",
+        "approach": "Increment freq[s[i] - 'a'] for each incoming character, then rescan the prefix j = 0 .. i from the left to find the first index where freq[s[j] - 'a'] == 1, appending that char (and breaking) or '#' if none exists.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/stream_first_non_repeating_naive_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize freq[26] & StringBuilder",
+            "description": "Allocate int[26] freq and StringBuilder sb.",
+            "stateSnapshot": "freq = [0..0], sb = \"\"",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Update Current Char Count",
+            "description": "For each i = 0..n-1, increment freq[s.charAt(i) - 'a'].",
+            "stateSnapshot": "freq[s[i] - 'a']++",
+            "highlight": "Update"
+          },
+          {
+            "step": 3,
+            "title": "Rescan Prefix j = 0..i",
+            "description": "Scan from j = 0 up to i; break on the first char with freq == 1 and append it, else append '#'.",
+            "stateSnapshot": "if (freq[s[j] - 'a'] == 1) break;",
+            "highlight": "Scan"
+          },
+          {
+            "step": 4,
+            "title": "Return Output",
+            "description": "Return sb.toString() after processing every prefix.",
+            "stateSnapshot": "return sb.toString()",
+            "highlight": "Result"
           }
         ]
       }

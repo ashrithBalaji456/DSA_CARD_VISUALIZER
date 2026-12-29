@@ -342,8 +342,60 @@ for (const reqVis of [
   'first_n_fibonacci_tabulation_visualizer.html',
   'first_n_fibonacci_memoization_visualizer.html',
   'stream_first_non_repeating_queue_visualizer.html',
+  'two_sum_pair_hashset_visualizer.html',
+  'two_sum_pair_naive_visualizer.html',
+  'two_sum_pair_two_pointers_visualizer.html',
+  'two_sum_pair_binary_search_visualizer.html',
+  'stream_first_non_repeating_firstpos_visualizer.html',
+  'stream_first_non_repeating_naive_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
+}
+
+// New Two Sum (GFG Pair with given Sum) preset oracle checks
+for (const visFile of [
+  'two_sum_pair_hashset_visualizer.html',
+  'two_sum_pair_naive_visualizer.html',
+  'two_sum_pair_two_pointers_visualizer.html',
+  'two_sum_pair_binary_search_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    const seen = new Set();
+    let found = false;
+    for (const x of p.arr) {
+      if (seen.has(p.target - x)) { found = true; break; }
+      seen.add(x);
+    }
+    check(`${visFile} preset #${p.id + 1}`, String(found) === p.expected,
+      `[${p.arr.join(', ')}] target=${p.target} expected=${p.expected} actual=${found}`);
+  }
+}
+
+// New Stream First Non-Repeating preset oracle checks
+for (const visFile of [
+  'stream_first_non_repeating_firstpos_visualizer.html',
+  'stream_first_non_repeating_naive_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    const freq = new Array(26).fill(0), q = [];
+    let out = '';
+    for (const ch of p.s) {
+      freq[ch.charCodeAt(0) - 97]++;
+      q.push(ch);
+      while (q.length && freq[q[0].charCodeAt(0) - 97] > 1) q.shift();
+      out += q.length ? q[0] : '#';
+    }
+    check(`${visFile} preset #${p.id + 1}`, out === p.expected,
+      `s="${p.s}" expected="${p.expected}" actual="${out}"`);
+  }
 }
 
 // =========================================================================

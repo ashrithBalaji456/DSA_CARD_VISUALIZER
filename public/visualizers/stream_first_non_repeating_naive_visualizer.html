@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>First Non Repeating Character For Every Prefix (Naive Nested Loop — O(n²)) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(56, 189, 248, 0.32));
+            border: 1px solid rgba(253, 224, 71, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Prefix Window Bracket [0 .. i] */
+        .prefix-bracket {
+            position: absolute;
+            top: 22px;
+            bottom: 24px;
+            left: 0;
+            border-radius: 18px;
+            border: 1.5px dashed rgba(56, 189, 248, 0.62);
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.1), rgba(245, 158, 11, 0.06));
+            pointer-events: none;
+            z-index: 5;
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), width 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+        }
+
+        /* Bulky Liquid-Glass Stream Character Tiles */
+        .stream-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.48), rgba(15, 23, 42, 0.74));
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.28s ease;
+        }
+        .stream-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .stream-tile.is-future {
+            opacity: 0.36;
+            border-style: dashed;
+        }
+        .stream-tile.is-ptr-i {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.56) !important;
+            transform: translateY(-4px) scale(1.05);
+            z-index: 22;
+        }
+        .stream-tile.is-ptr-j {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.58) !important;
+            transform: translateY(-4px) scale(1.06);
+            z-index: 25;
+        }
+        .stream-tile.is-j-hit {
+            outline: 3px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 26px rgba(16, 185, 129, 0.72) !important;
+            transform: translateY(-6px) scale(1.09);
+            z-index: 28;
+        }
+        .stream-tile.is-j-skip {
+            outline: 2.5px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.58) !important;
+            z-index: 25;
+        }
+
+        /* Chunky, Wide, Glossy Bulky Liquid Bar */
+        .bulky-bar {
+            position: relative;
+            width: 100%;
+            border-radius: 11px 11px 6px 6px;
+            overflow: hidden;
+            box-shadow:
+                inset 0 3px 6px rgba(255, 255, 255, 0.42),
+                inset 0 -5px 11px rgba(2, 6, 23, 0.52),
+                0 6px 14px rgba(2, 6, 23, 0.46);
+            transition: height 0.62s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+        }
+        .bulky-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.35));
+        }
+        .bulky-bar::after {
+            content: '';
+            position: absolute;
+            top: 4px; left: 10%; width: 22%; bottom: 4px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.05));
+            pointer-events: none;
+        }
+
+        /* Bulky int[26] freq Bucket */
+        .freq-bucket {
+            position: relative;
+            border-radius: 14px;
+            border: 1.5px solid rgba(148, 163, 184, 0.26);
+            background: linear-gradient(165deg, rgba(30, 41, 59, 0.54), rgba(7, 13, 28, 0.84));
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .freq-bucket.is-unique-1 {
+            border-color: rgba(52, 211, 153, 0.65);
+        }
+        .freq-bucket.is-repeat-gt1 {
+            border-color: rgba(251, 113, 133, 0.68);
+            background: linear-gradient(165deg, rgba(136, 19, 55, 0.36), rgba(15, 23, 42, 0.86));
+        }
+        .freq-bucket.is-inc-now {
+            outline: 2.5px solid #38bdf8;
+            outline-offset: 1px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
+            transform: translateY(-4px) scale(1.05);
+            z-index: 20;
+        }
+        .freq-bucket.is-probe-hit {
+            outline: 2.5px solid #34d399;
+            outline-offset: 1px;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.62);
+            transform: translateY(-4px) scale(1.06);
+            z-index: 22;
+        }
+        .freq-bucket.is-probe-skip {
+            outline: 2.5px solid #fb7185;
+            outline-offset: 1px;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.58);
+            transform: translateY(-3px) scale(1.04);
+            z-index: 22;
+        }
+        .freq-bar-well {
+            width: 100%;
+            height: 64px;
+            display: flex;
+            align-items: flex-end;
+            padding: 0 2px;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.42);
+        }
+
+        /* Output StringBuilder ans Cell */
+        .ans-cell {
+            border-radius: 12px;
+            border: 1.5px solid rgba(52, 211, 153, 0.68);
+            background: linear-gradient(155deg, rgba(16, 185, 129, 0.26), rgba(6, 78, 59, 0.62));
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .ans-cell.is-hash {
+            border-color: rgba(251, 113, 133, 0.72);
+            background: linear-gradient(155deg, rgba(244, 63, 94, 0.26), rgba(136, 19, 55, 0.62));
+        }
+        .ans-cell.is-newest {
+            outline: 2.5px solid #ffffff;
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.68);
+            transform: scale(1.09);
+        }
+
+        /* Smoothly Gliding Pointers */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(251, 191, 36, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 575px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(251, 191, 36, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.75px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.7px;
+            line-height: 1.5;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.24), rgba(56, 189, 248, 0.14));
+            border-left-color: #fbbf24;
+            box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.14);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #fde047; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fbbf24, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fbbf24, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.45s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-sky-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 shrink-0">
+                        n²
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-amber-100 to-emerald-200 bg-clip-text text-transparent truncate">
+                            First Non Repeating Character For Every Prefix — [Naive Approach] Nested Loop
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                            <span>Update freq[26] at i • Rescan Prefix j = 0..i for First freq == 1 • O(n²) Time • O(n) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeScansTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    j-scans: 0
+                </span>
+                <span id="badgeAnsTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    ans: ""
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM STREAM INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-amber-400 min-w-[270px]">
+                        <option value="0">1: Supplied Example 1 (s = "aabc" → "a#bb")</option>
+                        <option value="1">2: Supplied Example 2 (s = "bb" → "b#")</option>
+                        <option value="2">3: Worst-Case O(n²) Scans (s = "aaaa" → "a###", 10 scans!)</option>
+                        <option value="3">4: Late Winner Shift (s = "abacbc" → "aabbc#")</option>
+                        <option value="4">5: Best-Case Early Break (s = "abcd" → "aaaa", 4 scans!)</option>
+                        <option value="5">6: Repeating Prefix + Tail (s = "aabbc" → "a#b#c")</option>
+                        <option value="6">7: Edge — Single Character (s = "z" → "z")</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">s (1–8 lowercase a–z):</span>
+                    <input id="customStream" type="text" value="aabc" maxlength="8" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-32 sm:w-36 outline-none focus:border-sky-400" aria-label="Input string s" />
+                    <button id="btnLoadCustom" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-200">
+                        Run O(n²)
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12) -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>OUTER i</span>
+                            <span class="text-sky-400 text-xs">i</span>
+                        </div>
+                        <div id="kpiI" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiISub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Prefix s[0..i]</div>
+                    </div>
+
+                    <div id="kpiJCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>INNER j</span>
+                            <span class="text-amber-400 text-xs">j</span>
+                        </div>
+                        <div id="kpiJ" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiJSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Scan 0 .. i</div>
+                    </div>
+
+                    <div id="kpiFoundCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>FOUND</span>
+                            <span class="text-purple-300 text-xs">bool</span>
+                        </div>
+                        <div id="kpiFound" class="font-mono-code text-base font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiFoundSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Unique in prefix?</div>
+                    </div>
+
+                    <div id="kpiScansCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-rose-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>J-SCANS</span>
+                            <span class="text-rose-300 text-xs">n²</span>
+                        </div>
+                        <div id="kpiScans" class="font-mono-code text-base font-bold text-rose-200 mt-1 truncate">0</div>
+                        <div id="kpiScansSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Inner loop checks</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ANS OUTPUT ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">★</span>
+                        </div>
+                        <div id="kpiAns" class="font-mono-code text-sm font-bold text-emerald-300 mt-1 truncate">""</div>
+                        <div id="kpiAnsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(n²) · O(n)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN STAGE: STREAM WITH [0..i] PREFIX BRACKET & GLIDING i/j + CHECK GATE + int[26] FREQ BARS + OUTPUT ANS -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-amber-300 text-sm">n²</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Prefix Window [0..i] (Gliding i &amp; j), int[26] freq Histogram &amp; StringBuilder ans
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-freqmode="active" class="freq-mode-btn px-2 py-1 rounded-lg transition glass-btn-active">Active Letters</button>
+                                <button data-freqmode="all26" class="freq-mode-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">All 26</button>
+                            </div>
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: INPUT STRING s WITH ANIMATED [0..i] PREFIX BRACKET & GLIDING i / j POINTERS -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="streamTitle">String s = "aabc" · Active Prefix: s[0..0]</span>
+                                    </span>
+                                    <span id="streamStatus" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div class="stream-scroll px-3 py-3 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[186px] flex items-center">
+                                    <div id="streamInnerWrap" class="relative mx-auto w-max pt-8 pb-9 px-3">
+                                        <div id="prefixBracket" class="prefix-bracket opacity-0"></div>
+                                        <div id="ptrI" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">i ↓</div>
+                                        <div id="ptrJ" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-amber-500/30 border border-amber-300 text-amber-100 shadow-lg shadow-amber-500/30">↑ j</div>
+                                        <div id="streamStripInner" class="relative z-10 flex items-end gap-2.5 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART B: LIVE INNER-LOOP CHECK GATE -->
+                            <div id="checkGateBox" class="glass-subcard rounded-2xl p-2.5 border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all">
+                                <div id="checkGateExpr" class="text-slate-300">
+                                    for (j = 0; j &lt;= i; j++) → if (freq[s.charAt(j) − 'a'] == 1) append &amp; break; else append '#'
+                                </div>
+                                <span id="checkGateBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10.5px] font-bold text-slate-400 self-start sm:self-auto shrink-0">Idle</span>
+                            </div>
+
+                            <!-- PART C: int[26] freq BULKY LIQUID-GLASS BARS -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                        <span id="freqTitle">int[26] freq — Live Character Frequencies (1 = unique, &gt;1 = repeating)</span>
+                                    </span>
+                                    <span id="freqStatusBadge" class="text-emerald-300 font-semibold">Not yet allocated</span>
+                                </div>
+                                <div id="freqVaultBox" class="stream-scroll px-3 py-2.5 rounded-xl bg-slate-950/60 border border-amber-400/25 min-h-[128px] flex items-center">
+                                    <div id="freqBarsHost" class="flex items-end gap-2.5 mx-auto w-max font-mono-code"></div>
+                                </div>
+                            </div>
+
+                            <!-- PART D: OUTPUT StringBuilder ans TAPE + PER-PREFIX SCAN COST -->
+                            <div id="ansVaultBox" class="glass-subcard rounded-2xl p-3 border border-emerald-400/35 space-y-2 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10.5px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span>StringBuilder ans — Prefix Results &amp; Inner-Loop Scan Count</span>
+                                    </span>
+                                    <span id="ansResultBadge" class="text-emerald-200 font-bold">not allocated</span>
+                                </div>
+                                <div class="stream-scroll py-0.5">
+                                    <div id="ansCellsHost" class="flex items-center gap-2 min-h-[48px] px-2 py-1 rounded-xl bg-slate-950/65 border border-white/10 font-mono-code">
+                                        <span class="text-[11px] text-slate-500 italic">Not yet allocated</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">main() / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">s = "aabc"</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to update freq[s.charAt(i) - 'a']++ and rescan prefix s[0..i] with inner pointer j to find the first character with frequency 1!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">GFG.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-amber-500/15 text-amber-200 border border-amber-400/35">
+                                Line 36
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → firstNonRepeating) &amp; Heap Objects
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            Modeled logical memory state (exact JVM byte sizes depend on JVM architecture and Compact Strings). Notice the clear distinction: <code class="font-mono-code text-amber-300">int[26] freq</code> is fixed <code class="font-mono-code text-emerald-300">O(1)</code> auxiliary space, while <code class="font-mono-code text-emerald-300">StringBuilder ans</code> + returned <code class="font-mono-code">String</code> use <code class="font-mono-code text-sky-300">O(n)</code> output space (zero Queue allocated!).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Freq Array: <strong id="memFreqLen" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — String s (4)</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-amber-400/30">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-amber-300 font-bold">O(1) — int[26] freq</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/30">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span id="memOutputSpace" class="text-emerald-300 font-bold">O(n) — ans (4 chars)</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[220px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2.5 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">String s, int[26] freq &amp; ans</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Why O(n²) &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. All 3 Approaches, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">First Non Repeating Character For Every Prefix</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/35">[Naive Approach] Nested Loop • O(n²) Time • O(n) Space</span>
+                    </div>
+                    <p>
+                        Given a string <code class="font-mono-code text-sky-300">s</code> consisting of only lowercase alphabets, for each index <code class="font-mono-code">i</code> in the string (<code class="font-mono-code">0 &le; i &lt; n</code>), find the <strong>first non-repeating character</strong> in the prefix <code class="font-mono-code">s[0..i]</code>. If no such character exists, use <code class="font-mono-code text-rose-300">'#'</code>.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div>
+                            <div class="text-emerald-300 font-bold">Example 1: s = "aabc" → Output: a#bb</div>
+                            <div class="text-slate-300 pl-2">
+                                • At i=0 ("a"): First non-repeating character is 'a'.<br/>
+                                • At i=1 ("aa"): No non-repeating character, so '#'.<br/>
+                                • At i=2 ("aab"): First non-repeating character is 'b'.<br/>
+                                • At i=3 ("aabc"): Non-repeating are 'b' and 'c'; 'b' appeared first, so 'b'.
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-emerald-300 font-bold">Example 2: s = "bb" → Output: "b#"</div>
+                            <div class="text-slate-300 pl-2">
+                                • At i=0 ("b"): First non-repeating character is 'b'.<br/>
+                                • At i=1 ("bb"): No non-repeating character, so '#'.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-amber-300 uppercase tracking-wider mb-1">Naive Nested-Loop Idea (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-300 text-[11px]">
+                            <li>Update the frequency of the current character <code class="font-mono-code">s.charAt(i)</code> in <code class="font-mono-code">int[26] freq</code>.</li>
+                            <li>Scan from the beginning (<code class="font-mono-code">j = 0 .. i</code>) and append the first character with frequency <code class="font-mono-code">1</code>; if none exists, append <code class="font-mono-code">'#'</code>.</li>
+                            <li>Repeat for each character and return <code class="font-mono-code">ans.toString()</code>.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Code Note</div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Line 7's original comment says "all ASCII characters" while Line 8 allocates <code class="font-mono-code">new int[26]</code>, which specifically indexes the 26 lowercase English letters (<code class="font-mono-code">ch - 'a'</code>) per the problem statement.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-amber-300">C. Why Rescanning From <code class="font-mono-code">j = 0</code> Makes It <code class="font-mono-code">O(n²)</code></h3>
+                    <p class="text-xs text-slate-300">
+                        Updating <code class="font-mono-code">freq[s.charAt(i) - 'a']++</code> takes <code class="font-mono-code">O(1)</code>, but to find the <strong>earliest</strong> character with frequency <code class="font-mono-code">1</code>, the inner loop restarts at <code class="font-mono-code">j = 0</code> every single time!
+                    </p>
+                    <p class="text-xs text-slate-300">
+                        Try <strong>Test Case 3 (<code class="font-mono-code">s = "aaaa"</code>)</strong>: after <code class="font-mono-code">i = 0</code>, every character has frequency <code class="font-mono-code">&ge; 2</code>, so the inner loop never hits <code class="font-mono-code">break</code> and re-checks the entire prefix: <code class="font-mono-code">1 + 2 + 3 + 4 = 10</code> checks (<code class="font-mono-code">n(n + 1)/2 = O(n²)</code>)!
+                    </p>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Step-by-Step Walkthrough (s = "aabc")</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/35">i=0 ('a'): freq[a]=1 → j=0 ('a', freq=1 ✓) → append <strong>'a'</strong>, break (1 scan)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-rose-400/35">i=1 ('a'): freq[a]=2 → j=0 (2 ✗), j=1 (2 ✗) → !found → append <strong>'#'</strong> (2 scans)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/35">i=2 ('b'): freq[b]=1 → j=0 (2 ✗), j=1 (2 ✗), j=2 ('b', 1 ✓) → append <strong>'b'</strong> (3 scans)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/45">i=3 ('c'): freq[c]=1 → j=0 (2 ✗), j=1 (2 ✗), j=2 ('b', 1 ✓) → append <strong>'b'</strong>, break ⇒ <strong class="text-emerald-300">"a#bb" ★</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Comparing All 3 Approaches (From TOC)</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-amber-300">[Naive] Nested Loop (Used here):</strong> <code class="font-mono-code">O(n²)</code> time, <code class="font-mono-code">O(n)</code> space (output). Simple baseline, but re-scans dead repeating characters repeatedly.</li>
+                        <li><strong class="text-sky-300">[Better] Queue + Freq Array:</strong> <code class="font-mono-code">O(n)</code> amortized time, <code class="font-mono-code">O(n)</code> space — lazily polls repeating characters from the front so each character is removed at most once!</li>
+                        <li><strong class="text-emerald-300">[Expected] Freq + First-Occurrence[26]:</strong> <code class="font-mono-code">O(26 × n) = O(n)</code> time, <code class="font-mono-code">O(1)</code> auxiliary space — scans the 26 alphabet slots instead of the prefix!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-amber-300">O(n²)</div>
+                            <p class="text-slate-400 mt-0.5">Outer loop runs <code class="font-mono-code">n</code> times; inner loop scans up to <code class="font-mono-code">i + 1</code> chars → <code class="font-mono-code">1 + 2 + … + n = n(n + 1)/2</code> checks.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Space Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-purple-300">O(n) (O(1) aux + O(n) output)</div>
+                            <p class="text-slate-400 mt-0.5">Fixed <code class="font-mono-code">int[26] freq</code> is <code class="font-mono-code">O(1)</code>; <code class="font-mono-code">StringBuilder ans</code> holds <code class="font-mono-code">n</code> characters.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Prefix Loop Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant after outer iteration i:</strong> (1) For every letter c ∈ 'a'..'z', <code>freq[c - 'a']</code> equals the exact occurrence count of c in <code>s[0..i]</code>; (2) <code>ans[0..i]</code> holds the exact first non-repeating character (or '#') for every prefix up to i.
+                    </p>
+                    <p class="text-slate-300">
+                        Because <code class="font-mono-code">j</code> scans <code class="font-mono-code">0, 1, …, i</code> in strictly increasing index order and immediately <code class="font-mono-code">break</code>s on the first <code class="font-mono-code">j</code> where <code class="font-mono-code">freq[s[j] - 'a'] == 1</code>, it finds the minimum index of any non-repeating character in <code class="font-mono-code">s[0..i]</code> (or appends <code class="font-mono-code">'#'</code> when <code class="font-mono-code">!found</code>)!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (42 LINES, PRESERVED VERBATIM)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'class GFG {',
+            '    static String firstNonRepeating(String s)',
+            '    {',
+            '        StringBuilder ans = new StringBuilder();',
+            '        int n = s.length();',
+            '',
+            '        // frequency array for all ASCII characters',
+            '        int[] freq = new int[26];',
+            '',
+            '        // Process each character in the stream',
+            '        for (int i = 0; i < n; i++) {',
+            '',
+            '            // Update frequency for the current character',
+            '            freq[s.charAt(i) - \'a\']++;',
+            '',
+            '            // Scan from the beginning to find the',
+            '            // first non-repeating character',
+            '            boolean found = false;',
+            '',
+            '            for (int j = 0; j <= i; j++) {',
+            '                if (freq[s.charAt(j) - \'a\'] == 1) {',
+            '                    ans.append(s.charAt(j));',
+            '                    found = true;',
+            '                    break;',
+            '                }',
+            '            }',
+            '',
+            '            if (!found) {',
+            '                ans.append(\'#\');',
+            '            }',
+            '        }',
+            '',
+            '        return ans.toString();',
+            '    }',
+            '',
+            '    public static void main(String[] args)',
+            '    {',
+            '        String s = "aabc";',
+            '        String ans = firstNonRepeating(s);',
+            '        System.out.println(ans);',
+            '    }',
+            '}'
+        ];
+
+        const LIQUID_PALETTE = [
+            { bg: 'linear-gradient(160deg, rgba(56,189,248,0.38), rgba(14,116,144,0.22) 55%, rgba(8,47,73,0.52))', border: 'rgba(125,211,252,0.82)', bar: 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))', glow: 'rgba(56,189,248,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(16,185,129,0.38), rgba(6,95,70,0.22) 55%, rgba(6,78,59,0.52))', border: 'rgba(110,231,183,0.82)', bar: 'linear-gradient(180deg, rgba(110,231,183,0.96), rgba(16,185,129,0.84) 55%, rgba(4,120,87,0.96))', glow: 'rgba(16,185,129,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(167,139,250,0.38), rgba(109,40,217,0.22) 55%, rgba(46,16,101,0.52))', border: 'rgba(196,181,253,0.82)', bar: 'linear-gradient(180deg, rgba(196,181,253,0.96), rgba(139,92,246,0.84) 55%, rgba(91,33,182,0.96))', glow: 'rgba(167,139,250,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(251,191,36,0.38), rgba(180,83,9,0.22) 55%, rgba(69,26,3,0.52))', border: 'rgba(253,224,71,0.82)', bar: 'linear-gradient(180deg, rgba(253,224,71,0.96), rgba(245,158,11,0.84) 55%, rgba(180,83,9,0.96))', glow: 'rgba(251,191,36,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(232,121,249,0.38), rgba(162,28,175,0.22) 55%, rgba(74,4,78,0.52))', border: 'rgba(245,208,254,0.82)', bar: 'linear-gradient(180deg, rgba(245,208,254,0.96), rgba(217,70,239,0.84) 55%, rgba(134,25,143,0.96))', glow: 'rgba(232,121,249,0.34)' },
+            { bg: 'linear-gradient(160deg, rgba(45,212,191,0.38), rgba(15,118,110,0.22) 55%, rgba(4,47,46,0.52))', border: 'rgba(153,246,228,0.82)', bar: 'linear-gradient(180deg, rgba(153,246,228,0.96), rgba(20,184,166,0.84) 55%, rgba(15,118,110,0.96))', glow: 'rgba(45,212,191,0.34)' }
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. Example 1 (s = "aabc" → "a#bb")',
+                s: 'aabc',
+                expected: 'a#bb',
+                why: 'Shows first unique \'a\', no unique \'#\', rescanning past both \'a\'s to find \'b\', and breaking at j=2 on "aabc"!',
+                how: 'Prints "a#bb" in 9 total inner-loop checks.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. Example 2 (s = "bb" → "b#")',
+                s: 'bb',
+                expected: 'b#',
+                why: 'At i=1 ("bb"), j=0 and j=1 both have freq 2 → found remains false → appends \'#\'!',
+                how: 'Prints "b#".'
+            },
+            {
+                id: 2,
+                badge: 'Worst-Case O(n²) ★',
+                title: '3. All Repeating (s = "aaaa" → "a###")',
+                s: 'aaaa',
+                expected: 'a###',
+                why: 'Maximum quadratic work! After i=0, break never triggers: 1 + 2 + 3 + 4 = 10 scans = n(n+1)/2!',
+                how: 'Clearly reveals why the Naive Nested Loop degrades to O(n²).'
+            },
+            {
+                id: 3,
+                badge: 'Winner Shift Showcase',
+                title: '4. Shifting Winner (s = "abacbc" → "aabbc#")',
+                s: 'abacbc',
+                expected: 'aabbc#',
+                why: 'First non-repeating shifts from \'a\' → \'b\' → \'c\' → \'#\' as earlier winners repeat!',
+                how: 'Prints "aabbc#".'
+            },
+            {
+                id: 4,
+                badge: 'Best-Case O(n) Break',
+                title: '5. All Unique (s = "abcd" → "aaaa")',
+                s: 'abcd',
+                expected: 'aaaa',
+                why: 's[0] = \'a\' keeps freq == 1 forever, so j = 0 immediately hits break on every iteration (only n = 4 checks)!',
+                how: 'Prints "aaaa".'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Dead Prefix + Unique Tail (s = "aabbc" → "a#b#c")',
+                s: 'aabbc',
+                expected: 'a#b#c',
+                why: 'At i=4 (\'c\'), inner pointer j must wade through all 4 dead repeating characters before finding \'c\' at j=4!',
+                how: 'Prints "a#b#c".'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Single Char (s = "z" → "z")',
+                s: 'z',
+                expected: 'z',
+                why: 'Minimum n = 1 and boundary bucket \'z\' - \'a\' = 25.',
+                how: 'Prints "z".'
+            }
+        ];
+
+        let currentS = PRESETS[0].s;
+        let charColorMap = {};
+        let activeBucketIndices = [];
+        let maxFreqOverall = 1;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let freqDisplayMode = 'active';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeScansTop: document.getElementById('badgeScansTop'),
+            badgeAnsTop: document.getElementById('badgeAnsTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customStream: document.getElementById('customStream'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiI: document.getElementById('kpiI'),
+            kpiISub: document.getElementById('kpiISub'),
+            kpiJCard: document.getElementById('kpiJCard'),
+            kpiJ: document.getElementById('kpiJ'),
+            kpiJSub: document.getElementById('kpiJSub'),
+            kpiFoundCard: document.getElementById('kpiFoundCard'),
+            kpiFound: document.getElementById('kpiFound'),
+            kpiFoundSub: document.getElementById('kpiFoundSub'),
+            kpiScansCard: document.getElementById('kpiScansCard'),
+            kpiScans: document.getElementById('kpiScans'),
+            kpiScansSub: document.getElementById('kpiScansSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiAns: document.getElementById('kpiAns'),
+            kpiAnsSub: document.getElementById('kpiAnsSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            streamTitle: document.getElementById('streamTitle'),
+            streamStatus: document.getElementById('streamStatus'),
+            streamInnerWrap: document.getElementById('streamInnerWrap'),
+            prefixBracket: document.getElementById('prefixBracket'),
+            ptrI: document.getElementById('ptrI'),
+            ptrJ: document.getElementById('ptrJ'),
+            streamStripInner: document.getElementById('streamStripInner'),
+            checkGateBox: document.getElementById('checkGateBox'),
+            checkGateExpr: document.getElementById('checkGateExpr'),
+            checkGateBadge: document.getElementById('checkGateBadge'),
+            freqTitle: document.getElementById('freqTitle'),
+            freqStatusBadge: document.getElementById('freqStatusBadge'),
+            freqVaultBox: document.getElementById('freqVaultBox'),
+            freqBarsHost: document.getElementById('freqBarsHost'),
+            ansVaultBox: document.getElementById('ansVaultBox'),
+            ansResultBadge: document.getElementById('ansResultBadge'),
+            ansCellsHost: document.getElementById('ansCellsHost'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memFreqLen: document.getElementById('memFreqLen'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            memOutputSpace: document.getElementById('memOutputSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        function buildColorAndScale(s) {
+            const map = {};
+            const idxSet = new Set();
+            const counts = Array(26).fill(0);
+            let ci = 0;
+            for (const c of s) {
+                const b = c.charCodeAt(0) - 97;
+                idxSet.add(b);
+                counts[b]++;
+                if (map[c] === undefined) map[c] = (ci++) % LIQUID_PALETTE.length;
+            }
+            charColorMap = map;
+            activeBucketIndices = Array.from(idxSet).sort((a, b) => a - b);
+            maxFreqOverall = Math.max(1, ...counts);
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.11) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 11) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'append') {
+                playTone(step.flightEvent.ch === '#' ? 340 : 860, 0.13, 'triangle', 0.15);
+                triggerHaptic([16, 12, 22]);
+            } else if (step.flightEvent?.kind === 'inc') {
+                playTone(680, 0.1, 'triangle', 0.12);
+                triggerHaptic(11);
+            } else if (step.probeAction === 'skip') {
+                playTone(290, 0.08, 'sawtooth', 0.08);
+                triggerHaptic(9);
+            } else if (step.isDone) {
+                playTone(900, 0.18, 'sine', 0.15);
+                triggerHaptic([32, 22, 46]);
+            } else {
+                playTone(430, 0.055, 'sine', 0.07);
+                triggerHaptic(8);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Single-pass Java syntax highlighter
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|('[^']*')|\b(class|public|static|void|int|boolean|for|if|break|return|new|true|false)\b|\b(GFG|String|StringBuilder|System)\b|\b(firstNonRepeating|main|length|charAt|append|toString|println)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, chr, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str || chr) return `<span class="tok-str">${str || chr}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =========================================================================
+           COMPLETE 2-FRAME STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ========================================================================= */
+        function generateSteps(s) {
+            const trace = [];
+            const n = s.length;
+
+            let mainActive = true;
+            let fnActive = false;
+            let sLoaded = false;
+            let nVal = undefined;
+            let ansEntries = null; // [{ ch, scans }]
+            let freq = null;
+            let mainAnsStr = null;
+            let iPtr = undefined;
+            let jPtr = undefined;
+            let foundVal = undefined;
+            let totalScans = 0;
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            const nonZeroFreqStr = () => {
+                if (!freq) return '—';
+                const parts = [];
+                for (let k = 0; k < 26; k++) {
+                    if (freq[k] > 0) parts.push(`${String.fromCharCode(97 + k)}:${freq[k]}`);
+                }
+                return parts.length ? `{ ${parts.join(', ')} }` : '{ all 0 }';
+            };
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], freqLen: 0, activeRefs: 0 };
+                }
+
+                const frames = [];
+                if (fnActive) {
+                    const fvars = [{ name: 's', value: `String(${n})`, isRef: true, targetId: 'heap-s', tone: 'sky' }];
+                    if (ansEntries !== null) fvars.push({ name: 'ans', value: `SB(${ansEntries.length})`, isRef: true, targetId: 'heap-sb', tone: 'emerald' });
+                    if (nVal !== undefined) fvars.push({ name: 'n', value: String(nVal), isRef: false });
+                    if (freq !== null) fvars.push({ name: 'freq', value: 'int[26]', isRef: true, targetId: 'heap-freq', tone: 'amber' });
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (foundVal !== undefined) fvars.push({ name: 'found', value: String(foundVal), isRef: false, tone: foundVal ? 'emerald' : 'purple' });
+                    if (jPtr !== undefined) fvars.push({ name: 'j', value: String(jPtr), isRef: false, tone: 'amber' });
+                    frames.push({ title: 'firstNonRepeating(String)', badge: 'TOP FRAME', active: true, vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (sLoaded) mvars.push({ name: 's', value: `String(${n})`, isRef: true, targetId: 'heap-s', tone: 'sky' });
+                    if (mainAnsStr !== null) mvars.push({ name: 'ans', value: `"${mainAnsStr}"`, isRef: true, targetId: 'heap-ret', tone: 'emerald' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (sLoaded) heapObjs.push({ id: 'heap-s', title: `String s (${n})`, status: 'INPUT', detail: `"${s}"`, tone: 'sky', reachable: mainActive || fnActive });
+                if (ansEntries !== null) heapObjs.push({ id: 'heap-sb', title: `StringBuilder ans (${ansEntries.length})`, status: fnActive ? 'OUTPUT O(n)' : 'GC ELIGIBLE', detail: `"${ansEntries.map((x) => x.ch).join('')}"`, tone: 'emerald', reachable: fnActive });
+                if (freq !== null) heapObjs.push({ id: 'heap-freq', title: 'int[26] freq (O(1))', status: fnActive ? 'AUX O(1)' : 'GC ELIGIBLE', detail: nonZeroFreqStr(), tone: 'amber', reachable: fnActive });
+                if (mainAnsStr !== null) heapObjs.push({ id: 'heap-ret', title: `String ans (${mainAnsStr.length})`, status: 'RETURNED', detail: `"${mainAnsStr}"`, tone: 'emerald', reachable: mainActive });
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return {
+                    jvmExited: false,
+                    frames,
+                    heapObjs,
+                    freqLen: freq ? 26 : 0,
+                    activeRefs
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                streamStatus = 'Ready',
+                freqStatus = 'Not yet allocated',
+                gateHtml = null,
+                gateBadge = null,
+                gateTone = 'neutral',
+                activeBucket = -1,
+                bucketAction = null,  // 'inc' | 'hit' | 'skip' | null
+                probeAction = null,   // 'hit' | 'skip' | null
+                newestAnsIdx = -1,
+                flightEvent = null,   // { kind: 'inc'|'probe'|'append', srcIdx, bucketIdx, ch, prevVal, newVal, ansIdx }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    streamStatus,
+                    freqStatus,
+                    gateHtml,
+                    gateBadge,
+                    gateTone,
+                    activeBucket,
+                    bucketAction,
+                    probeAction,
+                    newestAnsIdx,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    s, n,
+                    mainActive,
+                    fnActive,
+                    sLoaded,
+                    ansEntries: ansEntries ? ansEntries.map((x) => ({ ...x })) : null,
+                    freq: freq ? [...freq] : null,
+                    iPtr,
+                    jPtr,
+                    foundVal,
+                    totalScans,
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 36: main() start
+            pushStep({ line: 36, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 38: String s = ...
+            sLoaded = true;
+            pushStep({
+                line: 38,
+                phase: `String s = "${s}"`,
+                narration: `Allocates String s = "${s}" (length ${n}) on the Heap.`,
+                streamStatus: `Loaded "${s}" (n = ${n})`
+            });
+
+            // Line 39: Call firstNonRepeating(s)
+            pushStep({
+                line: 39,
+                phase: `Call firstNonRepeating("${s}")`,
+                narration: `Calls firstNonRepeating("${s}") — pushing a 2nd Call Stack frame!`,
+                streamStatus: 'Calling helper...'
+            });
+
+            // Line 2: Enter firstNonRepeating
+            fnActive = true;
+            pushStep({ line: 2, phase: 'Enter firstNonRepeating()', narration: 'firstNonRepeating(String s) frame pushed onto the Call Stack.' });
+
+            // Line 4: StringBuilder ans = new StringBuilder();
+            ansEntries = [];
+            pushStep({ line: 4, phase: 'Init StringBuilder ans', narration: 'Allocates empty StringBuilder ans to accumulate one answer character per prefix s[0..i].' });
+
+            // Line 5: int n = s.length();
+            nVal = n;
+            pushStep({ line: 5, phase: `int n = ${n}`, narration: `Stores n = s.length() = ${n}.` });
+
+            // Line 8: int[] freq = new int[26];
+            freq = Array(26).fill(0);
+            pushStep({
+                line: 8,
+                phase: 'Alloc int[26] freq',
+                narration: 'Allocates fixed-size int[26] freq (initialized to all 0s) on the Heap — O(1) auxiliary space!',
+                freqStatus: 'Initialized 26 buckets to 0'
+            });
+
+            // Lines 11-31: Outer loop i = 0 .. n-1
+            for (let i = 0; i < n; i++) {
+                iPtr = i;
+                jPtr = undefined;
+                foundVal = undefined;
+
+                pushStep({
+                    line: 11,
+                    phase: `Outer i = ${i} (< ${n})`,
+                    narration: `Outer loop check: i = ${i} < ${n} is TRUE → processing prefix s[0..${i}] = "${s.slice(0, i + 1)}".`,
+                    streamStatus: `Prefix: "${s.slice(0, i + 1)}"`,
+                    freqStatus: nonZeroFreqStr()
+                });
+
+                // Line 14: freq[s.charAt(i) - 'a']++;
+                const chI = s[i];
+                const bI = chI.charCodeAt(0) - 97;
+                const prevF = freq[bI];
+                freq[bI]++;
+                const newF = freq[bI];
+                pushStep({
+                    line: 14,
+                    phase: `freq['${chI}']++ → ${newF}`,
+                    narration: `Increments freq['${chI}' - 'a'] (freq[${bI}]) from ${prevF} to ${newF}${newF > 1 ? ' (now REPEATING!)' : ' (unique so far!)'}.`,
+                    streamStatus: `Updated freq('${chI}') = ${newF}`,
+                    freqStatus: `'${chI}': ${prevF} → ${newF} (+1)`,
+                    gateHtml: `Updated <strong class="text-sky-300">freq['${chI}' − 'a']</strong> = ${prevF} → <strong class="text-white">${newF}</strong>`,
+                    gateBadge: `'${chI}' → ${newF}`,
+                    gateTone: 'sky',
+                    activeBucket: bI,
+                    bucketAction: 'inc',
+                    flightEvent: { kind: 'inc', srcIdx: i, bucketIdx: bI, ch: chI, prevVal: prevF, newVal: newF }
+                });
+
+                // Line 18: boolean found = false;
+                foundVal = false;
+                pushStep({
+                    line: 18,
+                    phase: 'boolean found = false',
+                    narration: `Resets found = false before scanning prefix s[0..${i}] from the beginning (j = 0).`,
+                    streamStatus: `Ready to scan j = 0..${i}`,
+                    freqStatus: nonZeroFreqStr()
+                });
+
+                // Lines 20-26: Inner loop j = 0 .. i
+                let scansThisPrefix = 0;
+                let brokeInner = false;
+                for (let j = 0; j <= i; j++) {
+                    jPtr = j;
+                    pushStep({
+                        line: 20,
+                        phase: `Inner j = ${j} (<= ${i})`,
+                        narration: `Inner loop check: j = ${j} <= ${i} is TRUE → testing s[${j}] = '${s[j]}'.`,
+                        streamStatus: `Scanning j = ${j} ('${s[j]}')`,
+                        freqStatus: nonZeroFreqStr()
+                    });
+
+                    // Line 21: if (freq[s.charAt(j) - 'a'] == 1)
+                    const chJ = s[j];
+                    const bJ = chJ.charCodeAt(0) - 97;
+                    const fj = freq[bJ];
+                    const isUnique = fj === 1;
+                    scansThisPrefix++;
+                    totalScans++;
+
+                    pushStep({
+                        line: 21,
+                        phase: isUnique ? `freq['${chJ}'] == 1 (FOUND ★)` : `freq['${chJ}'] = ${fj} != 1 (Skip)`,
+                        narration: isUnique
+                            ? `freq['${chJ}' - 'a'] == 1 is TRUE ★! '${chJ}' at index ${j} is the FIRST non-repeating character in "${s.slice(0, i + 1)}"!`
+                            : `freq['${chJ}' - 'a'] is ${fj} (≠ 1) → '${chJ}' repeats, keep scanning!`,
+                        streamStatus: isUnique ? `Found '${chJ}' at j=${j} ★` : `'${chJ}' repeats (×${fj})`,
+                        freqStatus: `freq('${chJ}') = ${fj}`,
+                        gateHtml: isUnique
+                            ? `freq['${chJ}'] == <strong class="text-emerald-300">1 (UNIQUE ★)</strong> → append '${chJ}' &amp; break!`
+                            : `freq['${chJ}'] = <strong class="text-rose-300">${fj} (&ne; 1)</strong> → skip j = ${j}`,
+                        gateBadge: isUnique ? `HIT '${chJ}' ★` : `SKIP (×${fj})`,
+                        gateTone: isUnique ? 'emerald' : 'rose',
+                        activeBucket: bJ,
+                        bucketAction: isUnique ? 'hit' : 'skip',
+                        probeAction: isUnique ? 'hit' : 'skip',
+                        flightEvent: { kind: 'probe', srcIdx: j, bucketIdx: bJ, ch: chJ, prevVal: fj, newVal: fj }
+                    });
+
+                    if (isUnique) {
+                        // Line 22: ans.append(s.charAt(j));
+                        ansEntries.push({ ch: chJ, scans: scansThisPrefix });
+                        pushStep({
+                            line: 22,
+                            phase: `ans.append('${chJ}') ★`,
+                            narration: `Appends '${chJ}' to ans (now "${ansEntries.map((x) => x.ch).join('')}") after ${scansThisPrefix} scan${scansThisPrefix === 1 ? '' : 's'}.`,
+                            streamStatus: `Prefix [${i}] → '${chJ}' ★`,
+                            freqStatus: nonZeroFreqStr(),
+                            gateHtml: `ans.append(<strong class="text-emerald-300">'${chJ}'</strong>) → ans = "${ansEntries.map((x) => x.ch).join('')}"`,
+                            gateBadge: `+'${chJ}' ★`,
+                            gateTone: 'emerald',
+                            activeBucket: bJ,
+                            bucketAction: 'hit',
+                            probeAction: 'hit',
+                            newestAnsIdx: ansEntries.length - 1,
+                            flightEvent: { kind: 'append', srcIdx: j, bucketIdx: bJ, ch: chJ, ansIdx: ansEntries.length - 1 }
+                        });
+
+                        // Line 23: found = true;
+                        foundVal = true;
+                        pushStep({
+                            line: 23,
+                            phase: 'found = true',
+                            narration: 'Sets found = true so Line 28 will NOT append \'#\'.',
+                            streamStatus: 'found = true ✓',
+                            freqStatus: nonZeroFreqStr()
+                        });
+
+                        // Line 24: break;
+                        pushStep({
+                            line: 24,
+                            phase: 'break (Stop Inner Loop)',
+                            narration: `Breaks out of inner j loop early (checked ${scansThisPrefix} of ${i + 1} prefix positions).`,
+                            streamStatus: 'Exited inner loop',
+                            freqStatus: nonZeroFreqStr()
+                        });
+                        brokeInner = true;
+                        break;
+                    }
+                }
+
+                if (!brokeInner) {
+                    jPtr = i + 1;
+                    pushStep({
+                        line: 20,
+                        phase: `Inner exit (j = ${i + 1} <= ${i} False)`,
+                        narration: `Scanned ALL ${scansThisPrefix} character${scansThisPrefix === 1 ? '' : 's'} in s[0..${i}] — none had frequency 1!`,
+                        streamStatus: 'No unique char in prefix',
+                        freqStatus: nonZeroFreqStr()
+                    });
+                }
+                jPtr = undefined;
+
+                // Line 28: if (!found)
+                pushStep({
+                    line: 28,
+                    phase: !foundVal ? 'if (!found) True → append #' : 'if (!found) False ✓',
+                    narration: !foundVal
+                        ? '!found is TRUE (no unique character exists in "' + s.slice(0, i + 1) + '") → append \'#\'.'
+                        : '!found is FALSE (already found and appended unique character) → skip \'#\'.',
+                    streamStatus: !foundVal ? 'Will append \'#\'' : 'Already found ✓',
+                    freqStatus: nonZeroFreqStr(),
+                    gateHtml: !foundVal
+                        ? `<strong class="text-rose-300">!found is TRUE</strong> → no non-repeating char in "${s.slice(0, i + 1)}" → append '#'`
+                        : `found is TRUE → <strong class="text-emerald-300">prefix [${i}] complete ✓</strong>`,
+                    gateBadge: !foundVal ? 'APPEND #' : 'SKIP #',
+                    gateTone: !foundVal ? 'rose' : 'emerald'
+                });
+
+                if (!foundVal) {
+                    ansEntries.push({ ch: '#', scans: scansThisPrefix });
+                    pushStep({
+                        line: 29,
+                        phase: 'ans.append(\'#\')',
+                        narration: `Appends '#' for prefix "${s.slice(0, i + 1)}" → ans is now "${ansEntries.map((x) => x.ch).join('')}" (${scansThisPrefix} full prefix scans!).`,
+                        streamStatus: `Prefix [${i}] → '#'`,
+                        freqStatus: nonZeroFreqStr(),
+                        gateHtml: `ans.append(<strong class="text-rose-300">'#'</strong>) → ans = "${ansEntries.map((x) => x.ch).join('')}"`,
+                        gateBadge: "+'#'",
+                        gateTone: 'rose',
+                        newestAnsIdx: ansEntries.length - 1,
+                        flightEvent: { kind: 'append', srcIdx: -1, bucketIdx: -1, ch: '#', ansIdx: ansEntries.length - 1 }
+                    });
+                }
+            }
+
+            // Line 11: Outer exit
+            iPtr = n;
+            foundVal = undefined;
+            pushStep({
+                line: 11,
+                phase: `Outer exit (i = ${n})`,
+                narration: `Outer loop ends (i = ${n} < ${n} is FALSE). Total inner j-scans: ${totalScans} (max possible = ${n * (n + 1) / 2}).`,
+                streamStatus: `Done (${totalScans} j-scans)`,
+                freqStatus: nonZeroFreqStr()
+            });
+            iPtr = undefined;
+
+            // Line 33: return ans.toString();
+            const retStr = ansEntries.map((x) => x.ch).join('');
+            pushStep({
+                line: 33,
+                phase: `return "${retStr}" ★`,
+                narration: `Converts StringBuilder ans to String "${retStr}" and returns it to main()!`,
+                streamStatus: `Returning "${retStr}" ★`,
+                freqStatus: nonZeroFreqStr()
+            });
+
+            // Back in main() on Line 39
+            fnActive = false;
+            mainAnsStr = retStr;
+            pushStep({
+                line: 39,
+                phase: `ans = "${retStr}" (Frame Popped)`,
+                narration: `firstNonRepeating() frame popped! main() receives ans = "${retStr}".`,
+                streamStatus: `main.ans = "${retStr}"`,
+                freqStatus: 'GC Eligible'
+            });
+
+            // Line 40: System.out.println(ans);
+            stdoutVal = retStr;
+            pushStep({
+                line: 40,
+                phase: `Print "${retStr}" ★`,
+                narration: `Prints "${retStr}" to stdout!`,
+                streamStatus: `Printed "${retStr}" ★`,
+                freqStatus: 'GC Eligible'
+            });
+
+            // Line 41: main() returns
+            mainActive = false;
+            pushStep({ line: 41, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.', freqStatus: 'GC Eligible' });
+
+            // Line 42: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 42,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims all Heap memory! Output: "${retStr}" (${totalScans} total inner-loop j scans).`,
+                freqStatus: 'Reclaimed',
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getStreamTile = (idx) => el.streamStripInner.querySelector(`[data-sidx="${idx}"]`);
+            const getBucket = (bIdx) => el.freqBarsHost.querySelector(`[data-bidx="${bIdx}"]`);
+            const getAnsCell = (aIdx) => el.ansCellsHost.querySelector(`[data-aidx="${aIdx}"]`);
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            // 1. Animated Prefix Window Bracket [0 .. i]
+            if (!step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr < step.n) {
+                const r0 = getRelRect(getStreamTile(0), el.streamInnerWrap);
+                const rI = getRelRect(getStreamTile(step.iPtr), el.streamInnerWrap);
+                if (r0 && rI) {
+                    const pad = 7;
+                    el.prefixBracket.style.transform = `translate3d(${Math.round(r0.left - pad)}px, 0, 0)`;
+                    el.prefixBracket.style.width = `${Math.round(rI.right - r0.left + pad * 2)}px`;
+                    el.prefixBracket.style.opacity = '1';
+                } else el.prefixBracket.style.opacity = '0';
+            } else {
+                el.prefixBracket.style.opacity = '0';
+            }
+
+            // 2. Gliding Top Pointer i
+            if (!step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr < step.n) {
+                const rI = getRelRect(getStreamTile(step.iPtr), el.streamInnerWrap);
+                if (rI) {
+                    el.ptrI.textContent = `i=${step.iPtr} ↓`;
+                    const pw = el.ptrI.offsetWidth || 44;
+                    el.ptrI.style.transform = `translate3d(${Math.round(rI.cx - pw / 2)}px, ${Math.round(rI.top - 24)}px, 0)`;
+                    el.ptrI.style.opacity = '1';
+                } else hide(el.ptrI);
+            } else hide(el.ptrI);
+
+            // 3. Gliding Bottom Pointer j
+            if (!step.isDone && step.fnActive && step.jPtr !== undefined && step.jPtr <= step.iPtr && step.jPtr < step.n) {
+                const rJ = getRelRect(getStreamTile(step.jPtr), el.streamInnerWrap);
+                if (rJ) {
+                    el.ptrJ.textContent = `↑ j=${step.jPtr}`;
+                    const pw = el.ptrJ.offsetWidth || 44;
+                    el.ptrJ.style.transform = `translate3d(${Math.round(rJ.cx - pw / 2)}px, ${Math.round(rJ.bottom + 18)}px, 0)`;
+                    el.ptrJ.style.opacity = '1';
+                } else hide(el.ptrJ);
+            } else hide(el.ptrJ);
+
+            // 4. Exact-Element Curved Arcs & Smooth Element Flights
+            if (step.flightEvent) {
+                const { kind, srcIdx, bucketIdx, ch, prevVal, newVal, ansIdx } = step.flightEvent;
+                const dur = Math.max(400, Math.round(840 / Math.min(speedMultiplier, 2.5)));
+
+                if (kind === 'inc') {
+                    const rS = getRelRect(getStreamTile(srcIdx), el.visualCanvas);
+                    const dstBucket = getBucket(bucketIdx) || el.freqVaultBox;
+                    const rD = getRelRect(dstBucket, el.visualCanvas);
+                    if (rS && rD) {
+                        const mx = (rS.cx + rD.cx) / 2 + 24;
+                        const my = (rS.bottom + rD.top) / 2;
+                        el.arcGroup.appendChild(svgEl('path', {
+                            d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                            fill: 'none',
+                            stroke: newVal > 1 ? '#fb7185' : '#38bdf8',
+                            'stroke-width': 2.3,
+                            class: 'arc-animated',
+                            'marker-end': newVal > 1 ? 'url(#arrowRose)' : 'url(#arrowSky)'
+                        }));
+                        if (animate) {
+                            const token = document.createElement('div');
+                            token.className = newVal > 1
+                                ? 'flying-token px-2.5 py-0.5 rounded-xl font-mono-code text-xs font-extrabold text-white bg-gradient-to-r from-rose-500 to-pink-500 border-2 border-white shadow-xl whitespace-nowrap'
+                                : 'flying-token px-2.5 py-0.5 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-sky-300 to-emerald-200 border-2 border-white shadow-xl whitespace-nowrap';
+                            token.textContent = `'${ch}' +1 → ${newVal}`;
+                            token.style.left = '0px';
+                            token.style.top = '0px';
+                            el.ghostLayer.appendChild(token);
+
+                            const hw = token.offsetWidth / 2;
+                            const hh = token.offsetHeight / 2;
+                            const wa = token.animate([
+                                { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.92)`, opacity: 0.96 },
+                                { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.12)`, opacity: 1, offset: 0.55 },
+                                { transform: `translate(${rD.cx - hw}px, ${rD.top + 18 - hh}px) scale(1)`, opacity: 1 }
+                            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                            wa.onfinish = () => {
+                                const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+                                fade.onfinish = () => token.remove();
+                            };
+                            activeAnimations.push(wa);
+
+                            const barNode = dstBucket.querySelector('.bulky-bar');
+                            if (barNode) {
+                                const fromPct = prevVal > 0 ? Math.max(24, Math.round((prevVal / maxFreqOverall) * 96)) : 0;
+                                const toPct = Math.max(24, Math.round((newVal / maxFreqOverall) * 96));
+                                const bAnim = barNode.animate([
+                                    { height: `${fromPct}%` },
+                                    { height: `${toPct}%` }
+                                ], { duration: Math.round(dur * 0.8), delay: Math.round(dur * 0.15), easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
+                                activeAnimations.push(bAnim);
+                            }
+                        }
+                    }
+                } else if (kind === 'probe') {
+                    // Curved probe arc from s[j] down to freq[s[j] - 'a']
+                    const rS = getRelRect(getStreamTile(srcIdx), el.visualCanvas);
+                    const dstBucket = getBucket(bucketIdx) || el.freqVaultBox;
+                    const rD = getRelRect(dstBucket, el.visualCanvas);
+                    if (rS && rD) {
+                        const isHit = newVal === 1;
+                        const mx = (rS.cx + rD.cx) / 2 - 22;
+                        const my = (rS.bottom + rD.top) / 2;
+                        el.arcGroup.appendChild(svgEl('path', {
+                            d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                            fill: 'none',
+                            stroke: isHit ? '#34d399' : '#fb7185',
+                            'stroke-width': 2.4,
+                            class: 'arc-animated',
+                            'marker-end': isHit ? 'url(#arrowEmerald)' : 'url(#arrowRose)'
+                        }));
+                    }
+                } else if (kind === 'append') {
+                    const isHash = ch === '#';
+                    const srcEl = isHash ? el.checkGateBox : getStreamTile(srcIdx);
+                    const dstEl = getAnsCell(ansIdx) || el.ansVaultBox;
+                    const rS = getRelRect(srcEl, el.visualCanvas);
+                    const rD = getRelRect(dstEl, el.visualCanvas);
+                    if (rS && rD) {
+                        const stroke = isHash ? '#fb7185' : '#34d399';
+                        const marker = isHash ? 'arrowRose' : 'arrowEmerald';
+                        const mx = (rS.cx + rD.cx) / 2 - 36;
+                        const my = (rS.bottom + rD.top) / 2;
+                        el.arcGroup.appendChild(svgEl('path', {
+                            d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 3}`,
+                            fill: 'none',
+                            stroke,
+                            'stroke-width': 2.5,
+                            class: 'arc-animated',
+                            'marker-end': `url(#${marker})`
+                        }));
+                        if (animate) {
+                            const token = document.createElement('div');
+                            token.className = isHash
+                                ? 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-white bg-gradient-to-r from-rose-500 to-pink-500 border-2 border-white shadow-2xl whitespace-nowrap'
+                                : 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-200 border-2 border-white shadow-2xl whitespace-nowrap';
+                            token.textContent = isHash ? "ans.append('#')" : `ans.append('${ch}') ★`;
+                            token.style.left = '0px';
+                            token.style.top = '0px';
+                            el.ghostLayer.appendChild(token);
+
+                            const hw = token.offsetWidth / 2;
+                            const hh = token.offsetHeight / 2;
+                            const wa = token.animate([
+                                { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.92)`, opacity: 0.96 },
+                                { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.14)`, opacity: 1, offset: 0.55 },
+                                { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                            wa.onfinish = () => {
+                                const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+                                fade.onfinish = () => token.remove();
+                            };
+                            activeAnimations.push(wa);
+                        }
+                    }
+                }
+            }
+        }
+
+        function renderStage(step) {
+            // 1. Bulky Input String s Tape
+            if (!step.sLoaded) {
+                el.streamStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-6">Waiting to allocate String s...</div>`;
+            } else {
+                const codes = step.s.split('').map((c) => c.charCodeAt(0));
+                const minC = Math.min(...codes);
+                const maxC = Math.max(...codes);
+                const spanC = maxC - minC;
+                const tileH = viewMode === 'boxes' ? 'h-14' : 'h-[86px]';
+
+                el.streamStripInner.innerHTML = step.s.split('').map((ch, idx) => {
+                    const pal = LIQUID_PALETTE[(charColorMap[ch] || 0) % LIQUID_PALETTE.length];
+                    const isI = !step.isDone && step.fnActive && step.iPtr === idx;
+                    const isJ = !step.isDone && step.fnActive && step.jPtr === idx;
+                    const isFut = !step.isDone && step.fnActive && (step.iPtr === undefined || idx > step.iPtr);
+                    const pct = spanC === 0 ? 78 : Math.round(36 + ((ch.charCodeAt(0) - minC) / spanC) * 60);
+
+                    let cls = '';
+                    if (isJ && step.probeAction === 'hit') cls = 'is-j-hit';
+                    else if (isJ && step.probeAction === 'skip') cls = 'is-j-skip';
+                    else if (isJ) cls = 'is-ptr-j';
+                    else if (isI) cls = 'is-ptr-i';
+                    else if (isFut) cls = 'is-future';
+
+                    const fNow = step.freq && !isFut ? step.freq[ch.charCodeAt(0) - 97] : null;
+                    const sub = isJ && step.probeAction === 'hit'
+                        ? '== 1 ★'
+                        : (isJ && step.probeAction === 'skip'
+                            ? `×${fNow} ✗`
+                            : (fNow ? `×${fNow}` : `[${idx}]`));
+                    const subCol = isJ && step.probeAction === 'hit'
+                        ? 'text-emerald-200'
+                        : (isJ && step.probeAction === 'skip'
+                            ? 'text-rose-200'
+                            : (fNow === 1 ? 'text-emerald-200' : (fNow > 1 ? 'text-rose-200' : 'text-sky-200')));
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-sm font-extrabold text-white">${ch}</span><span class="text-[7px] font-bold mt-0.5 ${subCol}">${sub}</span></div>`
+                        : `<div class="h-[22px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-xs font-extrabold text-white">${ch}</span><span class="text-[6.8px] font-bold mt-0.5 ${subCol}">${sub}</span></div><div class="w-full h-[50px] shrink-0 flex items-end px-0.5"><div class="bulky-bar" style="height:${pct}%;background:${pal.bar};"></div></div>`;
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${pal.bg};border-color:${pal.border};box-shadow:0 6px 14px ${pal.glow};`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-sidx="${idx}" class="stream-tile ${cls} w-[62px] sm:w-[68px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${boxStyle}">
+                                ${inner}
+                            </div>
+                            <span class="text-[9px] ${isJ ? 'text-amber-300 font-bold' : (isI ? 'text-sky-300 font-bold' : 'text-slate-400')}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Check Gate
+            el.checkGateExpr.innerHTML = step.gateHtml || 'for (j = 0; j &lt;= i; j++) → if (freq[s.charAt(j) − \'a\'] == 1) append &amp; break; else append \'#\'';
+            el.checkGateBadge.textContent = step.gateBadge || (step.isDone ? `Out: "${step.stdoutVal}"` : 'Idle');
+            if (step.gateTone === 'emerald') {
+                el.checkGateBox.className = 'glass-subcard rounded-2xl p-2.5 border border-emerald-400/65 bg-emerald-500/12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all';
+                el.checkGateBadge.className = 'px-2.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-[10.5px] font-bold text-emerald-100 self-start sm:self-auto shrink-0';
+            } else if (step.gateTone === 'rose') {
+                el.checkGateBox.className = 'glass-subcard rounded-2xl p-2.5 border border-rose-400/65 bg-rose-500/12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all';
+                el.checkGateBadge.className = 'px-2.5 py-0.5 rounded bg-rose-500/25 border border-rose-400 text-[10.5px] font-bold text-rose-100 self-start sm:self-auto shrink-0';
+            } else if (step.gateTone === 'sky') {
+                el.checkGateBox.className = 'glass-subcard rounded-2xl p-2.5 border border-sky-400/55 bg-sky-500/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all';
+                el.checkGateBadge.className = 'px-2.5 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-[10.5px] font-bold text-sky-100 self-start sm:self-auto shrink-0';
+            } else {
+                el.checkGateBox.className = 'glass-subcard rounded-2xl p-2.5 border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all';
+                el.checkGateBadge.className = 'px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10.5px] font-bold text-slate-400 self-start sm:self-auto shrink-0';
+            }
+
+            // 3. int[26] freq Bulky Liquid-Glass Bars
+            if (!step.freq) {
+                el.freqBarsHost.innerHTML = `<div class="text-xs text-slate-500 italic py-6">int[26] freq not yet allocated...</div>`;
+            } else {
+                const indices = freqDisplayMode === 'all26'
+                    ? Array.from({ length: 26 }, (_, k) => k)
+                    : activeBucketIndices;
+                const colW = freqDisplayMode === 'all26' ? 'w-11' : 'w-[72px] sm:w-[80px]';
+
+                el.freqBarsHost.innerHTML = indices.map((bIdx) => {
+                    const ch = String.fromCharCode(97 + bIdx);
+                    const val = step.freq[bIdx];
+                    const pal = LIQUID_PALETTE[(charColorMap[ch] ?? (bIdx % LIQUID_PALETTE.length)) % LIQUID_PALETTE.length];
+                    const isAct = step.activeBucket === bIdx;
+                    let cls = val > 1 ? 'is-repeat-gt1' : (val === 1 ? 'is-unique-1' : '');
+                    if (isAct && step.bucketAction === 'inc') cls += ' is-inc-now';
+                    else if (isAct && step.bucketAction === 'hit') cls += ' is-probe-hit';
+                    else if (isAct && step.bucketAction === 'skip') cls += ' is-probe-skip';
+
+                    const barPct = val > 0 ? Math.max(24, Math.round((val / maxFreqOverall) * 96)) : 0;
+                    const barBg = val > 1
+                        ? 'linear-gradient(180deg, rgba(253,164,175,0.96), rgba(244,63,94,0.86) 55%, rgba(159,18,57,0.96))'
+                        : pal.bar;
+
+                    return `
+                        <div data-bidx="${bIdx}" class="freq-bucket ${cls} ${colW} p-2 flex flex-col items-center gap-1 shrink-0">
+                            <div class="w-full flex items-center justify-between text-[10px] font-bold">
+                                <span class="text-white text-xs">'${ch}'</span>
+                                <span class="${val > 1 ? 'text-rose-300' : (val === 1 ? 'text-emerald-200' : 'text-slate-500')} text-sm font-extrabold">${val}</span>
+                            </div>
+                            <div class="freq-bar-well">
+                                ${barPct > 0 ? `<div class="bulky-bar" style="height:${barPct}%;background:${barBg};"></div>` : ''}
+                            </div>
+                            <span class="text-[8.5px] ${isAct ? 'text-amber-300 font-bold' : 'text-slate-400'}">[${bIdx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. Output StringBuilder ans Tape (with per-prefix scan count badge)
+            const out = step.ansEntries;
+            el.ansResultBadge.textContent = out ? `"${out.map((x) => x.ch).join('')}" (${step.totalScans} j-scans)` : 'not allocated';
+            if (!out || !out.length) {
+                el.ansCellsHost.innerHTML = `<span class="text-[11px] text-slate-500 italic">${out ? 'Empty StringBuilder "" — prefix answers will glide here...' : 'Not yet allocated'}</span>`;
+            } else {
+                el.ansCellsHost.innerHTML = out.map((entry, idx) => {
+                    const isHash = entry.ch === '#';
+                    const isNew = step.newestAnsIdx === idx;
+                    return `
+                        <div data-aidx="${idx}" class="ans-cell ${isHash ? 'is-hash' : ''} ${isNew ? 'is-newest' : ''} px-3 py-1 flex flex-col items-center leading-tight shrink-0">
+                            <span class="text-sm font-extrabold ${isHash ? 'text-rose-100' : 'text-emerald-100'}">${entry.ch}</span>
+                            <span class="text-[8px] text-slate-300">i=${idx} · ${entry.scans} scan${entry.scans === 1 ? '' : 's'}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memFreqLen.textContent = mem.freqLen;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — String s (${currentS.length})`;
+            el.memOutputSpace.textContent = `O(n) — ans (${currentS.length} chars)`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        ${mem.jvmExited ? 'JVM process exited — Call Stack unloaded (0 frames).' : 'All stack frames popped (0 active frames).'}
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-amber-400/55 bg-amber-500/8' : 'border-indigo-400/30';
+                    const badgeCls = frame.active
+                        ? 'bg-amber-500/20 text-amber-200 border-amber-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-3 flex flex-col gap-2 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-amber-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'amber'
+                                                ? 'border-amber-400/65 bg-amber-500/10'
+                                                : (v.tone === 'sky'
+                                                    ? 'border-sky-400/65 bg-sky-500/10'
+                                                    : 'border-white/10')));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0 truncate max-w-[74px]">${v.value}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => {
+                    const cls = !obj.reachable
+                        ? 'opacity-55 border-slate-700 bg-slate-900/50'
+                        : (obj.tone === 'amber'
+                            ? 'border-amber-400/45 bg-amber-500/10'
+                            : (obj.tone === 'emerald'
+                                ? 'border-emerald-400/45 bg-emerald-500/10'
+                                : 'border-sky-400/40 bg-sky-500/10'));
+                    return `
+                        <div id="${obj.id}" class="rounded-lg border p-2 ${cls}">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                                <span class="text-[8px] px-1 py-0.5 rounded bg-slate-950/70 text-slate-300 shrink-0">${obj.status}</span>
+                            </div>
+                            <div class="text-[9.5px] text-slate-300 mt-0.5 break-all">${obj.detail}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowAmber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#fbbf24" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const color = targetId === 'heap-freq'
+                    ? '#fbbf24'
+                    : (targetId === 'heap-sb' || targetId === 'heap-ret' ? '#34d399' : '#38bdf8');
+                const marker = targetId === 'heap-freq'
+                    ? 'memArrowAmber'
+                    : (targetId === 'heap-sb' || targetId === 'heap-ret' ? 'memArrowEmerald' : 'memArrowSky');
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.7,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.1, fill: color }));
+            });
+        }
+
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const ansStr = s.ansEntries ? `"${s.ansEntries.map((x) => x.ch).join('')}"` : '""';
+            const topName = s.fnActive ? 'firstNonRepeating()' : (s.mainActive ? 'main()' : 'none');
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeScansTop.textContent = `j-scans: ${s.totalScans}`;
+            el.badgeAnsTop.textContent = `ans: ${ansStr}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiI.textContent = s.iPtr !== undefined ? (s.iPtr < s.n ? `${s.iPtr} ('${s.s[s.iPtr]}')` : `${s.iPtr} (end)`) : '—';
+            el.kpiISub.textContent = s.iPtr !== undefined && s.iPtr < s.n ? `s[0..${s.iPtr}]` : `n = ${s.n}`;
+
+            el.kpiJ.textContent = s.jPtr !== undefined ? (s.jPtr < s.n ? `${s.jPtr} ('${s.s[s.jPtr]}')` : `${s.jPtr} (end)`) : '—';
+            el.kpiJSub.textContent = s.iPtr !== undefined && s.iPtr < s.n ? `Scan 0 .. ${s.iPtr}` : 'Scan 0 .. i';
+
+            el.kpiFound.textContent = s.foundVal !== undefined ? String(s.foundVal) : '—';
+            if (s.foundVal === true && s.line === 23) {
+                el.kpiFoundCard.classList.remove('flash-pop');
+                void el.kpiFoundCard.offsetWidth;
+                el.kpiFoundCard.classList.add('flash-pop');
+            }
+
+            el.kpiScans.textContent = `${s.totalScans}`;
+            el.kpiScansSub.textContent = `Max n(n+1)/2 = ${s.n * (s.n + 1) / 2}`;
+            if (s.flightEvent?.kind === 'probe') {
+                el.kpiScansCard.classList.remove('flash-pop');
+                void el.kpiScansCard.offsetWidth;
+                el.kpiScansCard.classList.add('flash-pop');
+            }
+
+            el.kpiAns.textContent = ansStr;
+            el.kpiAnsSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : 'O(n²) · O(n)';
+            if (s.flightEvent?.kind === 'append' || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.streamTitle.textContent = s.iPtr !== undefined && s.iPtr < s.n
+                ? `String s = "${s.s}" · Active Prefix: s[0..${s.iPtr}] = "${s.s.slice(0, s.iPtr + 1)}"`
+                : `String s = "${s.s}" (n = ${s.n})`;
+            el.streamStatus.textContent = s.streamStatus;
+            el.freqTitle.textContent = freqDisplayMode === 'all26'
+                ? 'int[26] freq — All 26 Letters (a–z)'
+                : `int[26] freq — Active Letters (${activeBucketIndices.length} buckets · 1=unique, >1=repeating)`;
+            el.freqStatusBadge.textContent = s.freqStatus;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `s = "${currentS}"`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = (curr?.flightEvent?.kind === 'inc' || curr?.flightEvent?.kind === 'append')
+                ? 980
+                : (curr?.flightEvent?.kind === 'probe' ? 560 : 400);
+            const delay = Math.max(80, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(str, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentS = str;
+            buildColorAndScale(currentS);
+            el.customStream.value = currentS;
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentS);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${p.title}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : (p.badge.includes('Worst')
+                                        ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
+                                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>s = "${p.s}"</div>
+                            <div class="text-emerald-300 font-bold">Out: "${p.expected}"</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${p.why}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${p.how}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-amber-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.s, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            document.querySelectorAll('.freq-mode-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    freqDisplayMode = btn.dataset.freqmode;
+                    document.querySelectorAll('.freq-mode-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.s, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const s = el.customStream.value.trim();
+                if (!/^[a-z]{1,8}$/.test(s)) {
+                    showError('Please enter 1 to 8 lowercase English letters (a–z) so the O(n²) inner-loop trace stays crisp.');
+                    return;
+                }
+                loadDataset(s);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].s, 0);
+        });
+    </script>
+</body>
+</html>
