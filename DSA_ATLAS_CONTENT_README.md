@@ -5,7 +5,7 @@
 <br/><br/>
 
 [![Curated DSA Problems](https://img.shields.io/badge/DSA_Play_Cards-114_Problems-0EA5E9?style=for-the-badge&logo=leetcode&logoColor=white)](#4--complete-dsa-problem-library--play-cards-by-category)
-[![Approach Visualizers](https://img.shields.io/badge/Interactive_Play_Card_Views-195_Visualizers-8B5CF6?style=for-the-badge&logo=youtube&logoColor=white)](#2--what-are-play-cards--where-are-they-available)
+[![Approach Visualizers](https://img.shields.io/badge/Interactive_Play_Card_Views-197_Visualizers-8B5CF6?style=for-the-badge&logo=youtube&logoColor=white)](#2--what-are-play-cards--where-are-they-available)
 [![Unified Coding Catalog](https://img.shields.io/badge/Unified_Coding_Items-4,718-10B981?style=for-the-badge&logo=databricks&logoColor=white)](#1--website-services-at-a-glance)
 [![Companies Covered](https://img.shields.io/badge/Companies_%26_Sheets-693-F59E0B?style=for-the-badge&logo=glassdoor&logoColor=white)](#7--company-prep-directory-693-companies--sheets)
 [![Infosys Prep](https://img.shields.io/badge/Infosys_Bank-649_Questions-06B6D4?style=for-the-badge&logo=infosys&logoColor=white)](#6--infosys-prep-hub--6th-december-3d-exam-pack)
@@ -24,7 +24,7 @@
 | Section | What You'll Find Inside |
 | :--- | :--- |
 | [**1. Website Services Overview**](#-1-website-services-at-a-glance) | All 10 learning hubs, interactive sandbox, progress tracking & search tools |
-| [**2. Play Cards Coverage Map**](#-2-what-are-play-cards--where-are-they-available) | Exact breakdown of all **195** interactive Play Card visualizers across DSA, Companies & Infosys |
+| [**2. Play Cards Coverage Map**](#-2-what-are-play-cards--where-are-they-available) | Exact breakdown of all **197** interactive Play Card visualizers across DSA, Companies & Infosys |
 | [**3. Category Distribution**](#-3-category-coverage-summary) | All **22 unified coding topics** & **114 curated Play Card problems** at a glance |
 | [**4. All 114 DSA Problems by Category**](#-4-complete-dsa-problem-library--play-cards-by-category) | Every single problem in category-separated tables with Difficulty, Play Cards, Patterns & Complexities |
 | [**5. Live Java Code Sandbox**](#-5-live-java-code-sandbox--bug-debugger) | Trace your own Java code (Java 8–22), **11 ready presets**, memory & recursion tree visualizers |
@@ -44,7 +44,7 @@
 
 ```mermaid
 flowchart LR
-    A["🧭 DSA Atlas Hub"] --> B["🎬 114 DSA Problems<br/>190 Play Card Views"]
+    A["🧭 DSA Atlas Hub"] --> B["🎬 114 DSA Problems<br/>192 Play Card Views"]
     A --> C["💼 Infosys Prep<br/>649 Qs + 30-Day Plan + 5 Dec 6 3D Cards"]
     A --> D["🏢 Company Prep<br/>693 Companies/Sheets • 3,883 Unique Qs"]
     A --> E["🧪 OA Code Bank<br/>223 Solutions • 38 Companies"]
@@ -59,7 +59,7 @@ flowchart LR
 | Service / Section | What It Offers Learners | Scale & Highlights |
 | :--- | :--- | :--- |
 | **🏠 Dashboard & Latest Additions** | Quick-launch hub featuring recently added visualizers, solve streaks, and direct jumps to every study track | Live recent drops feed sorted by date |
-| **📚 DSA Problem Library** | Hand-crafted problem cards with input/output specs, official & edge-case examples, step-by-step memory snapshots, key observations, common pitfalls & related problems | **114 Problems** • **190 Approach Visualizers** |
+| **📚 DSA Problem Library** | Hand-crafted problem cards with input/output specs, official & edge-case examples, step-by-step memory snapshots, key observations, common pitfalls & related problems | **114 Problems** • **192 Approach Visualizers** |
 | **🎬 Interactive Play Cards** | Dedicated animated HTML visualizers embedded directly in problems with step-by-step controls, variable states, pointers & multi-approach comparison tabs | **100% Play Card coverage** across all **114** DSA problems + **5** Infosys Dec 6 3D cards |
 | **⚡ Live Java Code Sandbox** | Paste any Java code or method (Java 8, 11, 17, 21, 22 auto-detected), step forward/backward line-by-line, inspect live Call Stack & Heap objects, Recursion Trees & Runtime Crashes | **11 Ready Presets** + Custom Input Args + Audio/Haptic Step Feedback |
 | **💼 Infosys Prep Hub** | Real campus & off-campus question bank filterable by **SP**, **DSE**, **System Engineer**, and **Power Programmer** roles, exam years & frequency citations | **649 Questions** • **1,246 Citations** • **30-Day Plan** • **5 Dec 6 3D Cards** |
@@ -83,7 +83,7 @@ flowchart LR
 
 | Platform Section | Questions Covered | Play Card Availability | Play Card Details |
 | :--- | :---: | :---: | :--- |
-| **DSA Problem Library** | **114** | ✅ **100% Covered (114/114)** | **190 individual approach Play Cards** (**51 problems** let you switch between multiple animated approaches like Optimal vs. Brute Force!) |
+| **DSA Problem Library** | **114** | ✅ **100% Covered (114/114)** | **192 individual approach Play Cards** (**52 problems** let you switch between multiple animated approaches like Optimal vs. Brute Force!) |
 | **Infosys 6th Dec Exam Archive** | **5** | ✅ **100% Covered (5/5)** | **5 dedicated 3D & interactive animated visualizers** tailored to the 6th December Infosys exam questions |
 | **Company Prep Explorer** | **3,883** | 🎯 **88 Directly Linked Play Cards** | Shows a live **Play Card** badge directly inside Google, Amazon, Meta, Microsoft, NeetCode 150, Blind 75, Final 450 & other company tables |
 | **Infosys Prep Bank** | **649** | 🎯 **103 Directly Linked Play Cards** | High-frequency Infosys questions link straight to interactive Play Cards (plus one-click **"Visualize My Code"** into the Live Java Sandbox) |
@@ -215,13 +215,13 @@ All **114 curated DSA problems** are listed below in **category-separated tables
 
 ### 🎯 Two Pointers
 
-[![Problems](https://img.shields.io/badge/Problems-4-06B6D4?style=flat-square)](#) [![Play Cards](https://img.shields.io/badge/Play_Cards-4_Views-10B981?style=flat-square)](#)
+[![Problems](https://img.shields.io/badge/Problems-4-06B6D4?style=flat-square)](#) [![Play Cards](https://img.shields.io/badge/Play_Cards-6_Views-10B981?style=flat-square)](#)
 
 > *Converging Ends, Sorted Search, Container Bottlenecks & Trapping Rain Water*
 
 | # | Problem Title | Difficulty | Tags | Play Cards & Approaches | Core Pattern | Time / Space |
 | :---: | :--- | :---: | :--- | :--- | :--- | :---: |
-| `#125` | **Valid Palindrome** | 🟢 Easy | `Two Pointers` `Strings` | 🎬 Interactive Play Card | Two Pointers Converging with Predicate Skip | `O(n)` / `O(1)` |
+| `#125` | **Valid Palindrome** | 🟢 Easy | `Two Pointers` `Strings` | **3 Play Cards:**<br/>🎬 In-Place Two Pointers (LeetCode 125)<br/>🎬 Sentence Palindrome — Two Pointers (GFG Expected)<br/>🎬 Sentence Palindrome — Normalize & Reverse (GFG Naive) | Two Pointers Converging with Predicate Skip | `O(n)` / `O(1)` |
 | `#167` | **Two Sum II - Input Array Is Sorted** | 🟡 Medium | `Two Pointers` `Arrays` | 🎬 Interactive Play Card | Bilateral Converging Two Pointers on Sorted Arrays | `O(n)` / `O(1)` |
 | `#42` | **Trapping Rain Water** | 🔴 Hard | `Two Pointers` `Arrays` | 🎬 Interactive Play Card | Two Pointers Converging on Limiting Bottleneck | `O(n)` / `O(1)` |
 | `#11` | **Container With Most Water** | 🟡 Medium | `Two Pointers` `Arrays` `Greedy` | 🎬 Interactive Play Card | Two-Pointer Inward Contraction with Greedy Elimination | `O(n)` / `O(1)` |
@@ -653,6 +653,6 @@ Designed as an **isolated placement readiness workspace** (tracked separately fr
 <div align="center">
 
 ### 🧭 Built for Complete Coding, SQL, Company & Placement Mastery
-**114 DSA Play Card Problems** • **195 Animated Visualizers** • **693 Companies & Sheets** • **649 Infosys Questions** • **29 SQL Modules** • **1,612 Aptitude Questions**
+**114 DSA Play Card Problems** • **197 Animated Visualizers** • **693 Companies & Sheets** • **649 Infosys Questions** • **29 SQL Modules** • **1,612 Aptitude Questions**
 
 </div>

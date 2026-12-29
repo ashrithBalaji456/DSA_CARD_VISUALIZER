@@ -3902,6 +3902,111 @@ export const PROBLEMS: DSAProblem[] = [
     "spaceComplexity": "O(1)",
     "spaceComplexityExplanation": "Requires no string copies, regex filtering buffers, or reversed string allocations.",
     "visualizerUrl": "/visualizers/valid_palindrome_visualizer.html",
+    "solutions": [
+      {
+        "id": "two-pointers-leetcode-125",
+        "label": "In-Place Two Pointers (LeetCode 125)",
+        "badge": "Optimal · O(n), O(1)",
+        "approach": "In-Place Converging Two Pointers: Position left = 0 and right = s.length - 1. While left < right, skip non-alphanumeric characters at both ends, then compare Character.toLowerCase(s[left]) with Character.toLowerCase(s[right]). Return false on mismatch; otherwise move inward and return true if they cross.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/valid_palindrome_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize Edge Pointers",
+            "description": "Initialize left = 0 at start and right = s.length - 1 at end.",
+            "stateSnapshot": "left = 0, right = n - 1",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Skip Non-Alphanumeric Chars",
+            "description": "Advance left while left < right and !isLetterOrDigit(s[left]). Decrement right while left < right and !isLetterOrDigit(s[right]).",
+            "stateSnapshot": "Skip punctuation & spaces",
+            "highlight": "Filter"
+          },
+          {
+            "step": 3,
+            "title": "Case-Insensitive Match",
+            "description": "Compare toLower(s[left]) === toLower(s[right]). If mismatch, return false; otherwise left++, right--.",
+            "stateSnapshot": "toLower(s[left]) === toLower(s[right])",
+            "highlight": "Compare"
+          }
+        ]
+      },
+      {
+        "id": "sentence-palindrome-two-pointers",
+        "label": "Sentence Palindrome — Two Pointers (GFG Expected)",
+        "badge": "Expected · GFG O(n), O(1)",
+        "approach": "GFG Sentence Palindrome with a 4-branch else-if gate inside while (i < j): skip left if !Character.isLetterOrDigit(s.charAt(i)), else skip right if !Character.isLetterOrDigit(s.charAt(j)), else compare Character.toLowerCase() on both ends and advance inward on match, else return false early.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/sentence_palindrome_two_pointers_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Set Two Pointers i & j",
+            "description": "Initialize i = 0 and j = s.length() - 1 with zero auxiliary heap allocations.",
+            "stateSnapshot": "i = 0, j = n - 1",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Skip Non-Alphanumeric Ends",
+            "description": "If !isLetterOrDigit(s[i]) execute i++; else if !isLetterOrDigit(s[j]) execute j--.",
+            "stateSnapshot": "Skip invalid left/right char",
+            "highlight": "Filter"
+          },
+          {
+            "step": 3,
+            "title": "Compare Lowercase Pair",
+            "description": "If toLowerCase(s[i]) == toLowerCase(s[j]), do i++ and j--; else return false immediately.",
+            "stateSnapshot": "return false on mismatch",
+            "highlight": "Compare"
+          },
+          {
+            "step": 4,
+            "title": "Return True on Crossing",
+            "description": "Once i >= j with no mismatches, return true.",
+            "stateSnapshot": "return true",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "sentence-palindrome-normalize-reverse",
+        "label": "Sentence Palindrome — Normalize & Reverse (GFG Naive)",
+        "badge": "Naive · O(n), O(n)",
+        "approach": "Filter s.toCharArray() into a StringBuilder s1 containing only lowercased alphanumeric characters, construct a second StringBuilder rev from s1.toString(), call rev.reverse(), and compare s1.toString().equals(rev.toString()).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "visualizerUrl": "/visualizers/sentence_palindrome_normalize_reverse_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Filter & Lowercase into s1",
+            "description": "Walk s.toCharArray(); for each letter or digit, append Character.toLowerCase(ch) to StringBuilder s1.",
+            "stateSnapshot": "s1 = normalized alphanumeric string",
+            "highlight": "Filter"
+          },
+          {
+            "step": 2,
+            "title": "Copy & Reverse rev",
+            "description": "Create StringBuilder rev = new StringBuilder(s1.toString()) and call rev.reverse().",
+            "stateSnapshot": "rev = reverse(s1)",
+            "highlight": "Reverse"
+          },
+          {
+            "step": 3,
+            "title": "Compare Content Equality",
+            "description": "Return s1.toString().equals(rev.toString()) (using .toString() because StringBuilder does not override .equals()).",
+            "stateSnapshot": "return s1.toString().equals(rev.toString())",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
     "addedDate": "2026-11-19",
     "keyObservations": [
       "Pre-filtering the string with regex or building a new string requires O(n) extra heap memory; two pointers do it in O(1) space.",

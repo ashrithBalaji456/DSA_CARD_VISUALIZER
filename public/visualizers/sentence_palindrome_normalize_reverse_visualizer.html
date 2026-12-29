@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sentence Palindrome (Normalization &amp; Reverse Check — O(n) Time, O(n) Space) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(16, 185, 129, 0.32));
+            border: 1px solid rgba(125, 211, 252, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Liquid-Glass Character Tiles */
+        .char-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.52), rgba(15, 23, 42, 0.78));
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.28s ease;
+        }
+        .char-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .char-tile.is-upper {
+            background: linear-gradient(160deg, rgba(245, 158, 11, 0.28), rgba(120, 53, 15, 0.22) 55%, rgba(15, 23, 42, 0.72));
+            border-color: rgba(251, 191, 36, 0.62);
+        }
+        .char-tile.is-lower {
+            background: linear-gradient(160deg, rgba(56, 189, 248, 0.28), rgba(14, 116, 144, 0.2) 55%, rgba(8, 47, 73, 0.62));
+            border-color: rgba(125, 211, 252, 0.6);
+        }
+        .char-tile.is-digit {
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.28), rgba(6, 95, 70, 0.22) 55%, rgba(6, 78, 59, 0.62));
+            border-color: rgba(110, 231, 183, 0.62);
+        }
+        .char-tile.is-symbol {
+            background: linear-gradient(160deg, rgba(51, 65, 85, 0.3), rgba(15, 23, 42, 0.65));
+            border: 1.5px dashed rgba(148, 163, 184, 0.34);
+            opacity: 0.62;
+        }
+        .char-tile.is-skipped-done {
+            opacity: 0.32;
+            filter: grayscale(0.75);
+        }
+        .char-tile.is-kept-done {
+            opacity: 0.85;
+            border-color: rgba(52, 211, 153, 0.62);
+        }
+        .char-tile.is-active-ch {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.62) !important;
+            transform: translateY(-5px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 25;
+        }
+        .char-tile.is-active-keep {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.65) !important;
+            transform: translateY(-5px) scale(1.08);
+            opacity: 1 !important;
+            z-index: 26;
+        }
+        .char-tile.is-active-drop {
+            outline: 2.5px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.62) !important;
+            transform: translateY(3px) scale(0.98);
+            opacity: 0.9 !important;
+            z-index: 24;
+        }
+        .char-tile.is-newest {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.68) !important;
+            transform: scale(1.08);
+            z-index: 26;
+        }
+        .char-tile.is-rev-tile {
+            background: linear-gradient(160deg, rgba(168, 85, 247, 0.3), rgba(88, 28, 135, 0.24) 55%, rgba(30, 27, 75, 0.72));
+            border-color: rgba(196, 181, 253, 0.66);
+        }
+        .char-tile.is-eq-ok {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 1px;
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.36), rgba(6, 78, 59, 0.68)) !important;
+            border-color: #34d399 !important;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+        }
+        .char-tile.is-eq-bad {
+            outline: 2.5px solid #fb7185 !important;
+            outline-offset: 1px;
+            background: linear-gradient(160deg, rgba(244, 63, 94, 0.38), rgba(136, 19, 55, 0.72)) !important;
+            border-color: #fb7185 !important;
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.58);
+        }
+
+        /* Glossy Bulky Liquid Bar inside Tiles */
+        .bulky-bar {
+            position: relative;
+            width: 100%;
+            border-radius: 7px 7px 4px 4px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.36), inset 0 -3px 7px rgba(2, 6, 23, 0.46);
+            transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bulky-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.35));
+        }
+
+        /* Smoothly Gliding Pointer */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 560px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 2px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.8px;
+            line-height: 1.56;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.16));
+            border-left-color: #38bdf8;
+            box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #7dd3fc; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.42s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-purple-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 shrink-0">
+                        ⇄
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-emerald-200 bg-clip-text text-transparent truncate">
+                            Sentence Palindrome — [Naive Approach] Normalization &amp; Reverse Check
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                            <span>Filter Alphanumeric &amp; Lowercase (s → s1) • Copy &amp; Reverse (s1 → rev) • Check s1.equals(rev) • O(n) Time &amp; Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeNormTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    s1: ""
+                </span>
+                <span id="badgeOutTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    stdout: pending
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM SENTENCE INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-sky-400 min-w-[280px]">
+                        <option value="0">1: Supplied Example 1 ("Too hot to hoot." → true)</option>
+                        <option value="1">2: Supplied Example 2 ("Abc 012..##  10cbA" → true)</option>
+                        <option value="2">3: Supplied Example 3 ("ABC $. def01ASDF.." → false)</option>
+                        <option value="3">4: Edge — Digits vs Letter ("0P" → false)</option>
+                        <option value="4">5: Edge — Symbols Only ("   ..!!  " → true, empty s1)</option>
+                        <option value="5">6: Edge — Mixed Case &amp; Punct ("No 'x' in Nixon" → true)</option>
+                        <option value="6">7: Edge — Single Letter ("a" → true)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">s (0–24 chars):</span>
+                    <input id="customSentence" type="text" value="Too hot to hoot." maxlength="24" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-48 sm:w-56 outline-none focus:border-sky-400" aria-label="Sentence string s" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Check Palindrome
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): VISUALIZATION & VARIABLE TRACKING -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiChCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>CHAR ch</span>
+                            <span class="text-sky-400 text-xs">c</span>
+                        </div>
+                        <div id="kpiCh" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiChSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Current char</div>
+                    </div>
+
+                    <div id="kpiS1Card" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>s1 (LEN)</span>
+                            <span class="text-emerald-300 text-xs">a–z0–9</span>
+                        </div>
+                        <div id="kpiS1Len" class="font-mono-code text-base font-bold text-emerald-200 mt-1 truncate">—</div>
+                        <div id="kpiS1Sub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Normalized kept</div>
+                    </div>
+
+                    <div id="kpiRevCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>rev STATUS</span>
+                            <span class="text-purple-300 text-xs">⇄</span>
+                        </div>
+                        <div id="kpiRev" class="font-mono-code text-xs sm:text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiRevSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Mirrored buffer</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>STDOUT ★</span>
+                            <span class="text-amber-400 font-mono-code text-[11px]">&gt;_</span>
+                        </div>
+                        <div id="kpiStdout" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">pending</div>
+                        <div id="kpiStdoutSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(n) · O(n)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sky-300 text-sm">⇄</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Alphanumeric Filter (s → s1), Physical Reversal (rev.reverse()) &amp; Equals Match
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: 3-STAGE PIPELINE TRACKER -->
+                            <div class="grid grid-cols-3 gap-1.5 font-mono-code text-[10px]">
+                                <div id="pipe1" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">1. Filter &amp; Lowercase</div>
+                                <div id="pipe2" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">2. Copy &amp; rev.reverse()</div>
+                                <div id="pipe3" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">3. s1.equals(rev)</div>
+                            </div>
+
+                            <!-- PART B: ORIGINAL INPUT STRING s -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="srcTitle">String s = "Too hot to hoot." (len = 16)</span>
+                                    </span>
+                                    <div class="flex items-center gap-2 text-[9px] text-slate-400">
+                                        <span class="text-amber-300">■ UPPER→lower</span>
+                                        <span class="text-sky-300">■ lower</span>
+                                        <span class="text-emerald-300">■ digit</span>
+                                        <span class="text-slate-400">□ skip</span>
+                                    </div>
+                                </div>
+                                <div id="srcScrollBox" class="stream-scroll px-3 py-2 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[126px] flex items-center">
+                                    <div id="srcInnerWrap" class="relative mx-auto w-max pt-6 pb-1 px-2">
+                                        <div id="ptrCh" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">ch ↓</div>
+                                        <div id="srcStripInner" class="flex items-end gap-1.5 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: LIVE FILTER & CASE-CONVERSION GATE -->
+                            <div id="filterGateBox" class="glass-subcard rounded-2xl p-2.5 border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all">
+                                <div id="filterGateExpr" class="text-slate-300">
+                                    Character.isLetterOrDigit(ch) &nbsp;→&nbsp; s1.append(Character.toLowerCase(ch))
+                                </div>
+                                <span id="filterGateBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400 self-start sm:self-auto shrink-0">Idle</span>
+                            </div>
+
+                            <!-- PART D: ALIGNED NORMALIZED s1 & REVERSED rev TAPES (COLUMN-LOCKED FOR COMPARISON!) -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span id="alignedTitle">StringBuilder s1 (normalized) vs. StringBuilder rev (reversed)</span>
+                                    </span>
+                                    <span id="alignedStatus" class="text-purple-300 font-semibold">Not yet allocated</span>
+                                </div>
+
+                                <div id="alignedScrollBox" class="stream-scroll px-3 py-3 rounded-xl bg-slate-950/60 border border-emerald-400/25 min-h-[164px] flex items-center">
+                                    <div id="alignedInnerWrap" class="relative mx-auto w-max space-y-2 px-2 py-1 font-mono-code">
+                                        <!-- Row 1: s1 -->
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-11 text-[10px] font-bold text-emerald-300 text-right shrink-0">s1:</span>
+                                            <div id="s1StripInner" class="flex items-end gap-1.5 min-h-[56px]"></div>
+                                        </div>
+                                        <!-- Row 2: Match Indicators (visible during s1.equals(rev)) -->
+                                        <div id="eqLinkRow" class="flex items-center gap-2 hidden">
+                                            <span class="w-11 text-[9px] font-bold text-slate-500 text-right shrink-0">==</span>
+                                            <div id="eqLinkInner" class="flex items-center gap-1.5"></div>
+                                        </div>
+                                        <!-- Row 3: rev -->
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-11 text-[10px] font-bold text-purple-300 text-right shrink-0">rev:</span>
+                                            <div id="revStripInner" class="flex items-end gap-1.5 min-h-[56px]"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART E: FINAL EQUALITY SUMMARY STRIP -->
+                            <div id="verdictBanner" class="glass-subcard rounded-2xl p-2.5 border border-white/15 flex flex-wrap items-center justify-between gap-2 font-mono-code text-[11px] transition-all">
+                                <span id="verdictExpr" class="text-slate-400">
+                                    s1.toString().equals(rev.toString()) → awaiting execution
+                                </span>
+                                <span id="verdictPill" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Pending</span>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG arcs layer -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc" />
+                                </marker>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying elements overlay -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Step Narration Bar -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">main() / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">s = "Too hot to hoot."</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to filter alphanumeric characters from s into lowercase s1, copy &amp; physically reverse rev, and compare s1.equals(rev)!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">GfG.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Line 21
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. DEDICATED LIVE STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_10px_#c084fc]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → isPalinSent) &amp; Heap Objects
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts cannot be determined from source code alone—they depend on JVM compressed OOPs, Compact Strings, and <code class="font-mono-code">StringBuilder</code> capacity). Notice why space is <code class="font-mono-code text-purple-300">O(n)</code>: we allocate <code class="font-mono-code">s.toCharArray()</code>, <code class="font-mono-code text-emerald-300">StringBuilder s1</code>, <code class="font-mono-code text-purple-300">StringBuilder rev</code>, and temporary <code class="font-mono-code">.toString()</code> snapshots on the Heap!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Modeled Chars: <strong id="memChars" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — String s</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-purple-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span id="memAuxSpace" class="text-purple-300 font-bold">O(n) — s1, rev, char[]</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — boolean</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[220px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2.5 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">s, char[], s1, rev &amp; toString()</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Explanation &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: COMPLETE ORIGINAL PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Sentence Palindrome</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/35">[Naive Approach] Normalization &amp; Reverse Check • O(n) Time • O(n) Space</span>
+                    </div>
+                    <p>
+                        Given a sentence <code class="font-mono-code text-sky-300">s</code>, determine whether it is a palindrome sentence or not. A palindrome sentence is a sequence of characters that reads the same forward and backward after:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 text-xs text-slate-300 pl-1">
+                        <li>Converting all uppercase letters to lowercase.</li>
+                        <li>Removing all non-alphanumeric characters (i.e., ignore spaces, punctuation, and symbols).</li>
+                    </ul>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>
+                            <div><strong>Example 1:</strong> s = <code class="text-white">"Too hot to hoot."</code> → Output: <strong class="text-emerald-300">true</strong></div>
+                            <div class="text-slate-400 pl-2">Explanation: If we remove all non-alphanumeric characters and convert all uppercase letters to lowercase, string s will become "toohottohoot" which is a palindrome.</div>
+                        </div>
+                        <div>
+                            <div><strong>Example 2:</strong> s = <code class="text-white">"Abc 012..##  10cbA"</code> → Output: <strong class="text-emerald-300">true</strong></div>
+                            <div class="text-slate-400 pl-2">Explanation: String s becomes "abc01210cba" which is a palindrome.</div>
+                        </div>
+                        <div>
+                            <div><strong>Example 3:</strong> s = <code class="text-white">"ABC $. def01ASDF.."</code> → Output: <strong class="text-rose-300">false</strong></div>
+                            <div class="text-slate-400 pl-2">Explanation: String s becomes "abcdef01asdf" which is not a palindrome.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Naive Approach Steps (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1.5 text-slate-300 text-[11px]">
+                            <li>Traverse and filter out all non-alphanumeric characters and convert all uppercase letters to lowercase. This ensures that the comparison is not affected by spaces, punctuation, or letter casing.</li>
+                            <li>Once the string is normalized, compare it with its reverse. If both are identical, the sentence is a palindrome; otherwise, it is not.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-purple-300 uppercase tracking-wider mb-1">Important Java Detail</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            Notice <code class="font-mono-code">s1.toString().equals(rev.toString())</code>: in Java, <code class="font-mono-code">StringBuilder</code> does <strong>not</strong> override <code class="font-mono-code">.equals()</code> (calling <code class="font-mono-code">s1.equals(rev)</code> would compare object references and always return <code class="font-mono-code">false</code>!). Converting both with <code class="font-mono-code">.toString()</code> compares character contents correctly!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: EXPLANATION & WALKTHROUGH -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Algorithm Explanation (Simple English)</h3>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong class="text-amber-300">Key observation:</strong> Formatting differences (spaces, punctuation, capitalization) don't count—only lowercase letters and digits matter.</li>
+                        <li><strong class="text-emerald-300">Phase 1 (Normalize into <code class="font-mono-code">s1</code>):</strong> Walk every character <code class="font-mono-code">ch</code> in <code class="font-mono-code">s.toCharArray()</code>. If <code class="font-mono-code">Character.isLetterOrDigit(ch)</code> is true, append <code class="font-mono-code">Character.toLowerCase(ch)</code> to <code class="font-mono-code">StringBuilder s1</code>.</li>
+                        <li><strong class="text-purple-300">Phase 2 (Reverse copy <code class="font-mono-code">rev</code>):</strong> Construct a second mutable buffer <code class="font-mono-code">rev</code> from <code class="font-mono-code">s1.toString()</code> and call <code class="font-mono-code">rev.reverse()</code> so <code class="font-mono-code">s1</code> remains intact for comparison!</li>
+                        <li><strong class="text-sky-300">Phase 3 (Content equality):</strong> Return <code class="font-mono-code">s1.toString().equals(rev.toString())</code>.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Step-by-Step Walkthrough ("Too hot to hoot.")</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-sky-400/35">
+                            1. Filter &amp; lowercase: 'T'→'t', 'o','o', ' '(skip), 'h','o','t', ' '(skip), 't','o', ' '(skip), 'h','o','o','t', '.'(skip)
+                        </div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/35">
+                            2. Normalized <strong>s1</strong> = <strong class="text-emerald-300">"toohottohoot"</strong> (12 alphanumeric chars)
+                        </div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-purple-400/35">
+                            3. Copy into <strong>rev</strong> &amp; reverse → <strong class="text-purple-200">"toohottohoot"</strong>
+                        </div>
+                        <div class="p-1.5 rounded bg-emerald-500/12 border border-emerald-400/45">
+                            4. Compare s1.equals(rev): all 12 positions match ✓ ⇒ returns <strong class="text-emerald-300">true ★</strong>!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: TRADE-OFFS, COMPLEXITY & CORRECTNESS -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Why This Approach vs. Two Pointers?</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-sky-300">Normalization + Reverse (Used here):</strong> <code class="font-mono-code">O(n)</code> time, <code class="font-mono-code">O(n)</code> space. Extremely clear, readable, and great baseline—uses <code class="font-mono-code">StringBuilder</code> so appending stays <code class="font-mono-code">O(n)</code> (avoiding <code class="font-mono-code">O(n²)</code> <code class="font-mono-code">String += ch</code>!).</li>
+                        <li><strong class="text-emerald-300">Two Pointers In-Place (Expected Optimal):</strong> <code class="font-mono-code">O(n)</code> time and <strong><code class="font-mono-code">O(1)</code> auxiliary space</strong>—walks <code class="font-mono-code">i</code> from left and <code class="font-mono-code">j</code> from right, skipping non-alphanumerics without building <code class="font-mono-code">s1</code> or <code class="font-mono-code">rev</code>!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(n)</div>
+                            <p class="text-slate-400 mt-0.5">Filter loop <code class="font-mono-code">O(n)</code> + copy/reverse <code class="font-mono-code">O(m)</code> + <code class="font-mono-code">.equals()</code> <code class="font-mono-code">O(m)</code> where <code class="font-mono-code">m &le; n</code>.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-purple-300">O(n)</div>
+                            <p class="text-slate-400 mt-0.5">Stores <code class="font-mono-code">toCharArray()</code> (<code class="font-mono-code">n</code>), <code class="font-mono-code">s1</code> (<code class="font-mono-code">m</code>), <code class="font-mono-code">rev</code> (<code class="font-mono-code">m</code>), and <code class="font-mono-code">.toString()</code> copies.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Reverse-Index Bijection)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        Let s1 be the normalized sequence of length m. Calling rev.reverse() satisfies <code>rev[k] == s1[m - 1 - k]</code> for every 0 &le; k &lt; m.
+                    </p>
+                    <p class="text-slate-300">
+                        By definition, <code class="font-mono-code">s1</code> reads identically forward and backward iff <code class="font-mono-code">s1[k] == s1[m - 1 - k]</code> for all <code class="font-mono-code">k ∈ [0..m-1]</code>—which is logically equivalent to <code class="font-mono-code">s1.toString().equals(rev.toString())</code>. (When <code class="font-mono-code">m = 0</code> or <code class="font-mono-code">1</code>, both strings are vacuously equal, returning <code class="font-mono-code">true</code>!)
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. JAVA SOURCE CODE (26 LINES, SINGLE-LINE FORMATTED)
+           ========================================================================= */
+        const JAVA_CODE_LINES = [
+            'class GfG {',
+            '    static boolean isPalinSent(String s) {',
+            '',
+            '        // create a new string having only',
+            '        // alphanumeric characters',
+            '        StringBuilder s1 = new StringBuilder();',
+            '        for (char ch : s.toCharArray()) {',
+            '            if (Character.isLetterOrDigit(ch)) {',
+            '                s1.append(Character.toLowerCase(ch));',
+            '            }',
+            '        }',
+            '',
+            '        // find reverse of this new string',
+            '        StringBuilder rev = new StringBuilder(s1.toString());',
+            '        rev.reverse();',
+            '',
+            '        // compare string and its reverse',
+            '        return s1.toString().equals(rev.toString());',
+            '    }',
+            '',
+            '    public static void main(String[] args) {',
+            '',
+            '        String s = "Too hot to hoot.";',
+            '        System.out.println(isPalinSent(s) ? "true" : "false");',
+            '    }',
+            '}'
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. "Too hot to hoot." → true',
+                s: 'Too hot to hoot.',
+                norm: 'toohottohoot',
+                expected: 'true',
+                why: 'Uppercase \'T\' converts to \'t\', spaces and \'.\' are stripped → "toohottohoot" matches its reverse!',
+                how: 'All 12 aligned positions match in s1.equals(rev) → prints "true".'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. "Abc 012..##  10cbA" → true',
+                s: 'Abc 012..##  10cbA',
+                norm: 'abc01210cba',
+                expected: 'true',
+                why: 'Tests digits kept alongside letters while spaces, dots, and \'#\' symbols are ignored → "abc01210cba"!',
+                how: 'All 11 aligned positions match → prints "true".'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 3',
+                title: '3. "ABC $. def01ASDF.." → false',
+                s: 'ABC $. def01ASDF..',
+                norm: 'abcdef01asdf',
+                expected: 'false',
+                why: 'Strips spaces/symbols and lowercases → "abcdef01asdf" vs reverse "fdsa10fedcba" differ immediately at index 0!',
+                how: 's1.equals(rev) returns false → prints "false".'
+            },
+            {
+                id: 3,
+                badge: 'Derived Edge Case',
+                title: '4. "0P" (Digit vs Letter) → false',
+                s: '0P',
+                norm: '0p',
+                expected: 'false',
+                why: 'Classic trap: ASCII \'0\' (48) and \'P\' (80) differ by 32 just like \'A\'-\'a\', yet \'0\' is a digit and never lowercases!',
+                how: 's1 = "0p", rev = "p0" → returns false.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. "   ..!!  " (Symbols Only) → true',
+                s: '   ..!!  ',
+                norm: '',
+                expected: 'true',
+                why: 'Every character fails isLetterOrDigit(), leaving empty normalized string "" which equals its reverse "".',
+                how: 'rev.reverse() is a no-op; "".equals("") returns true.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. "No \'x\' in Nixon" → true',
+                s: "No 'x' in Nixon",
+                norm: 'noxinnixon',
+                expected: 'true',
+                why: 'Combines apostrophes, spaces, and mixed case around a central palindrome.',
+                how: 's1 = rev = "noxinnixon" → prints "true".'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. "a" (Single Char) → true',
+                s: 'a',
+                norm: 'a',
+                expected: 'true',
+                why: 'Minimum non-empty alphanumeric input: a 1-character string always equals its reverse.',
+                how: 's1 = rev = "a" → prints "true".'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let currentS = PRESETS[0].s;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeNormTop: document.getElementById('badgeNormTop'),
+            badgeOutTop: document.getElementById('badgeOutTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customSentence: document.getElementById('customSentence'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiChCard: document.getElementById('kpiChCard'),
+            kpiCh: document.getElementById('kpiCh'),
+            kpiChSub: document.getElementById('kpiChSub'),
+            kpiS1Card: document.getElementById('kpiS1Card'),
+            kpiS1Len: document.getElementById('kpiS1Len'),
+            kpiS1Sub: document.getElementById('kpiS1Sub'),
+            kpiRevCard: document.getElementById('kpiRevCard'),
+            kpiRev: document.getElementById('kpiRev'),
+            kpiRevSub: document.getElementById('kpiRevSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiStdout: document.getElementById('kpiStdout'),
+            kpiStdoutSub: document.getElementById('kpiStdoutSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            pipe1: document.getElementById('pipe1'),
+            pipe2: document.getElementById('pipe2'),
+            pipe3: document.getElementById('pipe3'),
+            srcTitle: document.getElementById('srcTitle'),
+            srcScrollBox: document.getElementById('srcScrollBox'),
+            srcInnerWrap: document.getElementById('srcInnerWrap'),
+            ptrCh: document.getElementById('ptrCh'),
+            srcStripInner: document.getElementById('srcStripInner'),
+            filterGateBox: document.getElementById('filterGateBox'),
+            filterGateExpr: document.getElementById('filterGateExpr'),
+            filterGateBadge: document.getElementById('filterGateBadge'),
+            alignedTitle: document.getElementById('alignedTitle'),
+            alignedStatus: document.getElementById('alignedStatus'),
+            alignedScrollBox: document.getElementById('alignedScrollBox'),
+            alignedInnerWrap: document.getElementById('alignedInnerWrap'),
+            s1StripInner: document.getElementById('s1StripInner'),
+            eqLinkRow: document.getElementById('eqLinkRow'),
+            eqLinkInner: document.getElementById('eqLinkInner'),
+            revStripInner: document.getElementById('revStripInner'),
+            verdictBanner: document.getElementById('verdictBanner'),
+            verdictExpr: document.getElementById('verdictExpr'),
+            verdictPill: document.getElementById('verdictPill'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memChars: document.getElementById('memChars'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            memAuxSpace: document.getElementById('memAuxSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. CHARACTER CLASSIFICATION HELPERS (Mirrors Java Character API)
+           ===================================================================== */
+        function isJavaLetterOrDigit(ch) {
+            try {
+                return /^[\p{L}\p{N}]$/u.test(ch);
+            } catch (_) {
+                return /^[a-zA-Z0-9]$/.test(ch);
+            }
+        }
+
+        function classifyChar(ch) {
+            if (!isJavaLetterOrDigit(ch)) return 'symbol';
+            if (/^[0-9]$/.test(ch)) return 'digit';
+            if (ch !== ch.toLowerCase()) return 'upper';
+            return 'lower';
+        }
+
+        function displayChar(ch) {
+            return ch === ' ' ? '␣' : ch;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        /* =====================================================================
+           4. AUDIO & HAPTICS (Synthesized Web Audio API, zero external URLs)
+           ===================================================================== */
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.08, type = 'sine', gainPeak = 0.1) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 10) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'append') {
+                playTone(step.flightEvent.lowered ? 760 : 660, 0.09, 'triangle', 0.12);
+                triggerHaptic(10);
+            } else if (step.flightEvent?.kind === 'reverse') {
+                playTone(580, 0.16, 'triangle', 0.14);
+                triggerHaptic([16, 12, 22]);
+            } else if (step.eqVerdict !== null && step.line === 18 && step.eqCompared) {
+                playTone(step.eqVerdict ? 880 : 280, 0.16, step.eqVerdict ? 'triangle' : 'sawtooth', 0.14);
+                triggerHaptic([18, 12, 26]);
+            } else if (step.filterDecision === false) {
+                playTone(300, 0.06, 'sine', 0.07);
+                triggerHaptic(6);
+            } else if (step.isDone) {
+                playTone(step.stdoutVal === 'true' ? 920 : 320, 0.18, 'sine', 0.14);
+                triggerHaptic([28, 18, 40]);
+            } else {
+                playTone(430, 0.05, 'sine', 0.06);
+                triggerHaptic(6);
+            }
+        }
+
+        /* =====================================================================
+           5. JAVA CODE PANEL (STRICT SINGLE-LINE HIGHLIGHTING)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(class|public|static|void|boolean|char|for|if|return|new)\b|\b(GfG|String|StringBuilder|Character|System)\b|\b(isPalinSent|main|toCharArray|isLetterOrDigit|toLowerCase|append|toString|reverse|equals|println)\b(?=\()/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           6. COMPLETE STEP-BY-STEP EXECUTION TRACE (STRICT SINGLE-LINE!)
+           ===================================================================== */
+        function generateSteps(s) {
+            const trace = [];
+            const n = s.length;
+
+            let mainActive = true;
+            let fnActive = false;
+            let sLoaded = false;
+            let charsActive = false;
+            let s1Items = null;  // [{ id, ch, srcIdx, lowered }]
+            let revItems = null; // [{ id, ch, origPos }]
+            let revReversed = false;
+            let str1Snap = null; // s1.toString() for rev constructor
+            let cmpStr1 = null;  // s1.toString() on Line 19
+            let cmpStr2 = null;  // rev.toString() on Line 19
+            let eqCompared = false;
+            let eqVerdict = null;
+            let returnedBool = undefined;
+            let stdoutVal = null;
+            let activePipe = 1;
+            let curChIdx = -1;
+            let curCh = undefined;
+            let srcStates = Array(n).fill(null); // null | 'kept' | 'skip'
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], totalChars: 0, activeRefs: 0 };
+                }
+
+                const frames = [];
+                if (fnActive) {
+                    const fvars = [{ name: 's', value: '@Str0', isRef: true, targetId: 'heap-s', tone: 'sky' }];
+                    if (s1Items !== null) fvars.push({ name: 's1', value: `@SB1(${s1Items.length})`, isRef: true, targetId: 'heap-s1', tone: 'emerald' });
+                    if (curCh !== undefined) fvars.push({ name: 'ch', value: `'${displayChar(curCh)}'`, isRef: false, tone: classifyChar(curCh) === 'symbol' ? 'rose' : 'amber' });
+                    if (revItems !== null) fvars.push({ name: 'rev', value: `@SB2(${revItems.length})`, isRef: true, targetId: 'heap-rev', tone: 'purple' });
+                    frames.push({ title: 'isPalinSent(String)', badge: 'TOP FRAME', active: true, tone: 'sky', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (sLoaded) mvars.push({ name: 's', value: '@Str0', isRef: true, targetId: 'heap-s', tone: 'sky' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (sLoaded) {
+                    heapObjs.push({ id: 'heap-s', title: `@Str0 String s (${n})`, status: 'INPUT', detail: `"${s}"`, tone: 'sky', reachable: mainActive || fnActive });
+                }
+                if (charsActive) {
+                    heapObjs.push({ id: 'heap-chars', title: `@Chars0 char[${n}]`, status: fnActive && curChIdx >= 0 ? 'ITERATING' : 'GC ELIGIBLE', detail: 's.toCharArray() temp copy', tone: 'amber', reachable: fnActive && curChIdx >= 0 });
+                }
+                if (s1Items !== null) {
+                    heapObjs.push({ id: 'heap-s1', title: `@SB1 StringBuilder s1 (${s1Items.length})`, status: fnActive ? 'AUX O(n)' : 'GC ELIGIBLE', detail: `"${s1Items.map((x) => x.ch).join('')}"`, tone: 'emerald', reachable: fnActive });
+                }
+                if (str1Snap !== null) {
+                    heapObjs.push({ id: 'heap-snap', title: `@Str1 String (${str1Snap.length})`, status: 'TEMP COPY', detail: `"${str1Snap}" (s1.toString())`, tone: 'amber', reachable: fnActive });
+                }
+                if (revItems !== null) {
+                    heapObjs.push({ id: 'heap-rev', title: `@SB2 StringBuilder rev (${revItems.length})`, status: fnActive ? (revReversed ? 'REVERSED' : 'AUX O(n)') : 'GC ELIGIBLE', detail: `"${revItems.map((x) => x.ch).join('')}"`, tone: 'purple', reachable: fnActive });
+                }
+                if (cmpStr1 !== null && cmpStr2 !== null) {
+                    heapObjs.push({ id: 'heap-cmp', title: `@Str2 / @Str3`, status: fnActive ? 'EQUALS CHECK' : 'GC ELIGIBLE', detail: `"${cmpStr1}" vs "${cmpStr2}"`, tone: eqVerdict ? 'emerald' : 'rose', reachable: fnActive });
+                }
+
+                const totalChars = (sLoaded ? n : 0)
+                    + (charsActive && curChIdx >= 0 ? n : 0)
+                    + (s1Items ? s1Items.length : 0)
+                    + (revItems ? revItems.length : 0);
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return { jvmExited: false, frames, heapObjs, totalChars, activeRefs };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                filterHtml = null,
+                filterBadge = 'Idle',
+                filterTone = 'neutral',
+                filterDecision = null, // true | false | null
+                alignedStatus = 'Not yet allocated',
+                newestS1Idx = -1,
+                flightEvent = null,    // { kind: 'append'|'copy'|'reverse', srcIdx, dstIdx, rawCh, lowerCh, lowered }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    filterHtml,
+                    filterBadge,
+                    filterTone,
+                    filterDecision,
+                    alignedStatus,
+                    newestS1Idx,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    s, n,
+                    activePipe,
+                    mainActive,
+                    fnActive,
+                    sLoaded,
+                    curChIdx,
+                    curCh,
+                    srcStates: [...srcStates],
+                    s1Items: s1Items ? s1Items.map((x) => ({ ...x })) : null,
+                    revItems: revItems ? revItems.map((x) => ({ ...x })) : null,
+                    revReversed,
+                    eqCompared,
+                    eqVerdict,
+                    returnedBool,
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 21: main() start
+            pushStep({ line: 21, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 23: String s = ...
+            sLoaded = true;
+            pushStep({
+                line: 23,
+                phase: `Init s (len ${n})`,
+                narration: `Allocates String @Str0 s = "${s}" (${n} characters) on the Heap.`
+            });
+
+            // Line 24: Call site isPalinSent(s)
+            pushStep({
+                line: 24,
+                phase: 'Call isPalinSent(s)',
+                narration: `Calls isPalinSent(s) — pushing a 2nd Call Stack frame!`
+            });
+
+            // Line 2: Enter isPalinSent
+            fnActive = true;
+            pushStep({
+                line: 2,
+                phase: 'Enter isPalinSent()',
+                narration: `isPalinSent(String s) frame pushed with reference @Str0 ("${s}").`
+            });
+
+            // Line 6: StringBuilder s1 = new StringBuilder();
+            s1Items = [];
+            pushStep({
+                line: 6,
+                phase: 'Init StringBuilder s1',
+                narration: 'Allocates empty mutable StringBuilder @SB1 s1 on the Heap (avoids O(n²) String concatenation!).',
+                alignedStatus: 's1 = "" (empty)'
+            });
+
+            // Lines 7-11: for (char ch : s.toCharArray())
+            charsActive = true;
+            for (let i = 0; i < n; i++) {
+                const ch = s[i];
+                const dCh = displayChar(ch);
+                curChIdx = i;
+                curCh = ch;
+                const kind = classifyChar(ch);
+
+                pushStep({
+                    line: 7,
+                    phase: i === 0 ? `toCharArray() → ch = '${dCh}'` : `Next ch = '${dCh}' (${i + 1}/${n})`,
+                    narration: i === 0
+                        ? `Calls s.toCharArray() (creates @Chars0) and loads first character ch = '${dCh}' at index 0.`
+                        : `Enhanced for-loop advances to index ${i}: ch = '${dCh}'.`,
+                    filterHtml: `Inspecting s[${i}] = <strong class="text-sky-300">'${escapeHtml(dCh)}'</strong> (${kind === 'upper' ? 'uppercase letter' : (kind === 'lower' ? 'lowercase letter' : (kind === 'digit' ? 'digit' : 'non-alphanumeric'))})`,
+                    filterBadge: `s[${i}] = '${dCh}'`,
+                    filterTone: 'sky',
+                    alignedStatus: `s1 = "${s1Items.map((x) => x.ch).join('')}" (${s1Items.length})`
+                });
+
+                // Line 8: if (Character.isLetterOrDigit(ch))
+                const keep = isJavaLetterOrDigit(ch);
+                if (!keep) srcStates[i] = 'skip';
+
+                pushStep({
+                    line: 8,
+                    phase: keep ? `isLetterOrDigit('${dCh}') → true` : `isLetterOrDigit('${dCh}') → false (skip)`,
+                    narration: keep
+                        ? `Character.isLetterOrDigit('${dCh}') is TRUE → keep '${dCh}' and convert to lowercase on Line 9!`
+                        : `Character.isLetterOrDigit('${dCh}') is FALSE → ignore non-alphanumeric symbol '${dCh}'!`,
+                    filterHtml: keep
+                        ? `isLetterOrDigit('<strong class="text-emerald-300">${escapeHtml(dCh)}</strong>') == <strong class="text-emerald-300">TRUE ✓</strong>`
+                        : `isLetterOrDigit('<strong class="text-rose-300">${escapeHtml(dCh)}</strong>') == <strong class="text-rose-300">FALSE (IGNORED ✗)</strong>`,
+                    filterBadge: keep ? 'KEEP ✓' : 'SKIP ✗',
+                    filterTone: keep ? 'emerald' : 'rose',
+                    filterDecision: keep,
+                    alignedStatus: `s1 = "${s1Items.map((x) => x.ch).join('')}" (${s1Items.length})`
+                });
+
+                if (keep) {
+                    const lowerCh = ch.toLowerCase();
+                    const lowered = ch !== lowerCh;
+                    s1Items.push({ id: i, ch: lowerCh, srcIdx: i, lowered });
+                    srcStates[i] = 'kept';
+
+                    pushStep({
+                        line: 9,
+                        phase: lowered ? `toLowerCase('${ch}') → '${lowerCh}'` : `s1.append('${lowerCh}')`,
+                        narration: lowered
+                            ? `Converts uppercase '${ch}' → '${lowerCh}' via Character.toLowerCase() and appends to s1 ("${s1Items.map((x) => x.ch).join('')}")!`
+                            : `Appends '${lowerCh}' directly to s1 (now "${s1Items.map((x) => x.ch).join('')}").`,
+                        filterHtml: lowered
+                            ? `toLowerCase('<strong class="text-amber-300">${escapeHtml(ch)}</strong>') → <strong class="text-emerald-300">'${escapeHtml(lowerCh)}'</strong> appended to s1!`
+                            : `s1.append(<strong class="text-emerald-300">'${escapeHtml(lowerCh)}'</strong>) → len ${s1Items.length}`,
+                        filterBadge: lowered ? `'${ch}' → '${lowerCh}'` : `+'${lowerCh}'`,
+                        filterTone: lowered ? 'amber' : 'emerald',
+                        filterDecision: true,
+                        alignedStatus: `s1 = "${s1Items.map((x) => x.ch).join('')}" (${s1Items.length})`,
+                        newestS1Idx: s1Items.length - 1,
+                        flightEvent: { kind: 'append', srcIdx: i, dstIdx: s1Items.length - 1, rawCh: ch, lowerCh, lowered }
+                    });
+                }
+            }
+
+            // Line 7: Loop termination check
+            curChIdx = -1;
+            curCh = undefined;
+            charsActive = false;
+            pushStep({
+                line: 7,
+                phase: 'Filter Loop Complete ✓',
+                narration: `All ${n} characters processed (@Chars0 is now GC-eligible). Normalized s1 = "${s1Items.map((x) => x.ch).join('')}" (${s1Items.length} alphanumeric char${s1Items.length === 1 ? '' : 's'}).`,
+                filterHtml: `Normalized <strong class="text-emerald-300">s1 = "${escapeHtml(s1Items.map((x) => x.ch).join(''))}"</strong> (${s1Items.length} kept, ${n - s1Items.length} skipped)`,
+                filterBadge: 'NORMALIZED ✓',
+                filterTone: 'emerald',
+                alignedStatus: `s1 ready (len ${s1Items.length})`
+            });
+
+            // Phase 2: Copy & Reverse (Lines 14 -> 15, strict single-line highlighting!)
+            activePipe = 2;
+            const normStr = s1Items.map((x) => x.ch).join('');
+            str1Snap = normStr;
+            pushStep({
+                line: 14,
+                phase: 'Evaluate s1.toString()',
+                narration: `Evaluates s1.toString() → creates temporary immutable String @Str1 = "${normStr}" to seed rev without sharing s1's buffer!`,
+                filterHtml: `Copied immutable snapshot <strong class="text-amber-300">"${escapeHtml(normStr)}"</strong>`,
+                filterBadge: 's1.toString()',
+                filterTone: 'amber',
+                alignedStatus: 'Copying s1 → rev...'
+            });
+
+            revItems = s1Items.map((x, idx) => ({ id: x.id, ch: x.ch, origPos: idx }));
+            pushStep({
+                line: 14,
+                phase: 'Alloc StringBuilder rev',
+                narration: `Allocates @SB2 StringBuilder rev = "${normStr}" (currently identical forward order before calling reverse()!).`,
+                filterHtml: `Initialized <strong class="text-purple-300">rev = "${escapeHtml(normStr)}"</strong> (same order as s1)`,
+                filterBadge: 'rev COPIED',
+                filterTone: 'purple',
+                alignedStatus: `rev = "${normStr}" (pre-reverse)`,
+                flightEvent: { kind: 'copy' }
+            });
+
+            str1Snap = null; // temporary constructor arg becomes GC-eligible
+            revItems = [...revItems].reverse();
+            revReversed = true;
+            const revStr = revItems.map((x) => x.ch).join('');
+            pushStep({
+                line: 15,
+                phase: 'rev.reverse() ⇄',
+                narration: `Reverses rev in-place! Every character physically swaps to its mirrored slot → rev = "${revStr}".`,
+                filterHtml: `Reversed <strong class="text-purple-300">rev</strong>: "${escapeHtml(normStr)}" ⇄ "${escapeHtml(revStr)}"`,
+                filterBadge: 'REVERSED ⇄',
+                filterTone: 'purple',
+                alignedStatus: `rev = "${revStr}" (reversed!)`,
+                flightEvent: { kind: 'reverse' }
+            });
+
+            // Phase 3: Compare s1.toString().equals(rev.toString()) (Line 18 micro-steps, single line 18!)
+            activePipe = 3;
+            cmpStr1 = normStr;
+            cmpStr2 = revStr;
+            eqCompared = true;
+            eqVerdict = normStr === revStr;
+            const mismatchCount = s1Items.reduce((acc, item, k) => acc + (item.ch !== revItems[k].ch ? 1 : 0), 0);
+
+            pushStep({
+                line: 18,
+                phase: eqVerdict ? 's1.equals(rev) → true ★' : `s1.equals(rev) → false (${mismatchCount} diff)`,
+                narration: eqVerdict
+                    ? `Compares "${normStr}".equals("${revStr}") → EVERY position matches (${s1Items.length}/${s1Items.length}) ⇒ TRUE ★!`
+                    : `Compares "${normStr}".equals("${revStr}") → ${mismatchCount} position${mismatchCount === 1 ? '' : 's'} differ ⇒ FALSE ✗!`,
+                filterHtml: eqVerdict
+                    ? `<strong class="text-emerald-300">"${escapeHtml(normStr)}" == "${escapeHtml(revStr)}"</strong> (Palindrome ★)`
+                    : `<strong class="text-rose-300">"${escapeHtml(normStr)}" &ne; "${escapeHtml(revStr)}"</strong> (${mismatchCount} mismatch${mismatchCount === 1 ? '' : 'es'} ✗)`,
+                filterBadge: eqVerdict ? 'PALINDROME ★' : 'NOT PALIN ✗',
+                filterTone: eqVerdict ? 'emerald' : 'rose',
+                alignedStatus: eqVerdict ? 'All positions match ✓' : `${mismatchCount} mismatch${mismatchCount === 1 ? '' : 'es'} ✗`
+            });
+
+            returnedBool = eqVerdict;
+            pushStep({
+                line: 18,
+                phase: `return ${returnedBool}`,
+                narration: `Returns ${returnedBool} from isPalinSent() back to main().`,
+                filterHtml: `Returning <strong class="${returnedBool ? 'text-emerald-300' : 'text-rose-300'}">${returnedBool}</strong> to main()`,
+                filterBadge: `return ${returnedBool}`,
+                filterTone: returnedBool ? 'emerald' : 'rose',
+                alignedStatus: eqVerdict ? 'Verified Palindrome ★' : 'Not a Palindrome ✗'
+            });
+
+            // Pop isPalinSent() frame & evaluate ternary in main() on Line 24
+            fnActive = false;
+            cmpStr1 = null;
+            cmpStr2 = null;
+            pushStep({
+                line: 24,
+                phase: `Ternary ? "true" : "false" → "${returnedBool}"`,
+                narration: `isPalinSent() stack frame popped (@SB1, @SB2 now GC-eligible!). Ternary evaluates to "${returnedBool}".`,
+                alignedStatus: `Returned ${returnedBool}`
+            });
+
+            // Line 24: System.out.println(...)
+            stdoutVal = String(returnedBool);
+            pushStep({
+                line: 24,
+                phase: `Print "${stdoutVal}" ${returnedBool ? '★' : '✗'}`,
+                narration: `Prints "${stdoutVal}" to stdout!`,
+                alignedStatus: `stdout: "${stdoutVal}"`
+            });
+
+            // Line 25: main() returns
+            mainActive = false;
+            pushStep({
+                line: 25,
+                phase: 'main() Returns',
+                narration: 'main() finishes and pops its stack frame.',
+                alignedStatus: 'Complete ✓'
+            });
+
+            // Line 26: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 26,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims all Heap memory! Output: ${stdoutVal} (O(n) time, O(n) space).`,
+                alignedStatus: `Done — ${stdoutVal}`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           7. GEOMETRY, POINTERS & REALISTIC ELEMENT MOVEMENT (FLIGHTS + REVERSE)
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function ensureTileVisible(scrollBox, tileEl) {
+            if (!scrollBox || !tileEl) return;
+            const tLeft = tileEl.offsetLeft;
+            const tRight = tLeft + tileEl.offsetWidth;
+            const sLeft = scrollBox.scrollLeft;
+            const sRight = sLeft + scrollBox.clientWidth;
+            if (tLeft < sLeft + 24 || tRight > sRight - 24) {
+                scrollBox.scrollTo({
+                    left: Math.max(0, tLeft - scrollBox.clientWidth / 2 + tileEl.offsetWidth / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        function updatePointersAndFlights(step, animate, dir = 1) {
+            cancelActiveAnimations();
+            const getSrc = (idx) => el.srcStripInner.querySelector(`[data-src="${idx}"]`);
+            const getS1 = (idx) => el.s1StripInner.querySelector(`[data-s1="${idx}"]`);
+            const getRev = (idx) => el.revStripInner.querySelector(`[data-rev="${idx}"]`);
+
+            // 1. Gliding ch pointer above s[]
+            if (!step.isDone && step.curChIdx >= 0 && step.sLoaded) {
+                const tileEl = getSrc(step.curChIdx);
+                const rS = getRelRect(tileEl, el.srcInnerWrap);
+                if (rS) {
+                    el.ptrCh.textContent = `ch='${displayChar(step.curCh)}' ↓`;
+                    const pw = el.ptrCh.offsetWidth || 54;
+                    el.ptrCh.style.transform = `translate3d(${Math.round(rS.cx - pw / 2)}px, ${Math.round(rS.top - 22)}px, 0)`;
+                    el.ptrCh.style.opacity = '1';
+                    ensureTileVisible(el.srcScrollBox, tileEl);
+                } else {
+                    el.ptrCh.style.opacity = '0';
+                }
+            } else {
+                el.ptrCh.style.opacity = '0';
+            }
+
+            // 2. Animations: Append (s -> s1), Copy (s1 -> rev), Physical FLIP Reverse (forward & backward!)
+            const dur = Math.max(360, Math.round(780 / Math.min(speedMultiplier, 2.5)));
+
+            // If user clicks Previous across rev.reverse(), physically animate rev tiles back to un-reversed order!
+            if (dir === -1 && animate && step.revItems && !step.revReversed && step.line === 14) {
+                const revNodes = Array.from(el.revStripInner.querySelectorAll('[data-rev]'));
+                if (revNodes.length >= 2) {
+                    const pitch = revNodes[1].getBoundingClientRect().left - revNodes[0].getBoundingClientRect().left;
+                    const len = revNodes.length;
+                    revNodes.forEach((node, idx) => {
+                        const fromIdx = len - 1 - idx;
+                        const dx = (fromIdx - idx) * pitch;
+                        if (Math.abs(dx) > 1) {
+                            const liftY = idx % 2 === 0 ? -18 : 18;
+                            const anim = node.animate([
+                                { transform: `translate3d(${dx}px, 0, 0) scale(1.04)`, zIndex: 30 },
+                                { transform: `translate3d(${Math.round(dx * 0.5)}px, ${liftY}px, 0) scale(1.08)`, zIndex: 35, offset: 0.5 },
+                                { transform: 'translate3d(0, 0, 0) scale(1)', zIndex: 10 }
+                            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                            activeAnimations.push(anim);
+                        }
+                    });
+                }
+                return;
+            }
+
+            if (!step.flightEvent) return;
+            const { kind, srcIdx, dstIdx, rawCh, lowerCh, lowered } = step.flightEvent;
+
+            if (kind === 'append') {
+                const rS = getRelRect(getSrc(srcIdx), el.visualCanvas);
+                const dstNode = getS1(dstIdx);
+                const rD = getRelRect(dstNode, el.visualCanvas);
+                if (dstNode) ensureTileVisible(el.alignedScrollBox, dstNode);
+                if (rS && rD) {
+                    const stroke = lowered ? '#fbbf24' : '#34d399';
+                    const marker = lowered ? 'arrowAmber' : 'arrowEmerald';
+                    const mx = (rS.cx + rD.cx) / 2 + (lowered ? -20 : 20);
+                    const my = (rS.bottom + rD.top) / 2;
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 3}`,
+                        fill: 'none',
+                        stroke,
+                        'stroke-width': 2.3,
+                        class: 'arc-animated',
+                        'marker-end': `url(#${marker})`
+                    }));
+                    if (animate) {
+                        const token = document.createElement('div');
+                        token.className = lowered
+                            ? 'flying-token px-2.5 py-0.5 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-amber-300 to-emerald-200 border-2 border-white shadow-2xl whitespace-nowrap'
+                            : 'flying-token px-2.5 py-0.5 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-sky-300 to-emerald-200 border-2 border-white shadow-2xl whitespace-nowrap';
+                        token.textContent = lowered ? `'${rawCh}' → '${lowerCh}'` : `'${lowerCh}'`;
+                        token.style.left = '0px';
+                        token.style.top = '0px';
+                        el.ghostLayer.appendChild(token);
+
+                        const hw = token.offsetWidth / 2;
+                        const hh = token.offsetHeight / 2;
+                        const wa = token.animate([
+                            { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.92)`, opacity: 0.96 },
+                            { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.16)`, opacity: 1, offset: 0.55 },
+                            { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                        ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                        wa.onfinish = () => {
+                            const fade = token.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+                            fade.onfinish = () => token.remove();
+                        };
+                        activeAnimations.push(wa);
+                    }
+                }
+            } else if (kind === 'copy' && animate && step.s1Items && step.s1Items.length) {
+                step.s1Items.forEach((_, idx) => {
+                    const dstNode = getRev(idx);
+                    if (dstNode) {
+                        const a = dstNode.animate([
+                            { transform: 'translate3d(0, -36px, 0) scale(0.9)', opacity: 0.2 },
+                            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+                        ], { duration: Math.round(dur * 0.78), delay: Math.min(idx * 30, 260), easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
+                        activeAnimations.push(a);
+                    }
+                });
+            } else if (kind === 'reverse' && animate && step.revItems && step.revItems.length > 1) {
+                const revNodes = Array.from(el.revStripInner.querySelectorAll('[data-rev]'));
+                const pitch = revNodes.length >= 2
+                    ? (revNodes[1].getBoundingClientRect().left - revNodes[0].getBoundingClientRect().left)
+                    : 52;
+                const len = revNodes.length;
+                revNodes.forEach((node, newIdx) => {
+                    const oldIdx = len - 1 - newIdx;
+                    const dx = (oldIdx - newIdx) * pitch;
+                    if (Math.abs(dx) > 1) {
+                        const liftY = (newIdx < len / 2 ? -22 : 20);
+                        const anim = node.animate([
+                            { transform: `translate3d(${dx}px, 0, 0) scale(1.03)`, zIndex: 30 },
+                            { transform: `translate3d(${Math.round(dx * 0.5)}px, ${liftY}px, 0) scale(1.09)`, zIndex: 35, offset: 0.5 },
+                            { transform: 'translate3d(0, 0, 0) scale(1)', zIndex: 10 }
+                        ], { duration: Math.round(dur * 1.18), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                        activeAnimations.push(anim);
+                    }
+                });
+            }
+        }
+
+        /* =====================================================================
+           8. STAGE RENDERING
+           ===================================================================== */
+        function makeTileContent(ch, sub, subCol, barPct, barBg) {
+            const dCh = displayChar(ch);
+            if (viewMode === 'boxes') {
+                return `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-sm font-extrabold text-white leading-none">${escapeHtml(dCh)}</span><span class="text-[7px] font-bold mt-1 ${subCol}">${sub}</span></div>`;
+            }
+            return `<div class="h-[22px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-xs font-extrabold text-white">${escapeHtml(dCh)}</span><span class="text-[6.4px] font-bold mt-0.5 ${subCol}">${sub}</span></div>
+                    <div class="w-full h-[36px] shrink-0 flex items-end px-0.5">${barPct > 0 ? `<div class="bulky-bar" style="height:${barPct}%;background:${barBg};"></div>` : ''}</div>`;
+        }
+
+        function charBarStyle(ch) {
+            const kind = classifyChar(ch);
+            if (kind === 'symbol') return { pct: 18, bg: 'rgba(100,116,139,0.5)' };
+            if (kind === 'digit') {
+                const v = ch.charCodeAt(0) - 48;
+                return { pct: Math.round(35 + (v / 9) * 58), bg: 'linear-gradient(180deg, rgba(110,231,183,0.96), rgba(16,185,129,0.84) 55%, rgba(4,120,87,0.96))' };
+            }
+            const code = ch.toLowerCase().charCodeAt(0) - 97;
+            const norm = Math.max(0, Math.min(1, code / 25));
+            const pct = Math.round(28 + norm * 66);
+            const bg = kind === 'upper'
+                ? 'linear-gradient(180deg, rgba(253,224,71,0.96), rgba(245,158,11,0.86) 55%, rgba(180,83,9,0.96))'
+                : 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))';
+            return { pct, bg };
+        }
+
+        function renderStage(step) {
+            // 1. 3-Step Pipeline Tracker
+            [el.pipe1, el.pipe2, el.pipe3].forEach((node, idx) => {
+                const pNum = idx + 1;
+                if (step.activePipe === pNum && !step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-sky-400 bg-sky-500/20 text-sky-100 font-bold transition-all';
+                } else if (step.activePipe > pNum || step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-emerald-400/50 bg-emerald-500/12 text-emerald-200 font-semibold transition-all';
+                } else {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all';
+                }
+            });
+
+            const tileH = viewMode === 'boxes' ? 'h-12' : 'h-[72px]';
+            const tileW = 'w-[42px] sm:w-[46px]';
+
+            // 2. Original Input Tape String s
+            if (!step.sLoaded) {
+                el.srcStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-4">Waiting to allocate String s...</div>`;
+            } else if (!step.s.length) {
+                el.srcStripInner.innerHTML = `<div class="px-4 py-3 rounded-xl border border-dashed border-sky-400/40 text-xs text-slate-400">s = "" (empty sentence)</div>`;
+            } else {
+                el.srcStripInner.innerHTML = step.s.split('').map((ch, idx) => {
+                    const kind = classifyChar(ch);
+                    const isAct = !step.isDone && step.curChIdx === idx;
+                    const st = step.srcStates[idx];
+                    let cls = kind === 'upper' ? 'is-upper' : (kind === 'digit' ? 'is-digit' : (kind === 'symbol' ? 'is-symbol' : 'is-lower'));
+                    if (isAct && step.filterDecision === true) cls += ' is-active-keep';
+                    else if (isAct && step.filterDecision === false) cls += ' is-active-drop';
+                    else if (isAct) cls += ' is-active-ch';
+                    else if (st === 'skip') cls += ' is-skipped-done';
+                    else if (st === 'kept') cls += ' is-kept-done';
+
+                    const { pct, bg } = charBarStyle(ch);
+                    const sub = st === 'skip' ? 'skip' : (kind === 'upper' ? 'UP' : (kind === 'digit' ? 'num' : (kind === 'symbol' ? 'sym' : 'a-z')));
+                    const subCol = st === 'skip' ? 'text-slate-500' : (kind === 'upper' ? 'text-amber-200' : (kind === 'digit' ? 'text-emerald-200' : 'text-sky-200'));
+                    const barOverride = viewMode === 'bars' ? 'background:transparent;border-color:transparent;box-shadow:none;' : '';
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-src="${idx}" class="char-tile ${cls} ${tileW} ${tileH} rounded-xl p-1 flex flex-col items-center justify-between" style="${barOverride}">
+                                ${makeTileContent(ch, sub, subCol, pct, bg)}
+                            </div>
+                            <span class="text-[8.5px] ${isAct ? 'text-sky-300 font-bold' : 'text-slate-500'}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Filter Gate Box
+            el.filterGateExpr.innerHTML = step.filterHtml || 'Character.isLetterOrDigit(ch) &nbsp;→&nbsp; s1.append(Character.toLowerCase(ch))';
+            el.filterGateBadge.textContent = step.filterBadge || 'Idle';
+            const gateStyles = {
+                emerald: ['border-emerald-400/65 bg-emerald-500/12', 'bg-emerald-500/25 border-emerald-400 text-emerald-100'],
+                rose: ['border-rose-400/65 bg-rose-500/12', 'bg-rose-500/25 border-rose-400 text-rose-100'],
+                amber: ['border-amber-400/65 bg-amber-500/12', 'bg-amber-500/25 border-amber-400 text-amber-100'],
+                purple: ['border-purple-400/65 bg-purple-500/12', 'bg-purple-500/25 border-purple-400 text-purple-100'],
+                sky: ['border-sky-400/60 bg-sky-500/10', 'bg-sky-500/25 border-sky-400 text-sky-100'],
+                neutral: ['border-white/15', 'bg-slate-900/80 border-white/15 text-slate-400']
+            };
+            const [boxTone, badgeTone] = gateStyles[step.filterTone || 'neutral'];
+            el.filterGateBox.className = `glass-subcard rounded-2xl p-2.5 border ${boxTone} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono-code text-xs transition-all`;
+            el.filterGateBadge.className = `px-2.5 py-0.5 rounded border ${badgeTone} text-[10px] font-bold self-start sm:self-auto shrink-0`;
+
+            // 4. Aligned s1 Tape
+            if (!step.s1Items) {
+                el.s1StripInner.innerHTML = `<span class="text-[11px] text-slate-500 italic py-2">not yet allocated</span>`;
+            } else if (!step.s1Items.length) {
+                el.s1StripInner.innerHTML = `<span class="px-3 py-2 rounded-xl border border-dashed border-emerald-400/35 text-[11px] text-slate-400">"" (empty)</span>`;
+            } else {
+                el.s1StripInner.innerHTML = step.s1Items.map((item, idx) => {
+                    const isNew = step.newestS1Idx === idx;
+                    const matchOk = step.eqCompared && step.revItems && item.ch === step.revItems[idx].ch;
+                    const matchBad = step.eqCompared && step.revItems && item.ch !== step.revItems[idx].ch;
+                    let cls = classifyChar(item.ch) === 'digit' ? 'is-digit' : 'is-lower';
+                    if (isNew) cls += ' is-newest';
+                    else if (matchOk) cls += ' is-eq-ok';
+                    else if (matchBad) cls += ' is-eq-bad';
+
+                    const { pct, bg } = charBarStyle(item.ch);
+                    const sub = item.lowered ? '↓lo' : `[${idx}]`;
+                    const subCol = matchBad ? 'text-rose-200' : (matchOk ? 'text-emerald-200' : (item.lowered ? 'text-amber-200' : 'text-sky-200'));
+                    const barOverride = viewMode === 'bars' ? 'background:transparent;border-color:transparent;box-shadow:none;' : '';
+                    return `<div data-s1="${idx}" class="char-tile ${cls} ${tileW} ${tileH} rounded-xl p-1 flex flex-col items-center justify-between shrink-0" style="${barOverride}">${makeTileContent(item.ch, sub, subCol, pct, bg)}</div>`;
+                }).join('');
+            }
+
+            // 5. Match Indicator Row (==)
+            if (step.eqCompared && step.s1Items && step.revItems && step.s1Items.length) {
+                el.eqLinkRow.classList.remove('hidden');
+                el.eqLinkInner.innerHTML = step.s1Items.map((item, idx) => {
+                    const ok = item.ch === step.revItems[idx].ch;
+                    return `<div class="${tileW} h-5 rounded-md flex items-center justify-center text-[11px] font-extrabold shrink-0 ${ok ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/25 text-rose-200 border border-rose-400/60'}">${ok ? '✓' : '✗'}</div>`;
+                }).join('');
+            } else {
+                el.eqLinkRow.classList.add('hidden');
+                el.eqLinkInner.innerHTML = '';
+            }
+
+            // 6. Aligned rev Tape
+            if (!step.revItems) {
+                el.revStripInner.innerHTML = `<span class="text-[11px] text-slate-500 italic py-2">not yet allocated</span>`;
+            } else if (!step.revItems.length) {
+                el.revStripInner.innerHTML = `<span class="px-3 py-2 rounded-xl border border-dashed border-purple-400/35 text-[11px] text-slate-400">"" (empty)</span>`;
+            } else {
+                el.revStripInner.innerHTML = step.revItems.map((item, idx) => {
+                    const matchOk = step.eqCompared && step.s1Items && item.ch === step.s1Items[idx].ch;
+                    const matchBad = step.eqCompared && step.s1Items && item.ch !== step.s1Items[idx].ch;
+                    let cls = 'is-rev-tile';
+                    if (matchOk) cls += ' is-eq-ok';
+                    else if (matchBad) cls += ' is-eq-bad';
+
+                    const { pct } = charBarStyle(item.ch);
+                    const revBg = matchOk
+                        ? 'linear-gradient(180deg, rgba(110,231,183,0.96), rgba(16,185,129,0.84) 55%, rgba(4,120,87,0.96))'
+                        : (matchBad
+                            ? 'linear-gradient(180deg, rgba(253,164,175,0.96), rgba(244,63,94,0.86) 55%, rgba(159,18,57,0.96))'
+                            : 'linear-gradient(180deg, rgba(196,181,253,0.96), rgba(139,92,246,0.84) 55%, rgba(91,33,182,0.96))');
+                    const sub = `s1[${item.origPos}]`;
+                    const subCol = matchBad ? 'text-rose-200' : (matchOk ? 'text-emerald-200' : 'text-purple-200');
+                    const barOverride = viewMode === 'bars' ? 'background:transparent;border-color:transparent;box-shadow:none;' : '';
+                    return `<div data-rev="${idx}" class="char-tile ${cls} ${tileW} ${tileH} rounded-xl p-1 flex flex-col items-center justify-between shrink-0" style="${barOverride}">${makeTileContent(item.ch, sub, subCol, pct, revBg)}</div>`;
+                }).join('');
+            }
+
+            // 7. Final Equality Verdict Banner
+            if (step.eqCompared && step.s1Items && step.revItems) {
+                const str1 = step.s1Items.map((x) => x.ch).join('');
+                const str2 = step.revItems.map((x) => x.ch).join('');
+                el.verdictExpr.innerHTML = `"<strong class="text-emerald-200">${escapeHtml(str1)}</strong>".equals("<strong class="text-purple-200">${escapeHtml(str2)}</strong>")`;
+                el.verdictPill.textContent = step.eqVerdict ? 'TRUE — PALINDROME ★' : 'FALSE — MISMATCH ✗';
+                el.verdictBanner.className = step.eqVerdict
+                    ? 'glass-subcard rounded-2xl p-2.5 border-2 border-emerald-400/75 bg-emerald-500/12 flex flex-wrap items-center justify-between gap-2 font-mono-code text-[11px] transition-all'
+                    : 'glass-subcard rounded-2xl p-2.5 border-2 border-rose-400/75 bg-rose-500/12 flex flex-wrap items-center justify-between gap-2 font-mono-code text-[11px] transition-all';
+                el.verdictPill.className = step.eqVerdict
+                    ? 'px-2.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-[10px] font-bold text-emerald-100'
+                    : 'px-2.5 py-0.5 rounded bg-rose-500/25 border border-rose-400 text-[10px] font-bold text-rose-100';
+            } else {
+                el.verdictExpr.textContent = 's1.toString().equals(rev.toString()) → awaiting execution';
+                el.verdictPill.textContent = step.isDone ? `Done: ${step.stdoutVal}` : 'Pending';
+                el.verdictBanner.className = 'glass-subcard rounded-2xl p-2.5 border border-white/15 flex flex-wrap items-center justify-between gap-2 font-mono-code text-[11px] transition-all';
+                el.verdictPill.className = 'px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400';
+            }
+        }
+
+        /* =====================================================================
+           9. LIVE STACK & HEAP MEMORY DIAGRAM WITH ALIGNED SVG CONNECTORS
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memChars.textContent = mem.totalChars;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — String s (${currentS.length})`;
+            el.memAuxSpace.textContent = `O(n) — s1, rev, char[]`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        ${mem.jvmExited ? 'JVM process exited — Call Stack unloaded (0 frames).' : 'All stack frames popped (0 active frames).'}
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-sky-400/55 bg-sky-500/8' : 'border-indigo-400/30';
+                    const badgeCls = frame.active
+                        ? 'bg-sky-500/20 text-sky-200 border-sky-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-3 flex flex-col gap-2 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-sky-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'amber'
+                                                ? 'border-amber-400/65 bg-amber-500/10'
+                                                : (v.tone === 'rose'
+                                                    ? 'border-rose-400/65 bg-rose-500/10'
+                                                    : (v.tone === 'sky'
+                                                        ? 'border-sky-400/65 bg-sky-500/10'
+                                                        : 'border-white/10'))));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                const toneClasses = {
+                    sky: 'border-sky-400/45 bg-sky-500/10',
+                    emerald: 'border-emerald-400/45 bg-emerald-500/10',
+                    purple: 'border-purple-400/45 bg-purple-500/10',
+                    amber: 'border-amber-400/45 bg-amber-500/10',
+                    rose: 'border-rose-400/45 bg-rose-500/10'
+                };
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2 ${obj.reachable ? (toneClasses[obj.tone] || toneClasses.sky) : 'opacity-50 border-slate-700 bg-slate-900/50'}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-bold text-slate-100 text-[10px] truncate">${obj.title}</span>
+                            <span class="text-[7.5px] px-1 py-0.5 rounded bg-slate-950/70 text-slate-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[9.5px] text-slate-300 mt-0.5 break-all">${escapeHtml(obj.detail)}</div>
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                    <marker id="memArrowPurple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#c084fc" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const color = targetId === 'heap-s1' ? '#34d399' : (targetId === 'heap-rev' ? '#c084fc' : '#38bdf8');
+                const marker = targetId === 'heap-s1' ? 'memArrowEmerald' : (targetId === 'heap-rev' ? 'memArrowPurple' : 'memArrowSky');
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.7,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.1, fill: color }));
+            });
+        }
+
+        /* =====================================================================
+           10. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false, dir = 1) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'isPalinSent()' : (s.mainActive ? 'main()' : 'none');
+            const s1Str = s.s1Items ? `"${s.s1Items.map((x) => x.ch).join('')}"` : '""';
+            const revStr = s.revItems ? `"${s.revItems.map((x) => x.ch).join('')}"` : '—';
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeNormTop.textContent = `s1: ${s1Str}`;
+            el.badgeOutTop.textContent = `stdout: ${s.stdoutVal ?? 'pending'}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiCh.textContent = s.curCh !== undefined ? `'${displayChar(s.curCh)}' [${s.curChIdx}]` : '—';
+            el.kpiChSub.textContent = s.filterDecision === true ? 'isLetterOrDigit: true' : (s.filterDecision === false ? 'Ignored ✗' : 'Current char');
+            if (s.filterDecision !== null) {
+                el.kpiChCard.classList.remove('flash-pop');
+                void el.kpiChCard.offsetWidth;
+                el.kpiChCard.classList.add('flash-pop');
+            }
+
+            el.kpiS1Len.textContent = s.s1Items ? `${s.s1Items.length}` : '—';
+            el.kpiS1Sub.textContent = s.s1Items ? s1Str : 'Normalized kept';
+            if (s.flightEvent?.kind === 'append') {
+                el.kpiS1Card.classList.remove('flash-pop');
+                void el.kpiS1Card.offsetWidth;
+                el.kpiS1Card.classList.add('flash-pop');
+            }
+
+            el.kpiRev.textContent = s.revItems ? (s.revReversed ? 'Reversed ⇄' : 'Copied') : '—';
+            el.kpiRevSub.textContent = s.revItems ? revStr : 'Mirrored buffer';
+            if (s.flightEvent?.kind === 'reverse' || s.flightEvent?.kind === 'copy') {
+                el.kpiRevCard.classList.remove('flash-pop');
+                void el.kpiRevCard.offsetWidth;
+                el.kpiRevCard.classList.add('flash-pop');
+            }
+
+            el.kpiStdout.textContent = s.stdoutVal ?? (s.returnedBool !== undefined ? String(s.returnedBool) : 'pending');
+            el.kpiStdout.className = s.stdoutVal === 'false' || s.returnedBool === false
+                ? 'font-mono-code text-base font-bold text-rose-300 mt-1 truncate'
+                : 'font-mono-code text-base font-bold text-emerald-300 mt-1 truncate';
+            el.kpiStdoutSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : 'O(n) · O(n)';
+            if (s.eqCompared || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.srcTitle.textContent = `String s = "${s.s}" (len = ${s.n})`;
+            el.alignedStatus.textContent = s.alignedStatus;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `s = "${currentS}"`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate, dir));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent?.kind === 'reverse'
+                ? 1150
+                : (curr?.flightEvent?.kind === 'append' || curr?.flightEvent?.kind === 'copy'
+                    ? 760
+                    : (curr?.eqCompared ? 900 : 340));
+            const delay = Math.max(70, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true, 1);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true, 1);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(str, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentS = str;
+            el.customSentence.value = currentS;
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentS);
+            el.srcScrollBox.scrollLeft = 0;
+            el.alignedScrollBox.scrollLeft = 0;
+            renderStep(0, false, false, 1);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>Normalized: <code class="text-white">"${escapeHtml(p.norm)}"</code></div>
+                            <div class="${p.expected === 'true' ? 'text-emerald-300' : 'text-rose-300'} font-bold">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-sky-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.s, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                el.srcScrollBox.scrollLeft = 0;
+                el.alignedScrollBox.scrollLeft = 0;
+                renderStep(0, false, true, 1);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, true, true, -1);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true, 1);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                const nextIdx = parseInt(e.target.value, 10);
+                renderStep(nextIdx, false, cue, nextIdx < stepIndex ? -1 : 1);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false, 1);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.s, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const raw = el.customSentence.value;
+                if (raw.length > 24) {
+                    showError('Please enter 0 to 24 characters so the aligned comparison stays readable.');
+                    return;
+                }
+                loadDataset(raw);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true, 1);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, true, true, -1);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false, 1);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].s, 0);
+        });
+    </script>
+</body>
+</html>

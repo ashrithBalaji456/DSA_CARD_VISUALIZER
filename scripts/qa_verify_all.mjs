@@ -348,8 +348,29 @@ for (const reqVis of [
   'two_sum_pair_binary_search_visualizer.html',
   'stream_first_non_repeating_firstpos_visualizer.html',
   'stream_first_non_repeating_naive_visualizer.html',
+  'sentence_palindrome_two_pointers_visualizer.html',
+  'sentence_palindrome_normalize_reverse_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
+}
+
+// New Sentence Palindrome preset oracle checks
+for (const visFile of [
+  'sentence_palindrome_two_pointers_visualizer.html',
+  'sentence_palindrome_normalize_reverse_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    const norm = [...p.s].filter((ch) => /^[\p{L}\p{N}]$/u.test(ch)).join('').toLowerCase();
+    const rev = [...norm].reverse().join('');
+    const actual = String(norm === rev);
+    const normOk = p.norm === undefined ? true : p.norm === norm;
+    check(`${visFile} preset #${p.id + 1}`, actual === p.expected && normOk,
+      `s=${JSON.stringify(p.s)} expected=${p.expected} actual=${actual} norm=${JSON.stringify(norm)}`);
+  }
 }
 
 // New Two Sum (GFG Pair with given Sum) preset oracle checks
