@@ -31,6 +31,7 @@ import { SqlZeroToHeroDashboard } from './components/SqlZeroToHeroDashboard';
 import { SQL_COURSE_INDEX } from './data/sqlCourseIndex';
 import { CustomCodeVisualizer, type CustomSeedPayload } from './components/CustomCodeVisualizer';
 import { GlossaryModal } from './components/GlossaryModal';
+import { FloatingFullscreenPill } from './components/GlobalFullscreenControl';
 import {
   Sparkles,
   BookOpen,
@@ -924,6 +925,9 @@ export function App() {
         isOpen={isGlossaryOpen}
         onClose={() => setIsGlossaryOpen(false)}
       />
+
+      {/* Persistent Exit/Resume Full Screen pill across all views */}
+      <FloatingFullscreenPill />
 
       {/* Footer */}
       <footer className="border-t border-white/5 bg-[#080B14]/90 py-8 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 font-mono">

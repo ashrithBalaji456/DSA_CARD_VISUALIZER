@@ -594,4 +594,191 @@
       bodyMo.observe(document.body, { childList: true, subtree: true });
     });
   }
+
+  // --- 4. Persistent Global Full Screen Toggle (all standalone visualizers) ---
+  function initStandaloneFullscreenButton() {
+    // Skip when embedded inside an iframe — parent app owns fullscreen control
+    if (window.self !== window.top) return;
+    if (document.getElementById('dsa-global-fs-btn')) return;
+
+    const FS_KEY = 'dsa_atlas_fullscreen';
+    const rootEl = document.documentElement;
+    if (!rootEl) return;
+    const canFs = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
+    if (!canFs) return;
+
+    const fsStyleId = 'dsa-global-fs-styles';
+    if (!document.getElementById(fsStyleId)) {
+      const st = document.createElement('style');
+      st.id = fsStyleId;
+      st.textContent = `
+        #dsa-global-fs-btn {
+          position: fixed;
+          right: 14px;
+          bottom: 14px;
+          z-index: 2147483635;
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 8px 13px;
+          border-radius: 9999px;
+          border: 1px solid rgba(148, 163, 184, 0.28);
+          background: rgba(11, 18, 36, 0.9);
+          color: #e2e8f0;
+          font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+          font-size: 12px;
+          font-weight: 600;
+          line-height: 1;
+          cursor: pointer;
+          backdrop-filter: blur(18px);
+          -webkit-backdrop-filter: blur(18px);
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+          transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        #dsa-global-fs-btn:hover {
+          border-color: rgba(56, 189, 248, 0.7);
+          background: rgba(15, 23, 42, 0.96);
+          transform: translateY(-1px);
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 16px rgba(56, 189, 248, 0.24);
+        }
+        #dsa-global-fs-btn:active {
+          transform: translateY(0) scale(0.96);
+        }
+        #dsa-global-fs-btn.is-active {
+          border-color: rgba(56, 189, 248, 0.62);
+          color: #cffafe;
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 0 16px rgba(34, 211, 238, 0.24);
+        }
+        #dsa-global-fs-btn.is-resume {
+          border-color: rgba(52, 211, 153, 0.68);
+          color: #d1fae5;
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 0 18px rgba(52, 211, 153, 0.28);
+        }
+        #dsa-global-fs-btn svg {
+          width: 14px;
+          height: 14px;
+          flex: 0 0 auto;
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    const ENTER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+    const EXIT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+
+    const btn = document.createElement('button');
+    btn.id = 'dsa-global-fs-btn';
+    btn.type = 'button';
+
+    let unloading = false;
+    let wantsResume = false;
+
+    const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+    const setSavedFs = (val) => {
+      try { sessionStorage.setItem(FS_KEY, val ? '1' : '0'); } catch (_) {}
+    };
+
+    const getSavedFs = () => {
+      try { return sessionStorage.getItem(FS_KEY) === '1'; } catch (_) { return false; }
+    };
+
+    const renderBtn = () => {
+      const active = !!getFsEl();
+      btn.classList.toggle('is-active', active);
+      btn.classList.toggle('is-resume', !active && wantsResume);
+      if (active) {
+        btn.innerHTML = `${EXIT_ICON}<span>Exit Full Screen</span>`;
+        btn.title = 'Exit Full Screen (Esc or Alt+F)';
+        btn.setAttribute('aria-label', 'Exit Full Screen');
+        btn.setAttribute('aria-pressed', 'true');
+      } else if (wantsResume) {
+        btn.innerHTML = `${ENTER_ICON}<span>Resume Full Screen</span>`;
+        btn.title = 'Resume Full Screen (Alt+F)';
+        btn.setAttribute('aria-label', 'Resume Full Screen');
+        btn.setAttribute('aria-pressed', 'false');
+      } else {
+        btn.innerHTML = `${ENTER_ICON}<span>Full Screen</span>`;
+        btn.title = 'Enter Full Screen (Alt+F)';
+        btn.setAttribute('aria-label', 'Enter Full Screen');
+        btn.setAttribute('aria-pressed', 'false');
+      }
+    };
+
+    const enterFs = async () => {
+      setSavedFs(true);
+      try {
+        if (rootEl.requestFullscreen) await rootEl.requestFullscreen();
+        else if (rootEl.webkitRequestFullscreen) await rootEl.webkitRequestFullscreen();
+        wantsResume = false;
+      } catch (_) {
+        wantsResume = true;
+      }
+      renderBtn();
+    };
+
+    const exitFs = async () => {
+      setSavedFs(false);
+      wantsResume = false;
+      try {
+        if (document.exitFullscreen && getFsEl()) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen && getFsEl()) await document.webkitExitFullscreen();
+      } catch (_) {}
+      renderBtn();
+    };
+
+    btn.addEventListener('click', () => {
+      if (getFsEl()) void exitFs();
+      else void enterFs();
+    });
+
+    const onFsChange = () => {
+      const active = !!getFsEl();
+      if (active) {
+        wantsResume = false;
+        setSavedFs(true);
+      } else if (!unloading) {
+        wantsResume = false;
+        setSavedFs(false);
+      }
+      renderBtn();
+    };
+
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    window.addEventListener('beforeunload', () => { unloading = true; });
+    window.addEventListener('pagehide', () => { unloading = true; });
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.target && e.target.isContentEditable) return;
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        if (getFsEl()) void exitFs();
+        else void enterFs();
+      }
+    });
+
+    document.body.appendChild(btn);
+
+    if (getSavedFs() && !getFsEl()) {
+      Promise.resolve().then(() => {
+        const p = rootEl.requestFullscreen ? rootEl.requestFullscreen() : rootEl.webkitRequestFullscreen?.();
+        if (p && typeof p.then === 'function') {
+          p.then(() => { wantsResume = false; renderBtn(); }).catch(() => { wantsResume = true; renderBtn(); });
+        } else {
+          wantsResume = true;
+          renderBtn();
+        }
+      });
+    } else {
+      renderBtn();
+    }
+  }
+
+  if (document.body) {
+    initStandaloneFullscreenButton();
+  } else {
+    document.addEventListener('DOMContentLoaded', initStandaloneFullscreenButton);
+  }
 })();

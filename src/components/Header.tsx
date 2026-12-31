@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import type { DSAProblem } from '../types/problem';
 import { DifficultyBadge } from './DifficultyBadge';
+import { HeaderFullscreenButton } from './GlobalFullscreenControl';
 
 const formatDate = (dateStr?: string): string => {
   if (!dateStr) return '';
@@ -312,6 +313,9 @@ export const Header: React.FC<Props> = ({
               </kbd>
             </button>
           )}
+
+          {/* Persistent Full Screen Toggle */}
+          <HeaderFullscreenButton />
 
           {/* Solved Badge Pill */}
           <div
