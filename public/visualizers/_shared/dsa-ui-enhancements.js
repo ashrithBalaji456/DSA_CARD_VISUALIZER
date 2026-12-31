@@ -596,9 +596,71 @@
   }
 
   // --- 4. Persistent Global Full Screen Toggle (all standalone visualizers) ---
+  function initIframeBackBridge() {
+    if (window.self === window.top) return;
+
+    const closeParentVisualizer = () => {
+      try {
+        window.parent.postMessage({ type: 'dsa-close-visualizer' }, window.location.origin);
+      } catch (_) {
+        try {
+          window.parent.postMessage({ type: 'dsa-close-visualizer' }, '*');
+        } catch (__) {}
+      }
+    };
+
+    // Intercept Back-to-Library anchor clicks inside iframe so we close cleanly
+    // instead of loading the full React app inside the iframe.
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      const href = (a.getAttribute('href') || '').trim();
+      const title = (a.getAttribute('title') || '').trim();
+      if (
+        href === '/' ||
+        href === '/index.html' ||
+        href === '../' ||
+        href === '../index.html' ||
+        href === 'index.html' ||
+        /return to dsa atlas/i.test(title)
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeParentVisualizer();
+      }
+    }, true);
+
+    // If a visualizer has no built-in Back link, provide a compact floating Back pill
+    const ensureBackPill = () => {
+      if (document.getElementById('dsa-iframe-back-btn')) return;
+      const hasBuiltInBack = !!document.querySelector('a[href="/"], a[href="/index.html"], a[href="../"], a[href="../index.html"], a[title*="Return to DSA Atlas"]');
+      if (hasBuiltInBack) return;
+
+      const btn = document.createElement('button');
+      btn.id = 'dsa-iframe-back-btn';
+      btn.type = 'button';
+      btn.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor" style="width:14px;height:14px;color:#22d3ee;flex-shrink:0;"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd"/></svg><span>Back</span>';
+      btn.title = 'Return to DSA Atlas Library';
+      btn.setAttribute('aria-label', 'Return to DSA Atlas Library');
+      btn.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483635;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:9999px;border:1px solid rgba(148,163,184,0.28);background:rgba(11,18,36,0.9);color:#e2e8f0;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:12px;font-weight:600;line-height:1;cursor:pointer;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 28px rgba(0,0,0,0.55);';
+      btn.addEventListener('click', closeParentVisualizer);
+      document.body.appendChild(btn);
+    };
+
+    if (document.body) {
+      ensureBackPill();
+    } else {
+      document.addEventListener('DOMContentLoaded', ensureBackPill);
+    }
+  }
+
   function initStandaloneFullscreenButton() {
     // Skip when embedded inside an iframe — parent app owns fullscreen control
-    if (window.self !== window.top) return;
+    if (window.self !== window.top) {
+      initIframeBackBridge();
+      return;
+    }
     if (document.getElementById('dsa-global-fs-btn')) return;
 
     const FS_KEY = 'dsa_atlas_fullscreen';

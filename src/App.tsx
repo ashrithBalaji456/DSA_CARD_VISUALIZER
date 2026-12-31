@@ -222,8 +222,44 @@ export function App() {
     }
   }, []);
 
+  // In-app full-viewport visualizer overlay (keeps native Full Screen active across cards)
+  const [activeVisualizerUrl, setActiveVisualizerUrl] = useState<string | null>(() => {
+    try {
+      return (window.history.state as { dsaVis?: string } | null)?.dsaVis || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const openVisualizer = useCallback((url: string) => {
+    if (!url) return;
+    setActiveVisualizerUrl(url);
+    try {
+      const curr = (window.history.state as { dsaVis?: string } | null)?.dsaVis;
+      if (curr !== url) {
+        window.history.pushState({ dsaVis: url }, '', window.location.href);
+      }
+    } catch {
+      // Ignore history API errors
+    }
+  }, []);
+
+  const closeVisualizer = useCallback(() => {
+    try {
+      if ((window.history.state as { dsaVis?: string } | null)?.dsaVis) {
+        window.history.back();
+        return;
+      }
+    } catch {
+      // Ignore history API errors
+    }
+    setActiveVisualizerUrl(null);
+  }, []);
+
   useEffect(() => {
     const onPopState = () => {
+      const visState = (window.history.state as { dsaVis?: string } | null)?.dsaVis || null;
+      setActiveVisualizerUrl(visState);
       const next = parseHashState();
       navRef.current = next;
       setActiveTabState(next.tab);
@@ -243,6 +279,49 @@ export function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  // Intercept same-tab /visualizers/*.html links globally & listen for iframe Back messages
+  useEffect(() => {
+    const win = window as Window & { __dsaOpenVisualizer?: (url: string) => void };
+    win.__dsaOpenVisualizer = openVisualizer;
+
+    const onGlobalClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const anchor = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+      const rawHref = anchor.getAttribute('href') || '';
+      if (!/^\/visualizers\/[^?#]+\.html(?:[?#].*)?$/i.test(rawHref)) return;
+      e.preventDefault();
+      openVisualizer(rawHref);
+    };
+
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return;
+      if (e.data && typeof e.data === 'object' && e.data.type === 'dsa-close-visualizer') {
+        closeVisualizer();
+      }
+    };
+
+    document.addEventListener('click', onGlobalClick, true);
+    window.addEventListener('message', onMessage);
+    return () => {
+      document.removeEventListener('click', onGlobalClick, true);
+      window.removeEventListener('message', onMessage);
+      if (win.__dsaOpenVisualizer === openVisualizer) {
+        delete win.__dsaOpenVisualizer;
+      }
+    };
+  }, [openVisualizer, closeVisualizer]);
+
+  // Prevent background page scroll while visualizer overlay is open
+  useEffect(() => {
+    if (!activeVisualizerUrl) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [activeVisualizerUrl]);
 
   const setActiveTab = useCallback((tab: TabId) => navigate({ tab, problemId: null, iitem: null }), [navigate]);
   const setSelectedCategory = useCallback((cat: string) => navigate({ cat }), [navigate]);
@@ -563,11 +642,8 @@ export function App() {
               onSelectFilter={handleHeroFilterClick}
               onBrowseProblems={() => setActiveTab('problems')}
               onTryVisualizer={(url) => {
-                if (url) {
-                  window.location.href = url;
-                } else if (latestThreeProblems[0]?.visualizerUrl) {
-                  window.location.href = latestThreeProblems[0].visualizerUrl;
-                }
+                const target = url || latestThreeProblems[0]?.visualizerUrl;
+                if (target) openVisualizer(target);
               }}
             />
 
@@ -925,6 +1001,24 @@ export function App() {
         isOpen={isGlossaryOpen}
         onClose={() => setIsGlossaryOpen(false)}
       />
+
+      {/* In-app full-viewport visualizer overlay — preserves native Full Screen */}
+      {activeVisualizerUrl && (
+        <div
+          className="fixed inset-0 z-[9000] bg-[#050914]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Interactive DSA Visualizer"
+        >
+          <iframe
+            key={activeVisualizerUrl}
+            src={activeVisualizerUrl}
+            title="Interactive DSA Visualizer"
+            allow="fullscreen"
+            className="w-full h-full border-0 bg-[#050914] block"
+          />
+        </div>
+      )}
 
       {/* Persistent Exit/Resume Full Screen pill across all views */}
       <FloatingFullscreenPill />

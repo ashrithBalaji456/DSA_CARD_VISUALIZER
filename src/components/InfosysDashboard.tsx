@@ -1108,7 +1108,12 @@ export const InfosysDashboard: React.FC<Props> = ({
                         } catch {
                           // Ignore storage errors
                         }
-                        window.location.href = q.visualizerUrl;
+                        const win = window as Window & { __dsaOpenVisualizer?: (url: string) => void };
+                        if (win.__dsaOpenVisualizer) {
+                          win.__dsaOpenVisualizer(q.visualizerUrl);
+                        } else {
+                          window.location.href = q.visualizerUrl;
+                        }
                       }}
                       className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-cyan-600/25 transition-all cursor-pointer"
                     >
@@ -1547,7 +1552,12 @@ export const InfosysDashboard: React.FC<Props> = ({
                     } catch {
                       // Ignore storage errors
                     }
-                    window.location.href = selectedDec6.visualizerUrl;
+                    const win = window as Window & { __dsaOpenVisualizer?: (url: string) => void };
+                    if (win.__dsaOpenVisualizer) {
+                      win.__dsaOpenVisualizer(selectedDec6.visualizerUrl);
+                    } else {
+                      window.location.href = selectedDec6.visualizerUrl;
+                    }
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white shadow-lg shadow-cyan-600/25 transition-all cursor-pointer"
                 >
