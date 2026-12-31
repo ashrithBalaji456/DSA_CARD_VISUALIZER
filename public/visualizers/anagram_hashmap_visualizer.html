@@ -347,7 +347,7 @@
         </div>
 
         <!-- Code Lines -->
-        <div class="code-font text-xs text-slate-300 overflow-y-auto max-h-[360px] rounded-xl bg-slate-950 p-2 border border-slate-800/80 select-none">
+        <div class="code-font text-xs text-slate-300 overflow-y-auto max-h-[360px] rounded-xl bg-slate-950 p-2 border border-slate-800/80 select-none overflow-x-auto">
           <div id="code-line-1" class="code-line py-0.5 px-2 rounded flex"><span class="text-slate-600 w-6 select-none">1</span><span class="text-purple-400">import</span>&nbsp;java.util.*;</div>
           <div id="code-line-2" class="code-line py-0.5 px-2 rounded flex"><span class="text-slate-600 w-6 select-none">2</span></div>
           <div id="code-line-3" class="code-line py-0.5 px-2 rounded flex"><span class="text-slate-600 w-6 select-none">3</span><span class="text-purple-400">public class</span>&nbsp;<span class="text-yellow-300">Main</span>&nbsp;{</div>
@@ -1035,7 +1035,22 @@
       const activeLineEl = document.getElementById(`code-line-${step.line}`);
       if (activeLineEl) {
         activeLineEl.classList.add('code-active');
-        activeLineEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        let _codeBox = activeLineEl.parentElement;
+        while (_codeBox && _codeBox !== document.body) {
+          const _oy = window.getComputedStyle(_codeBox).overflowY;
+          if (_oy === 'auto' || _oy === 'scroll') break;
+          _codeBox = _codeBox.parentElement;
+        }
+        if (_codeBox && _codeBox !== document.body) {
+          const _lr = activeLineEl.getBoundingClientRect();
+          const _cr = _codeBox.getBoundingClientRect();
+          const _pad = 10;
+          if (_lr.top < _cr.top + _pad) {
+            _codeBox.scrollTo({ top: Math.max(0, _codeBox.scrollTop - (_cr.top + _pad - _lr.top)), behavior: 'smooth' });
+          } else if (_lr.bottom > _cr.bottom - _pad) {
+            _codeBox.scrollTo({ top: _codeBox.scrollTop + (_lr.bottom - (_cr.bottom - _pad)), behavior: 'smooth' });
+          }
+        }
       }
 
       // Sync top timeline slider

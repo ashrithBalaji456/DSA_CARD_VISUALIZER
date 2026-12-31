@@ -376,7 +376,7 @@
         </div>
 
         <!-- Code Lines -->
-        <div class="code-font text-[11px] sm:text-xs text-slate-300 overflow-y-auto rounded-xl glass-input p-2.5 border border-white/5 select-none flex-grow max-h-[380px]" id="codeContainer">
+        <div class="code-font text-[11px] sm:text-xs text-slate-300 overflow-y-auto rounded-xl glass-input p-2.5 border border-white/5 select-none flex-grow max-h-[380px] overflow-x-auto" id="codeContainer">
           <div id="code-line-1" class="code-line py-0.5 px-2 rounded flex"><span class="text-slate-600 w-7 select-none">1</span><span class="text-purple-400">class</span>&nbsp;<span class="text-yellow-300">Solution</span>&nbsp;{</div>
           <div id="code-line-2" class="code-line py-0.5 px-2 rounded flex"><span class="text-slate-600 w-7 select-none">2</span>&nbsp;&nbsp;<span class="text-purple-400">public boolean</span>&nbsp;<span class="text-blue-400">hasOverlap</span>(<span class="text-cyan-400">int</span>[][] meetings) {</div>
           <div id="code-line-3" class="code-line py-0.5 px-2 rounded flex"><span class="text-slate-600 w-7 select-none">3</span>&nbsp;&nbsp;&nbsp;&nbsp;Arrays.<span class="text-yellow-200">sort</span>(meetings,</div>
@@ -833,7 +833,22 @@
       const activeLineEl = document.getElementById(`code-line-${step.line}`);
       if (activeLineEl) {
         activeLineEl.classList.add('code-active');
-        activeLineEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        let _codeBox = activeLineEl.parentElement;
+        while (_codeBox && _codeBox !== document.body) {
+          const _oy = window.getComputedStyle(_codeBox).overflowY;
+          if (_oy === 'auto' || _oy === 'scroll') break;
+          _codeBox = _codeBox.parentElement;
+        }
+        if (_codeBox && _codeBox !== document.body) {
+          const _lr = activeLineEl.getBoundingClientRect();
+          const _cr = _codeBox.getBoundingClientRect();
+          const _pad = 10;
+          if (_lr.top < _cr.top + _pad) {
+            _codeBox.scrollTo({ top: Math.max(0, _codeBox.scrollTop - (_cr.top + _pad - _lr.top)), behavior: 'smooth' });
+          } else if (_lr.bottom > _cr.bottom - _pad) {
+            _codeBox.scrollTo({ top: _codeBox.scrollTop + (_lr.bottom - (_cr.bottom - _pad)), behavior: 'smooth' });
+          }
+        }
       }
 
       renderIntervalTimeline(step);
