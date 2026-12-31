@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Binary Representation of Number in 32 Bits (Bit Manipulation) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.15), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(16, 185, 129, 0.34));
+            border: 1px solid rgba(125, 211, 252, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* 32-Bit Register Cells */
+        .bit-cell {
+            position: relative;
+            overflow: hidden;
+            border-radius: 9px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.55), rgba(15, 23, 42, 0.82));
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .bit-cell.is-one {
+            border-color: rgba(52, 211, 153, 0.62);
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.34), rgba(6, 78, 59, 0.72));
+            color: #d1fae5;
+        }
+        .bit-cell.is-zero {
+            color: #94a3b8;
+        }
+        .bit-cell.is-mask-active {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 1px;
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.62) !important;
+            transform: translateY(-3px) scale(1.1);
+            z-index: 20;
+        }
+        .bit-cell.is-mask-hit {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 1px;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.75) !important;
+            transform: translateY(-4px) scale(1.12);
+            z-index: 22;
+        }
+        .bit-cell.is-mask-miss {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 1px;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.58) !important;
+            transform: translateY(-2px) scale(1.08);
+            z-index: 21;
+        }
+        .bit-cell.is-empty-out {
+            border-style: dashed;
+            border-color: rgba(148, 163, 184, 0.16);
+            background: rgba(15, 23, 42, 0.42);
+            color: #334155;
+        }
+        .bit-cell.is-out-newest {
+            outline: 2px solid #ffffff !important;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.7) !important;
+            transform: scale(1.12);
+            z-index: 20;
+        }
+
+        /* Column-Aligned Bitwise AND Breakdown Cells */
+        .and-bit-cell {
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(15, 23, 42, 0.65);
+            color: #64748b;
+            transition: all 0.2s ease;
+        }
+        .and-bit-cell.is-n-one {
+            color: #6ee7b7;
+            border-color: rgba(52, 211, 153, 0.45);
+            background: rgba(16, 185, 129, 0.18);
+        }
+        .and-bit-cell.is-mask-one {
+            color: #fef08a;
+            border-color: rgba(251, 191, 36, 0.85);
+            background: rgba(245, 158, 11, 0.32);
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+        }
+        .and-bit-cell.is-res-one {
+            color: #ffffff;
+            border-color: #34d399;
+            background: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
+        }
+        .and-bit-cell.is-res-zero-active {
+            color: #bae6fd;
+            border-color: #38bdf8;
+            background: rgba(14, 165, 233, 0.25);
+        }
+        .and-col-active {
+            background: rgba(251, 191, 36, 0.12);
+            border-radius: 8px;
+            box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.6);
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .code-scroll {
+            max-height: 560px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 2px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.8px;
+            line-height: 1.56;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(16, 185, 129, 0.16));
+            border-left-color: #38bdf8;
+            box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #7dd3fc; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.36s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-emerald-400 to-purple-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-sky-500/20 shrink-0">
+                        32b
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-emerald-200 bg-clip-text text-transparent truncate">
+                            Binary Representation in 32 Bits — Bit Manipulation
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                            <span>Scan MSB (31) → LSB (0) • Bitmask 1 &lt;&lt; i • Bitwise AND n &amp; (1 &lt;&lt; i) != 0 • O(1) Time &amp; O(1) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeBitTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    bit i: —
+                </span>
+                <span id="badgeLenTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    ans: 0 / 32 bits
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM INTEGER INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-sky-400 min-w-[280px]">
+                        <option value="0">1: Supplied Example 1 (n = 2 → ...0010)</option>
+                        <option value="1">2: Supplied Example 2 (n = 5 → ...0101)</option>
+                        <option value="2">3: Edge — Zero (n = 0 → all 32 zeros)</option>
+                        <option value="3">4: Power of Two (n = 256 → single 1 at bit 8)</option>
+                        <option value="4">5: Full Byte Mask (n = 255 → 8 trailing 1s)</option>
+                        <option value="5">6: 16-Bit Pattern (n = 65535 → 16 trailing 1s)</option>
+                        <option value="6">7: Edge — Integer.MAX_VALUE (n = 2147483647 → 0 followed by 31 ones)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">n (0 – 2147483647):</span>
+                    <input id="customN" type="number" min="0" max="2147483647" value="2" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-36 outline-none focus:border-sky-400" aria-label="Non-negative 32-bit integer n" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Inspect 32 Bits
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): 32-BIT REGISTER, BITMASK AND-GATE & OUTPUT TAPE -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiICard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>BIT INDEX i</span>
+                            <span class="text-sky-400 text-xs">31→0</span>
+                        </div>
+                        <div id="kpiI" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiISub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">MSB → LSB</div>
+                    </div>
+
+                    <div id="kpiMaskCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>MASK 1 &lt;&lt; i</span>
+                            <span class="text-amber-400 text-xs">&lt;&lt;</span>
+                        </div>
+                        <div id="kpiMask" class="font-mono-code text-xs sm:text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiMaskSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Hex mask</div>
+                    </div>
+
+                    <div id="kpiAndCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>n &amp; MASK</span>
+                            <span class="text-purple-300 text-xs">&amp;</span>
+                        </div>
+                        <div id="kpiAnd" class="font-mono-code text-xs sm:text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiAndSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">!= 0 check</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>BUILT BITS ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">32b</span>
+                        </div>
+                        <div id="kpiBits" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0 / 32</div>
+                        <div id="kpiBitsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(1) · 32 iters</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sky-300 text-sm">32b</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                32-Bit Hardware Register (int n), Bitmask 1 &lt;&lt; i &amp; Output String ans
+                            </h2>
+                        </div>
+                        <span id="hexReadout" class="px-2.5 py-0.5 rounded-lg font-mono-code text-[10.5px] bg-slate-900/80 border border-sky-400/30 text-sky-300">
+                            n = 2 (0x00000002)
+                        </span>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: 32-BIT REGISTER FOR int n (HIGH 16 BITS 31..16 + LOW 16 BITS 15..0) -->
+                            <div class="space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span>32-Bit Integer Register — int n (4-Bit Nibbles, MSB 31 → LSB 0)</span>
+                                    </span>
+                                    <div class="flex items-center gap-2 text-[9.5px] text-slate-400">
+                                        <span class="text-emerald-300">■ Set (1)</span>
+                                        <span class="text-slate-400">□ Clear (0)</span>
+                                        <span class="text-amber-300">▢ Active Mask (1 &lt;&lt; i)</span>
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-950/60 border border-sky-400/20 p-2.5 space-y-2 font-mono-code">
+                                    <!-- Bank 1: Bits 31..16 -->
+                                    <div class="space-y-1">
+                                        <div class="flex items-center justify-between text-[9px] text-slate-400 px-0.5">
+                                            <span>HIGH 16 BITS (31 .. 16) — bit 31 is sign bit</span>
+                                            <span>MSB</span>
+                                        </div>
+                                        <div id="regHighHost" class="grid grid-cols-4 gap-2"></div>
+                                    </div>
+                                    <!-- Bank 2: Bits 15..0 -->
+                                    <div class="space-y-1 pt-1 border-t border-white/10">
+                                        <div class="flex items-center justify-between text-[9px] text-slate-400 px-0.5">
+                                            <span>LOW 16 BITS (15 .. 0)</span>
+                                            <span>LSB (2⁰)</span>
+                                        </div>
+                                        <div id="regLowHost" class="grid grid-cols-4 gap-2"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART B: LIVE BITWISE MASK & AND-GATE CHAMBER -->
+                            <div id="andGateBox" class="glass-subcard rounded-2xl p-3 border border-amber-400/30 space-y-2.5 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                                    <span class="text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                        <span>How n &amp; (1 &lt;&lt; i) Works — Column-by-Column Bitwise AND</span>
+                                    </span>
+                                    <span id="andGateBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Idle</span>
+                                </div>
+
+                                <!-- Visual 3-Row Column-Aligned Bitwise AND Stack (Active 8-Bit Byte) -->
+                                <div id="bitwiseStackBox" class="rounded-xl bg-slate-950/80 border border-white/10 p-2.5 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-slate-400">
+                                        <span id="byteWindowLabel">Active Byte: bits 31..24 (all other 24 mask bits are 0)</span>
+                                        <span id="shiftExplainTag" class="text-amber-300 font-bold">1 &lt;&lt; i places a single '1' at bit i</span>
+                                    </div>
+                                    <div id="bitwiseAlignGrid" class="space-y-1"></div>
+                                    <div id="bitwiseColumnRule" class="text-[10.5px] text-slate-300 bg-slate-900/80 rounded-lg px-2.5 py-1.5 border border-white/10">
+                                        Step to a bit check to see how <code>n</code> AND <code>(1 &lt;&lt; i)</code> isolates bit <code>i</code>.
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center text-center text-[11px]">
+                                    <div class="md:col-span-4 rounded-xl px-2.5 py-1.5 bg-slate-950/75 border border-amber-400/30">
+                                        <div class="text-[9px] text-amber-300 font-bold">Bitmask: 1 &lt;&lt; i</div>
+                                        <div id="valMaskDec" class="text-xs font-extrabold text-white mt-0.5 truncate">—</div>
+                                    </div>
+                                    <div class="md:col-span-4 rounded-xl px-2.5 py-1.5 bg-slate-950/75 border border-purple-400/35">
+                                        <div class="text-[9px] text-purple-300 font-bold">Bitwise AND: n &amp; mask</div>
+                                        <div id="valAndRes" class="text-xs font-extrabold text-purple-200 mt-0.5 truncate">—</div>
+                                    </div>
+                                    <div class="md:col-span-4 grid grid-cols-2 gap-1.5 text-[10px]">
+                                        <div id="brSet" class="rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 transition-all">
+                                            <div class="font-bold text-emerald-300">!= 0</div>
+                                            <div>ans += '1'</div>
+                                        </div>
+                                        <div id="brClear" class="rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 transition-all">
+                                            <div class="font-bold text-sky-300">== 0</div>
+                                            <div>ans += '0'</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: 32-BIT OUTPUT STRING ans TAPE -->
+                            <div id="ansVaultBox" class="glass-subcard rounded-2xl p-3 border border-emerald-400/35 space-y-2 transition-all font-mono-code">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span>Output String ans (32 Characters, Appended MSB 31 → LSB 0)</span>
+                                    </span>
+                                    <span id="ansLenPill" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">len = 0 / 32</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div id="outHighHost" class="grid grid-cols-4 gap-2"></div>
+                                    <div id="outLowHost" class="grid grid-cols-4 gap-2"></div>
+                                </div>
+                                <div id="ansFullStr" class="text-[11px] text-emerald-200 bg-slate-950/75 rounded-lg px-2.5 py-1.5 border border-white/10 break-all">
+                                    ans = ""
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG Arcs Overlay -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying Elements Layer -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Narration Footer -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">main() / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">n = 2</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to sweep bitmask (1 &lt;&lt; i) from bit 31 down to bit 0, testing (n &amp; (1 &lt;&lt; i)) != 0 and appending '1' or '0' to build the 32-bit binary string!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">GFG.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Line 21
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → getBinaryRep) &amp; Heap String ans
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts depend on JVM compressed OOPs and Compact Strings). Because the loop runs a <strong>fixed 32 iterations</strong>, both total time and output length (32 chars) are bounded by a constant: <code class="font-mono-code text-emerald-300">O(1)</code> time and <code class="font-mono-code text-emerald-300">O(1)</code> space! Notice that <code class="font-mono-code text-amber-300">ans += '1'/'0'</code> creates a new immutable <code class="font-mono-code">String</code> on each iteration (32 intermediate strings, bounded constant).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Live Heap Objs: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        GC Strings: <strong id="memGcCount" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span class="text-sky-300 font-semibold">O(1) — primitive int n</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — fixed 32-bit bound</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — 32-char String</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[205px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Immutable String ans</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Explanation &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: VERBATIM PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Binary representation of number in 32 bits</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/35">Bit Manipulation • O(1) Time • O(1) Space</span>
+                    </div>
+                    <p>
+                        Given a non-negative integer <code class="font-mono-code text-sky-300">n</code> that fits in 32 bits, return its binary representation as a string containing <strong>exactly 32 bits</strong>, including leading zeros.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>
+                            <div><strong>Example 1:</strong> Input: <code class="text-white">n = 2</code> → Output: <strong class="text-emerald-300">00000000000000000000000000000010</strong></div>
+                            <div class="text-slate-400 pl-2">Explanation: The binary representation of 2 is '10', so it can be represented as 00000000000000000000000000000010 in 32 bits.</div>
+                        </div>
+                        <div>
+                            <div><strong>Example 2:</strong> Input: <code class="text-white">n = 5</code> → Output: <strong class="text-emerald-300">00000000000000000000000000000101</strong></div>
+                            <div class="text-slate-400 pl-2">Explanation: The binary representation of 5 is '101', so it can be represented as 00000000000000000000000000000101 in 32 bits.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Bit Manipulation Steps (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-300 text-[11px]">
+                            <li>Iterate through all 32 bit positions from <code class="font-mono-code">31</code> down to <code class="font-mono-code">0</code>.</li>
+                            <li>Create a bitmask by left-shifting <code class="font-mono-code">1</code> by <code class="font-mono-code">i</code> positions using <code class="font-mono-code">1 &lt;&lt; i</code>.</li>
+                            <li>Use bitwise AND <code class="font-mono-code">n &amp; (1 &lt;&lt; i)</code> to check whether the <code class="font-mono-code">i</code>-th bit is set.</li>
+                            <li>Append <code class="font-mono-code">'1'</code> if non-zero, otherwise append <code class="font-mono-code">'0'</code>, and return <code class="font-mono-code">ans</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: EXPLANATION & WALKTHROUGH -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Why <code class="font-mono-code">(n &amp; (1 &lt;&lt; i)) != 0</code> Works (Not <code class="font-mono-code">== 1</code>!)</h3>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong class="text-amber-300">Isolating a single bit:</strong> <code class="font-mono-code">1 &lt;&lt; i</code> has a single <code class="font-mono-code">1</code> at bit position <code class="font-mono-code">i</code> and <code class="font-mono-code">0</code> everywhere else. Bitwise AND with <code class="font-mono-code">n</code> zeroes out all other 31 bits!</li>
+                        <li><strong class="text-rose-300">Crucial bug avoided:</strong> If bit <code class="font-mono-code">i</code> is set, <code class="font-mono-code">n &amp; (1 &lt;&lt; i)</code> equals <code class="font-mono-code">2ⁱ</code> (e.g., <code class="font-mono-code">2</code>, <code class="font-mono-code">4</code>, or <code class="font-mono-code">-2147483648</code> for <code class="font-mono-code">i = 31</code>), <strong>not</strong> <code class="font-mono-code">1</code>! Checking <code class="font-mono-code">!= 0</code> handles every bit position—including the sign bit <code class="font-mono-code">31</code>—correctly!</li>
+                        <li><strong class="text-emerald-300">Automatic leading zeros:</strong> Scanning <code class="font-mono-code">31</code> down to <code class="font-mono-code">0</code> produces MSB-first output with exact 32-bit zero-padding and no reversal step needed!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Step-by-Step Walkthrough (n = 5)</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">i = 31..3: 5 &amp; (1 &lt;&lt; i) == 0 → appends 29 leading '0's</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/35">i = 2: 5 &amp; (1 &lt;&lt; 2) = 5 &amp; 4 = <strong>4 ≠ 0</strong> → append <strong>'1'</strong></div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-sky-400/35">i = 1: 5 &amp; (1 &lt;&lt; 1) = 5 &amp; 2 = <strong>0 == 0</strong> → append <strong>'0'</strong></div>
+                        <div class="p-1.5 rounded bg-emerald-500/12 border border-emerald-400/45">i = 0: 5 &amp; (1 &lt;&lt; 0) = 5 &amp; 1 = <strong>1 ≠ 0</strong> → append <strong>'1'</strong> ⇒ <strong class="text-emerald-300">...00000101 ★</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: TRADE-OFFS, COMPLEXITY & PROOF -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Bitmasking vs. Division by 2</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-emerald-300">Bit Manipulation <code class="font-mono-code">1 &lt;&lt; i</code> (Used here):</strong> Produces MSB-to-LSB order directly (zero string reversal), automatically pads to 32 bits, and even works for negative 2's-complement <code class="font-mono-code">int</code> values!</li>
+                        <li><strong class="text-amber-300">Repeated <code class="font-mono-code">n % 2</code> &amp; <code class="font-mono-code">n / 2</code>:</strong> Generates LSB-first, requiring a string reversal and manual leading-zero padding.</li>
+                        <li><strong class="text-sky-300">Java Tip:</strong> Using <code class="font-mono-code">StringBuilder(32)</code> instead of <code class="font-mono-code">ans += '1'</code> avoids creating 32 intermediate <code class="font-mono-code">String</code> objects.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">The loop executes a fixed constant <code class="font-mono-code">32</code> times regardless of the magnitude of <code class="font-mono-code">n</code>.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">Fixed 32-character output string and scalar loop counter <code class="font-mono-code">i</code>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Loop Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant before iteration i (31 &ge; i &ge; -1):</strong> <code>ans</code> has length <code>31 - i</code> and contains the exact binary bits of <code>n</code> at positions <code>31, 30, …, i + 1</code>.
+                    </p>
+                    <p class="text-slate-300">
+                        <strong>Initialization:</strong> At <code class="font-mono-code">i = 31</code>, <code class="font-mono-code">ans = ""</code> (length 0). <strong>Maintenance:</strong> <code class="font-mono-code">(n &amp; (1 &lt;&lt; i)) != 0</code> is true iff bit <code class="font-mono-code">i</code> of <code class="font-mono-code">n</code> is <code class="font-mono-code">1</code>, so appending <code class="font-mono-code">'1'</code> or <code class="font-mono-code">'0'</code> extends the invariant to bit <code class="font-mono-code">i</code>. <strong>Termination:</strong> At <code class="font-mono-code">i = -1</code>, <code class="font-mono-code">ans</code> has length 32 and holds bits <code class="font-mono-code">31..0</code>!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (26 LINES, PRESERVED VERBATIM)
+           ===================================================================== */
+        const JAVA_CODE_LINES = [
+            'class GFG {',
+            '',
+            '    static String getBinaryRep(int n)',
+            '    {',
+            '',
+            '        String ans = "";',
+            '',
+            '        // Check for each bit.',
+            '        for (int i = 31; i >= 0; i--) {',
+            '',
+            '            // If i\'th bit is set',
+            '            if ((n & (1 << i)) != 0)',
+            '                ans += \'1\';',
+            '            else',
+            '                ans += \'0\';',
+            '        }',
+            '',
+            '        return ans;',
+            '    }',
+            '',
+            '    public static void main(String[] args)',
+            '    {',
+            '        int n = 2;',
+            '        System.out.println(getBinaryRep(n));',
+            '    }',
+            '}'
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. n = 2 → ...0010',
+                n: 2,
+                expected: '00000000000000000000000000000010',
+                why: 'Only bit 1 (value 2) is set; bits 31..2 and bit 0 are 0.',
+                how: 'Appends 30 zeros, \'1\' at i=1, then \'0\' at i=0.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. n = 5 → ...0101',
+                n: 5,
+                expected: '00000000000000000000000000000101',
+                why: '5 = 4 + 1 (bits 2 and 0 set) — tests alternating 1-0-1 pattern at LSB.',
+                how: 'Sets \'1\' at i=2 and i=0.'
+            },
+            {
+                id: 2,
+                badge: 'Derived Edge Case',
+                title: '3. n = 0 (All Zeros)',
+                n: 0,
+                expected: '00000000000000000000000000000000',
+                why: 'Minimum non-negative integer: n & (1 << i) is 0 for all 32 bit positions.',
+                how: 'Takes the else branch all 32 times.'
+            },
+            {
+                id: 3,
+                badge: 'Derived Edge Case',
+                title: '4. n = 256 (2⁸ — Single Bit)',
+                n: 256,
+                expected: '00000000000000000000000100000000',
+                why: 'Exact power of two: isolates a single set bit at index 8 (mask = 256).',
+                how: 'Only i=8 triggers ans += \'1\'.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. n = 255 (8 Trailing Ones)',
+                n: 255,
+                expected: '00000000000000000000000011111111',
+                why: 'Full low byte (0x000000FF): 24 leading zeros followed by 8 consecutive ones.',
+                how: 'Switches from \'0\' to \'1\' cleanly at i=7.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. n = 65535 (Low 16 Bits Set)',
+                n: 65535,
+                expected: '00000000000000001111111111111111',
+                why: 'High 16-bit bank is all 0s, Low 16-bit bank is all 1s (0x0000FFFF).',
+                how: 'Clearly highlights the 16-bit boundary between banks.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Integer.MAX_VALUE (2147483647)',
+                n: 2147483647,
+                expected: '01111111111111111111111111111111',
+                why: 'Largest 32-bit signed Java int: bit 31 (sign bit) is 0, and bits 30..0 are all 1!',
+                how: 'Demonstrates 1 << 31 = -2147483648 ANDed with MAX_VALUE = 0.'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let currentN = PRESETS[0].n;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeBitTop: document.getElementById('badgeBitTop'),
+            badgeLenTop: document.getElementById('badgeLenTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customN: document.getElementById('customN'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiICard: document.getElementById('kpiICard'),
+            kpiI: document.getElementById('kpiI'),
+            kpiISub: document.getElementById('kpiISub'),
+            kpiMaskCard: document.getElementById('kpiMaskCard'),
+            kpiMask: document.getElementById('kpiMask'),
+            kpiMaskSub: document.getElementById('kpiMaskSub'),
+            kpiAndCard: document.getElementById('kpiAndCard'),
+            kpiAnd: document.getElementById('kpiAnd'),
+            kpiAndSub: document.getElementById('kpiAndSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiBits: document.getElementById('kpiBits'),
+            kpiBitsSub: document.getElementById('kpiBitsSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            hexReadout: document.getElementById('hexReadout'),
+            regHighHost: document.getElementById('regHighHost'),
+            regLowHost: document.getElementById('regLowHost'),
+            andGateBox: document.getElementById('andGateBox'),
+            andGateBadge: document.getElementById('andGateBadge'),
+            byteWindowLabel: document.getElementById('byteWindowLabel'),
+            shiftExplainTag: document.getElementById('shiftExplainTag'),
+            bitwiseAlignGrid: document.getElementById('bitwiseAlignGrid'),
+            bitwiseColumnRule: document.getElementById('bitwiseColumnRule'),
+            valMaskDec: document.getElementById('valMaskDec'),
+            valAndRes: document.getElementById('valAndRes'),
+            brSet: document.getElementById('brSet'),
+            brClear: document.getElementById('brClear'),
+            ansVaultBox: document.getElementById('ansVaultBox'),
+            ansLenPill: document.getElementById('ansLenPill'),
+            outHighHost: document.getElementById('outHighHost'),
+            outLowHost: document.getElementById('outLowHost'),
+            ansFullStr: document.getElementById('ansFullStr'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memGcCount: document.getElementById('memGcCount'),
+            memRefs: document.getElementById('memRefs'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. HELPERS, AUDIO & HAPTICS
+           ===================================================================== */
+        function toHex32(val) {
+            return '0x' + ((val >>> 0).toString(16).toUpperCase().padStart(8, '0'));
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.06, type = 'sine', gainPeak = 0.09) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 8) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.bitChar === '1') {
+                playTone(840, 0.1, 'triangle', 0.13);
+                triggerHaptic([12, 8, 16]);
+            } else if (step.flightEvent?.bitChar === '0') {
+                playTone(460, 0.05, 'sine', 0.06);
+                triggerHaptic(5);
+            } else if (step.isDone) {
+                playTone(920, 0.16, 'sine', 0.14);
+                triggerHaptic([24, 16, 36]);
+            } else {
+                playTone(390, 0.04, 'sine', 0.05);
+            }
+        }
+
+        /* =====================================================================
+           4. JAVA CODE PANEL (SINGLE-PASS HIGHLIGHTER & STRICT SINGLE-LINE)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|('[^']*')|\b(class|public|static|void|int|for|if|else|return)\b|\b(GFG|String|System)\b|\b(getBinaryRep|main|println)\b(?=\()|\b(\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, chr, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str || chr) return `<span class="tok-str">${str || chr}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           5. COMPLETE 2-FRAME STEP-BY-STEP EXECUTION TRACE (ZERO SKIPPED LINES!)
+           ===================================================================== */
+        function generateSteps(n) {
+            const trace = [];
+            const nInt = n | 0; // 32-bit signed Java int
+
+            let mainActive = true;
+            let nLoaded = false;
+            let fnActive = false;
+            let ansStr = null;
+            let gcStrings = 0;
+            let iPtr = undefined;
+            let maskVal = undefined;
+            let andVal = undefined;
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], gcStrings: 0, activeRefs: 0 };
+                }
+                const frames = [];
+                if (fnActive) {
+                    const fvars = [{ name: 'n', value: String(nInt), isRef: false, tone: 'sky' }];
+                    if (ansStr !== null) {
+                        fvars.push({ name: 'ans', value: `ref → String(${ansStr.length})`, isRef: true, targetId: 'heap-ans', tone: 'emerald' });
+                    }
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: 'amber' });
+                    frames.push({ title: 'getBinaryRep(int n)', badge: 'TOP FRAME', active: true, tone: 'emerald', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (nLoaded) mvars.push({ name: 'n', value: String(nInt), isRef: false, tone: 'sky' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (ansStr !== null) {
+                    heapObjs.push({
+                        id: 'heap-ans',
+                        title: `String ans (len ${ansStr.length})`,
+                        status: fnActive ? 'LIVE' : 'GC ELIGIBLE',
+                        detail: `"${ansStr}"`,
+                        reachable: fnActive
+                    });
+                }
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return { jvmExited: false, frames, heapObjs, gcStrings, activeRefs };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                gateBadge = 'Idle',
+                gateBranch = null, // 'set-true' | 'set-false' | 'set' | 'clear' | null
+                newestBitPos = -1,
+                flightEvent = null, // { bitPos, bitChar }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    gateBadge,
+                    gateBranch,
+                    newestBitPos,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    n: nInt,
+                    mainActive, nLoaded, fnActive,
+                    ansStr,
+                    iPtr, maskVal, andVal,
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 21: main() start
+            pushStep({ line: 21, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 23: int n = ...
+            nLoaded = true;
+            pushStep({
+                line: 23,
+                phase: `int n = ${nInt}`,
+                narration: `Stores 32-bit integer n = ${nInt} (${toHex32(nInt)}) in main()'s stack frame.`
+            });
+
+            // Line 24: Call getBinaryRep(n)
+            pushStep({
+                line: 24,
+                phase: `Call getBinaryRep(${nInt})`,
+                narration: `Calls getBinaryRep(${nInt}) — pushing a 2nd Call Stack frame!`
+            });
+
+            // Line 3: Enter getBinaryRep
+            fnActive = true;
+            pushStep({
+                line: 3,
+                phase: `Enter getBinaryRep(${nInt})`,
+                narration: `getBinaryRep(n = ${nInt}) pushed onto the Call Stack.`
+            });
+
+            // Line 6: String ans = "";
+            ansStr = '';
+            pushStep({
+                line: 6,
+                phase: 'String ans = ""',
+                narration: 'Initializes empty String ans = "" on the Heap.'
+            });
+
+            // Lines 9-16: for (int i = 31; i >= 0; i--)
+            for (let i = 31; i >= 0; i--) {
+                iPtr = i;
+                const mask = (1 << i);
+                const andRes = (nInt & mask);
+                const isSet = andRes !== 0;
+                maskVal = mask;
+                andVal = undefined;
+
+                pushStep({
+                    line: 9,
+                    phase: `Loop i = ${i} (>= 0)`,
+                    narration: `Loop check: i = ${i} >= 0 is TRUE → testing bit position ${i} with mask 1 << ${i} = ${mask} (${toHex32(mask)}).`,
+                    gateBadge: `bit ${i}`
+                });
+
+                // Line 12: if ((n & (1 << i)) != 0) — strictly highlight only the condition check!
+                andVal = andRes;
+                pushStep({
+                    line: 12,
+                    phase: isSet ? `Bit ${i} is 1 (True ★)` : `Bit ${i} is 0 (False)`,
+                    narration: isSet
+                        ? `(${nInt} & ${mask}) = ${andRes} != 0 is TRUE ★ → bit ${i} is SET! Execute ans += '1' on Line 13.`
+                        : `(${nInt} & ${mask}) = 0 != 0 is FALSE → bit ${i} is CLEAR! Enter else branch on Line 14.`,
+                    gateBadge: isSet ? '!= 0 (TRUE ★)' : '== 0 (FALSE)',
+                    gateBranch: isSet ? 'set-true' : 'set-false'
+                });
+
+                if (isSet) {
+                    gcStrings++;
+                    ansStr += '1';
+                    pushStep({
+                        line: 13,
+                        phase: `ans += '1' (bit ${i}) ★`,
+                        narration: `Appends '1' for bit ${i} → ans now has ${ansStr.length} / 32 bits.`,
+                        gateBadge: "ans += '1' ★",
+                        gateBranch: 'set',
+                        newestBitPos: i,
+                        flightEvent: { bitPos: i, bitChar: '1' }
+                    });
+                } else {
+                    pushStep({
+                        line: 14,
+                        phase: 'Enter else (bit is 0)',
+                        narration: `Condition was false → enters else branch to append '0'.`,
+                        gateBadge: 'else',
+                        gateBranch: 'clear'
+                    });
+
+                    gcStrings++;
+                    ansStr += '0';
+                    pushStep({
+                        line: 15,
+                        phase: `ans += '0' (bit ${i})`,
+                        narration: `Appends '0' for bit ${i} → ans now has ${ansStr.length} / 32 bits.`,
+                        gateBadge: "ans += '0'",
+                        gateBranch: 'clear',
+                        newestBitPos: i,
+                        flightEvent: { bitPos: i, bitChar: '0' }
+                    });
+                }
+            }
+
+            // Line 9: Loop exit
+            iPtr = -1;
+            maskVal = undefined;
+            andVal = undefined;
+            pushStep({
+                line: 9,
+                phase: 'Loop exit (i = -1 >= 0 False)',
+                narration: 'All 32 bits (31 down to 0) have been inspected! Loop terminates.'
+            });
+            iPtr = undefined;
+
+            // Line 18: return ans;
+            const finalBin = ansStr;
+            pushStep({
+                line: 18,
+                phase: 'return ans (32 bits) ★',
+                narration: `Returns the complete 32-bit binary string "${finalBin}" back to main()!`
+            });
+
+            // Pop getBinaryRep() & print on Line 24
+            fnActive = false;
+            stdoutVal = finalBin;
+            pushStep({
+                line: 24,
+                phase: 'Print 32-Bit String ★',
+                narration: `getBinaryRep() frame popped! main() prints "${finalBin}" to stdout!`
+            });
+
+            // Line 25: main() returns
+            mainActive = false;
+            pushStep({ line: 25, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.' });
+
+            // Line 26: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 26,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims Heap memory! 32-bit binary of ${nInt}: ${finalBin} (O(1) time, O(1) space).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           6. GEOMETRY & PHYSICAL BIT FLIGHTS
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updateFlights(step, animate) {
+            cancelActiveAnimations();
+            if (!step.flightEvent) return;
+
+            const { bitPos, bitChar } = step.flightEvent;
+            const srcNode = el.visualCanvas.querySelector(`[data-reg-bit="${bitPos}"]`);
+            const dstNode = el.visualCanvas.querySelector(`[data-out-bit="${bitPos}"]`);
+            const rS = getRelRect(srcNode, el.visualCanvas);
+            const rD = getRelRect(dstNode, el.visualCanvas);
+            if (!rS || !rD) return;
+
+            const isOne = bitChar === '1';
+            const stroke = isOne ? '#34d399' : '#38bdf8';
+            const marker = isOne ? 'arrowEmerald' : 'arrowSky';
+            const mx = (rS.cx + rD.cx) / 2 + (isOne ? 20 : -16);
+            const my = (rS.bottom + rD.top) / 2;
+
+            el.arcGroup.appendChild(svgEl('path', {
+                d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                fill: 'none',
+                stroke,
+                'stroke-width': isOne ? 2.4 : 1.7,
+                class: 'arc-animated',
+                'marker-end': `url(#${marker})`
+            }));
+
+            if (animate) {
+                const dur = Math.max(240, Math.round(520 / Math.min(speedMultiplier, 3)));
+                const tok = document.createElement('div');
+                tok.className = isOne
+                    ? 'flying-token px-2.5 py-0.5 rounded-lg font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 to-teal-200 border-2 border-white shadow-xl'
+                    : 'flying-token px-2 py-0.5 rounded-lg font-mono-code text-[11px] font-bold text-sky-100 bg-sky-500/80 border border-sky-200 shadow-lg';
+                tok.textContent = `'${bitChar}'`;
+                tok.style.left = '0px';
+                tok.style.top = '0px';
+                el.ghostLayer.appendChild(tok);
+
+                const hw = tok.offsetWidth / 2;
+                const hh = tok.offsetHeight / 2;
+                const wa = tok.animate([
+                    { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                    { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.15)`, opacity: 1, offset: 0.5 },
+                    { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                wa.onfinish = () => {
+                    const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
+                    fade.onfinish = () => tok.remove();
+                };
+                activeAnimations.push(wa);
+            }
+        }
+
+        /* =====================================================================
+           7. STAGE RENDERING (32-BIT REGISTER + AND GATE + 32-BIT OUTPUT TAPE)
+           ===================================================================== */
+        function renderNibbleBank(host, startBit, endBit, step, mode) {
+            // Renders 4 nibbles (4 bits each) from startBit down to endBit (e.g., 31..16 or 15..0)
+            let html = '';
+            for (let nib = 0; nib < 4; nib++) {
+                const hi = startBit - nib * 4;
+                let cells = '';
+                for (let offset = 0; offset < 4; offset++) {
+                    const b = hi - offset;
+                    if (mode === 'reg') {
+                        const bitVal = ((step.n >>> b) & 1);
+                        const isActive = !step.isDone && step.fnActive && step.iPtr === b;
+                        let cls = bitVal === 1 ? 'is-one' : 'is-zero';
+                        if (isActive) {
+                            if (step.gateBranch === 'set-true' || step.gateBranch === 'set') cls += ' is-mask-hit';
+                            else if (step.gateBranch === 'set-false' || step.gateBranch === 'clear') cls += ' is-mask-miss';
+                            else cls += ' is-mask-active';
+                        }
+                        cells += `
+                            <div class="flex flex-col items-center gap-0.5">
+                                <div data-reg-bit="${b}" class="bit-cell ${cls} w-full h-7 flex items-center justify-center text-xs font-extrabold">
+                                    ${step.nLoaded ? bitVal : '·'}
+                                </div>
+                                <span class="text-[8px] ${isActive ? 'text-amber-300 font-bold' : 'text-slate-500'}">${b}</span>
+                            </div>
+                        `;
+                    } else {
+                        // Output string ans: index in ans is (31 - b)
+                        const strIdx = 31 - b;
+                        const ch = (step.ansStr !== null && strIdx < step.ansStr.length) ? step.ansStr[strIdx] : null;
+                        const isNewest = step.newestBitPos === b;
+                        let cls = ch === '1' ? 'is-one' : (ch === '0' ? 'is-zero' : 'is-empty-out');
+                        if (isNewest) cls += ' is-out-newest';
+                        cells += `
+                            <div data-out-bit="${b}" class="bit-cell ${cls} w-full h-7 flex items-center justify-center text-xs font-extrabold">
+                                ${ch !== null ? ch : '·'}
+                            </div>
+                        `;
+                    }
+                }
+                html += `<div class="grid grid-cols-4 gap-1 p-1 rounded-lg bg-slate-900/55 border border-white/5">${cells}</div>`;
+            }
+            host.innerHTML = html;
+        }
+
+        function renderStage(step) {
+            // 1. 32-Bit Input Register (n)
+            renderNibbleBank(el.regHighHost, 31, 16, step, 'reg');
+            renderNibbleBank(el.regLowHost, 15, 0, step, 'reg');
+
+            // 2. Bitwise AND Gate Chamber (column-by-column visual breakdown + step-accurate branch highlight!)
+            el.andGateBadge.textContent = step.gateBadge;
+            el.valMaskDec.textContent = step.maskVal !== undefined ? `${step.maskVal} (${toHex32(step.maskVal)})` : '—';
+            el.valAndRes.textContent = step.andVal !== undefined ? `${step.andVal} (${step.andVal !== 0 ? '≠ 0' : '== 0'})` : '—';
+
+            renderBitwiseBreakdown(step);
+
+            el.brSet.className = (step.gateBranch === 'set-true' || step.gateBranch === 'set')
+                ? 'rounded-lg px-2 py-1.5 border-2 border-emerald-400 bg-emerald-500/20 text-emerald-100 transition-all'
+                : (step.gateBranch === 'set-false'
+                    ? 'rounded-lg px-2 py-1.5 border-2 border-rose-400 bg-rose-500/18 text-rose-100 transition-all'
+                    : 'rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 opacity-55 transition-all');
+            el.brClear.className = step.gateBranch === 'clear'
+                ? 'rounded-lg px-2 py-1.5 border-2 border-sky-400 bg-sky-500/20 text-sky-100 transition-all'
+                : 'rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 opacity-55 transition-all';
+
+            // 3. 32-Bit Output String ans Tape
+            renderNibbleBank(el.outHighHost, 31, 16, step, 'out');
+            renderNibbleBank(el.outLowHost, 15, 0, step, 'out');
+
+            const len = step.ansStr !== null ? step.ansStr.length : 0;
+            el.ansLenPill.textContent = `len = ${len} / 32`;
+            el.ansLenPill.className = len === 32
+                ? 'px-2.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-[10px] font-bold text-emerald-100'
+                : 'px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400';
+            el.ansFullStr.textContent = step.ansStr !== null ? `ans = "${step.ansStr}"` : 'ans = (not initialized)';
+        }
+
+        function renderBitwiseBreakdown(step) {
+            const hasBit = !step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr >= 0 && step.iPtr <= 31;
+            if (!hasBit) {
+                el.byteWindowLabel.textContent = 'Active 8-Bit Byte: waiting for loop i = 31..0';
+                el.shiftExplainTag.textContent = "1 << i shifts '1' left by i positions";
+                el.bitwiseAlignGrid.innerHTML = `<div class="text-[10.5px] text-slate-500 italic py-2 text-center">Press Next / Start to see n, (1 &lt;&lt; i), and (n &amp; (1 &lt;&lt; i)) aligned bit-by-bit!</div>`;
+                el.bitwiseColumnRule.innerHTML = `Rule: <strong class="text-emerald-300">1 &amp; 1 = 1</strong>, while <strong class="text-slate-400">anything &amp; 0 = 0</strong> — so only bit <code>i</code> can survive!`;
+                return;
+            }
+
+            const i = step.iPtr;
+            const byteIdx = Math.floor(i / 8); // 3 => 31..24, 2 => 23..16, 1 => 15..8, 0 => 7..0
+            const hi = byteIdx * 8 + 7;
+            const lo = byteIdx * 8;
+            const nBitAtI = (step.n >>> i) & 1;
+            const andEvaluated = step.andVal !== undefined;
+
+            el.byteWindowLabel.textContent = `Zoomed Byte: bits ${hi}..${lo} (other 24 mask bits are 0 → wiped to 0)`;
+            el.shiftExplainTag.textContent = `1 << ${i} shifts '1' left ${i} place${i === 1 ? '' : 's'} → bit ${i}`;
+
+            // Build 8 aligned columns (hi down to lo)
+            const cols = [];
+            for (let b = hi; b >= lo; b--) {
+                const nb = (step.n >>> b) & 1;
+                const mb = (b === i) ? 1 : 0;
+                const rb = nb & mb;
+                const isAct = b === i;
+                cols.push(`
+                    <div class="flex flex-col items-center gap-1 p-1 ${isAct ? 'and-col-active' : ''}">
+                        <span class="text-[8.5px] ${isAct ? 'text-amber-300 font-extrabold' : 'text-slate-500'}">b${b}</span>
+                        <div class="and-bit-cell w-full ${nb === 1 ? 'is-n-one' : ''}">${nb}</div>
+                        <div class="and-bit-cell w-full ${mb === 1 ? 'is-mask-one' : ''}">${mb}</div>
+                        <div class="w-full h-[1px] bg-white/15 my-0.5"></div>
+                        <div class="and-bit-cell w-full ${
+                            !andEvaluated
+                                ? 'opacity-45'
+                                : (rb === 1 ? 'is-res-one' : (isAct ? 'is-res-zero-active' : ''))
+                        }">${andEvaluated ? rb : '·'}</div>
+                    </div>
+                `);
+            }
+
+            el.bitwiseAlignGrid.innerHTML = `
+                <div class="grid grid-cols-12 gap-1 items-center">
+                    <div class="col-span-3 flex flex-col gap-1 text-[9.5px] font-bold text-right pr-1.5">
+                        <span class="h-[13px] text-slate-500">bit idx</span>
+                        <span class="h-[24px] flex items-center justify-end text-sky-300">n (${step.n})</span>
+                        <span class="h-[24px] flex items-center justify-end text-amber-300">1 &lt;&lt; ${i}</span>
+                        <span class="h-[1px] my-0.5"></span>
+                        <span class="h-[24px] flex items-center justify-end text-purple-300">&amp; result</span>
+                    </div>
+                    <div class="col-span-9 grid grid-cols-8 gap-1">
+                        ${cols.join('')}
+                    </div>
+                </div>
+            `;
+
+            if (!andEvaluated) {
+                el.bitwiseColumnRule.innerHTML = `Mask <strong class="text-amber-300">1 &lt;&lt; ${i}</strong> puts a single <strong class="text-amber-200">1</strong> under bit <strong class="text-amber-200">${i}</strong> and <strong class="text-slate-400">0</strong> everywhere else. Next step: compute <code class="text-purple-200">n &amp; (1 &lt;&lt; ${i})</code>!`;
+            } else if (nBitAtI === 1) {
+                el.bitwiseColumnRule.innerHTML = `Column <strong class="text-amber-300">b${i}</strong>: <strong class="text-emerald-300">n[${i}] (1) &amp; mask[${i}] (1) = 1</strong> · All other 31 columns: <code>? &amp; 0 = 0</code> ⇒ result is <strong class="text-emerald-300">${step.andVal} ≠ 0</strong> → append <strong class="text-emerald-300">'1'</strong>!`;
+            } else {
+                el.bitwiseColumnRule.innerHTML = `Column <strong class="text-amber-300">b${i}</strong>: <strong class="text-sky-300">n[${i}] (0) &amp; mask[${i}] (1) = 0</strong> · All other 31 columns: <code>? &amp; 0 = 0</code> ⇒ result is <strong class="text-sky-300">0 == 0</strong> → append <strong class="text-sky-300">'0'</strong>!`;
+            }
+        }
+
+        /* =====================================================================
+           8. LIVE 2-FRAME CALL STACK & HEAP MEMORY DIAGRAM (CLEAN LABELS!)
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memGcCount.textContent = mem.gcStrings;
+            el.memRefs.textContent = mem.activeRefs;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        JVM process exited — Call Stack unloaded (0 frames).
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/55 bg-emerald-500/8' : 'border-indigo-400/30 opacity-85';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-3 flex flex-col gap-2 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'amber'
+                                            ? 'border-amber-400/65 bg-amber-500/10'
+                                            : (v.tone === 'sky'
+                                                ? 'border-sky-400/65 bg-sky-500/10'
+                                                : 'border-white/10'));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="${v.isRef ? 'col-span-full ' : ''}flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-emerald-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2.5 ${obj.reachable ? 'border-emerald-400/45 bg-emerald-500/10' : 'opacity-50 border-slate-700 bg-slate-900/50'}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                            <span class="text-[8px] px-1.5 py-0.5 rounded bg-slate-950/70 text-emerald-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-200 mt-1 break-all">${escapeHtml(obj.detail)}</div>
+                        ${mem.gcStrings > 0 ? `<div class="text-[9px] text-purple-300 mt-1">(${mem.gcStrings} prior immutable String${mem.gcStrings === 1 ? '' : 's'} orphaned for GC)</div>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: '#34d399',
+                    'stroke-width': 1.8,
+                    class: 'arc-animated',
+                    'marker-end': 'url(#memArrowEmerald)'
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.1, fill: '#34d399' }));
+            });
+        }
+
+        /* =====================================================================
+           9. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'getBinaryRep()' : (s.mainActive ? 'main()' : 'none');
+            const builtLen = s.ansStr !== null ? s.ansStr.length : 0;
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeBitTop.textContent = s.iPtr !== undefined && s.iPtr >= 0 ? `bit i: ${s.iPtr}` : 'bit i: —';
+            el.badgeLenTop.textContent = `ans: ${builtLen} / 32 bits`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiI.textContent = s.iPtr !== undefined ? (s.iPtr >= 0 ? `i = ${s.iPtr}` : '-1 (end)') : '—';
+            el.kpiISub.textContent = s.iPtr !== undefined && s.iPtr >= 0 ? `2^${s.iPtr}` : 'MSB → LSB';
+
+            el.kpiMask.textContent = s.maskVal !== undefined ? String(s.maskVal) : '—';
+            el.kpiMaskSub.textContent = s.maskVal !== undefined ? toHex32(s.maskVal) : 'Hex mask';
+
+            el.kpiAnd.textContent = s.andVal !== undefined ? String(s.andVal) : '—';
+            el.kpiAndSub.textContent = s.andVal !== undefined ? (s.andVal !== 0 ? '!= 0 (SET ★)' : '== 0 (CLEAR)') : '!= 0 check';
+            if (s.line === 12) {
+                el.kpiAndCard.classList.remove('flash-pop');
+                void el.kpiAndCard.offsetWidth;
+                el.kpiAndCard.classList.add('flash-pop');
+            }
+
+            el.kpiBits.textContent = `${builtLen} / 32`;
+            el.kpiBitsSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : 'O(1) · 32 iters';
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.hexReadout.textContent = `n = ${s.n} (${toHex32(s.n)})`;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `n = ${currentN}`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updateFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent?.bitChar === '1' ? 620 : 280;
+            const delay = Math.max(45, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nVal, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentN = nVal;
+            el.customN.value = String(currentN);
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentN);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[10.5px] text-slate-300">
+                            <div>Input: <code class="text-white">n = ${p.n}</code></div>
+                            <div class="text-emerald-300 font-bold break-all">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-sky-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.n, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.n, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const rawN = el.customN.value.trim();
+                const val = Number(rawN);
+                if (rawN === '' || !/^\d+$/.test(rawN) || !Number.isInteger(val) || val < 0 || val > 2147483647) {
+                    showError('Please enter a non-negative 32-bit signed integer between 0 and 2,147,483,647.');
+                    return;
+                }
+                loadDataset(val);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].n, 0);
+        });
+    </script>
+</body>
+</html>

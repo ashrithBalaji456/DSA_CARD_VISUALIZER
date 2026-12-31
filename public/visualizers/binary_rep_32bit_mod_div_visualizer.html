@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Binary Representation in 32 Bits (Modulus &amp; Division) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.36), rgba(56, 189, 248, 0.32));
+            border: 1px solid rgba(110, 231, 183, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* 32-Slot char[] ans Cells */
+        .ans-cell {
+            position: relative;
+            overflow: hidden;
+            border-radius: 9px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.55), rgba(15, 23, 42, 0.82));
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .ans-cell.is-null {
+            border-style: dashed;
+            border-color: rgba(148, 163, 184, 0.16);
+            background: rgba(15, 23, 42, 0.4);
+            color: #475569;
+        }
+        .ans-cell.is-zero {
+            color: #94a3b8;
+        }
+        .ans-cell.is-one {
+            border-color: rgba(52, 211, 153, 0.68);
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.36), rgba(6, 78, 59, 0.75));
+            color: #d1fae5;
+        }
+        .ans-cell.is-init-active {
+            outline: 2px solid #38bdf8 !important;
+            outline-offset: 1px;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.58) !important;
+            transform: translateY(-2px) scale(1.08);
+            z-index: 20;
+        }
+        .ans-cell.is-target-slot {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 1px;
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.62) !important;
+            transform: translateY(-3px) scale(1.1);
+            z-index: 22;
+        }
+        .ans-cell.is-written-one {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 1px;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.8) !important;
+            transform: translateY(-4px) scale(1.14);
+            z-index: 24;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 575px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.85px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.7px;
+            line-height: 1.54;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.16));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #6ee7b7; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.36s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-400 to-purple-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 shrink-0">
+                        %2÷2
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-sky-200 bg-clip-text text-transparent truncate">
+                            Binary Representation in 32 Bits — Modulus &amp; Division Operator
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>Pre-fill char[32] with '0' • Extract n % 2 into ans[31 − i] (←) • n = n / 2 • O(1) Time &amp; Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeNTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    n: 2
+                </span>
+                <span id="badgeSlotTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    ans[31 − i]: —
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM INTEGER INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[280px]">
+                        <option value="0">1: Supplied Example 1 (n = 2 → ...0010)</option>
+                        <option value="1">2: Supplied Example 2 (n = 5 → ...0101)</option>
+                        <option value="2">3: Classic Divide-by-2 (n = 13 → ...1101)</option>
+                        <option value="3">4: Edge — Zero (n = 0 → all 32 zeros)</option>
+                        <option value="4">5: Full Byte (n = 255 → 8 trailing 1s)</option>
+                        <option value="5">6: 16-Bit Pattern (n = 65535 → 16 trailing 1s)</option>
+                        <option value="6">7: Edge — Integer.MAX_VALUE (n = 2147483647 → 0 + 31 ones)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">n (0 – 2147483647):</span>
+                    <input id="customN" type="number" min="0" max="2147483647" value="2" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-36 outline-none focus:border-sky-400" aria-label="Non-negative 32-bit integer n" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Divide by 2
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): MODULUS/DIVISION ENGINE & 32-SLOT char[] ans -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiNCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>CURRENT n</span>
+                            <span class="text-sky-400 text-xs">÷2</span>
+                        </div>
+                        <div id="kpiN" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiNSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Halves each step</div>
+                    </div>
+
+                    <div id="kpiICard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>i / SLOT</span>
+                            <span class="text-purple-300 text-xs">31−i</span>
+                        </div>
+                        <div id="kpiI" class="font-mono-code text-xs sm:text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiISub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Right-to-left</div>
+                    </div>
+
+                    <div id="kpiRemCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>n % 2 (REM)</span>
+                            <span class="text-amber-400 text-xs">%2</span>
+                        </div>
+                        <div id="kpiRem" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiRemSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Rightmost bit</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>1-BITS SET ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">'1'</span>
+                        </div>
+                        <div id="kpiOnes" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0</div>
+                        <div id="kpiOnesSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">32-char array</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-300 text-sm">%2÷2</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Repeated Division-by-2 Engine &amp; 32-Slot char[] ans (Filled Right-to-Left ←)
+                            </h2>
+                        </div>
+                        <span id="phasePillStage" class="px-2.5 py-0.5 rounded-lg font-mono-code text-[10.5px] bg-slate-900/80 border border-emerald-400/30 text-emerald-300">
+                            n = 2
+                        </span>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: 3-STAGE PIPELINE -->
+                            <div class="grid grid-cols-3 gap-1.5 font-mono-code text-[10px]">
+                                <div id="pipe1" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">1. Pre-fill char[32] = '0'</div>
+                                <div id="pipe2" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">2. n % 2 &amp; n = n / 2 (←)</div>
+                                <div id="pipe3" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">3. return new String(ans)</div>
+                            </div>
+
+                            <!-- PART B: LIVE MODULUS & DIVISION MACHINE -->
+                            <div id="divChamberBox" class="glass-subcard rounded-2xl p-3 border border-sky-400/30 space-y-2.5 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span>Modulus &amp; Division Machine — Extract Bit (n % 2) &amp; Shift Right (n / 2)</span>
+                                    </span>
+                                    <span id="divGateBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Idle</span>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center text-center">
+                                    <div class="sm:col-span-3 rounded-xl px-2 py-2 bg-slate-950/75 border border-sky-400/35">
+                                        <div class="text-[9px] text-sky-300 font-bold">Current n</div>
+                                        <div id="valCurN" class="text-sm sm:text-base font-extrabold text-white mt-0.5">—</div>
+                                    </div>
+                                    <div id="cardRem" class="sm:col-span-3 rounded-xl px-2 py-2 bg-slate-950/75 border border-amber-400/35 transition-all">
+                                        <div class="text-[9px] text-amber-300 font-bold">n % 2 (LSB)</div>
+                                        <div id="valRem" class="text-sm sm:text-base font-extrabold text-amber-200 mt-0.5">—</div>
+                                    </div>
+                                    <div class="sm:col-span-3 rounded-xl px-2 py-2 bg-slate-950/75 border border-purple-400/35">
+                                        <div class="text-[9px] text-purple-300 font-bold">n / 2 (Next n)</div>
+                                        <div id="valQuot" class="text-sm sm:text-base font-extrabold text-purple-200 mt-0.5">—</div>
+                                    </div>
+                                    <div id="cardSlotAction" class="sm:col-span-3 rounded-xl px-2 py-2 bg-slate-950/75 border border-white/15 transition-all">
+                                        <div id="lblSlotIdx" class="text-[9px] text-emerald-300 font-bold">ans[31 − i]</div>
+                                        <div id="valSlotAction" class="text-xs font-extrabold text-slate-300 mt-1">—</div>
+                                    </div>
+                                </div>
+
+                                <!-- Live Division Trail (non-zero steps + trailing 0 summary) -->
+                                <div id="divTrailHost" class="flex flex-wrap items-center gap-1.5 min-h-[28px] px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 text-[10px]">
+                                    <span class="text-slate-500 italic">Division-by-2 remainders (right-to-left bits) will log here...</span>
+                                </div>
+                            </div>
+
+                            <!-- PART C: 32-SLOT char[] ans ARRAY (HIGH 0..15 + LOW 16..31) -->
+                            <div class="space-y-1.5 font-mono-code">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] px-1">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span>char[32] ans — Written Right-to-Left at ans[31 − i] (0 = MSB, 31 = LSB)</span>
+                                    </span>
+                                    <div class="flex items-center gap-2 text-[9.5px] text-slate-400">
+                                        <span class="text-emerald-300">■ '1'</span>
+                                        <span class="text-slate-400">□ '0'</span>
+                                        <span class="text-amber-300">▢ Active [31−i]</span>
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-950/60 border border-emerald-400/20 p-2.5 space-y-2">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center justify-between text-[9px] text-slate-400 px-0.5">
+                                            <span>ARRAY INDICES 0 .. 15 (HIGH 16 BITS)</span>
+                                            <span>MSB at ans[0]</span>
+                                        </div>
+                                        <div id="ansHighHost" class="grid grid-cols-4 gap-2"></div>
+                                    </div>
+                                    <div class="space-y-1 pt-1 border-t border-white/10">
+                                        <div class="flex items-center justify-between text-[9px] text-slate-400 px-0.5">
+                                            <span>ARRAY INDICES 16 .. 31 (LOW 16 BITS)</span>
+                                            <span>LSB at ans[31] (i = 0)</span>
+                                        </div>
+                                        <div id="ansLowHost" class="grid grid-cols-4 gap-2"></div>
+                                    </div>
+                                </div>
+
+                                <div id="ansFullStr" class="text-[11px] text-emerald-200 bg-slate-950/75 rounded-lg px-2.5 py-1.5 border border-white/10 break-all">
+                                    new String(ans) = (pending)
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG Arcs Overlay -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying Elements Layer -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Narration Footer -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">main() / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">n = 2</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to pre-fill char[32] ans with '0', then repeatedly extract n % 2 into ans[31 - i] and divide n = n / 2!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">GFG.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Line 26
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → getBinaryRep) &amp; In-Place char[32] Heap Array
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts depend on JVM compressed OOPs and Compact Strings). Unlike <code class="font-mono-code text-amber-300">ans += '1'/'0'</code> (which allocated 32 intermediate Strings), mutating <code class="font-mono-code text-emerald-300">char[32] ans</code> in place creates <strong>0 intermediate Strings</strong> and converts to a single <code class="font-mono-code text-sky-300">new String(ans)</code> on Line 23 (<code class="font-mono-code text-emerald-300">O(1)</code> space)!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Char Elements: <strong id="memChars" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span class="text-sky-300 font-semibold">O(1) — primitive int n</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — fixed char[32]</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — 32-char String</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[205px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">char[32] ans &amp; returned String</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Explanation &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: VERBATIM PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Binary Representation in 32 Bits — Modulus and Division Operator</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">O(1) Time • O(1) Space</span>
+                    </div>
+                    <p>
+                        Given a non-negative integer <code class="font-mono-code text-sky-300">n</code> that fits in 32 bits, return its binary representation as a string containing <strong>exactly 32 bits</strong>, including leading zeros.
+                    </p>
+                    <p class="text-xs text-slate-300">
+                        <strong>Modulus &amp; Division Idea:</strong> Repeatedly divide the number by <code class="font-mono-code">2</code> and store the remainders from right to left.
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 text-xs text-slate-300 pl-1">
+                        <li>Initialize a 32-length char array of <code class="font-mono-code">'0'</code>s.</li>
+                        <li>Use <code class="font-mono-code">n % 2</code> to extract the rightmost bit. If the remainder is <code class="font-mono-code">1</code>, set <code class="font-mono-code">ans[31 - i]</code> to <code class="font-mono-code">'1'</code>.</li>
+                        <li>Divide <code class="font-mono-code">n</code> by <code class="font-mono-code">2</code> to process the next bit.</li>
+                        <li>Repeat for all 32 bits and return <code class="font-mono-code">new String(ans)</code>.</li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-emerald-300 uppercase tracking-wider mb-1">Worked Examples</div>
+                        <div class="font-mono-code text-[11px] text-slate-300 space-y-1.5">
+                            <div>• <code class="text-white">n = 2</code> → <strong class="text-emerald-300">00000000000000000000000000000010</strong></div>
+                            <div>• <code class="text-white">n = 5</code> → <strong class="text-emerald-300">00000000000000000000000000000101</strong></div>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-sky-500/10 border border-sky-400/30 text-[11px] text-sky-100">
+                        <strong class="text-sky-300">Why Pre-Filling with <code class="font-mono-code">'0'</code> Is So Clean:</strong> Once <code class="font-mono-code">n</code> shrinks to <code class="font-mono-code">0</code>, <code class="font-mono-code">0 % 2</code> is always <code class="font-mono-code">0</code>, so all remaining high-order slots automatically keep their pre-filled leading <code class="font-mono-code">'0'</code>s without needing an <code class="font-mono-code">else</code> branch!
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: EXPLANATION & WALKTHROUGH -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Algorithm Explanation (Simple English)</h3>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong class="text-amber-300">What <code class="font-mono-code">n % 2</code> does:</strong> Even numbers end in bit <code class="font-mono-code">0</code> (<code class="font-mono-code">n % 2 == 0</code>); odd numbers end in bit <code class="font-mono-code">1</code> (<code class="font-mono-code">n % 2 == 1</code>).</li>
+                        <li><strong class="text-purple-300">What <code class="font-mono-code">n = n / 2</code> does:</strong> Integer division by <code class="font-mono-code">2</code> drops the rightmost bit and shifts every remaining bit one place right—moving the next bit into the LSB position!</li>
+                        <li><strong class="text-emerald-300">Why index <code class="font-mono-code">31 - i</code>:</strong> Because <code class="font-mono-code">n % 2</code> produces bits from least-significant (LSB) to most-significant (MSB), writing to <code class="font-mono-code">ans[31 - i]</code> places them right-to-left (<code class="font-mono-code">31, 30, …, 0</code>), avoiding any post-loop reversal!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Step-by-Step Walkthrough (n = 5)</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-sky-400/35">Init: ans[0..31] = '0'</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/35">i = 0: 5 % 2 = <strong>1</strong> → ans[31] = '1' · n = 5 / 2 = <strong>2</strong></div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">i = 1: 2 % 2 = <strong>0</strong> → keep ans[30] = '0' · n = 2 / 2 = <strong>1</strong></div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-emerald-400/35">i = 2: 1 % 2 = <strong>1</strong> → ans[29] = '1' · n = 1 / 2 = <strong>0</strong></div>
+                        <div class="p-1.5 rounded bg-emerald-500/12 border border-emerald-400/45">i = 3..31: 0 % 2 = 0 → ans[28..0] stay '0' ⇒ <strong class="text-emerald-300">...00000101 ★</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: TRADE-OFFS, COMPLEXITY & PROOF -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Modulus/Division vs. Bit Manipulation</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-emerald-300">Modulus &amp; Division + <code class="font-mono-code">char[32]</code> (Used here):</strong> Intuitive decimal-to-binary math and <strong>zero intermediate String allocations</strong> (mutates <code class="font-mono-code">char[32]</code> in place). Caveat: only works for non-negative <code class="font-mono-code">n &ge; 0</code> (for negative <code class="font-mono-code">n</code>, Java's <code class="font-mono-code">n % 2</code> returns <code class="font-mono-code">-1</code>, not <code class="font-mono-code">1</code>!).</li>
+                        <li><strong class="text-sky-300">Bitmasking <code class="font-mono-code">(n &amp; (1 &lt;&lt; i)) != 0</code>:</strong> Works for both positive and negative 2's-complement integers and avoids division instructions.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">Two fixed 32-iteration loops (64 total loop steps) regardless of the value of <code class="font-mono-code">n</code>.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">Constant-size <code class="font-mono-code">char[32]</code> array and a single 32-char output <code class="font-mono-code">String</code>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Loop Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant before iteration i (0 &le; i &le; 32):</strong> Let <code>N</code> be the original input. Then <code>n == ⌊N / 2ⁱ⌋</code>, <code>ans[32 - i .. 31]</code> holds the exact lowest <code>i</code> binary bits of <code>N</code>, and <code>ans[0 .. 31 - i]</code> holds <code>'0'</code>.
+                    </p>
+                    <p class="text-slate-300">
+                        <strong>Maintenance:</strong> Since <code class="font-mono-code">n % 2</code> equals bit <code class="font-mono-code">i</code> of <code class="font-mono-code">N</code>, setting <code class="font-mono-code">ans[31 - i] = '1'</code> when <code class="font-mono-code">n % 2 == 1</code> (leaving <code class="font-mono-code">'0'</code> otherwise) and updating <code class="font-mono-code">n = n / 2 = ⌊N / 2ⁱ⁺¹⌋</code> preserves the invariant. <strong>Termination:</strong> At <code class="font-mono-code">i = 32</code>, <code class="font-mono-code">ans[0..31]</code> holds all 32 exact binary bits of <code class="font-mono-code">N</code>!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (31 LINES, PRESERVED VERBATIM)
+           ===================================================================== */
+        const JAVA_CODE_LINES = [
+            'class GFG {',
+            '',
+            '    static String getBinaryRep(int n)',
+            '    {',
+            '',
+            '        // Create a 32 length char array',
+            '        // of \'0\'s',
+            '        char[] ans = new char[32];',
+            '        for (int i = 0; i < 32; i++)',
+            '            ans[i] = \'0\';',
+            '',
+            '        for (int i = 0; i < 32; i++) {',
+            '',
+            '            // Set 1 if rightmost bit is set',
+            '            if (n % 2 == 1)',
+            '                ans[31 - i] = \'1\';',
+            '',
+            '            // Right shift bits using division',
+            '            // operator',
+            '            n = n / 2;',
+            '        }',
+            '',
+            '        return new String(ans);',
+            '    }',
+            '',
+            '    public static void main(String[] args)',
+            '    {',
+            '        int n = 2;',
+            '        System.out.println(getBinaryRep(n));',
+            '    }',
+            '}'
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. n = 2 → ...0010',
+                n: 2,
+                expected: '00000000000000000000000000000010',
+                why: '2 ÷ 2 = 1 R 0 (ans[31] stays \'0\'), then 1 ÷ 2 = 0 R 1 (ans[30] = \'1\'), then n = 0 for remaining 30 steps!',
+                how: 'Sets only ans[30] = \'1\'.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. n = 5 → ...0101',
+                n: 5,
+                expected: '00000000000000000000000000000101',
+                why: '5 ÷ 2 = 2 R 1 → 2 ÷ 2 = 1 R 0 → 1 ÷ 2 = 0 R 1. Writes \'1\' into ans[31] and ans[29]!',
+                how: 'Returns ...00000101.'
+            },
+            {
+                id: 2,
+                badge: 'Divide-by-2 Classic',
+                title: '3. n = 13 → ...1101',
+                n: 13,
+                expected: '00000000000000000000000000001101',
+                why: '13 → 6 R 1, 6 → 3 R 0, 3 → 1 R 1, 1 → 0 R 1. Classic 4-step division trail!',
+                how: 'Sets ans[31], ans[29], ans[28] to \'1\'.'
+            },
+            {
+                id: 3,
+                badge: 'Derived Edge Case',
+                title: '4. n = 0 (All Zeros)',
+                n: 0,
+                expected: '00000000000000000000000000000000',
+                why: '0 % 2 == 0 on all 32 iterations — Line 16 never executes and all pre-filled \'0\'s remain!',
+                how: 'Returns 32 zeros.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. n = 255 (Full Byte)',
+                n: 255,
+                expected: '00000000000000000000000011111111',
+                why: '8 consecutive odd quotients (255→127→63→31→15→7→3→1→0) fill ans[31..24] with \'1\'!',
+                how: 'Returns 24 zeros + 8 ones.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. n = 65535 (Low 16 Bits)',
+                n: 65535,
+                expected: '00000000000000001111111111111111',
+                why: 'Fills the entire low bank ans[31..16] with \'1\' while high bank ans[15..0] stays \'0\'.',
+                how: 'Returns 16 zeros + 16 ones.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Integer.MAX_VALUE (2147483647)',
+                n: 2147483647,
+                expected: '01111111111111111111111111111111',
+                why: 'Largest 32-bit signed Java int: 31 consecutive odd remainders fill ans[31..1] with \'1\', leaving sign bit ans[0] = \'0\'.',
+                how: 'Returns 0 followed by 31 ones.'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let currentN = PRESETS[0].n;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeNTop: document.getElementById('badgeNTop'),
+            badgeSlotTop: document.getElementById('badgeSlotTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customN: document.getElementById('customN'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiNCard: document.getElementById('kpiNCard'),
+            kpiN: document.getElementById('kpiN'),
+            kpiNSub: document.getElementById('kpiNSub'),
+            kpiICard: document.getElementById('kpiICard'),
+            kpiI: document.getElementById('kpiI'),
+            kpiISub: document.getElementById('kpiISub'),
+            kpiRemCard: document.getElementById('kpiRemCard'),
+            kpiRem: document.getElementById('kpiRem'),
+            kpiRemSub: document.getElementById('kpiRemSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiOnes: document.getElementById('kpiOnes'),
+            kpiOnesSub: document.getElementById('kpiOnesSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            phasePillStage: document.getElementById('phasePillStage'),
+            pipe1: document.getElementById('pipe1'),
+            pipe2: document.getElementById('pipe2'),
+            pipe3: document.getElementById('pipe3'),
+            divChamberBox: document.getElementById('divChamberBox'),
+            divGateBadge: document.getElementById('divGateBadge'),
+            valCurN: document.getElementById('valCurN'),
+            cardRem: document.getElementById('cardRem'),
+            valRem: document.getElementById('valRem'),
+            valQuot: document.getElementById('valQuot'),
+            cardSlotAction: document.getElementById('cardSlotAction'),
+            lblSlotIdx: document.getElementById('lblSlotIdx'),
+            valSlotAction: document.getElementById('valSlotAction'),
+            divTrailHost: document.getElementById('divTrailHost'),
+            ansHighHost: document.getElementById('ansHighHost'),
+            ansLowHost: document.getElementById('ansLowHost'),
+            ansFullStr: document.getElementById('ansFullStr'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memChars: document.getElementById('memChars'),
+            memRefs: document.getElementById('memRefs'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. HELPERS, AUDIO & HAPTICS
+           ===================================================================== */
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.06, type = 'sine', gainPeak = 0.09) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 8) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'writeOne') {
+                playTone(840, 0.11, 'triangle', 0.13);
+                triggerHaptic([12, 8, 16]);
+            } else if (step.isDone) {
+                playTone(920, 0.16, 'sine', 0.14);
+                triggerHaptic([24, 16, 36]);
+            } else {
+                playTone(410, 0.04, 'sine', 0.05);
+            }
+        }
+
+        /* =====================================================================
+           4. JAVA CODE PANEL (SINGLE-PASS HIGHLIGHTER & STRICT SINGLE-LINE)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|('[^']*')|\b(class|public|static|void|int|char|for|if|return|new)\b|\b(GFG|String|System)\b|\b(getBinaryRep|main|println)\b(?=\()|\b(\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, chr, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str || chr) return `<span class="tok-str">${str || chr}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           5. COMPLETE 2-FRAME STEP-BY-STEP TRACE (ZERO SKIPPED LINES!)
+           ===================================================================== */
+        function generateSteps(origN) {
+            const trace = [];
+
+            let mainActive = true;
+            let nLoaded = false;
+            let fnActive = false;
+            let fnN = origN;
+            let ansArr = null; // Array(32) of null | '0' | '1'
+            let retStr = null;
+            let activePipe = 1;
+            let loopStage = 'start'; // 'start' | 'init' | 'div' | 'done'
+            let iPtr = undefined;
+            let remVal = undefined;
+            let quotVal = undefined;
+            let onesCount = 0;
+            let divTrail = []; // [{ n, q, r, slot }]
+            let zeroPadTrailCount = 0;
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], charCount: 0, activeRefs: 0 };
+                }
+                const frames = [];
+                if (fnActive) {
+                    const fvars = [{ name: 'n', value: String(fnN), isRef: false, tone: 'sky' }];
+                    if (ansArr !== null) {
+                        fvars.push({ name: 'ans', value: 'ref → char[32]', isRef: true, targetId: 'heap-ans', tone: 'emerald' });
+                    }
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: 'purple' });
+                    frames.push({ title: 'getBinaryRep(int n)', badge: 'TOP FRAME', active: true, tone: 'emerald', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (nLoaded) mvars.push({ name: 'n', value: String(origN), isRef: false, tone: 'sky' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (ansArr !== null) {
+                    const preview = ansArr.map((c) => (c === null ? '·' : c)).join('');
+                    heapObjs.push({
+                        id: 'heap-ans',
+                        title: 'char[32] ans (In-Place)',
+                        status: fnActive ? 'LIVE' : 'GC ELIGIBLE',
+                        detail: `[${preview}]`,
+                        tone: 'emerald',
+                        reachable: fnActive
+                    });
+                }
+                if (retStr !== null) {
+                    heapObjs.push({
+                        id: 'heap-ret',
+                        title: 'String (new String(ans))',
+                        status: mainActive ? 'OUTPUT' : 'GC ELIGIBLE',
+                        detail: `"${retStr}"`,
+                        tone: 'sky',
+                        reachable: mainActive
+                    });
+                }
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return {
+                    jvmExited: false,
+                    frames,
+                    heapObjs,
+                    charCount: ansArr ? 32 : 0,
+                    activeRefs
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                divBadge = 'Idle',
+                slotActionText = '—',
+                slotActionTone = 'neutral', // 'neutral' | 'emerald' | 'rose'
+                activeInitIdx = -1,
+                activeTargetSlot = -1,
+                writtenOneSlot = -1,
+                flightEvent = null, // { kind: 'writeOne', slot }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    divBadge,
+                    slotActionText,
+                    slotActionTone,
+                    activeInitIdx,
+                    activeTargetSlot,
+                    writtenOneSlot,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    origN,
+                    fnN,
+                    activePipe,
+                    loopStage,
+                    mainActive, nLoaded, fnActive,
+                    ansArr: ansArr ? [...ansArr] : null,
+                    retStr,
+                    iPtr, remVal, quotVal, onesCount,
+                    divTrail: divTrail.map((d) => ({ ...d })),
+                    zeroPadTrailCount,
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 26: main() start
+            pushStep({ line: 26, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 28: int n = ...
+            nLoaded = true;
+            pushStep({
+                line: 28,
+                phase: `int n = ${origN}`,
+                narration: `Stores non-negative integer n = ${origN} in main()'s stack frame.`
+            });
+
+            // Line 29: Call getBinaryRep(n)
+            pushStep({
+                line: 29,
+                phase: `Call getBinaryRep(${origN})`,
+                narration: `Calls getBinaryRep(${origN}) — pushing a 2nd Call Stack frame!`
+            });
+
+            // Line 3: Enter getBinaryRep
+            fnActive = true;
+            pushStep({
+                line: 3,
+                phase: `Enter getBinaryRep(${origN})`,
+                narration: `getBinaryRep(n = ${origN}) pushed onto the Call Stack (local copy of n will be divided by 2).`
+            });
+
+            // Line 8: char[] ans = new char[32];
+            ansArr = Array(32).fill(null);
+            pushStep({
+                line: 8,
+                phase: 'Alloc char[32] ans',
+                narration: 'Allocates fixed char[32] ans on the Heap (Java defaults new char[] slots to \'\\u0000\'). Next: fill all 32 slots with \'0\'.'
+            });
+
+            // Lines 9-10: Pre-fill loop for (int i = 0; i < 32; i++) ans[i] = '0';
+            // Trace cleanly: i = 0..2 individually, batch 3..29 in 1 step? No—keep every step honest & crisp:
+            // Actually 32 iterations of Lines 9+10 = 64 steps; let's trace i=0, 1, 2 individually, then 3..29 in a smooth grouped fill step on Line 10, then 30, 31 + exit—wait: let's check user preference!
+            // User prefers zero skipped steps for main logic; for the 32-element init loop, doing 1 step per slot on Line 10 (32 steps) + Line 9 start & exit keeps total steps ~165 and shows every single slot turn '0' cleanly!
+            loopStage = 'init';
+            for (let i = 0; i < 32; i++) {
+                iPtr = i;
+                if (i === 0) {
+                    pushStep({
+                        line: 9,
+                        phase: 'Init Loop: i = 0 (< 32)',
+                        narration: 'Starts initialization loop for (int i = 0; i < 32; i++) to pre-fill every slot with \'0\'.',
+                        divBadge: 'Init 0..31',
+                        activeInitIdx: 0
+                    });
+                }
+                ansArr[i] = '0';
+                pushStep({
+                    line: 10,
+                    phase: `ans[${i}] = '0' (${i + 1}/32)`,
+                    narration: `Pre-fills ans[${i}] = '0' (${i + 1} of 32 slots initialized).`,
+                    divBadge: `Init ${i + 1}/32`,
+                    activeInitIdx: i
+                });
+            }
+            iPtr = 32;
+            pushStep({
+                line: 9,
+                phase: 'Init exit (i = 32 < 32 False)',
+                narration: 'All 32 slots of char[] ans are now pre-filled with \'0\'! Ready for the Modulus & Division loop.',
+                divBadge: '32 zeros ✓'
+            });
+            iPtr = undefined;
+
+            // Lines 12-21: Modulus & Division Loop
+            activePipe = 2;
+            loopStage = 'div';
+            for (let i = 0; i < 32; i++) {
+                iPtr = i;
+                const slot = 31 - i;
+                remVal = undefined;
+                quotVal = undefined;
+
+                pushStep({
+                    line: 12,
+                    phase: `Loop i = ${i} → slot ans[${slot}]`,
+                    narration: `Loop check: i = ${i} < 32 is TRUE → target slot is ans[31 - ${i}] = ans[${slot}] (current n = ${fnN}).`,
+                    divBadge: `slot [${slot}]`,
+                    slotActionText: `target [${slot}]`,
+                    activeTargetSlot: slot
+                });
+
+                // Line 15: if (n % 2 == 1)
+                const rem = fnN % 2;
+                const nextN = Math.floor(fnN / 2);
+                const isOdd = rem === 1;
+                remVal = rem;
+                quotVal = nextN;
+
+                pushStep({
+                    line: 15,
+                    phase: isOdd ? `${fnN} % 2 == 1 (True ★)` : `${fnN} % 2 == 0 (False)`,
+                    narration: isOdd
+                        ? `${fnN} % 2 = 1 == 1 is TRUE ★ → rightmost bit is 1! Set ans[${slot}] = '1' on Line 16.`
+                        : `${fnN} % 2 = 0 == 1 is FALSE → rightmost bit is 0! Leave pre-filled '0' at ans[${slot}] and proceed to Line 20.`,
+                    divBadge: isOdd ? 'REM = 1 (TRUE ★)' : 'REM = 0 (FALSE)',
+                    slotActionText: isOdd ? `set [${slot}] = '1'` : `keep [${slot}] = '0'`,
+                    slotActionTone: isOdd ? 'emerald' : 'rose',
+                    activeTargetSlot: slot
+                });
+
+                if (isOdd) {
+                    ansArr[slot] = '1';
+                    onesCount++;
+                    pushStep({
+                        line: 16,
+                        phase: `ans[${slot}] = '1' ★`,
+                        narration: `Writes '1' into ans[31 - ${i}] = ans[${slot}]!`,
+                        divBadge: `ans[${slot}] = '1' ★`,
+                        slotActionText: `ans[${slot}] = '1' ★`,
+                        slotActionTone: 'emerald',
+                        activeTargetSlot: slot,
+                        writtenOneSlot: slot,
+                        flightEvent: { kind: 'writeOne', slot }
+                    });
+                }
+
+                // Line 20: n = n / 2;
+                const prevN = fnN;
+                if (prevN > 0 || divTrail.length === 0) {
+                    divTrail.push({ n: prevN, q: nextN, r: rem, slot });
+                } else {
+                    zeroPadTrailCount++;
+                }
+                fnN = nextN;
+
+                pushStep({
+                    line: 20,
+                    phase: `n = ${prevN} / 2 → ${fnN}`,
+                    narration: `Integer division shifts bits right: n = ${prevN} / 2 = ${fnN}${fnN === 0 && prevN > 0 ? ' (all remaining high bits will stay \'0\'!)' : ''}.`,
+                    divBadge: `n → ${fnN}`,
+                    slotActionText: `next n = ${fnN}`,
+                    activeTargetSlot: slot
+                });
+            }
+
+            // Line 12: Loop exit
+            iPtr = 32;
+            remVal = undefined;
+            quotVal = undefined;
+            pushStep({
+                line: 12,
+                phase: 'Loop exit (i = 32 < 32 False)',
+                narration: 'All 32 iterations complete! char[] ans holds the exact 32-bit binary representation.'
+            });
+            iPtr = undefined;
+
+            // Line 23: return new String(ans);
+            activePipe = 3;
+            loopStage = 'done';
+            retStr = ansArr.join('');
+            pushStep({
+                line: 23,
+                phase: 'return new String(ans) ★',
+                narration: `Constructs a single String "${retStr}" from char[32] ans and returns it to main()!`
+            });
+
+            // Pop getBinaryRep() & print on Line 29
+            fnActive = false;
+            stdoutVal = retStr;
+            pushStep({
+                line: 29,
+                phase: 'Print 32-Bit String ★',
+                narration: `getBinaryRep() frame popped (char[32] ans now GC-eligible)! main() prints "${retStr}" to stdout!`
+            });
+
+            // Line 30: main() returns
+            mainActive = false;
+            pushStep({ line: 30, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.' });
+
+            // Line 31: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 31,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims Heap memory! 32-bit binary of ${origN}: ${retStr} (O(1) time, O(1) space).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           6. GEOMETRY & PHYSICAL '1' BIT FLIGHTS INTO ans[31 - i]
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updateFlights(step, animate) {
+            cancelActiveAnimations();
+            if (!step.flightEvent || step.flightEvent.kind !== 'writeOne') return;
+
+            const { slot } = step.flightEvent;
+            const rS = getRelRect(el.cardRem, el.visualCanvas);
+            const dstNode = el.visualCanvas.querySelector(`[data-ans-slot="${slot}"]`);
+            const rD = getRelRect(dstNode, el.visualCanvas);
+            if (!rS || !rD) return;
+
+            const mx = (rS.cx + rD.cx) / 2 + 22;
+            const my = (rS.bottom + rD.top) / 2;
+
+            el.arcGroup.appendChild(svgEl('path', {
+                d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                fill: 'none',
+                stroke: '#34d399',
+                'stroke-width': 2.5,
+                class: 'arc-animated',
+                'marker-end': 'url(#arrowEmerald)'
+            }));
+
+            if (animate) {
+                const dur = Math.max(260, Math.round(560 / Math.min(speedMultiplier, 3)));
+                const tok = document.createElement('div');
+                tok.className = 'flying-token px-2.5 py-0.5 rounded-lg font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 to-teal-200 border-2 border-white shadow-xl whitespace-nowrap';
+                tok.textContent = `'1' → [${slot}]`;
+                tok.style.left = '0px';
+                tok.style.top = '0px';
+                el.ghostLayer.appendChild(tok);
+
+                const hw = tok.offsetWidth / 2;
+                const hh = tok.offsetHeight / 2;
+                const wa = tok.animate([
+                    { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                    { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.15)`, opacity: 1, offset: 0.52 },
+                    { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                wa.onfinish = () => {
+                    const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+                    fade.onfinish = () => tok.remove();
+                };
+                activeAnimations.push(wa);
+            }
+        }
+
+        /* =====================================================================
+           7. STAGE RENDERING
+           ===================================================================== */
+        function renderAnsBank(host, startIdx, step) {
+            let html = '';
+            for (let nib = 0; nib < 4; nib++) {
+                const base = startIdx + nib * 4;
+                let cells = '';
+                for (let offset = 0; offset < 4; offset++) {
+                    const idx = base + offset;
+                    const ch = step.ansArr ? step.ansArr[idx] : null;
+                    let cls = ch === '1' ? 'is-one' : (ch === '0' ? 'is-zero' : 'is-null');
+                    if (step.writtenOneSlot === idx) cls += ' is-written-one';
+                    else if (step.activeTargetSlot === idx) cls += ' is-target-slot';
+                    else if (step.activeInitIdx === idx) cls += ' is-init-active';
+
+                    const isHiIdx = step.activeTargetSlot === idx || step.activeInitIdx === idx;
+                    cells += `
+                        <div class="flex flex-col items-center gap-0.5">
+                            <div data-ans-slot="${idx}" class="ans-cell ${cls} w-full h-7 flex items-center justify-center text-xs font-extrabold">
+                                ${ch !== null ? ch : '·'}
+                            </div>
+                            <span class="text-[8px] ${isHiIdx ? 'text-amber-300 font-bold' : 'text-slate-500'}">${idx}</span>
+                        </div>
+                    `;
+                }
+                html += `<div class="grid grid-cols-4 gap-1 p-1 rounded-lg bg-slate-900/55 border border-white/5">${cells}</div>`;
+            }
+            host.innerHTML = html;
+        }
+
+        function renderStage(step) {
+            // 1. 3-Stage Pipeline
+            [el.pipe1, el.pipe2, el.pipe3].forEach((node, idx) => {
+                const pNum = idx + 1;
+                if (step.activePipe === pNum && !step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-emerald-400 bg-emerald-500/20 text-emerald-100 font-bold transition-all';
+                } else if (step.activePipe > pNum || step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-sky-400/50 bg-sky-500/12 text-sky-200 font-semibold transition-all';
+                } else {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all';
+                }
+            });
+
+            // 2. Modulus & Division Machine
+            el.divGateBadge.textContent = step.divBadge;
+            el.valCurN.textContent = step.fnActive ? String(step.fnN) : (step.nLoaded ? String(step.origN) : '—');
+            el.valRem.textContent = step.remVal !== undefined ? String(step.remVal) : '—';
+            el.valQuot.textContent = step.quotVal !== undefined ? String(step.quotVal) : '—';
+            el.lblSlotIdx.textContent = step.activeTargetSlot >= 0 ? `ans[${step.activeTargetSlot}]` : 'ans[31 − i]';
+            el.valSlotAction.textContent = step.slotActionText;
+
+            el.cardSlotAction.className = step.slotActionTone === 'emerald'
+                ? 'sm:col-span-3 rounded-xl px-2 py-2 bg-emerald-500/20 border-2 border-emerald-400 transition-all'
+                : (step.slotActionTone === 'rose'
+                    ? 'sm:col-span-3 rounded-xl px-2 py-2 bg-rose-500/15 border-2 border-rose-400/75 transition-all'
+                    : 'sm:col-span-3 rounded-xl px-2 py-2 bg-slate-950/75 border border-white/15 transition-all');
+
+            // Division Trail
+            if (!step.divTrail.length) {
+                el.divTrailHost.innerHTML = `<span class="text-slate-500 italic">Division-by-2 remainders (right-to-left bits) will log here...</span>`;
+            } else {
+                const trailChips = step.divTrail.map((d) => `
+                    <span class="px-2 py-0.5 rounded-lg border ${d.r === 1 ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-100 font-bold' : 'bg-slate-900/80 border-white/15 text-slate-300'}">
+                        ${d.n}÷2=${d.q} <span class="${d.r === 1 ? 'text-emerald-300' : 'text-sky-300'}">R${d.r}</span>→[${d.slot}]
+                    </span>
+                `).join('');
+                const zeroChip = step.zeroPadTrailCount > 0
+                    ? `<span class="px-2 py-0.5 rounded-lg bg-slate-900/70 border border-slate-700 text-slate-400">+ ${step.zeroPadTrailCount}× (0÷2=0 R0)</span>`
+                    : '';
+                el.divTrailHost.innerHTML = trailChips + zeroChip;
+            }
+
+            // 3. 32-Slot char[] ans
+            renderAnsBank(el.ansHighHost, 0, step);
+            renderAnsBank(el.ansLowHost, 16, step);
+
+            if (step.retStr !== null) {
+                el.ansFullStr.textContent = `new String(ans) = "${step.retStr}"`;
+            } else if (step.ansArr) {
+                el.ansFullStr.textContent = `char[] ans = "${step.ansArr.map((c) => (c === null ? '·' : c)).join('')}"`;
+            } else {
+                el.ansFullStr.textContent = 'char[] ans = (not allocated)';
+            }
+        }
+
+        /* =====================================================================
+           8. LIVE 2-FRAME CALL STACK & HEAP MEMORY DIAGRAM (CLEAN LABELS!)
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memChars.textContent = mem.charCount;
+            el.memRefs.textContent = mem.activeRefs;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        JVM process exited — Call Stack unloaded (0 frames).
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/55 bg-emerald-500/8' : 'border-indigo-400/30 opacity-85';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-3 flex flex-col gap-2 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'sky'
+                                                ? 'border-sky-400/65 bg-sky-500/10'
+                                                : 'border-white/10'));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="${v.isRef ? 'col-span-full ' : ''}flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-emerald-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2.5 ${!obj.reachable ? 'opacity-50 border-slate-700 bg-slate-900/50' : (obj.tone === 'emerald' ? 'border-emerald-400/45 bg-emerald-500/10' : 'border-sky-400/45 bg-sky-500/10')}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                            <span class="text-[8px] px-1.5 py-0.5 rounded bg-slate-950/70 ${obj.tone === 'emerald' ? 'text-emerald-300' : 'text-sky-300'} shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-200 mt-1 break-all">${escapeHtml(obj.detail)}</div>
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: '#34d399',
+                    'stroke-width': 1.8,
+                    class: 'arc-animated',
+                    'marker-end': 'url(#memArrowEmerald)'
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.1, fill: '#34d399' }));
+            });
+        }
+
+        /* =====================================================================
+           9. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'getBinaryRep()' : (s.mainActive ? 'main()' : 'none');
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeNTop.textContent = `n: ${s.fnActive ? s.fnN : s.origN}`;
+            el.badgeSlotTop.textContent = s.activeTargetSlot >= 0
+                ? `ans[31−i]: [${s.activeTargetSlot}]`
+                : (s.activeInitIdx >= 0 ? `init: ans[${s.activeInitIdx}]` : 'ans[31−i]: —');
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiN.textContent = s.fnActive ? String(s.fnN) : (s.nLoaded ? String(s.origN) : '—');
+            if (s.line === 20) {
+                el.kpiNCard.classList.remove('flash-pop');
+                void el.kpiNCard.offsetWidth;
+                el.kpiNCard.classList.add('flash-pop');
+            }
+
+            el.kpiI.textContent = s.iPtr !== undefined
+                ? (s.loopStage === 'div' && s.iPtr < 32 ? `i=${s.iPtr} → [${31 - s.iPtr}]` : `i = ${s.iPtr}`)
+                : '—';
+            el.kpiISub.textContent = s.loopStage === 'init' ? 'Pre-fill 0..31' : 'Right-to-left';
+
+            el.kpiRem.textContent = s.remVal !== undefined ? String(s.remVal) : '—';
+            el.kpiRemSub.textContent = s.remVal !== undefined ? (s.remVal === 1 ? '== 1 (SET ★)' : '== 0 (keep \'0\')') : 'Rightmost bit';
+            if (s.line === 15) {
+                el.kpiRemCard.classList.remove('flash-pop');
+                void el.kpiRemCard.offsetWidth;
+                el.kpiRemCard.classList.add('flash-pop');
+            }
+
+            el.kpiOnes.textContent = String(s.onesCount);
+            el.kpiOnesSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : '32-char array';
+            if (s.flightEvent?.kind === 'writeOne') {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.phasePillStage.textContent = `orig n = ${s.origN} · cur n = ${s.fnActive ? s.fnN : s.origN}`;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `n = ${currentN}`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updateFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent?.kind === 'writeOne'
+                ? 620
+                : (curr?.loopStage === 'init' ? 110 : 280);
+            const delay = Math.max(35, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nVal, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentN = nVal;
+            el.customN.value = String(currentN);
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentN);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[10.5px] text-slate-300">
+                            <div>Input: <code class="text-white">n = ${p.n}</code></div>
+                            <div class="text-emerald-300 font-bold break-all">Out: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.n, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.n, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const rawN = el.customN.value.trim();
+                const val = Number(rawN);
+                if (rawN === '' || !/^\d+$/.test(rawN) || !Number.isInteger(val) || val < 0 || val > 2147483647) {
+                    showError('Please enter a non-negative 32-bit signed integer between 0 and 2,147,483,647.');
+                    return;
+                }
+                loadDataset(val);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].n, 0);
+        });
+    </script>
+</body>
+</html>

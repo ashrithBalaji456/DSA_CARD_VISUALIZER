@@ -350,8 +350,68 @@ for (const reqVis of [
   'stream_first_non_repeating_naive_visualizer.html',
   'sentence_palindrome_two_pointers_visualizer.html',
   'sentence_palindrome_normalize_reverse_visualizer.html',
+  'binary_rep_32bit_mod_div_visualizer.html',
+  'binary_rep_32bit_bit_manipulation_visualizer.html',
+  'base_conversion_horner_visualizer.html',
+  'base_conversion_power_visualizer.html',
+  'armstrong_number_string_visualizer.html',
+  'armstrong_number_recursive_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
+}
+
+// New Binary Representation (32-Bit) preset oracle checks
+for (const visFile of [
+  'binary_rep_32bit_mod_div_visualizer.html',
+  'binary_rep_32bit_bit_manipulation_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    const actual = (p.n >>> 0).toString(2).padStart(32, '0');
+    check(`${visFile} preset #${p.id + 1}`, actual === p.expected,
+      `n=${p.n} expected=${p.expected} actual=${actual}`);
+  }
+}
+
+// New Base Conversion (Any Base to Decimal) preset oracle checks
+for (const visFile of [
+  'base_conversion_horner_visualizer.html',
+  'base_conversion_power_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    const digitsValid = [...p.s].every((ch) => {
+      const v = ch >= '0' && ch <= '9' ? ch.charCodeAt(0) - 48 : ch.charCodeAt(0) - 55;
+      return v >= 0 && v < p.b;
+    });
+    const actual = String(parseInt(p.s, p.b));
+    check(`${visFile} preset #${p.id + 1}`, digitsValid && actual === p.expected,
+      `b=${p.b} s="${p.s}" digitsValid=${digitsValid} expected=${p.expected} actual=${actual}`);
+  }
+}
+
+// New Armstrong Numbers preset oracle checks
+for (const visFile of [
+  'armstrong_number_string_visualizer.html',
+  'armstrong_number_recursive_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    const ds = String(p.n).split('').map(Number);
+    const sum = ds.reduce((acc, d) => acc + Math.pow(d, ds.length), 0);
+    const actual = String(sum === p.n);
+    check(`${visFile} preset #${p.id + 1}`, actual === p.expected,
+      `n=${p.n} sum=${sum} expected=${p.expected} actual=${actual}`);
+  }
 }
 
 // New Sentence Palindrome preset oracle checks

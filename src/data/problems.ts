@@ -12611,5 +12611,534 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://www.geeksforgeeks.org/problems/first-non-repeating-character-in-a-stream1216/1"
+  },
+  {
+    "id": "binary-representation-32-bit",
+    "number": 9028,
+    "title": "Binary Representation of a Number (32-Bit)",
+    "slug": "binary-representation-32-bit",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Simulation",
+      "Fundamentals"
+    ],
+    "addedDate": "2027-01-01",
+    "visualizerUrl": "/visualizers/binary_rep_32bit_bit_manipulation_visualizer.html",
+    "solutions": [
+      {
+        "id": "bit-manipulation",
+        "label": "Bit Manipulation (Shift & AND Mask)",
+        "badge": "Optimal · O(1)",
+        "approach": "Loop i from 31 down to 0 and test each bit directly using (n & (1 << i)) != 0. Append '1' when the masked result is non-zero and '0' otherwise to build the 32-bit MSB-to-LSB binary string.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/binary_rep_32bit_bit_manipulation_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize Result Buffer",
+            "description": "Start with an empty 32-character binary string builder ans.",
+            "stateSnapshot": "ans = \"\"",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Iterate Bit Positions i = 31 → 0",
+            "description": "Create a single-bit mask (1 << i) from the sign bit down to the LSB.",
+            "stateSnapshot": "mask = 1 << i",
+            "highlight": "Mask"
+          },
+          {
+            "step": 3,
+            "title": "Test Bit with Bitwise AND",
+            "description": "Evaluate (n & mask) != 0; append '1' if the bit is set, else '0'.",
+            "stateSnapshot": "ans.append((n & (1 << i)) != 0 ? '1' : '0')",
+            "highlight": "Check"
+          },
+          {
+            "step": 4,
+            "title": "Return 32-Bit String",
+            "description": "After checking all 32 bit positions, return the complete 32-bit string.",
+            "stateSnapshot": "return ans.toString()",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "modulus-division",
+        "label": "Modulus & Division (Right-to-Left Fill)",
+        "badge": "Iterative · O(1)",
+        "approach": "Pre-fill a char[32] array with '0', then repeatedly extract remainders n % 2 from index 31 down to 0 and divide n by 2 (n /= 2). Set ans[i] = '1' whenever n % 2 == 1.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/binary_rep_32bit_mod_div_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Pre-fill char[32] with Zeros",
+            "description": "Allocate a fixed 32-character array filled with '0' so leading zeros are automatic.",
+            "stateSnapshot": "char[] ans = new char[32] (all '0')",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Extract Least Significant Remainder",
+            "description": "For i = 31 down to 0, compute rem = n % 2 to inspect the current LSB.",
+            "stateSnapshot": "if (n % 2 == 1) ans[i] = '1'",
+            "highlight": "Modulo"
+          },
+          {
+            "step": 3,
+            "title": "Divide Quotient by 2",
+            "description": "Advance to the next bit by computing n = n / 2.",
+            "stateSnapshot": "n /= 2",
+            "highlight": "Divide"
+          },
+          {
+            "step": 4,
+            "title": "Convert char[32] to String",
+            "description": "Return new String(ans) after all 32 slots are finalized.",
+            "stateSnapshot": "return new String(ans)",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
+    "description": "Given a non-negative 32-bit signed integer `n`, return its **32-bit binary representation** as a string of length 32, padded with leading zeros from the most significant bit (bit 31) down to the least significant bit (bit 0).",
+    "inputFormat": "A non-negative 32-bit signed integer `n` (`0 <= n <= 2,147,483,647`).",
+    "outputFormat": "A 32-character string consisting of `'0'` and `'1'` representing `n` in binary.",
+    "constraints": [
+      "0 <= n <= 2^31 - 1 (2,147,483,647)",
+      "Output string must always have exact length 32"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "n = 2",
+        "output": "\"00000000000000000000000000000010\"",
+        "explanation": "Only bit 1 (value 2^1 = 2) is set; all other 31 bits are 0.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "n = 5",
+        "output": "\"00000000000000000000000000000101\"",
+        "explanation": "5 = 4 + 1 = 2^2 + 2^0, so bits 2 and 0 are 1.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "n = 0",
+        "output": "\"00000000000000000000000000000000\"",
+        "explanation": "Zero has no set bits, so all 32 positions remain '0'.",
+        "type": "illustrative"
+      }
+    ],
+    "approach": "Because Java `int` is fixed at 32 bits, both approaches execute exactly 32 iterations (`O(1)` time and `O(1)` space). Bit manipulation tests bits MSB→LSB using `n & (1 << i)`, while modulus & division fills a `char[32]` right-to-left using `n % 2` and `n /= 2`.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize 32-Bit Output",
+        "description": "Prepare an empty buffer (MSB-to-LSB) or pre-filled char[32] (LSB-to-MSB)."
+      },
+      {
+        "step": 2,
+        "title": "Inspect Each Bit Position",
+        "description": "Use either mask (1 << i) with bitwise AND or repeated n % 2 extraction."
+      },
+      {
+        "step": 3,
+        "title": "Write '1' or '0'",
+        "description": "Place the corresponding binary digit at its exact positional slot."
+      },
+      {
+        "step": 4,
+        "title": "Return 32-Character String",
+        "description": "Ensure leading zeros are preserved so the returned string has exact length 32."
+      }
+    ],
+    "timeComplexity": "O(1)",
+    "timeComplexityExplanation": "Always runs a fixed 32 iterations regardless of the magnitude of the 32-bit integer n.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses a fixed 32-character output buffer (plus constant loop/mask variables).",
+    "keyObservations": [
+      "Checking (n & (1 << 31)) != 0 instead of > 0 avoids sign bugs because 1 << 31 is -2147483648 in signed 32-bit Java.",
+      "Pre-filling char[32] with '0' removes any need to reverse the string after modulus & division.",
+      "Both approaches are strictly O(1) time and O(1) space for fixed-width 32-bit integers."
+    ],
+    "importantPattern": "Fixed-Width Bitwise Masking & Positional Base-2 Extraction",
+    "commonMistakes": [
+      "Comparing (n & (1 << i)) > 0 instead of != 0, which fails for bit 31 (sign bit).",
+      "Forgetting to pad with leading zeros up to 32 characters.",
+      "Building a string with ans = rem + ans without realizing string concatenation inside loops creates extra copies."
+    ],
+    "optimalApproach": "Bit manipulation with (n & (1 << i)) != 0 and a StringBuilder (or pre-filled char[32]) runs cleanly in 32 fixed steps.",
+    "relatedProblems": [
+      {
+        "number": 190,
+        "title": "Reverse Bits",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 191,
+        "title": "Number of 1 Bits",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://www.geeksforgeeks.org/problems/binary-representation5003/1"
+  },
+  {
+    "id": "base-conversion-to-decimal",
+    "number": 9029,
+    "title": "Base Conversion (Any Base to Decimal)",
+    "slug": "base-conversion-to-decimal",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Strings",
+      "Fundamentals"
+    ],
+    "addedDate": "2027-01-01",
+    "visualizerUrl": "/visualizers/base_conversion_horner_visualizer.html",
+    "solutions": [
+      {
+        "id": "horners-method",
+        "label": "Horner's Method (Left-to-Right Accumulation)",
+        "badge": "Optimal · O(n)",
+        "approach": "Scan the string from left to right maintaining res = 0. Convert each character ch to its numeric value digit (0–9 or A–Z → 10–35) and update res = res * b + digit — eliminating Math.pow() calls and floating-point drift.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/base_conversion_horner_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize Accumulator",
+            "description": "Set res = 0 before scanning the leftmost character.",
+            "stateSnapshot": "int res = 0",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Decode Character Value",
+            "description": "Map '0'–'9' to 0–9 and 'A'–'Z' to 10–35 via getValue(ch).",
+            "stateSnapshot": "digit = getValue(s.charAt(i))",
+            "highlight": "Decode"
+          },
+          {
+            "step": 3,
+            "title": "Shift & Accumulate (Horner Step)",
+            "description": "Multiply the accumulated value by base b and add the new digit.",
+            "stateSnapshot": "res = res * b + digit",
+            "highlight": "Accumulate"
+          },
+          {
+            "step": 4,
+            "title": "Return Decimal Result",
+            "description": "After the final character, res holds the exact base-10 integer.",
+            "stateSnapshot": "return res",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "positional-power",
+        "label": "Positional Power (Right-to-Left Math.pow)",
+        "badge": "Classic · O(n log n)",
+        "approach": "Iterate from the rightmost character (i = len - 1) down to 0, computing exponent power = len - 1 - i, decoding digit = getValue(s.charAt(i)), and adding digit * Math.pow(b, power) to the running decimal total.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/base_conversion_power_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize Sum & Length",
+            "description": "Set res = 0 and len = s.length().",
+            "stateSnapshot": "int res = 0, len = s.length()",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Walk Right-to-Left",
+            "description": "For i = len - 1 down to 0, compute exponent power = len - 1 - i.",
+            "stateSnapshot": "power = len - 1 - i",
+            "highlight": "Exponent"
+          },
+          {
+            "step": 3,
+            "title": "Multiply Digit by b^power",
+            "description": "Decode digit = getValue(s.charAt(i)) and add digit * Math.pow(b, power).",
+            "stateSnapshot": "res += digit * (int) Math.pow(b, power)",
+            "highlight": "Power"
+          },
+          {
+            "step": 4,
+            "title": "Return Decimal Result",
+            "description": "Return the accumulated sum once index i reaches -1.",
+            "stateSnapshot": "return res",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
+    "description": "Given a number represented as an uppercase alphanumeric string `s` (`0`–`9`, `A`–`Z`) and its base `b` (`2 <= b <= 36`), convert `s` to its equivalent **decimal (base-10) integer** value.",
+    "inputFormat": "A base integer `b` (`2 <= b <= 36`) and a string `s` where every character value is strictly less than `b`.",
+    "outputFormat": "A single base-10 integer representing the decimal value of `s` in base `b`.",
+    "constraints": [
+      "2 <= b <= 36",
+      "1 <= s.length() <= 8",
+      "Every digit value in s satisfies 0 <= val(ch) < b",
+      "Decimal result fits in a 32-bit signed integer (<= 2,147,483,647)"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "b = 16, s = \"1A\"",
+        "output": "26",
+        "explanation": "1 × 16^1 + 10 × 16^0 = 16 + 10 = 26.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "b = 2, s = \"1100\"",
+        "output": "12",
+        "explanation": "1×8 + 1×4 + 0×2 + 0×1 = 12.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "b = 36, s = \"1Z\"",
+        "output": "71",
+        "explanation": "1 × 36^1 + 35 × 36^0 = 36 + 35 = 71.",
+        "type": "illustrative"
+      }
+    ],
+    "approach": "Both methods decode characters with `ch - '0'` (for `0–9`) and `ch - 'A' + 10` (for `A–Z`). Horner's rule `res = res * b + digit` scans left-to-right in pure integer arithmetic (`O(n)`), while positional expansion multiplies each digit by `b^power` right-to-left.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Initialize Result",
+        "description": "Start decimal accumulator res = 0."
+      },
+      {
+        "step": 2,
+        "title": "Decode Each Digit",
+        "description": "Convert '0'–'9' to 0–9 and 'A'–'Z' to 10–35."
+      },
+      {
+        "step": 3,
+        "title": "Apply Base Weighting",
+        "description": "Use Horner's rule (res = res * b + digit) or add digit * b^power."
+      },
+      {
+        "step": 4,
+        "title": "Return Base-10 Integer",
+        "description": "Output the final accumulated decimal value."
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Horner's method performs one character decode, one multiply, and one add for each of the n characters in s.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Only scalar integer variables are used.",
+    "keyObservations": [
+      "Horner's method avoids Math.pow() floating-point precision loss for large bases/integers.",
+      "Digit validation must verify every decoded character value is strictly less than base b.",
+      "Uppercase 'A'–'Z' maps to 10–35 using ASCII offset ch - 'A' + 10."
+    ],
+    "importantPattern": "Horner's Rule / Polynomial Evaluation in Base b",
+    "commonMistakes": [
+      "Forgetting to subtract 'A' and add 10 when decoding alphabetic digits A–Z.",
+      "Using floating-point Math.pow() on large values where integer arithmetic stays exact.",
+      "Not rejecting digits >= b (e.g., digit '2' in binary base 2)."
+    ],
+    "optimalApproach": "Left-to-right Horner's accumulation (res = res * b + digit) is exact, fast, and O(n) time / O(1) space.",
+    "relatedProblems": [
+      {
+        "number": 9028,
+        "title": "Binary Representation of a Number (32-Bit)",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 168,
+        "title": "Excel Sheet Column Title",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://www.geeksforgeeks.org/convert-base-decimal-vice-versa/"
+  },
+  {
+    "id": "armstrong-numbers",
+    "number": 9030,
+    "title": "Armstrong Numbers",
+    "slug": "armstrong-numbers",
+    "difficulty": "Easy",
+    "categories": [
+      "Math & Number Theory",
+      "Recursion",
+      "Strings"
+    ],
+    "addedDate": "2027-01-01",
+    "visualizerUrl": "/visualizers/armstrong_number_string_visualizer.html",
+    "solutions": [
+      {
+        "id": "string-conversion",
+        "label": "String Conversion (Iterative Digit Power)",
+        "badge": "Optimal · O(d)",
+        "approach": "Convert n to a string s so the digit count d = s.length() is known immediately. Loop through each character, decode dVal = ch - '0', accumulate Math.pow(dVal, d), and compare the sum against the original number.",
+        "timeComplexity": "O(d)",
+        "spaceComplexity": "O(d)",
+        "visualizerUrl": "/visualizers/armstrong_number_string_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Convert Integer to String",
+            "description": "Turn n into String s so digit count is len = s.length().",
+            "stateSnapshot": "String s = String.valueOf(n), len = s.length()",
+            "highlight": "Convert"
+          },
+          {
+            "step": 2,
+            "title": "Extract Each Digit Left-to-Right",
+            "description": "For each character ch in s, compute digit = ch - '0'.",
+            "stateSnapshot": "int d = ch - '0'",
+            "highlight": "Extract"
+          },
+          {
+            "step": 3,
+            "title": "Add digit^len to Sum",
+            "description": "Raise each digit to the power len and add it to sum.",
+            "stateSnapshot": "sum += (int) Math.pow(d, len)",
+            "highlight": "Power"
+          },
+          {
+            "step": 4,
+            "title": "Compare Sum with Original n",
+            "description": "Return true if sum == n, otherwise false.",
+            "stateSnapshot": "return sum == n",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "recursive-digit-power",
+        "label": "Recursive Digit Power (Uncached Binary Recursion)",
+        "badge": "Recursion · O(d²)",
+        "approach": "Compute order(n) to count digits, then peel each digit r = temp % 10 and call recursive power(r, d), which invokes power(x, y / 2) twice per call (even vs odd branch), adding r^d to sum before checking sum == n.",
+        "timeComplexity": "O(d^2)",
+        "spaceComplexity": "O(log d)",
+        "visualizerUrl": "/visualizers/armstrong_number_recursive_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Compute Digit Order",
+            "description": "Count the number of base-10 digits d = order(n) by repeatedly dividing by 10.",
+            "stateSnapshot": "int d = order(n)",
+            "highlight": "Order"
+          },
+          {
+            "step": 2,
+            "title": "Peel Last Digit",
+            "description": "Extract r = temp % 10 while temp > 0.",
+            "stateSnapshot": "int r = temp % 10; temp /= 10",
+            "highlight": "Modulo"
+          },
+          {
+            "step": 3,
+            "title": "Recursive Binary Power",
+            "description": "Compute r^d recursively (halving y each call: even vs odd branch).",
+            "stateSnapshot": "sum += power(r, d)",
+            "highlight": "Recurse"
+          },
+          {
+            "step": 4,
+            "title": "Verify Armstrong Condition",
+            "description": "Return true iff the accumulated digit-power sum equals n.",
+            "stateSnapshot": "return sum == n",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
+    "description": "Given a positive integer `n` with `d` digits, determine whether `n` is an **Armstrong (narcissistic) number** — meaning the sum of each of its digits raised to the power `d` equals `n` itself.",
+    "inputFormat": "A positive integer `n` (`n >= 1`).",
+    "outputFormat": "Boolean `true` if `n` is an Armstrong number, `false` otherwise.",
+    "constraints": [
+      "1 <= n <= 999,999,999 (recursive visualizer caps at 99,999 to keep the recursion tree readable)"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "n = 153",
+        "output": "true",
+        "explanation": "1^3 + 5^3 + 3^3 = 1 + 125 + 27 = 153.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "n = 9474",
+        "output": "true",
+        "explanation": "9^4 + 4^4 + 7^4 + 4^4 = 6561 + 256 + 2401 + 256 = 9474.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "n = 123",
+        "output": "false",
+        "explanation": "1^3 + 2^3 + 3^3 = 1 + 8 + 27 = 36 ≠ 123.",
+        "type": "official"
+      }
+    ],
+    "approach": "First find the number of digits `d`. Then sum `digit^d` across all digits either via string traversal (`String.valueOf(n)`) or modulo digit peeling (`temp % 10`) paired with a recursive `power(r, d)` helper. Compare the final sum against the preserved original value `n`.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Determine Digit Count d",
+        "description": "Use String.valueOf(n).length() or repeatedly divide by 10 in order(n)."
+      },
+      {
+        "step": 2,
+        "title": "Read Every Digit",
+        "description": "Traverse characters left-to-right or peel digits right-to-left via temp % 10."
+      },
+      {
+        "step": 3,
+        "title": "Accumulate d-th Powers",
+        "description": "Compute each digit raised to the d-th power and add to sum."
+      },
+      {
+        "step": 4,
+        "title": "Compare Against Original n",
+        "description": "Return true when sum == n, else false."
+      }
+    ],
+    "timeComplexity": "O(d)",
+    "timeComplexityExplanation": "Iterative string conversion processes each of the d digits once; the recursive binary-exponentiation variant takes O(d log d) time (or O(d^2) if calling power(x, y/2) twice without memoizing half).",
+    "spaceComplexity": "O(d)",
+    "spaceComplexityExplanation": "String conversion allocates a string of length d; recursive power() uses O(log d) call-stack depth.",
+    "keyObservations": [
+      "Every single-digit positive integer (1–9) is an Armstrong number because d = 1 and n^1 = n.",
+      "No 2-digit Armstrong numbers exist in base 10.",
+      "Always preserve the original value n in a separate temp variable before peeling digits with temp /= 10."
+    ],
+    "importantPattern": "Digit Decomposition & Exponentiation Check",
+    "commonMistakes": [
+      "Hardcoding cube (power 3) instead of computing the actual digit count d.",
+      "Mutating n directly during digit extraction and comparing sum == n after n becomes 0.",
+      "Calling power(x, y / 2) twice per recursive call without caching the half result, turning O(log d) exponentiation into O(d)."
+    ],
+    "optimalApproach": "Count digits d, extract digits with temp % 10, and raise each digit to d using a cached integer binary power loop (O(d log d) time, O(1) space) or string conversion (O(d) time, O(d) space).",
+    "relatedProblems": [
+      {
+        "number": 9,
+        "title": "Palindrome Number",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 9029,
+        "title": "Base Conversion (Any Base to Decimal)",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://www.geeksforgeeks.org/problems/armstrong-numbers2727/1"
   }
 ];
