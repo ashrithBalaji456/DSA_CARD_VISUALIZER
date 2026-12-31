@@ -853,6 +853,11 @@
           desc: `<span class="text-rose-400 font-bold text-sm"><i class="fa-solid fa-circle-xmark mr-1.5"></i>Returned ""!</span> Source string is shorter than target <span class="code-font">"${t}"</span>.`,
           soundFreq: 220
         });
+        // Post-pass: initialize committed best fields on early return trace
+        for (const st of trace) {
+          st.bestStart = -1;
+          st.bestLen = Infinity;
+        }
         return trace;
       }
 
@@ -1260,7 +1265,7 @@
               required,
               minLength,
               startIndex,
-              desc: `Updated <span class="code-font text-amber-300 font-bold">minLength = ${minLength}</span>.`,
+              desc: `Updated <span class="code-font text-amber-300 font-bold">minLength = ${minLength}</span> (next line updates <span class="code-font text-emerald-300">startIndex = ${left}</span> to anchor the new best window).`,
               soundFreq: 840
             });
 
@@ -1502,6 +1507,22 @@
         });
       }
 
+      // Post-pass: track the last atomically committed valid best window so
+      // line 40 (minLength updated, startIndex not yet updated) never slices a torn substring.
+      let committedStart = -1;
+      let committedLen = Infinity;
+      for (const st of trace) {
+        if (st.line === 41 && st.isNewRecord) {
+          committedStart = st.startIndex;
+          committedLen = st.minLength;
+        } else if (st.isComplete && st.minLength !== Infinity) {
+          committedStart = st.startIndex;
+          committedLen = st.minLength;
+        }
+        st.bestStart = committedStart;
+        st.bestLen = committedLen;
+      }
+
       return trace;
     }
 
@@ -1563,23 +1584,23 @@
         activeWindowFrame.classList.add('hidden');
       }
 
-      // 2. Best Minimum Window Dashed Frame [startIndex .. startIndex + minLength - 1]
-      if (m > 0 && step.minLength !== Infinity && step.startIndex >= 0 && (step.startIndex + step.minLength - 1) < m) {
-        const bEnd = step.startIndex + step.minLength - 1;
-        const bLeftCard = sStreamArena.querySelector(`[data-s-idx="${step.startIndex}"]`);
+      // 2. Best Minimum Window Dashed Frame [bestStart .. bestStart + bestLen - 1]
+      if (m > 0 && step.bestLen !== Infinity && step.bestStart >= 0 && (step.bestStart + step.bestLen - 1) < m) {
+        const bEnd = step.bestStart + step.bestLen - 1;
+        const bLeftCard = sStreamArena.querySelector(`[data-s-idx="${step.bestStart}"]`);
         const bRightCard = sStreamArena.querySelector(`[data-s-idx="${bEnd}"]`);
         if (bLeftCard && bRightCard) {
           const padX = 4;
           const xStart = arenaOffsetX + bLeftCard.offsetLeft - padX;
           const width = (bRightCard.offsetLeft + bRightCard.offsetWidth) - bLeftCard.offsetLeft + padX * 2;
           const yTop = arenaOffsetY + bLeftCard.offsetTop + bLeftCard.offsetHeight + 4;
-          const bestSub = step.s.slice(step.startIndex, step.startIndex + step.minLength);
+          const bestSub = step.s.slice(step.bestStart, step.bestStart + step.bestLen);
 
           bestWindowFrame.classList.remove('hidden');
           bestWindowFrame.style.left = `${xStart}px`;
           bestWindowFrame.style.width = `${width}px`;
           bestWindowFrame.style.top = `${yTop}px`;
-          bestWindowTag.textContent = `Min: "${bestSub}" (${step.minLength})`;
+          bestWindowTag.textContent = `Min: "${bestSub}" (${step.bestLen})`;
         }
       } else {
         bestWindowFrame.classList.add('hidden');
@@ -1695,10 +1716,10 @@
       stepScrubber.max = steps.length - 1;
       stepScrubber.value = idx;
 
-      const bestSubStr = (step.minLength !== Infinity)
-        ? s.slice(step.startIndex, step.startIndex + step.minLength)
+      const bestSubStr = (step.bestLen !== Infinity && step.bestStart >= 0)
+        ? s.slice(step.bestStart, step.bestStart + step.bestLen)
         : '';
-      minWinHeaderBadge.textContent = step.minLength !== Infinity ? `Min Window: "${bestSubStr}"` : `Min Window: ""`;
+      minWinHeaderBadge.textContent = bestSubStr ? `Min Window: "${bestSubStr}"` : `Min Window: ""`;
 
       // Update Telemetry HUD Cards
       if (!step.isComplete && step.left >= 0 && step.right >= step.left && step.right < m) {
@@ -1740,8 +1761,8 @@
       } else {
         varMinLen.textContent = step.minLength;
         varStartIdx.textContent = `startIndex: ${step.startIndex}`;
-        varBestSubstr.textContent = `"${bestSubStr}"`;
-        if (step.isNewRecord) {
+        varBestSubstr.textContent = bestSubStr ? `"${bestSubStr}"` : '""';
+        if (step.isNewRecord && step.line === 41) {
           bestSubCard.classList.add('record-badge-anim');
           setTimeout(() => bestSubCard.classList.remove('record-badge-anim'), 650);
         }
