@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>152. Maximum Product Subarray (Approach 2: Modified Kadane's DP — O(n) Time, O(1) Space) — Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(56, 189, 248, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(168, 85, 247, 0.34));
+            border: 1px solid rgba(110, 231, 183, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Active Best / MaxProd Subarray Bracket */
+        .dp-bracket {
+            position: absolute;
+            top: 24px;
+            bottom: 20px;
+            left: 0;
+            border-radius: 18px;
+            border: 1.5px dashed rgba(52, 211, 153, 0.78);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.05));
+            pointer-events: none;
+            z-index: 5;
+            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), width 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+        .dp-bracket.is-final-win {
+            border: 2px solid rgba(52, 211, 153, 0.94);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.08));
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.34);
+        }
+
+        /* Signed Liquid-Glass Array Tiles */
+        .arr-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.78));
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.28s ease;
+        }
+        .arr-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .arr-tile.is-uninit {
+            border-style: dashed;
+            opacity: 0.42;
+        }
+        .arr-tile.is-future {
+            opacity: 0.45;
+            filter: saturate(0.6);
+        }
+        .arr-tile.is-active-i {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.68) !important;
+            transform: translateY(-6px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 26;
+        }
+        .arr-tile.is-best-tile {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.62) !important;
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 24;
+        }
+
+        /* True-to-Scale Signed 0-Baseline Liquid Bar Well */
+        .signed-bar-well {
+            width: 100%;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            padding: 0 2px;
+        }
+        .signed-pos-zone {
+            display: flex;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+        .signed-zero-line {
+            width: 100%;
+            height: 2px;
+            background: rgba(148, 163, 184, 0.52);
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .signed-neg-zone {
+            display: flex;
+            align-items: flex-start;
+            padding-top: 1px;
+            flex-shrink: 0;
+        }
+        .bulky-bar-pos {
+            position: relative;
+            width: 100%;
+            border-radius: 5px 5px 2px 2px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.42), 0 4px 10px rgba(2, 6, 23, 0.42);
+            transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bulky-bar-pos::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .bulky-bar-neg {
+            position: relative;
+            width: 100%;
+            border-radius: 2px 2px 5px 5px;
+            overflow: hidden;
+            box-shadow: inset 0 -2px 4px rgba(255, 255, 255, 0.32), 0 4px 10px rgba(244, 63, 94, 0.35);
+            transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Candidate Cards in 3-Way DP Tournament */
+        .cand-card {
+            border-radius: 12px;
+            border: 1.5px solid rgba(148, 163, 184, 0.24);
+            background: rgba(7, 13, 25, 0.78);
+            transition: transform 0.28s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+        }
+        .cand-card.is-win-max {
+            border-color: #34d399 !important;
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.26), rgba(6, 78, 59, 0.65)) !important;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.42);
+            transform: translateY(-2px);
+        }
+        .cand-card.is-win-min {
+            border-color: #fb7185 !important;
+            background: linear-gradient(160deg, rgba(244, 63, 94, 0.24), rgba(136, 19, 55, 0.58)) !important;
+            box-shadow: 0 0 16px rgba(244, 63, 94, 0.38);
+            transform: translateY(-2px);
+        }
+        .cand-card.is-win-both {
+            border-color: #c084fc !important;
+            background: linear-gradient(160deg, rgba(168, 85, 247, 0.26), rgba(16, 185, 129, 0.22)) !important;
+            box-shadow: 0 0 18px rgba(192, 132, 252, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* Gliding Pointer */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 590px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.65px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.6px;
+            line-height: 1.5;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(168, 85, 247, 0.16));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #6ee7b7; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.42s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-purple-400 to-sky-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 shrink-0">
+                        ±DP
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-purple-200 bg-clip-text text-transparent truncate">
+                            152. Maximum Product Subarray — Approach 2: Modified Kadane's DP
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>Track Both maxProd &amp; minProd • Snapshots tempMax &amp; tempMin • Negative Sign-Flip Swap • O(n) Time · O(1) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeDualTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    max/min: —
+                </span>
+                <span id="badgeOutTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    stdout: pending
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM ARRAY INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[280px]">
+                        <option value="0">1: Supplied Example 1 ([2, 3, -2, 4] → 6)</option>
+                        <option value="1">2: Supplied Dry Run 2 — Why minProd! ([-2, 3, -4] → 24 ★)</option>
+                        <option value="2">3: Supplied Example 2 — Zero Reset ([-2, 0, -1] → 0)</option>
+                        <option value="3">4: Edge — Single Negative ([-2] → -2)</option>
+                        <option value="4">5: Edge — All Zeros ([0, 0, 0] → 0)</option>
+                        <option value="5">6: Edge — Three Negatives ([-2, -3, -4] → 12)</option>
+                        <option value="6">7: Edge — All Positives ([2, 3, 4] → 24)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">nums (1–8 ints in [-10, 10]):</span>
+                    <input id="customArr" type="text" value="2, 3, -2, 4" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-36 sm:w-44 outline-none focus:border-sky-400" aria-label="Integer array nums" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Run Modified Kadane
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): VISUALIZATION & VARIABLE TRACKING -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiCurrCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>i / curr</span>
+                            <span class="text-amber-400 text-xs">i</span>
+                        </div>
+                        <div id="kpiCurr" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiCurrSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">nums[i]</div>
+                    </div>
+
+                    <div id="kpiMaxProdCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>maxProd</span>
+                            <span class="text-emerald-400 text-xs">▲</span>
+                        </div>
+                        <div id="kpiMaxProd" class="font-mono-code text-sm font-bold text-emerald-300 mt-1 truncate">—</div>
+                        <div id="kpiMaxProdSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Max ending at i</div>
+                    </div>
+
+                    <div id="kpiMinProdCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-rose-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>minProd</span>
+                            <span class="text-rose-400 text-xs">▼</span>
+                        </div>
+                        <div id="kpiMinProd" class="font-mono-code text-sm font-bold text-rose-300 mt-1 truncate">—</div>
+                        <div id="kpiMinProdSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Min ending at i</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/45 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>RESULT ★</span>
+                            <span class="text-sky-400 font-mono-code text-[11px]">&gt;_</span>
+                        </div>
+                        <div id="kpiResult" class="font-mono-code text-base font-bold text-sky-200 mt-1 truncate">—</div>
+                        <div id="kpiResultSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(n) · O(1)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-300 text-sm">±DP</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Signed Array nums[], 3-Candidate Kadane Tournament &amp; Live DP State Table
+                            </h2>
+                        </div>
+                        <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                            <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                            <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                            <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: TRUE-TO-SCALE SIGNED int[] nums TAPE -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="arrTitle">int[] nums = [2, 3, -2, 4] (n = 4 · Single Pass O(n))</span>
+                                    </span>
+                                    <span id="arrStatus" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div class="stream-scroll px-3 py-3 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[202px] flex items-center">
+                                    <div id="arrInnerWrap" class="relative mx-auto w-max pt-8 pb-5 px-4">
+                                        <div id="dpBracket" class="dp-bracket opacity-0"></div>
+                                        <div id="ptrI" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-amber-500/30 border border-amber-300 text-amber-100 shadow-lg shadow-amber-500/30">i ↓</div>
+                                        <div id="arrStripInner" class="relative z-10 flex items-end gap-3.5 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART B: MODIFIED KADANE'S 3-CANDIDATE TOURNAMENT & DUAL-STATE UPDATER -->
+                            <div id="dpChamberBox" class="glass-subcard rounded-2xl p-3 border border-emerald-400/30 space-y-2.5 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span>3-Candidate Tournament — Choose maxProd (▲) &amp; minProd (▼)</span>
+                                    </span>
+                                    <span id="dpBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Idle</span>
+                                </div>
+
+                                <!-- Top Row: The 3 Competing Candidates -->
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+                                    <div id="candCurr" class="cand-card px-2.5 py-2">
+                                        <div class="text-[8.5px] text-amber-300 font-bold uppercase">1. Start Fresh (curr)</div>
+                                        <div id="valCandCurr" class="text-sm font-extrabold text-white mt-0.5">—</div>
+                                        <div id="subCandCurr" class="text-[8.5px] text-slate-400 mt-0.5">nums[i]</div>
+                                    </div>
+                                    <div id="candTempMax" class="cand-card px-2.5 py-2">
+                                        <div class="text-[8.5px] text-emerald-300 font-bold uppercase">2. tempMax (curr × maxProd)</div>
+                                        <div id="valCandTMax" class="text-sm font-extrabold text-emerald-200 mt-0.5">—</div>
+                                        <div id="subCandTMax" class="text-[8.5px] text-slate-400 mt-0.5">saved before update</div>
+                                    </div>
+                                    <div id="candTempMin" class="cand-card px-2.5 py-2">
+                                        <div class="text-[8.5px] text-rose-300 font-bold uppercase">3. tempMin (curr × minProd)</div>
+                                        <div id="valCandTMin" class="text-sm font-extrabold text-rose-200 mt-0.5">—</div>
+                                        <div id="subCandTMin" class="text-[8.5px] text-slate-400 mt-0.5">flips + if curr &lt; 0!</div>
+                                    </div>
+                                </div>
+
+                                <!-- Bottom Row: Updated DP Registers -->
+                                <div class="grid grid-cols-3 gap-2 text-center pt-1 border-t border-white/10">
+                                    <div id="boxMaxProd" class="rounded-xl px-2 py-1.5 bg-slate-950/80 border border-emerald-400/35">
+                                        <div class="text-[8.5px] text-emerald-300 font-bold uppercase">New maxProd ▲</div>
+                                        <div id="valBoxMaxProd" class="text-sm font-extrabold text-emerald-200 mt-0.5">—</div>
+                                    </div>
+                                    <div id="boxMinProd" class="rounded-xl px-2 py-1.5 bg-slate-950/80 border border-rose-400/35">
+                                        <div class="text-[8.5px] text-rose-300 font-bold uppercase">New minProd ▼</div>
+                                        <div id="valBoxMinProd" class="text-sm font-extrabold text-rose-200 mt-0.5">—</div>
+                                    </div>
+                                    <div id="boxResult" class="rounded-xl px-2 py-1.5 bg-slate-950/80 border border-sky-400/40">
+                                        <div class="text-[8.5px] text-sky-300 font-bold uppercase">Global result ★</div>
+                                        <div id="valBoxResult" class="text-sm font-extrabold text-white mt-0.5">—</div>
+                                    </div>
+                                </div>
+
+                                <div id="dpInsightLine" class="text-[10.5px] text-slate-300 bg-slate-950/80 rounded-lg px-2.5 py-1.5 border border-white/10">
+                                    Why keep <code>minProd</code>? When <code>curr &lt; 0</code>, multiplying <code>curr × minProd</code> can flip a negative minimum into the new global maximum!
+                                </div>
+                            </div>
+
+                            <!-- PART C: LIVE INDEX-BY-INDEX DP PROGRESSION TABLE (MIRRORS SUPPLIED DRY RUN!) -->
+                            <div id="tableVaultBox" class="glass-subcard rounded-2xl p-3 border border-purple-400/30 space-y-2 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                                    <span class="text-purple-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                        <span>Live Modified Kadane's DP Trace Table (O(n) Single Pass)</span>
+                                    </span>
+                                    <span id="tableCountBadge" class="text-emerald-200 font-bold">0 / 4 indices</span>
+                                </div>
+                                <div class="stream-scroll">
+                                    <table class="w-full text-center font-mono-code text-[10.5px] border-collapse">
+                                        <thead>
+                                            <tr class="border-b border-white/15 text-slate-400 text-[9.5px]">
+                                                <th class="py-1 px-1.5">i</th>
+                                                <th class="py-1 px-1.5 text-amber-300">curr</th>
+                                                <th class="py-1 px-1.5 text-emerald-300/80">tempMax</th>
+                                                <th class="py-1 px-1.5 text-rose-300/80">tempMin</th>
+                                                <th class="py-1 px-1.5 text-emerald-300">maxProd ▲</th>
+                                                <th class="py-1 px-1.5 text-rose-300">minProd ▼</th>
+                                                <th class="py-1 px-1.5 text-sky-300">result ★</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dpTableBody" class="divide-y divide-white/10 text-slate-300">
+                                            <tr><td colspan="7" class="py-3 text-slate-500 italic text-[11px]">DP states will populate row-by-row as i scans 0 → n−1...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG Arcs Overlay -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying Elements Layer -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Narration Footer -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">Scanner / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">n = 4 | nums = [2, 3, -2, 4]</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to load nums[], initialize maxProd = minProd = result = nums[0], and run Modified Kadane's DP in one single O(n) pass!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Line 5
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → maxProduct) &amp; Heap
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts depend on JVM compressed OOPs and object headers). Because DP transitions only depend on the previous index's <code class="font-mono-code text-emerald-300">maxProd</code> and <code class="font-mono-code text-rose-300">minProd</code>, we allocate <strong>0 DP arrays</strong> on the Heap — strictly <code class="font-mono-code text-emerald-300">O(1)</code> auxiliary space!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Aux Heap Allocs: <strong class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — int[4] nums</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — scalar DP vars</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — primitive int</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[215px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Scanner &amp; Input Array Only (0 DP Arrays!)</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Why tempMax/tempMin &amp; Dry Runs
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Comparison, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: VERBATIM PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">152. Maximum Product Subarray</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">Approach 2: Modified Kadane's DP • O(n) Time • O(1) Space</span>
+                    </div>
+                    <p>
+                        Given an integer array <code class="font-mono-code text-sky-300">nums</code>, find a subarray that has the largest product, and return the product.
+                        The test cases are generated so that the answer will fit in a 32-bit integer.
+                        Note that the product of an array with a single element is the value of that element.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>
+                            <div><strong>Example 1:</strong> Input: <code class="text-white">nums = [2, 3, -2, 4]</code> → Output: <strong class="text-emerald-300">6</strong></div>
+                            <div class="text-slate-400 pl-2">Explanation: [2, 3] has the largest product 6.</div>
+                        </div>
+                        <div>
+                            <div><strong>Example 2:</strong> Input: <code class="text-white">nums = [-2, 0, -1]</code> → Output: <strong class="text-emerald-300">0</strong></div>
+                            <div class="text-slate-400 pl-2">Explanation: The result cannot be 2, because [-2, -1] is not a subarray.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 font-mono-code text-slate-300 text-[11px]">
+                            <li>1 &le; nums.length &le; 2 × 10⁴</li>
+                            <li>-10 &le; nums[i] &le; 10</li>
+                            <li>Any subarray product fits in a 32-bit integer</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-emerald-300 uppercase tracking-wider mb-1">Key Takeaway (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-300 text-[11px]">
+                            <li><strong>Maximum Subarray Sum</strong> → Maintain maximum sum.</li>
+                            <li><strong>Maximum Product Subarray</strong> → Maintain <strong>both</strong> <code class="font-mono-code text-emerald-300">maxProd</code> and <code class="font-mono-code text-rose-300">minProd</code> because a negative number can reverse their roles!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: EXPLANATION, WHY TEMP VARS & BOTH DRY RUNS -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">C. Why <code class="font-mono-code">tempMax</code> &amp; <code class="font-mono-code">tempMin</code> Are Mandatory</h3>
+                    <p class="text-xs text-slate-300">
+                        Notice Lines 29–30 snapshot both products <em>before</em> modifying <code class="font-mono-code">maxProd</code> or <code class="font-mono-code">minProd</code>:
+                    </p>
+                    <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-400/35 font-mono-code text-[11px] text-rose-200 space-y-1">
+                        <div class="font-bold text-rose-300">What breaks without tempMax / tempMin?</div>
+                        <div>If you overwrote <code>maxProd</code> directly on Line 32, then Line 33 would compute <code>curr * NEW_maxProd</code> instead of <code>curr * OLD_maxProd</code>—corrupting <code>minProd</code>!</div>
+                    </div>
+                    <p class="text-xs text-slate-300">
+                        <strong>Zero Handling:</strong> When <code class="font-mono-code">curr == 0</code>, all three candidates (<code class="font-mono-code">0, 0, 0</code>) yield <code class="font-mono-code">maxProd = 0, minProd = 0</code>. At the next element <code class="font-mono-code">nums[i+1]</code>, taking <code class="font-mono-code">Math.max(curr, 0, 0)</code> and <code class="font-mono-code">Math.min(curr, 0, 0)</code> automatically starts a fresh subarray after the zero!
+                    </p>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">D. Supplied Dry Run — Why We Need <code class="font-mono-code">minProd</code> ([-2, 3, -4])</h3>
+                    <table class="w-full text-center font-mono-code text-[11px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/15 text-slate-400">
+                                <th class="py-1">i</th><th class="py-1">curr</th><th class="py-1">tempMax</th><th class="py-1">tempMin</th><th class="py-1 text-emerald-300">maxProd</th><th class="py-1 text-rose-300">minProd</th><th class="py-1 text-sky-300">result</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-slate-300">
+                            <tr><td class="py-1">0</td><td>-2</td><td>—</td><td>—</td><td>-2</td><td>-2</td><td>-2</td></tr>
+                            <tr><td class="py-1">1</td><td>3</td><td>-6</td><td>-6</td><td>3</td><td class="text-rose-300 font-bold">-6</td><td>3</td></tr>
+                            <tr class="bg-emerald-500/12 font-bold"><td class="py-1">2</td><td>-4</td><td>-12</td><td class="text-emerald-300">24 ★</td><td class="text-emerald-300">24 ★</td><td>-12</td><td class="text-sky-200">24 ★</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="text-[11px] font-mono-code text-emerald-200">
+                        At i = 2: previous <code>minProd = -6</code> multiplied by <code>curr = -4</code> flips roles into <strong>+24 ★</strong>!
+                    </p>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: COMPARISON, COMPLEXITY & DP PROOF -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">E. Brute Force vs. Modified Kadane's</h3>
+                    <table class="w-full text-left font-mono-code text-[11px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/15 text-slate-400">
+                                <th class="py-1">Approach</th><th class="py-1">Time</th><th class="py-1">Aux Space</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-slate-300">
+                            <tr><td class="py-1.5">Brute Force</td><td class="text-amber-300">O(n²)</td><td>O(1)</td></tr>
+                            <tr class="bg-emerald-500/10 font-bold"><td class="py-1.5 text-emerald-200">Modified Kadane's</td><td class="text-emerald-300">O(n) ★</td><td class="text-emerald-300">O(1) ★</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="text-[11px] text-slate-400 pt-1">
+                        Alternative <code class="font-mono-code">O(n)</code> method: two-pass Prefix/Suffix product sweep (resetting to 1 on zeros). Modified Kadane's achieves the same optimal bounds in a <strong>single pass</strong>!
+                    </p>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(n)</div>
+                            <p class="text-slate-400 mt-0.5">Best, average, and worst case all perform a single pass of <code class="font-mono-code">n - 1</code> iterations with <code class="font-mono-code">O(1)</code> arithmetic per step.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">Only scalar variables (<code class="font-mono-code">maxProd</code>, <code class="font-mono-code">minProd</code>, <code class="font-mono-code">result</code>, <code class="font-mono-code">curr</code>, <code class="font-mono-code">tempMax</code>, <code class="font-mono-code">tempMin</code>) — no DP array needed!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">G. Correctness (DP Recurrence &amp; Induction)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Hypothesis at index i:</strong> <code>maxProd</code> and <code>minProd</code> equal the exact maximum and minimum products over all non-empty contiguous subarrays ending at index <code>i</code>.
+                    </p>
+                    <p class="text-slate-300">
+                        Every non-empty subarray ending at <code class="font-mono-code">i</code> is either <code class="font-mono-code">[i..i]</code> (product <code class="font-mono-code">curr</code>) or some subarray ending at <code class="font-mono-code">i - 1</code> (product <code class="font-mono-code">P</code>) multiplied by <code class="font-mono-code">curr</code>. Since <code class="font-mono-code">minProd &le; P &le; maxProd</code> and multiplying by a constant <code class="font-mono-code">curr</code> is monotonic (order-preserving if <code class="font-mono-code">curr &ge; 0</code>, order-reversing if <code class="font-mono-code">curr &lt; 0</code>), the extreme values of <code class="font-mono-code">curr × P</code> MUST occur at the endpoints <code class="font-mono-code">curr × maxProd</code> or <code class="font-mono-code">curr × minProd</code>!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (40 LINES, PRESERVED VERBATIM)
+           ===================================================================== */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '',
+            '    public static void main(String[] args) {',
+            '',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        int n = sc.nextInt();',
+            '        int[] nums = new int[n];',
+            '',
+            '        for (int i = 0; i < n; i++) {',
+            '            nums[i] = sc.nextInt();',
+            '        }',
+            '',
+            '        System.out.println(maxProduct(nums));',
+            '    }',
+            '',
+            '    public static int maxProduct(int[] nums) {',
+            '',
+            '        int maxProd = nums[0];',
+            '        int minProd = nums[0];',
+            '        int result = nums[0];',
+            '',
+            '        for (int i = 1; i < nums.length; i++) {',
+            '',
+            '            int curr = nums[i];',
+            '',
+            '            int tempMax = curr * maxProd;',
+            '            int tempMin = curr * minProd;',
+            '',
+            '            maxProd = Math.max(curr, Math.max(tempMax, tempMin));',
+            '            minProd = Math.min(curr, Math.min(tempMax, tempMin));',
+            '',
+            '            result = Math.max(result, maxProd);',
+            '        }',
+            '',
+            '        return result;',
+            '    }',
+            '}'
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. [2, 3, -2, 4] → 6',
+                nums: [2, 3, -2, 4],
+                expected: '6',
+                why: 'Matches Supplied Dry Run 1: maxProd peaks at 6 (i=1, [2, 3]), drops when -2 arrives, and restarts at 4 (i=3).',
+                how: 'Returns 6 in a single O(n) pass.'
+            },
+            {
+                id: 1,
+                badge: 'Why minProd Matters ★',
+                title: '2. Role Swap ([-2, 3, -4] → 24)',
+                nums: [-2, 3, -4],
+                expected: '24',
+                why: 'Matches Supplied Dry Run 2: at i=1, minProd saves -6. At i=2 (curr = -4), tempMin = (-4)×(-6) = +24 flips roles to become maxProd ★!',
+                how: 'Returns 24 — impossible without tracking minProd!'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 2',
+                title: '3. Zero Barrier ([-2, 0, -1] → 0)',
+                nums: [-2, 0, -1],
+                expected: '0',
+                why: 'At i=1 (curr=0), maxProd and minProd both reset to 0 cleanly; at i=2, maxProd = 0 > -1 so 0 wins.',
+                how: 'Zero is handled automatically with zero special if-checks!'
+            },
+            {
+                id: 3,
+                badge: 'Supplied Edge Case',
+                title: '4. Single Negative ([-2] → -2)',
+                nums: [-2],
+                expected: '-2',
+                why: 'Minimum n = 1: loop i = 1 < 1 never runs; initialized result = nums[0] = -2 returns immediately.',
+                how: 'Returns -2.'
+            },
+            {
+                id: 4,
+                badge: 'Supplied Edge Case',
+                title: '5. All Zeros ([0, 0, 0] → 0)',
+                nums: [0, 0, 0],
+                expected: '0',
+                why: 'All products evaluate to 0 across every index.',
+                how: 'Returns 0.'
+            },
+            {
+                id: 5,
+                badge: 'Supplied Edge Case',
+                title: '6. Three Negatives ([-2, -3, -4] → 12)',
+                nums: [-2, -3, -4],
+                expected: '12',
+                why: 'At i=1: (-3)×(-2)=6; at i=2: (-4)×(-3)=12 ★ beats (-4)×6=-24! Watch minProd=-3 flip to +12!',
+                how: 'Subarray [-3, -4] wins with 12.'
+            },
+            {
+                id: 6,
+                badge: 'Supplied Edge Case',
+                title: '7. All Positives ([2, 3, 4] → 24)',
+                nums: [2, 3, 4],
+                expected: '24',
+                why: 'When all numbers are positive, tempMax monotonically grows: 2 → 6 → 24.',
+                how: 'Returns 24.'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let currentNums = [...PRESETS[0].nums];
+        let maxPosVal = 4;
+        let maxNegVal = 2;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeDualTop: document.getElementById('badgeDualTop'),
+            badgeOutTop: document.getElementById('badgeOutTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customArr: document.getElementById('customArr'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiCurrCard: document.getElementById('kpiCurrCard'),
+            kpiCurr: document.getElementById('kpiCurr'),
+            kpiCurrSub: document.getElementById('kpiCurrSub'),
+            kpiMaxProdCard: document.getElementById('kpiMaxProdCard'),
+            kpiMaxProd: document.getElementById('kpiMaxProd'),
+            kpiMaxProdSub: document.getElementById('kpiMaxProdSub'),
+            kpiMinProdCard: document.getElementById('kpiMinProdCard'),
+            kpiMinProd: document.getElementById('kpiMinProd'),
+            kpiMinProdSub: document.getElementById('kpiMinProdSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiResult: document.getElementById('kpiResult'),
+            kpiResultSub: document.getElementById('kpiResultSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            arrTitle: document.getElementById('arrTitle'),
+            arrStatus: document.getElementById('arrStatus'),
+            arrInnerWrap: document.getElementById('arrInnerWrap'),
+            dpBracket: document.getElementById('dpBracket'),
+            ptrI: document.getElementById('ptrI'),
+            arrStripInner: document.getElementById('arrStripInner'),
+            dpChamberBox: document.getElementById('dpChamberBox'),
+            dpBadge: document.getElementById('dpBadge'),
+            candCurr: document.getElementById('candCurr'),
+            valCandCurr: document.getElementById('valCandCurr'),
+            subCandCurr: document.getElementById('subCandCurr'),
+            candTempMax: document.getElementById('candTempMax'),
+            valCandTMax: document.getElementById('valCandTMax'),
+            subCandTMax: document.getElementById('subCandTMax'),
+            candTempMin: document.getElementById('candTempMin'),
+            valCandTMin: document.getElementById('valCandTMin'),
+            subCandTMin: document.getElementById('subCandTMin'),
+            boxMaxProd: document.getElementById('boxMaxProd'),
+            valBoxMaxProd: document.getElementById('valBoxMaxProd'),
+            boxMinProd: document.getElementById('boxMinProd'),
+            valBoxMinProd: document.getElementById('valBoxMinProd'),
+            boxResult: document.getElementById('boxResult'),
+            valBoxResult: document.getElementById('valBoxResult'),
+            dpInsightLine: document.getElementById('dpInsightLine'),
+            tableCountBadge: document.getElementById('tableCountBadge'),
+            dpTableBody: document.getElementById('dpTableBody'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. HELPERS, AUDIO & HAPTICS
+           ===================================================================== */
+        function normZero(v) {
+            return Object.is(v, -0) ? 0 : v;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.07, type = 'sine', gainPeak = 0.1) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 9) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'newResult' || step.flightEvent?.roleSwap) {
+                playTone(860, 0.14, 'triangle', 0.14);
+                triggerHaptic([14, 10, 22]);
+            } else if (step.flightEvent) {
+                playTone(620, 0.08, 'sine', 0.09);
+                triggerHaptic(7);
+            } else if (step.isDone) {
+                playTone(920, 0.18, 'sine', 0.14);
+                triggerHaptic([26, 18, 38]);
+            } else {
+                playTone(430, 0.045, 'sine', 0.06);
+            }
+        }
+
+        /* =====================================================================
+           4. JAVA CODE PANEL (SINGLE-PASS HIGHLIGHTER & STRICT SINGLE-LINE)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(import|public|class|static|void|int|for|return|new)\b|\b(Main|Scanner|Math|String|System)\b|\b(main|nextInt|maxProduct|max|min|println)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           5. COMPLETE 2-FRAME STEP-BY-STEP TRACE (ALL 40 LINES, ZERO SKIPS!)
+           ===================================================================== */
+        function generateSteps(inputNums) {
+            const trace = [];
+            const n = inputNums.length;
+
+            let mainActive = true;
+            let scAlloc = false;
+            let nVal = undefined;
+            let arrAlloc = false;
+            let arrState = Array(n).fill(0);
+            let loadedCount = 0;
+            let inputI = undefined;
+
+            let fnActive = false;
+            let maxProd = undefined;
+            let minProd = undefined;
+            let result = undefined;
+            let iPtr = undefined;
+            let currVal = undefined;
+            let tempMax = undefined;
+            let tempMin = undefined;
+
+            // Track exact subarray spans for educational clarity
+            let maxRange = null;  // { start, end }
+            let minRange = null;  // { start, end }
+            let bestRange = null; // { start, end }
+
+            let dpRows = []; // [{ i, curr, tempMax, tempMin, maxProd, minProd, result, roleSwap, isNewRes }]
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], activeRefs: 0 };
+                }
+                const frames = [];
+                if (fnActive) {
+                    const fvars = [{ name: 'nums', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-nums', tone: 'sky' }];
+                    if (maxProd !== undefined) fvars.push({ name: 'maxProd', value: String(maxProd), isRef: false, tone: 'emerald' });
+                    if (minProd !== undefined) fvars.push({ name: 'minProd', value: String(minProd), isRef: false, tone: 'rose' });
+                    if (result !== undefined) fvars.push({ name: 'result', value: String(result), isRef: false, tone: 'sky' });
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: 'amber' });
+                    if (currVal !== undefined) fvars.push({ name: 'curr', value: String(currVal), isRef: false, tone: 'amber' });
+                    if (tempMax !== undefined) fvars.push({ name: 'tempMax', value: String(tempMax), isRef: false, tone: 'purple' });
+                    if (tempMin !== undefined) fvars.push({ name: 'tempMin', value: String(tempMin), isRef: false, tone: 'purple' });
+                    frames.push({ title: 'maxProduct(int[] nums)', badge: 'TOP FRAME', active: true, tone: 'emerald', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (scAlloc) mvars.push({ name: 'sc', value: 'ref → Scanner', isRef: true, targetId: 'heap-sc', tone: 'sky' });
+                    if (arrAlloc) mvars.push({ name: 'nums', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-nums', tone: 'sky' });
+                    if (nVal !== undefined) mvars.push({ name: 'n', value: String(nVal), isRef: false });
+                    if (inputI !== undefined) mvars.push({ name: 'i', value: String(inputI), isRef: false, tone: 'sky' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (scAlloc) heapObjs.push({ id: 'heap-sc', title: 'Scanner sc', status: 'INPUT STREAM', detail: 'System.in', tone: 'sky', reachable: mainActive });
+                if (arrAlloc) {
+                    heapObjs.push({
+                        id: 'heap-nums',
+                        title: `int[${n}] nums`,
+                        status: loadedCount < n ? `LOADING (${loadedCount}/${n})` : 'INPUT (0 DP ARRAYS)',
+                        detail: `[${arrState.join(', ')}]`,
+                        tone: 'emerald',
+                        reachable: mainActive || fnActive
+                    });
+                }
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return { jvmExited: false, frames, heapObjs, activeRefs };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                arrStatus = 'Ready',
+                dpBadge = 'Idle',
+                subCurr = 'nums[i]',
+                subTMax = 'saved before update',
+                subTMin = 'flips + if curr < 0!',
+                maxWinner = null, // 'curr' | 'tempMax' | 'tempMin' | null
+                minWinner = null, // 'curr' | 'tempMax' | 'tempMin' | null
+                insightHtml = 'Why keep <code>minProd</code>? When <code>curr &lt; 0</code>, multiplying <code>curr × minProd</code> can flip a negative minimum into the new global maximum!',
+                flightEvent = null, // { kind: 'toCurr'|'setMax'|'setMin'|'newResult', srcKey, val, roleSwap }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    arrStatus,
+                    dpBadge,
+                    subCurr,
+                    subTMax,
+                    subTMin,
+                    maxWinner,
+                    minWinner,
+                    insightHtml,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    nums: [...arrState],
+                    loadedCount, n,
+                    mainActive, scAlloc, arrAlloc, fnActive,
+                    inputI, maxProd, minProd, result, iPtr, currVal, tempMax, tempMin,
+                    maxRange: maxRange ? { ...maxRange } : null,
+                    minRange: minRange ? { ...minRange } : null,
+                    bestRange: bestRange ? { ...bestRange } : null,
+                    dpRows: dpRows.map((r) => ({ ...r })),
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 5: main() start
+            pushStep({ line: 5, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 7: Scanner sc
+            scAlloc = true;
+            pushStep({ line: 7, phase: 'Init Scanner sc', narration: 'Creates Scanner sc to read array size n and elements.' });
+
+            // Line 9: int n = sc.nextInt();
+            nVal = n;
+            pushStep({ line: 9, phase: `Read n = ${n}`, narration: `Reads array length n = ${n}.` });
+
+            // Line 10: int[] nums = new int[n];
+            arrAlloc = true;
+            pushStep({
+                line: 10,
+                phase: `Alloc int[${n}] nums`,
+                narration: `Allocates int[${n}] nums on the Heap (Java initializes all slots to default 0).`,
+                arrStatus: `Allocated int[${n}] (default 0s)`
+            });
+
+            // Lines 12-14: Element-by-element input loop
+            for (let i = 0; i < n; i++) {
+                inputI = i;
+                pushStep({
+                    line: 12,
+                    phase: `Input Loop: i = ${i} (< ${n})`,
+                    narration: `Input loop check: i = ${i} < ${n} is TRUE → read nums[${i}].`,
+                    arrStatus: `Reading nums[${i}]...`
+                });
+
+                arrState[i] = inputNums[i];
+                loadedCount = i + 1;
+                pushStep({
+                    line: 13,
+                    phase: `nums[${i}] = ${inputNums[i]}`,
+                    narration: `Stores nums[${i}] = ${inputNums[i]} (${loadedCount}/${n} loaded).`,
+                    arrStatus: `Loaded ${loadedCount} / ${n}`
+                });
+            }
+            inputI = n;
+            pushStep({
+                line: 12,
+                phase: `Input Loop Exit (i = ${n})`,
+                narration: `Input loop ends (i = ${n} < ${n} is FALSE). Array nums = [${arrState.join(', ')}] is ready!`,
+                arrStatus: `Loaded all ${n} elements ✓`
+            });
+            inputI = undefined;
+
+            // Line 16: Call maxProduct(nums)
+            pushStep({
+                line: 16,
+                phase: 'Call maxProduct(nums)',
+                narration: 'Calls maxProduct(nums) — pushing a 2nd Call Stack frame!',
+                arrStatus: 'Calling maxProduct()...'
+            });
+
+            // Line 19: Enter maxProduct
+            fnActive = true;
+            pushStep({
+                line: 19,
+                phase: 'Enter maxProduct()',
+                narration: `maxProduct(nums) pushed onto the Call Stack with reference to int[${n}] nums.`
+            });
+
+            // Lines 21-23: Initialize maxProd, minProd, result to nums[0]
+            maxProd = arrState[0];
+            maxRange = { start: 0, end: 0 };
+            pushStep({
+                line: 21,
+                phase: `int maxProd = nums[0] = ${maxProd}`,
+                narration: `Initializes maxProd = nums[0] = ${maxProd} (maximum product ending at index 0).`,
+                arrStatus: `Init maxProd = ${maxProd}`,
+                dpBadge: `Init [0] = ${maxProd}`
+            });
+
+            minProd = arrState[0];
+            minRange = { start: 0, end: 0 };
+            pushStep({
+                line: 22,
+                phase: `int minProd = nums[0] = ${minProd}`,
+                narration: `Initializes minProd = nums[0] = ${minProd} (minimum product ending at index 0).`,
+                arrStatus: `Init minProd = ${minProd}`,
+                dpBadge: `Init [0] = ${minProd}`
+            });
+
+            result = arrState[0];
+            bestRange = { start: 0, end: 0 };
+            dpRows.push({
+                i: 0, curr: arrState[0], tempMax: '—', tempMin: '—',
+                maxProd, minProd, result, roleSwap: false, isNewRes: true
+            });
+            pushStep({
+                line: 23,
+                phase: `int result = nums[0] = ${result}`,
+                narration: `Initializes global result = nums[0] = ${result}. Base row i = 0 recorded!`,
+                arrStatus: `Base i = 0 ready (result = ${result})`,
+                dpBadge: `Base res = ${result}`
+            });
+
+            // Lines 25-36: Single O(n) Modified Kadane's Loop
+            for (let i = 1; i < n; i++) {
+                iPtr = i;
+                currVal = undefined;
+                tempMax = undefined;
+                tempMin = undefined;
+
+                pushStep({
+                    line: 25,
+                    phase: `DP Loop: i = ${i} (< ${n})`,
+                    narration: `Loop check: i = ${i} < ${n} is TRUE → process nums[${i}] = ${arrState[i]}.`,
+                    arrStatus: `Scanning i = ${i} (nums[${i}] = ${arrState[i]})`,
+                    dpBadge: `Index i = ${i}`
+                });
+
+                // Line 27: int curr = nums[i];
+                const curr = arrState[i];
+                currVal = curr;
+                const prevMax = maxProd;
+                const prevMin = minProd;
+                const prevMaxRange = { ...maxRange };
+                const prevMinRange = { ...minRange };
+
+                pushStep({
+                    line: 27,
+                    phase: `int curr = nums[${i}] = ${curr}`,
+                    narration: `Reads curr = nums[${i}] = ${curr}.${curr < 0 ? ' Watch closely: curr is NEGATIVE — multiplying by prev minProd (' + prevMin + ') could flip it positive!' : (curr === 0 ? ' Watch closely: curr is ZERO — this will reset both maxProd and minProd to 0!' : '')}`,
+                    arrStatus: `curr = ${curr}`,
+                    dpBadge: `curr = ${curr}`,
+                    subCurr: `nums[${i}] = ${curr}`,
+                    subTMax: `${curr} × ${prevMax} = ?`,
+                    subTMin: `${curr} × ${prevMin} = ?`,
+                    insightHtml: `Candidate 1 (<strong class="text-amber-300">Start Fresh</strong>): <code>curr = ${curr}</code>. Next: snapshot <code>tempMax</code> and <code>tempMin</code> before updating!`,
+                    flightEvent: { kind: 'toCurr', idx: i, val: curr }
+                });
+
+                // Line 29: int tempMax = curr * maxProd;
+                tempMax = normZero(curr * prevMax);
+                pushStep({
+                    line: 29,
+                    phase: `tempMax = ${curr} × (${prevMax}) = ${tempMax}`,
+                    narration: `Snapshots tempMax = curr (${curr}) × prev maxProd (${prevMax}) = ${tempMax} BEFORE overwriting maxProd!`,
+                    arrStatus: `tempMax = ${tempMax}`,
+                    dpBadge: `tempMax = ${tempMax}`,
+                    subCurr: `nums[${i}] = ${curr}`,
+                    subTMax: `${curr} × (${prevMax}) = ${tempMax}`,
+                    subTMin: `${curr} × (${prevMin}) = ?`,
+                    insightHtml: `Saved <strong class="text-emerald-300">tempMax = ${curr} × (${prevMax}) = ${tempMax}</strong> so updating <code>maxProd</code> won't corrupt <code>minProd</code>!`
+                });
+
+                // Line 30: int tempMin = curr * minProd;
+                tempMin = normZero(curr * prevMin);
+                const isFlipPos = curr < 0 && prevMin < 0;
+                pushStep({
+                    line: 30,
+                    phase: `tempMin = ${curr} × (${prevMin}) = ${tempMin}`,
+                    narration: `Snapshots tempMin = curr (${curr}) × prev minProd (${prevMin}) = ${tempMin}.${isFlipPos ? ' SIGN FLIP ★! Negative × Negative turned minProd into +' + tempMin + '!' : ''}`,
+                    arrStatus: isFlipPos ? `SIGN FLIP ★ tempMin = +${tempMin}` : `tempMin = ${tempMin}`,
+                    dpBadge: isFlipPos ? `SIGN FLIP +${tempMin} ★` : `tempMin = ${tempMin}`,
+                    subCurr: `nums[${i}] = ${curr}`,
+                    subTMax: `${curr} × (${prevMax}) = ${tempMax}`,
+                    subTMin: `${curr} × (${prevMin}) = ${tempMin}`,
+                    insightHtml: isFlipPos
+                        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-bold">NEGATIVE × NEGATIVE FLIP ★!</span> <code>${curr} × (${prevMin}) = +${tempMin}</code> — keeping <code>minProd</code> just saved the answer!`
+                        : `All 3 candidates ready: <code>curr = ${curr}</code>, <code>tempMax = ${tempMax}</code>, <code>tempMin = ${tempMin}</code>!`
+                });
+
+                // Line 32: maxProd = Math.max(curr, Math.max(tempMax, tempMin));
+                const newMaxProd = Math.max(curr, Math.max(tempMax, tempMin));
+                let maxWinKey = 'curr';
+                let nextMaxRange = { start: i, end: i };
+                if (tempMin >= tempMax && tempMin >= curr && (tempMin > curr || (curr < 0 && prevMin < 0))) {
+                    maxWinKey = 'tempMin';
+                    nextMaxRange = { start: prevMinRange.start, end: i };
+                } else if (tempMax >= curr && tempMax >= tempMin && tempMax >= curr) {
+                    if (tempMax > curr || (tempMax === curr && prevMax !== 0)) {
+                        maxWinKey = 'tempMax';
+                        nextMaxRange = { start: prevMaxRange.start, end: i };
+                    }
+                }
+                const roleSwap = maxWinKey === 'tempMin' && tempMin > tempMax && tempMin > curr;
+                maxProd = newMaxProd;
+                maxRange = nextMaxRange;
+
+                pushStep({
+                    line: 32,
+                    phase: roleSwap ? `ROLE SWAP ★ maxProd = ${maxProd}` : `maxProd = ${maxProd}`,
+                    narration: roleSwap
+                        ? `ROLE SWAP ★! Math.max(${curr}, ${tempMax}, ${tempMin}) picks tempMin (${tempMin})! Previous minProd [${prevMinRange.start}..${i - 1}] × (${curr}) became the new maxProd [${maxRange.start}..${i}] = ${maxProd}!`
+                        : `Math.max(${curr}, Math.max(${tempMax}, ${tempMin})) = ${maxProd} (won by ${maxWinKey === 'curr' ? 'starting fresh at curr' : (maxWinKey === 'tempMax' ? 'extending maxProd' : 'tempMin')}).`,
+                    arrStatus: roleSwap ? `ROLE SWAP ★ maxProd = ${maxProd}` : `maxProd = ${maxProd}`,
+                    dpBadge: roleSwap ? `SWAP → max ${maxProd} ★` : `maxProd = ${maxProd}`,
+                    subCurr: `nums[${i}] = ${curr}`,
+                    subTMax: `${curr} × (${prevMax}) = ${tempMax}`,
+                    subTMin: `${curr} × (${prevMin}) = ${tempMin}`,
+                    maxWinner: maxWinKey,
+                    insightHtml: roleSwap
+                        ? `<strong class="text-emerald-300">Role Swap Proven ★:</strong> Previous <code>minProd (${prevMin})</code> × <code>curr (${curr})</code> = <strong class="text-white">${maxProd}</strong> beat both <code>curr (${curr})</code> and <code>tempMax (${tempMax})</code>!`
+                        : `<code>maxProd</code> = Math.max(${curr}, ${tempMax}, ${tempMin}) = <strong class="text-emerald-300">${maxProd}</strong> (subarray [${maxRange.start}..${maxRange.end}]).`,
+                    flightEvent: { kind: 'setMax', srcKey: maxWinKey, val: maxProd, roleSwap }
+                });
+
+                // Line 33: minProd = Math.min(curr, Math.min(tempMax, tempMin));
+                const newMinProd = Math.min(curr, Math.min(tempMax, tempMin));
+                let minWinKey = 'curr';
+                let nextMinRange = { start: i, end: i };
+                if (tempMax <= tempMin && tempMax <= curr && tempMax < curr) {
+                    minWinKey = 'tempMax';
+                    nextMinRange = { start: prevMaxRange.start, end: i };
+                } else if (tempMin <= curr && tempMin <= tempMax && tempMin < curr) {
+                    minWinKey = 'tempMin';
+                    nextMinRange = { start: prevMinRange.start, end: i };
+                }
+                minProd = newMinProd;
+                minRange = nextMinRange;
+
+                pushStep({
+                    line: 33,
+                    phase: `minProd = ${minProd}`,
+                    narration: `Math.min(${curr}, Math.min(${tempMax}, ${tempMin})) = ${minProd} (saved for any future negative number!).`,
+                    arrStatus: `minProd = ${minProd}`,
+                    dpBadge: `minProd = ${minProd}`,
+                    subCurr: `nums[${i}] = ${curr}`,
+                    subTMax: `${curr} × (${prevMax}) = ${tempMax}`,
+                    subTMin: `${curr} × (${prevMin}) = ${tempMin}`,
+                    maxWinner: maxWinKey,
+                    minWinner: minWinKey,
+                    insightHtml: `<code>minProd</code> = Math.min(${curr}, ${tempMax}, ${tempMin}) = <strong class="text-rose-300">${minProd}</strong> (subarray [${minRange.start}..${minRange.end}]).`,
+                    flightEvent: { kind: 'setMin', srcKey: minWinKey, val: minProd, roleSwap: false }
+                });
+
+                // Line 35: result = Math.max(result, maxProd);
+                const prevRes = result;
+                const isNewRes = maxProd > result;
+                if (isNewRes) {
+                    result = maxProd;
+                    bestRange = { ...maxRange };
+                }
+
+                dpRows.push({
+                    i, curr, tempMax, tempMin, maxProd, minProd, result, roleSwap, isNewRes
+                });
+
+                pushStep({
+                    line: 35,
+                    phase: isNewRes ? `NEW RESULT = ${result} ★` : `Keep result = ${result}`,
+                    narration: isNewRes
+                        ? `Math.max(${prevRes}, ${maxProd}) = ${result} ★! New global best subarray is [${bestRange.start}..${bestRange.end}]!`
+                        : `Math.max(${prevRes}, ${maxProd}) = ${result} — previous global best [${bestRange.start}..${bestRange.end}] stays higher.`,
+                    arrStatus: isNewRes ? `NEW RESULT ★ ${result}` : `result stays ${result}`,
+                    dpBadge: isNewRes ? `NEW RESULT ${result} ★` : `KEEP ${result}`,
+                    subCurr: `nums[${i}] = ${curr}`,
+                    subTMax: `${curr} × (${prevMax}) = ${tempMax}`,
+                    subTMin: `${curr} × (${prevMin}) = ${tempMin}`,
+                    maxWinner: maxWinKey,
+                    minWinner: minWinKey,
+                    insightHtml: `Global <code>result</code> = Math.max(${prevRes}, ${maxProd}) = <strong class="text-sky-200">${result}</strong>${isNewRes ? ` — new best subarray <strong class="text-emerald-300">[${bestRange.start}..${bestRange.end}] ★</strong>!` : ` (best stays [${bestRange.start}..${bestRange.end}])`}`,
+                    flightEvent: isNewRes ? { kind: 'newResult', val: result } : null
+                });
+            }
+
+            // Line 25: Loop exit
+            iPtr = n;
+            currVal = undefined;
+            tempMax = undefined;
+            tempMin = undefined;
+            pushStep({
+                line: 25,
+                phase: `Loop exit (i = ${n} < ${n} False)`,
+                narration: `Single O(n) pass complete! Global maximum product = ${result} from subarray [${bestRange.start}..${bestRange.end}].`,
+                arrStatus: `Best subarray: [${bestRange.start}..${bestRange.end}] = ${result} ★`,
+                dpBadge: `Done: ${result} ★`
+            });
+            iPtr = undefined;
+
+            // Line 38: return result;
+            const finalAns = result;
+            pushStep({
+                line: 38,
+                phase: `return ${finalAns} ★`,
+                narration: `Returns result = ${finalAns} from maxProduct() back to main().`,
+                arrStatus: `Returning ${finalAns} ★`
+            });
+
+            // Pop maxProduct() & print on Line 16
+            fnActive = false;
+            stdoutVal = String(finalAns);
+            pushStep({
+                line: 16,
+                phase: `Print ${finalAns} ★`,
+                narration: `maxProduct() frame popped! main() prints ${finalAns} to stdout!`
+            });
+
+            // Line 17: main() returns
+            mainActive = false;
+            pushStep({ line: 17, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.' });
+
+            // Line 40: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 40,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims Heap memory! Maximum product subarray for [${inputNums.join(', ')}]: ${finalAns} (O(n) time, O(1) space).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           6. GEOMETRY, POINTERS & PHYSICAL DP TRANSITION FLIGHTS
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getTile = (idx) => el.arrStripInner.querySelector(`[data-idx="${idx}"]`);
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            // 1. Subarray Bracket: tracks active maxRange during DP, or bestRange on completion
+            const activeRange = step.isDone
+                ? step.bestRange
+                : (step.fnActive ? step.maxRange : null);
+
+            if (activeRange && activeRange.start >= 0 && activeRange.end < step.n) {
+                const rL = getRelRect(getTile(activeRange.start), el.arrInnerWrap);
+                const rR = getRelRect(getTile(activeRange.end), el.arrInnerWrap);
+                if (rL && rR) {
+                    const pad = 7;
+                    el.dpBracket.style.transform = `translate3d(${Math.round(rL.left - pad)}px, 0, 0)`;
+                    el.dpBracket.style.width = `${Math.round(rR.right - rL.left + pad * 2)}px`;
+                    el.dpBracket.style.opacity = '1';
+                    el.dpBracket.classList.toggle('is-final-win', step.isDone || step.line === 35);
+                } else el.dpBracket.style.opacity = '0';
+            } else {
+                el.dpBracket.style.opacity = '0';
+            }
+
+            // 2. Gliding Top Pointer i
+            const topI = (!step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr < step.n)
+                ? step.iPtr
+                : (!step.isDone && !step.fnActive && step.inputI !== undefined && step.inputI < step.n ? step.inputI : -1);
+
+            if (topI >= 0) {
+                const rI = getRelRect(getTile(topI), el.arrInnerWrap);
+                if (rI) {
+                    el.ptrI.textContent = step.fnActive ? `i=${topI} (curr) ↓` : `load[${topI}] ↓`;
+                    const pw = el.ptrI.offsetWidth || 64;
+                    el.ptrI.style.transform = `translate3d(${Math.round(rI.cx - pw / 2)}px, ${Math.round(rI.top - 25)}px, 0)`;
+                    el.ptrI.style.opacity = '1';
+                } else hide(el.ptrI);
+            } else hide(el.ptrI);
+
+            // 3. Physical Curved Arcs & Flying Tokens
+            if (step.flightEvent) {
+                const { kind, idx, srcKey, val, roleSwap } = step.flightEvent;
+                const dur = Math.max(360, Math.round(700 / Math.min(speedMultiplier, 2.5)));
+
+                const launch = (rS, rD, mx, my, label, cls, stroke, marker) => {
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                        fill: 'none',
+                        stroke,
+                        'stroke-width': 2.4,
+                        class: 'arc-animated',
+                        'marker-end': `url(#${marker})`
+                    }));
+                    if (animate) {
+                        const tok = document.createElement('div');
+                        tok.className = `flying-token px-2.5 py-0.5 rounded-xl font-mono-code text-xs font-extrabold border-2 border-white shadow-xl whitespace-nowrap ${cls}`;
+                        tok.textContent = label;
+                        tok.style.left = '0px';
+                        tok.style.top = '0px';
+                        el.ghostLayer.appendChild(tok);
+
+                        const hw = tok.offsetWidth / 2;
+                        const hh = tok.offsetHeight / 2;
+                        const wa = tok.animate([
+                            { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                            { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.12)`, opacity: 1, offset: 0.55 },
+                            { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                        ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                        wa.onfinish = () => {
+                            const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+                            fade.onfinish = () => tok.remove();
+                        };
+                        activeAnimations.push(wa);
+                    }
+                };
+
+                const candNodeMap = { curr: el.candCurr, tempMax: el.candTempMax, tempMin: el.candTempMin };
+
+                if (kind === 'toCurr') {
+                    const rS = getRelRect(getTile(idx), el.visualCanvas);
+                    const rD = getRelRect(el.candCurr, el.visualCanvas);
+                    if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2 - 14, (rS.bottom + rD.top) / 2, `curr = ${val}`, 'text-slate-950 bg-gradient-to-r from-amber-300 to-yellow-200', '#fbbf24', 'arrowAmber');
+                } else if (kind === 'setMax') {
+                    const rS = getRelRect(candNodeMap[srcKey], el.visualCanvas);
+                    const rD = getRelRect(el.boxMaxProd, el.visualCanvas);
+                    if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2, (rS.bottom + rD.top) / 2, roleSwap ? `SWAP ★ ${val}` : `max = ${val}`, 'text-slate-950 bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-200', '#34d399', 'arrowEmerald');
+                } else if (kind === 'setMin') {
+                    const rS = getRelRect(candNodeMap[srcKey], el.visualCanvas);
+                    const rD = getRelRect(el.boxMinProd, el.visualCanvas);
+                    if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2, (rS.bottom + rD.top) / 2, `min = ${val}`, 'text-white bg-gradient-to-r from-rose-500 to-pink-500', '#fb7185', 'arrowRose');
+                } else if (kind === 'newResult') {
+                    const rS = getRelRect(el.boxMaxProd, el.visualCanvas);
+                    const rD = getRelRect(el.boxResult, el.visualCanvas);
+                    if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2, rS.top - 16, `RESULT ★ ${val}`, 'text-slate-950 bg-gradient-to-r from-sky-300 to-emerald-200', '#38bdf8', 'arrowSky');
+                }
+            }
+        }
+
+        /* =====================================================================
+           7. STAGE RENDERING
+           ===================================================================== */
+        function renderStage(step) {
+            // 1. True-to-Scale Signed Array Tiles
+            if (!step.arrAlloc) {
+                el.arrStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-6">Waiting to allocate int[] nums...</div>`;
+            } else {
+                const tileH = viewMode === 'boxes' ? 'h-14' : 'h-[116px]';
+                const drawablePx = 78;
+                const totalSpan = maxPosVal + maxNegVal;
+                const posZonePx = totalSpan === 0 ? 39 : Math.round((maxPosVal / totalSpan) * drawablePx);
+                const negZonePx = totalSpan === 0 ? 39 : (drawablePx - posZonePx);
+
+                el.arrStripInner.innerHTML = step.nums.map((val, idx) => {
+                    const isUninit = idx >= step.loadedCount;
+                    const isBest = step.isDone && step.bestRange && idx >= step.bestRange.start && idx <= step.bestRange.end;
+                    const isAct = !step.isDone && step.fnActive && step.iPtr === idx;
+                    const isFuture = !step.isDone && step.fnActive && step.iPtr !== undefined && idx > step.iPtr;
+
+                    let cls = '';
+                    if (isUninit) cls = 'is-uninit';
+                    else if (isBest) cls = 'is-best-tile';
+                    else if (isAct) cls = 'is-active-i';
+                    else if (isFuture) cls = 'is-future';
+
+                    const barPx = (isUninit || val === 0)
+                        ? 0
+                        : (val > 0
+                            ? Math.max(2, Math.round((val / maxPosVal) * posZonePx))
+                            : Math.max(2, Math.round((Math.abs(val) / maxNegVal) * negZonePx)));
+
+                    const posBarBg = isBest
+                        ? 'linear-gradient(180deg, rgba(110,231,183,0.98), rgba(16,185,129,0.88) 55%, rgba(4,120,87,0.98))'
+                        : 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))';
+                    const negBarBg = isBest
+                        ? 'linear-gradient(180deg, rgba(4,120,87,0.98), rgba(16,185,129,0.88) 55%, rgba(110,231,183,0.98))'
+                        : 'linear-gradient(180deg, rgba(159,18,57,0.96), rgba(244,63,94,0.86) 55%, rgba(253,164,175,0.96))';
+
+                    const tileBg = isBest
+                        ? 'linear-gradient(160deg, rgba(16,185,129,0.4), rgba(6,95,70,0.26) 55%, rgba(6,78,59,0.62))'
+                        : (val < 0
+                            ? 'linear-gradient(160deg, rgba(244,63,94,0.26), rgba(136,19,55,0.18) 55%, rgba(30,10,24,0.62))'
+                            : (val > 0
+                                ? 'linear-gradient(160deg, rgba(56,189,248,0.3), rgba(14,116,144,0.18) 55%, rgba(8,47,73,0.58))'
+                                : 'linear-gradient(160deg, rgba(148,163,184,0.22), rgba(30,41,59,0.4) 55%, rgba(15,23,42,0.7))'));
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${tileBg};`;
+
+                    const sub = isUninit
+                        ? 'init 0'
+                        : (isBest ? 'BEST ★' : (isAct ? 'curr' : (val < 0 ? 'neg (−)' : (val > 0 ? 'pos (+)' : 'zero (0)'))));
+                    const subCol = isUninit
+                        ? 'text-slate-500'
+                        : (isBest ? 'text-emerald-200' : (isAct ? 'text-amber-200' : (val < 0 ? 'text-rose-200' : (val > 0 ? 'text-sky-200' : 'text-slate-300'))));
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-base font-extrabold text-white">${val}</span><span class="text-[7px] font-bold mt-0.5 ${subCol}">${sub}</span></div>`
+                        : `<div class="h-[24px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-xs font-extrabold text-white">${val}</span><span class="text-[6.8px] font-bold mt-0.5 ${subCol}">${sub}</span></div>
+                           <div class="signed-bar-well">
+                               <div class="signed-pos-zone" style="height:${posZonePx}px;">${barPx > 0 && val > 0 ? `<div class="bulky-bar-pos" style="height:${barPx}px;background:${posBarBg};"></div>` : ''}</div>
+                               <div class="signed-zero-line"></div>
+                               <div class="signed-neg-zone" style="height:${negZonePx}px;">${barPx > 0 && val < 0 ? `<div class="bulky-bar-neg" style="height:${barPx}px;background:${negBarBg};"></div>` : ''}</div>
+                           </div>`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-idx="${idx}" class="arr-tile ${cls} w-[66px] sm:w-[74px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${boxStyle}">
+                                ${inner}
+                            </div>
+                            <span class="text-[9px] ${isBest ? 'text-emerald-300 font-bold' : (isAct ? 'text-amber-300 font-bold' : 'text-slate-400')}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. 3-Candidate Tournament & Dual-State Registers
+            el.dpBadge.textContent = step.dpBadge;
+            el.valCandCurr.textContent = step.currVal !== undefined ? String(step.currVal) : '—';
+            el.subCandCurr.textContent = step.subCurr;
+            el.valCandTMax.textContent = step.tempMax !== undefined ? String(step.tempMax) : '—';
+            el.subCandTMax.textContent = step.subTMax;
+            el.valCandTMin.textContent = step.tempMin !== undefined ? String(step.tempMin) : '—';
+            el.subCandTMin.textContent = step.subTMin;
+
+            const styleCand = (node, key) => {
+                const isMax = step.maxWinner === key;
+                const isMin = step.minWinner === key;
+                node.className = 'cand-card px-2.5 py-2'
+                    + (isMax && isMin ? ' is-win-both' : (isMax ? ' is-win-max' : (isMin ? ' is-win-min' : '')));
+            };
+            styleCand(el.candCurr, 'curr');
+            styleCand(el.candTempMax, 'tempMax');
+            styleCand(el.candTempMin, 'tempMin');
+
+            el.valBoxMaxProd.textContent = step.maxProd !== undefined ? String(step.maxProd) : '—';
+            el.valBoxMinProd.textContent = step.minProd !== undefined ? String(step.minProd) : '—';
+            el.valBoxResult.textContent = step.result !== undefined ? String(step.result) : '—';
+            el.dpInsightLine.innerHTML = step.insightHtml;
+
+            // 3. Live Modified Kadane's DP Trace Table
+            el.tableCountBadge.textContent = `${step.dpRows.length} / ${step.n} indices`;
+            if (!step.dpRows.length) {
+                el.dpTableBody.innerHTML = `<tr><td colspan="7" class="py-3 text-slate-500 italic text-[11px]">DP states will populate row-by-row as i scans 0 → n−1...</td></tr>`;
+            } else {
+                el.dpTableBody.innerHTML = step.dpRows.map((row, rIdx) => {
+                    const isLatest = rIdx === step.dpRows.length - 1;
+                    return `
+                        <tr class="${row.roleSwap ? 'bg-emerald-500/14' : (isLatest ? 'bg-sky-500/10' : '')}">
+                            <td class="py-1 px-1.5 font-bold text-slate-300">${row.i}</td>
+                            <td class="py-1 px-1.5 font-bold text-amber-200">${row.curr}</td>
+                            <td class="py-1 px-1.5">${row.tempMax}</td>
+                            <td class="py-1 px-1.5 ${row.roleSwap ? 'text-emerald-300 font-extrabold' : ''}">${row.tempMin}${row.roleSwap ? ' ★' : ''}</td>
+                            <td class="py-1 px-1.5 font-bold text-emerald-300">${row.maxProd}</td>
+                            <td class="py-1 px-1.5 font-bold text-rose-300">${row.minProd}</td>
+                            <td class="py-1 px-1.5 font-extrabold ${row.isNewRes ? 'text-sky-200' : 'text-slate-300'}">${row.result}${row.isNewRes ? ' ★' : ''}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        /* =====================================================================
+           8. LIVE 2-FRAME CALL STACK & HEAP MEMORY DIAGRAM (CLEAN LABELS!)
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — int[${currentNums.length}] nums`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        JVM process exited — Call Stack unloaded (0 frames).
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/55 bg-emerald-500/8' : 'border-indigo-400/30 opacity-85';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-2.5 flex flex-col gap-1.5 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[8.5px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'rose'
+                                            ? 'border-rose-400/65 bg-rose-500/10'
+                                            : (v.tone === 'purple'
+                                                ? 'border-purple-400/65 bg-purple-500/10'
+                                                : (v.tone === 'amber'
+                                                    ? 'border-amber-400/65 bg-amber-500/10'
+                                                    : (v.tone === 'sky'
+                                                        ? 'border-sky-400/65 bg-sky-500/10'
+                                                        : 'border-white/10'))));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="${v.isRef ? 'col-span-full ' : ''}flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2.5 ${!obj.reachable ? 'opacity-50 border-slate-700 bg-slate-900/50' : (obj.tone === 'emerald' ? 'border-emerald-400/45 bg-emerald-500/10' : 'border-sky-400/45 bg-sky-500/10')}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                            <span class="text-[8px] px-1.5 py-0.5 rounded bg-slate-950/70 text-emerald-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-200 mt-1 break-all">${escapeHtml(obj.detail)}</div>
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isNums = targetId === 'heap-nums';
+                const color = isNums ? '#34d399' : '#38bdf8';
+                const marker = isNums ? 'memArrowEmerald' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.7,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.0, fill: color }));
+            });
+        }
+
+        /* =====================================================================
+           9. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'maxProduct()' : (s.mainActive ? 'main()' : 'none');
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeDualTop.textContent = s.maxProd !== undefined
+                ? `max:${s.maxProd} · min:${s.minProd ?? '—'}`
+                : 'max/min: —';
+            el.badgeOutTop.textContent = `stdout: ${s.stdoutVal ?? 'pending'}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiCurr.textContent = (s.iPtr !== undefined && s.iPtr < s.n)
+                ? `i=${s.iPtr}${s.currVal !== undefined ? ` · ${s.currVal}` : ''}`
+                : '—';
+            el.kpiCurrSub.textContent = `n = ${s.n}`;
+            if (s.line === 27) {
+                el.kpiCurrCard.classList.remove('flash-pop');
+                void el.kpiCurrCard.offsetWidth;
+                el.kpiCurrCard.classList.add('flash-pop');
+            }
+
+            el.kpiMaxProd.textContent = s.maxProd !== undefined ? String(s.maxProd) : '—';
+            el.kpiMaxProdSub.textContent = s.maxRange ? `Span [${s.maxRange.start}..${s.maxRange.end}]` : 'Max ending at i';
+            if (s.line === 32) {
+                el.kpiMaxProdCard.classList.remove('flash-pop');
+                void el.kpiMaxProdCard.offsetWidth;
+                el.kpiMaxProdCard.classList.add('flash-pop');
+            }
+
+            el.kpiMinProd.textContent = s.minProd !== undefined ? String(s.minProd) : '—';
+            el.kpiMinProdSub.textContent = s.minRange ? `Span [${s.minRange.start}..${s.minRange.end}]` : 'Min ending at i';
+            if (s.line === 33) {
+                el.kpiMinProdCard.classList.remove('flash-pop');
+                void el.kpiMinProdCard.offsetWidth;
+                el.kpiMinProdCard.classList.add('flash-pop');
+            }
+
+            el.kpiResult.textContent = s.stdoutVal ?? (s.result !== undefined ? String(s.result) : '—');
+            el.kpiResultSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : (s.bestRange ? `Best [${s.bestRange.start}..${s.bestRange.end}]` : 'O(n) · O(1)');
+            if (s.flightEvent?.kind === 'newResult' || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.arrTitle.textContent = `int[] nums = [${s.nums.join(', ')}] (n = ${s.n} · Single Pass O(n))`;
+            el.arrStatus.textContent = s.arrStatus;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `n = ${currentNums.length} | nums = [${currentNums.join(', ')}]`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = (curr?.flightEvent?.kind === 'newResult' || curr?.flightEvent?.roleSwap)
+                ? 920
+                : (curr?.flightEvent ? 600 : 400);
+            const delay = Math.max(65, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(arr, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentNums = [...arr];
+            maxPosVal = Math.max(0, ...currentNums.filter((v) => v > 0));
+            maxNegVal = Math.max(0, ...currentNums.filter((v) => v < 0).map((v) => Math.abs(v)));
+            el.customArr.value = currentNums.join(', ');
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentNums);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.includes('★')
+                                    ? 'bg-emerald-500/22 text-emerald-200 border border-emerald-400/50'
+                                    : (p.badge.startsWith('Supplied')
+                                        ? 'bg-sky-500/18 text-sky-200 border border-sky-400/35'
+                                        : 'bg-purple-500/15 text-purple-200 border border-purple-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>nums = [${p.nums.join(', ')}]</div>
+                            <div class="text-emerald-300 font-bold">Output: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.nums, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.nums, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const raw = el.customArr.value.trim();
+                if (!raw || /(^,|,$|,,)/.test(raw.replace(/\s+/g, ''))) {
+                    showError('Invalid list format: remove leading, trailing, or empty commas in nums.');
+                    return;
+                }
+                const tokens = raw.split(/[\s,]+/);
+                if (tokens.length < 1 || tokens.length > 8 || tokens.some((t) => !/^-?\d+$/.test(t))) {
+                    showError('Please enter 1 to 8 integers between -10 and 10 so the DP table stays crisp.');
+                    return;
+                }
+                const parsed = tokens.map(Number);
+                if (parsed.some((v) => !Number.isInteger(v) || v < -10 || v > 10)) {
+                    showError('Each integer in nums must be between -10 and 10.');
+                    return;
+                }
+                loadDataset(parsed);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].nums, 0);
+        });
+    </script>
+</body>
+</html>

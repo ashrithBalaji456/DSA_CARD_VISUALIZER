@@ -13522,5 +13522,181 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/maximum-average-subarray-i/"
+  },
+  {
+    "id": "maximum-product-subarray",
+    "number": 152,
+    "title": "Maximum Product Subarray",
+    "slug": "maximum-product-subarray",
+    "difficulty": "Medium",
+    "categories": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "addedDate": "2027-01-01",
+    "visualizerUrl": "/visualizers/max_product_subarray_kadane_dp_visualizer.html",
+    "solutions": [
+      {
+        "id": "modified-kadane-dp",
+        "label": "Modified Kadane's DP (Track maxProd & minProd)",
+        "badge": "Optimal · O(n)",
+        "approach": "Initialize maxProd = minProd = result = nums[0]. At each index i = 1..n-1, snapshot tempMax = curr * maxProd and tempMin = curr * minProd before updating maxProd and minProd using Math.max / Math.min across {curr, tempMax, tempMin}. Update result = Math.max(result, maxProd).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_product_subarray_kadane_dp_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize DP Registers to nums[0]",
+            "description": "Set maxProd = minProd = result = nums[0] for the base subarray [0..0].",
+            "stateSnapshot": "int maxProd = nums[0], minProd = nums[0], result = nums[0];",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Snapshot tempMax & tempMin",
+            "description": "For curr = nums[i], save curr * maxProd and curr * minProd before mutating either state.",
+            "stateSnapshot": "tempMax = curr * maxProd; tempMin = curr * minProd;",
+            "highlight": "Snapshot"
+          },
+          {
+            "step": 3,
+            "title": "Update maxProd & minProd",
+            "description": "Choose the maximum and minimum among {curr, tempMax, tempMin} to handle sign flips and zeros.",
+            "stateSnapshot": "maxProd = max(curr, tempMax, tempMin); minProd = min(curr, tempMax, tempMin);",
+            "highlight": "Role Swap"
+          },
+          {
+            "step": 4,
+            "title": "Track Global Maximum",
+            "description": "Update result = Math.max(result, maxProd) and return result after the single pass.",
+            "stateSnapshot": "result = Math.max(result, maxProd);",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "brute-force",
+        "label": "Brute Force (Subarray Product Matrix)",
+        "badge": "Brute Force · O(n²)",
+        "approach": "Initialize max = nums[0]. For each starting index i = 0..n-1, reset product = 1 and multiply rightward across j = i..n-1, updating max = Math.max(max, product) to check all n(n + 1)/2 contiguous subarrays.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_product_subarray_bruteforce_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize max = nums[0]",
+            "description": "Seed max with the first element so single-element negative arrays return correctly.",
+            "stateSnapshot": "int max = nums[0];",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Reset product = 1 at Start i",
+            "description": "For every start index i = 0..n-1, reset multiplicative identity product = 1.",
+            "stateSnapshot": "int product = 1;",
+            "highlight": "Reset"
+          },
+          {
+            "step": 3,
+            "title": "Extend Subarray [i..j]",
+            "description": "Multiply product *= nums[j] for j = i..n-1 and update max = Math.max(max, product).",
+            "stateSnapshot": "product *= nums[j]; max = Math.max(max, product);",
+            "highlight": "Multiply"
+          },
+          {
+            "step": 4,
+            "title": "Return Maximum Product",
+            "description": "Return max after evaluating all n(n + 1)/2 contiguous subarrays.",
+            "stateSnapshot": "return max;",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
+    "description": "Given an integer array `nums`, find a **non-empty contiguous subarray** that has the **largest product**, and return that product. The product of any single-element subarray is that element itself. Answers are guaranteed to fit in a 32-bit signed integer.",
+    "inputFormat": "An integer array `nums` of length `n` (`-10 <= nums[i] <= 10`).",
+    "outputFormat": "An integer representing the maximum product of any contiguous subarray in `nums`.",
+    "constraints": [
+      "1 <= nums.length <= 2 * 10^4",
+      "-10 <= nums[i] <= 10",
+      "The product of any subarray of nums fits in a 32-bit integer"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "nums = [2, 3, -2, 4]",
+        "output": "6",
+        "explanation": "Subarray [2, 3] has the largest product 6.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "nums = [-2, 0, -1]",
+        "output": "0",
+        "explanation": "Cannot combine -2 and -1 across 0 because [-2, -1] is not contiguous.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "nums = [-2, 3, -4]",
+        "output": "24",
+        "explanation": "Multiplying the saved minProd (-6) by -4 flips the sign to +24.",
+        "type": "illustrative"
+      }
+    ],
+    "approach": "Unlike Maximum Subarray Sum, a negative number can flip the smallest (most negative) running product into the largest positive product. Maintain **both** `maxProd` and `minProd` ending at index `i`, computing `tempMax = curr * maxProd` and `tempMin = curr * minProd` before updating either register.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Seed Base Case",
+        "description": "Initialize maxProd, minProd, and result to nums[0]."
+      },
+      {
+        "step": 2,
+        "title": "Compute Both Candidate Products",
+        "description": "Snapshot tempMax = curr * maxProd and tempMin = curr * minProd."
+      },
+      {
+        "step": 3,
+        "title": "Pick New Extremes",
+        "description": "Update maxProd = max(curr, tempMax, tempMin) and minProd = min(curr, tempMax, tempMin)."
+      },
+      {
+        "step": 4,
+        "title": "Update Global Result",
+        "description": "Record result = Math.max(result, maxProd) and return result."
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Single linear pass from index 1 to n - 1 with constant-time arithmetic at each element.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only scalar registers (maxProd, minProd, result, curr, tempMax, tempMin) — zero DP arrays.",
+    "keyObservations": [
+      "Multiplying by a negative swaps the roles of maxProd and minProd.",
+      "Zeros automatically reset both maxProd and minProd to 0 so the next element starts fresh.",
+      "Always initialize max/result to nums[0] (not 0) to handle single negative arrays like [-7]."
+    ],
+    "importantPattern": "Modified Kadane's DP (Dual Min/Max Tracking)",
+    "commonMistakes": [
+      "Overwriting maxProd before computing tempMin, which corrupts minProd with the new value.",
+      "Tracking only maxProd and missing double-negative sign flips like [-2, 3, -4] -> 24.",
+      "Initializing max = 0 instead of nums[0], failing on [-7]."
+    ],
+    "optimalApproach": "Modified Kadane's DP tracking both maxProd and minProd with temp snapshots runs in O(n) time and O(1) space.",
+    "relatedProblems": [
+      {
+        "number": 53,
+        "title": "Maximum Subarray",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 643,
+        "title": "Maximum Average Subarray I",
+        "difficulty": "Easy"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-product-subarray/"
   }
 ];

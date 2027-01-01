@@ -361,8 +361,34 @@ for (const reqVis of [
   'find_all_anagrams_target_right_start_visualizer.html',
   'max_average_subarray_i_bruteforce_visualizer.html',
   'max_average_subarray_i_sliding_window_visualizer.html',
+  'max_product_subarray_bruteforce_visualizer.html',
+  'max_product_subarray_kadane_dp_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
+}
+
+// New #152 Maximum Product Subarray (Brute Force & Modified Kadane's DP) preset oracle checks
+for (const visFile of [
+  'max_product_subarray_bruteforce_visualizer.html',
+  'max_product_subarray_kadane_dp_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    let best = p.nums[0];
+    for (let i = 0; i < p.nums.length; i++) {
+      let prod = 1;
+      for (let j = i; j < p.nums.length; j++) {
+        prod *= p.nums[j];
+        if (Object.is(prod, -0)) prod = 0;
+        if (prod > best) best = prod;
+      }
+    }
+    const actual = String(best);
+    check(`${visFile} preset #${p.id + 1}`, actual === p.expected, `expected=${p.expected} actual=${actual}`);
+  }
 }
 
 // New #438 Find All Anagrams (AlgoTrace) audio + trace oracle checks
