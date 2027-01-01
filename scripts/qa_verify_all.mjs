@@ -363,8 +363,34 @@ for (const reqVis of [
   'max_average_subarray_i_sliding_window_visualizer.html',
   'max_product_subarray_bruteforce_visualizer.html',
   'max_product_subarray_kadane_dp_visualizer.html',
+  'max_vowels_substring_bruteforce_visualizer.html',
+  'max_vowels_substring_sliding_window_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
+}
+
+// New #1456 Maximum Number of Vowels in a Substring (Brute Force & Sliding Window) preset oracle checks
+for (const visFile of [
+  'max_vowels_substring_bruteforce_visualizer.html',
+  'max_vowels_substring_sliding_window_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    const isV = (c) => 'aeiou'.includes(c);
+    let cnt = 0;
+    for (let i = 0; i < p.k; i++) if (isV(p.s[i])) cnt++;
+    let best = cnt;
+    for (let i = p.k; i < p.s.length; i++) {
+      if (isV(p.s[i])) cnt++;
+      if (isV(p.s[i - p.k])) cnt--;
+      if (cnt > best) best = cnt;
+    }
+    const actual = String(best);
+    check(`${visFile} preset #${p.id + 1}`, actual === p.expected, `expected=${p.expected} actual=${actual}`);
+  }
 }
 
 // New #152 Maximum Product Subarray (Brute Force & Modified Kadane's DP) preset oracle checks

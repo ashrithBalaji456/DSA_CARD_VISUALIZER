@@ -13698,5 +13698,181 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/maximum-product-subarray/"
+  },
+  {
+    "id": "maximum-number-of-vowels-in-a-substring-of-given-length",
+    "number": 1456,
+    "title": "Maximum Number of Vowels in a Substring of Given Length",
+    "slug": "maximum-number-of-vowels-in-a-substring-of-given-length",
+    "difficulty": "Medium",
+    "categories": [
+      "Strings",
+      "Sliding Window"
+    ],
+    "addedDate": "2027-01-02",
+    "visualizerUrl": "/visualizers/max_vowels_substring_sliding_window_visualizer.html",
+    "solutions": [
+      {
+        "id": "sliding-window",
+        "label": "Sliding Window (Fixed Size k)",
+        "badge": "Optimal · O(n)",
+        "approach": "Count vowels in the initial window [0..k-1] and set max = count. Slide one character right for i = k..n-1: decrement count if the outgoing character s.charAt(i - k) is a vowel, increment count if the incoming character s.charAt(i) is a vowel, and update max = Math.max(max, count).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_vowels_substring_sliding_window_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Count First Window [0..k-1]",
+            "description": "Scan indices 0 to k - 1 calling isVowel(s.charAt(i)) and increment count for each vowel.",
+            "stateSnapshot": "for (int i = 0; i < k; i++) if (isVowel(s.charAt(i))) count++;",
+            "highlight": "Init Window"
+          },
+          {
+            "step": 2,
+            "title": "Seed Best Answer",
+            "description": "Initialize max = count from the first length-k substring.",
+            "stateSnapshot": "int max = count;",
+            "highlight": "Seed Max"
+          },
+          {
+            "step": 3,
+            "title": "Slide Window by One Step",
+            "description": "For i = k..n-1, subtract the outgoing s[i - k] if vowel and add the incoming s[i] if vowel.",
+            "stateSnapshot": "if (isVowel(s.charAt(i - k))) count--; if (isVowel(s.charAt(i))) count++;",
+            "highlight": "Slide"
+          },
+          {
+            "step": 4,
+            "title": "Update Maximum & Return",
+            "description": "Update max = Math.max(max, count) on each slide and return max after n - 1.",
+            "stateSnapshot": "max = Math.max(max, count); return max;",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "brute-force",
+        "label": "Brute Force (Recount Every Window)",
+        "badge": "Brute Force · O(n × k)",
+        "approach": "For every starting index i = 0..n-k, reset count = 0 and scan the full length-k window j = i..i+k-1 calling isVowel(s.charAt(j)). Update max = Math.max(max, count) after finishing each window.",
+        "timeComplexity": "O(n * k)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_vowels_substring_bruteforce_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize Global Maximum",
+            "description": "Start with max = 0 before checking any substrings of length k.",
+            "stateSnapshot": "int max = 0;",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Pick Window Start Index i",
+            "description": "Loop i from 0 to s.length() - k and reset count = 0 for each window.",
+            "stateSnapshot": "for (int i = 0; i <= s.length() - k; i++) { int count = 0;",
+            "highlight": "Window Start"
+          },
+          {
+            "step": 3,
+            "title": "Recount Vowels in [i..i+k-1]",
+            "description": "Scan j = i..i+k-1 calling isVowel(s.charAt(j)) and increment count on matches.",
+            "stateSnapshot": "for (int j = i; j < i + k; j++) if (isVowel(s.charAt(j))) count++;",
+            "highlight": "Count"
+          },
+          {
+            "step": 4,
+            "title": "Update Maximum & Return",
+            "description": "Record max = Math.max(max, count) after each window and return max.",
+            "stateSnapshot": "max = Math.max(max, count); return max;",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
+    "description": "Given a string `s` and an integer `k`, return the **maximum number of vowel letters** in any contiguous substring of `s` with length `k`. Vowel letters in English are `'a'`, `'e'`, `'i'`, `'o'`, and `'u'`.",
+    "inputFormat": "A lowercase English string `s` and an integer window size `k` (`1 <= k <= s.length()`).",
+    "outputFormat": "An integer representing the maximum number of vowels in any substring of `s` of length `k`.",
+    "constraints": [
+      "1 <= s.length <= 10^5",
+      "s consists of lowercase English letters",
+      "1 <= k <= s.length"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "s = \"abciiidef\", k = 3",
+        "output": "3",
+        "explanation": "The substring \"iii\" contains 3 vowel letters.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "s = \"aeiou\", k = 2",
+        "output": "2",
+        "explanation": "Any substring of length 2 contains 2 vowels.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "s = \"leetcode\", k = 3",
+        "output": "2",
+        "explanation": "\"lee\", \"eet\", and \"ode\" contain 2 vowels.",
+        "type": "official"
+      }
+    ],
+    "approach": "Because the substring length `k` is **fixed**, consecutive windows `[i - k .. i - 1]` and `[i - k + 1 .. i]` overlap on `k - 1` characters. Instead of recounting all `k` letters each time, maintain a running vowel `count`: subtract the outgoing character `s[i - k]` if it is a vowel and add the incoming character `s[i]` if it is a vowel, keeping `max = Math.max(max, count)`.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Build First Window",
+        "description": "Count vowels across s[0..k-1] and initialize max = count."
+      },
+      {
+        "step": 2,
+        "title": "Remove Outgoing Character",
+        "description": "If s.charAt(i - k) is a vowel, decrement count."
+      },
+      {
+        "step": 3,
+        "title": "Add Incoming Character",
+        "description": "If s.charAt(i) is a vowel, increment count."
+      },
+      {
+        "step": 4,
+        "title": "Track Best Window",
+        "description": "Update max = Math.max(max, count) on each slide and return max."
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Evaluates the first k characters once, then performs exactly 2 isVowel() checks per slide across the remaining n - k characters (k + 2(n - k) = 2n - k total checks).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses only scalar counters (count, max, i) and character comparisons — zero auxiliary arrays or substrings.",
+    "keyObservations": [
+      "Sliding from window [i - k .. i - 1] to [i - k + 1 .. i] preserves k - 1 inner characters unchanged.",
+      "Total isVowel() calls drop from k(n - k + 1) in Brute Force down to k + 2(n - k) in Sliding Window.",
+      "If count ever equals k, the maximum possible answer has already been reached."
+    ],
+    "importantPattern": "Fixed-Size Sliding Window (Additive/Subtractive State)",
+    "commonMistakes": [
+      "Using i < s.length() - k instead of i <= s.length() - k in Brute Force, skipping the last window.",
+      "Forgetting to subtract the outgoing character s.charAt(i - k) when sliding right.",
+      "Creating new substring objects inside the loop instead of indexing with s.charAt()."
+    ],
+    "optimalApproach": "Fixed-size sliding window updating count with outgoing s[i - k] and incoming s[i] runs in O(n) time and O(1) space.",
+    "relatedProblems": [
+      {
+        "number": 643,
+        "title": "Maximum Average Subarray I",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 438,
+        "title": "Find All Anagrams in a String",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/"
   }
 ];
