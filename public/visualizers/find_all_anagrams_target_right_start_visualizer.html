@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>438. Find All Anagrams in a String (Optimized Sliding Window — target, right, start) — Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(56, 189, 248, 0.32));
+            border: 1px solid rgba(110, 231, 183, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Smoothly Gliding Fixed-Length Window Bracket */
+        .window-bracket {
+            position: absolute;
+            top: 24px;
+            bottom: 24px;
+            left: 0;
+            border-radius: 16px;
+            border: 1.5px dashed rgba(56, 189, 248, 0.76);
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.12), rgba(168, 85, 247, 0.05));
+            pointer-events: none;
+            z-index: 5;
+            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), width 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+        }
+        .window-bracket.is-match-win {
+            border: 2px solid rgba(52, 211, 153, 0.92);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.08));
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.32);
+        }
+        .window-bracket.is-miss-win {
+            border-color: rgba(251, 113, 133, 0.76);
+            background: linear-gradient(180deg, rgba(244, 63, 94, 0.1), rgba(15, 23, 42, 0.06));
+        }
+
+        /* Liquid-Glass Character Tiles */
+        .char-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.32);
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.28s ease, filter 0.28s ease;
+        }
+        .char-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .char-tile.is-outside {
+            opacity: 0.4;
+            filter: saturate(0.55);
+        }
+        .char-tile.is-leaving {
+            outline: 2.5px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.65) !important;
+            transform: translateY(3px) scale(0.96);
+            opacity: 0.94 !important;
+            filter: none !important;
+            z-index: 25;
+        }
+        .char-tile.is-entering {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.72) !important;
+            transform: translateY(-5px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 27;
+        }
+        .char-tile.is-start-focus {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.72) !important;
+            transform: translateY(-5px) scale(1.07);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 26;
+        }
+        .char-tile.is-match-tile {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 1px;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.52) !important;
+            opacity: 1 !important;
+            filter: none !important;
+        }
+
+        /* Glossy Proportional Liquid Bar */
+        .bulky-bar {
+            position: relative;
+            width: 100%;
+            border-radius: 7px 7px 4px 4px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.38), inset 0 -3px 7px rgba(2, 6, 23, 0.48);
+            transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease;
+        }
+        .bulky-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.35));
+        }
+
+        /* Twin Frequency Comparison Bucket (target[c] vs window[c]) */
+        .twin-bucket {
+            position: relative;
+            border-radius: 14px;
+            border: 1.5px solid rgba(148, 163, 184, 0.24);
+            background: linear-gradient(165deg, rgba(30, 41, 59, 0.54), rgba(7, 13, 28, 0.84));
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+        }
+        .twin-bucket.is-equal-nonzero {
+            border-color: rgba(52, 211, 153, 0.65);
+            background: linear-gradient(165deg, rgba(16, 185, 129, 0.16), rgba(7, 13, 28, 0.84));
+        }
+        .twin-bucket.is-mismatch {
+            border-color: rgba(251, 113, 133, 0.58);
+            background: linear-gradient(165deg, rgba(136, 19, 55, 0.24), rgba(15, 23, 42, 0.86));
+        }
+        .twin-bucket.is-active-inc {
+            outline: 2.5px solid #34d399;
+            outline-offset: 1px;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+            transform: translateY(-4px) scale(1.06);
+            z-index: 22;
+        }
+        .twin-bucket.is-active-dec {
+            outline: 2.5px solid #fb7185;
+            outline-offset: 1px;
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.6);
+            transform: translateY(-3px) scale(1.04);
+            z-index: 22;
+        }
+        .twin-bucket.is-active-target {
+            outline: 2.5px solid #c084fc;
+            outline-offset: 1px;
+            box-shadow: 0 0 20px rgba(192, 132, 252, 0.58);
+            transform: translateY(-4px) scale(1.05);
+            z-index: 22;
+        }
+        .twin-bar-well {
+            width: 100%;
+            height: 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            align-items: end;
+            padding: 0 2px;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.4);
+        }
+
+        /* Gliding Pointers */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 600px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.45px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.4px;
+            line-height: 1.46;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.16));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #6ee7b7; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.42s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-400 to-purple-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 shrink-0">
+                        438
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-sky-200 bg-clip-text text-transparent truncate">
+                            438. Find All Anagrams in a String — Optimized Sliding Window (target, right, start)
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>target[26] vs. window[26] • Slide (−s[right−m], +s[right]) • start = right−m+1 • O(n) Time · O(1) Aux</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeWinTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    window: —
+                </span>
+                <span id="badgeResTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    result: []
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM STRINGS INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[280px]">
+                        <option value="0">1: Supplied Example 1 (s="cbaebabacd", p="abc" → [0, 6])</option>
+                        <option value="1">2: Supplied Example 2 — Overlapping (s="abab", p="ab" → [0, 1, 2])</option>
+                        <option value="2">3: Edge — Pattern Longer m &gt; n (s="ab", p="abc" → [])</option>
+                        <option value="3">4: Repeated Letters in p (s="baaabaa", p="aab" → [0, 2, 3, 4])</option>
+                        <option value="4">5: Edge — Exact Length n == m (s="listen", p="silent" → [0])</option>
+                        <option value="5">6: No Anagrams Found (s="abcdef", p="xyz" → [])</option>
+                        <option value="6">7: Edge — Single Char p (s="abaca", p="a" → [0, 2, 4])</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">s (1–14 a–z):</span>
+                    <input id="customS" type="text" value="cbaebabacd" maxlength="14" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-32 sm:w-36 lowercase outline-none focus:border-sky-400" aria-label="Source string s" />
+                    <span class="text-purple-300 font-semibold">p (1–10 a–z):</span>
+                    <input id="customP" type="text" value="abc" maxlength="10" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-24 lowercase outline-none focus:border-purple-400" aria-label="Pattern string p" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Find Anagrams
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): VISUALIZATION & VARIABLE TRACKING -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiRightCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>RIGHT / START</span>
+                            <span class="text-sky-400 text-xs">→</span>
+                        </div>
+                        <div id="kpiRightStart" class="font-mono-code text-xs sm:text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiRightSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">right − m + 1</div>
+                    </div>
+
+                    <div id="kpiSlideCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>OUT / IN CHAR</span>
+                            <span class="text-amber-400 text-xs">⇄</span>
+                        </div>
+                        <div id="kpiSlide" class="font-mono-code text-xs sm:text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiSlideSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">−s[r−m] · +s[r]</div>
+                    </div>
+
+                    <div id="kpiEqCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ARRAYS EQUAL?</span>
+                            <span class="text-purple-300 text-xs">==</span>
+                        </div>
+                        <div id="kpiEq" class="font-mono-code text-xs sm:text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiEqSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">target == window</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>RESULT ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">[]</span>
+                        </div>
+                        <div id="kpiResult" class="font-mono-code text-sm sm:text-base font-bold text-emerald-300 mt-1 truncate">[]</div>
+                        <div id="kpiResultSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Start indices</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-300 text-sm">438</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Sliding Window (start..right), Twin Histogram (target[26] vs. window[26]) &amp; Result List
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-freqmode="active" class="freq-mode-btn px-2 py-1 rounded-lg transition glass-btn-active">Active Letters</button>
+                                <button data-freqmode="all26" class="freq-mode-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">All 26</button>
+                            </div>
+                            <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                                <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                                <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                                <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: 3-STAGE PIPELINE -->
+                            <div class="grid grid-cols-3 gap-1.5 font-mono-code text-[10px]">
+                                <div id="pipe1" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">1. Init target &amp; window [0..m−1]</div>
+                                <div id="pipe2" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">2. Slide right = m..n−1</div>
+                                <div id="pipe3" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">3. Return result List</div>
+                            </div>
+
+                            <!-- PART B: PATTERN p RIBBON + STRING s SLIDING-WINDOW TAPE -->
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="tapeTitle">String s = "cbaebabacd" (n = 10, m = 3)</span>
+                                    </span>
+                                    <div class="flex items-center gap-1.5 text-[10px]">
+                                        <span class="text-purple-300 font-bold">Pattern p:</span>
+                                        <div id="patternChipsHost" class="flex items-center gap-1"></div>
+                                    </div>
+                                </div>
+                                <div id="tapeScrollBox" class="stream-scroll px-3 py-2.5 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[190px] flex items-center">
+                                    <div id="tapeInnerWrap" class="relative mx-auto w-max pt-9 pb-9 px-5">
+                                        <div id="windowBracket" class="window-bracket opacity-0"></div>
+                                        <div id="ptrStart" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">start ↓</div>
+                                        <div id="ptrRight" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-emerald-500/30 border border-emerald-300 text-emerald-100 shadow-lg shadow-emerald-500/30">right (+in) ↓</div>
+                                        <div id="ptrOut" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-rose-500/30 border border-rose-300 text-rose-100 shadow-lg shadow-rose-500/30">↑ right−m (−out)</div>
+                                        <div id="tapeStripInner" class="relative z-10 flex items-end gap-2 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: TRUE-TO-SCALE TWIN FREQUENCY HISTOGRAM (int[26] target vs int[26] window) -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-purple-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                        <span id="freqTitle">Twin Frequency Arrays — target[26] (Pattern p) vs. window[26] (Active Window)</span>
+                                    </span>
+                                    <div class="flex items-center gap-2 text-[9.5px] text-slate-400">
+                                        <span class="text-purple-300">■ target (p)</span>
+                                        <span class="text-emerald-300">■ window (==)</span>
+                                        <span class="text-rose-300">■ window (≠)</span>
+                                    </div>
+                                </div>
+                                <div id="freqVaultBox" class="stream-scroll px-3 py-2.5 rounded-xl bg-slate-950/60 border border-purple-400/25 min-h-[146px] flex items-center">
+                                    <div id="twinBarsHost" class="flex items-end gap-2.5 mx-auto w-max font-mono-code"></div>
+                                </div>
+                            </div>
+
+                            <!-- PART D: FIXED-HEADER 3-FORMULA & SUBSTITUTION PROOF ENGINE -->
+                            <div id="formulaBox" class="glass-subcard rounded-2xl p-3 border border-white/15 space-y-2 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider">3 Core Sliding Formulas &amp; Arrays.equals(target, window)</span>
+                                    <span id="formulaBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Idle</span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
+                                    <div id="cardOutFormula" class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-rose-400/35">
+                                        <div class="text-[8.5px] text-rose-300 font-bold uppercase">− Leaving (right − m)</div>
+                                        <div id="valOutFormula" class="text-xs font-extrabold text-rose-200 mt-0.5">—</div>
+                                    </div>
+                                    <div id="cardInFormula" class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-emerald-400/35">
+                                        <div class="text-[8.5px] text-emerald-300 font-bold uppercase">+ Entering (right)</div>
+                                        <div id="valInFormula" class="text-xs font-extrabold text-emerald-200 mt-0.5">—</div>
+                                    </div>
+                                    <div id="cardStartFormula" class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-sky-400/35">
+                                        <div class="text-[8.5px] text-sky-300 font-bold uppercase">start = right − m + 1</div>
+                                        <div id="valStartFormula" class="text-xs font-extrabold text-sky-200 mt-0.5">—</div>
+                                    </div>
+                                    <div id="cardEqFormula" class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-purple-400/35">
+                                        <div class="text-[8.5px] text-purple-300 font-bold uppercase">Arrays.equals()</div>
+                                        <div id="valEqFormula" class="text-xs font-extrabold text-slate-300 mt-0.5">—</div>
+                                    </div>
+                                </div>
+                                <div id="diffProofLine" class="text-[10.5px] text-slate-300 bg-slate-950/80 rounded-lg px-2.5 py-2 border border-white/10 space-y-1">
+                                    <div>An anagram match occurs iff every letter slot in <code>target[0..25]</code> equals <code>window[0..25]</code>!</div>
+                                </div>
+                            </div>
+
+                            <!-- PART E: OUTPUT List<Integer> result VAULT -->
+                            <div id="resVaultBox" class="glass-subcard rounded-2xl p-3 border border-emerald-400/35 space-y-2 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10.5px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span>List&lt;Integer&gt; result — Matched Anagram Start Indices</span>
+                                    </span>
+                                    <span id="resListBadge" class="text-emerald-200 font-bold">[] (0 matches)</span>
+                                </div>
+                                <div id="resChipsHost" class="flex flex-wrap items-center gap-2 min-h-[38px] px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 font-mono-code text-xs">
+                                    <span class="text-[11px] text-slate-500 italic">Matched start indices (start = right − m + 1) will glide here...</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG Arcs Overlay -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying Elements Layer -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Narration Footer -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">Scanner / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">s = "cbaebabacd" | p = "abc"</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to build target[26] and window[26] for the first length-m window, slide right from m to n−1, compute start = right−m+1, and collect every anagram start index!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Line 5
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_10px_#c084fc]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → findAnagrams) &amp; Heap Objects
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts depend on JVM compressed OOPs and object headers). Both <code class="font-mono-code text-purple-300">int[26] target</code> and <code class="font-mono-code text-emerald-300">int[26] window</code> have constant size 26 (52 ints total), so auxiliary space is strictly <code class="font-mono-code text-emerald-300">O(1)</code> independent of <code class="font-mono-code">n</code> and <code class="font-mono-code">m</code>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Aux Ints: <strong id="memAuxInts" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n + m) — s &amp; p</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — target &amp; window</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(k) — k matches</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[225px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">s, p, result, target[26] &amp; window[26]</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. 3 Formulas &amp; Full Dry Runs
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Optimization, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: VERBATIM PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">438. Find All Anagrams in a String</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">Optimized Sliding Window • O(n) Time • O(1) Aux Space</span>
+                    </div>
+                    <p>
+                        Given two strings <code class="font-mono-code text-sky-300">s</code> and <code class="font-mono-code text-purple-300">p</code>, return an array of all the start indices of <code class="font-mono-code">p</code>'s anagrams in <code class="font-mono-code">s</code>. You may return the answer in any order.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>
+                            <div><strong>Example 1:</strong> Input: <code class="text-white">s = "cbaebabacd", p = "abc"</code> → Output: <strong class="text-emerald-300">[0, 6]</strong></div>
+                            <div class="text-slate-400 pl-2">The substring with start index = 0 is "cba", which is an anagram of "abc". The substring with start index = 6 is "bac", which is an anagram of "abc".</div>
+                        </div>
+                        <div>
+                            <div><strong>Example 2:</strong> Input: <code class="text-white">s = "abab", p = "ab"</code> → Output: <strong class="text-emerald-300">[0, 1, 2]</strong></div>
+                            <div class="text-slate-400 pl-2">Start 0 → "ab", Start 1 → "ba", Start 2 → "ab" (overlapping anagrams are allowed!).</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 font-mono-code text-slate-300 text-[11px]">
+                            <li>1 &le; s.length, p.length &le; 3 × 10⁴</li>
+                            <li>s and p consist of lowercase English letters</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-emerald-300 uppercase tracking-wider mb-1">7-Step Optimized Algorithm (Supplied)</div>
+                        <ol class="list-decimal list-inside space-y-0.5 text-slate-300 text-[11px]">
+                            <li>Create <code class="font-mono-code">target[26]</code> and <code class="font-mono-code">window[26]</code>.</li>
+                            <li>Count <code class="font-mono-code">p</code> and first window <code class="font-mono-code">s[0..m-1]</code>.</li>
+                            <li>Check <code class="font-mono-code">Arrays.equals(target, window)</code> → add <code class="font-mono-code">0</code>.</li>
+                            <li>Slide <code class="font-mono-code">right</code> from <code class="font-mono-code">m</code> to <code class="font-mono-code">n - 1</code>.</li>
+                            <li>Remove outgoing <code class="font-mono-code">s.charAt(right - m)</code>.</li>
+                            <li>Add incoming <code class="font-mono-code">s.charAt(right)</code>.</li>
+                            <li>Compute <code class="font-mono-code">start = right - m + 1</code> &amp; compare!</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: 3 CORE FORMULAS & FULL DRY RUNS (EXAMPLE 1 & EXAMPLE 2) -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Most Important Logic — The 3 Window Expressions</h3>
+                    <div class="grid grid-cols-3 gap-1.5 font-mono-code text-[10.5px] text-center">
+                        <div class="rounded-lg p-2 bg-rose-500/12 border border-rose-400/35">
+                            <div class="text-rose-300 font-bold">right − m</div>
+                            <div class="text-slate-300 text-[9.5px]">Outgoing idx</div>
+                        </div>
+                        <div class="rounded-lg p-2 bg-emerald-500/12 border border-emerald-400/35">
+                            <div class="text-emerald-300 font-bold">right</div>
+                            <div class="text-slate-300 text-[9.5px]">Incoming idx</div>
+                        </div>
+                        <div class="rounded-lg p-2 bg-sky-500/12 border border-sky-400/35">
+                            <div class="text-sky-300 font-bold">right − m + 1</div>
+                            <div class="text-slate-300 text-[9.5px]">Window start</div>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/75 border border-white/10 font-mono-code text-[11px] space-y-1 text-slate-300">
+                        <div class="text-sky-300 font-bold">Why do we add 1?</div>
+                        <div>Both endpoints are inclusive: <code>Window size = right − left + 1</code></div>
+                        <div>Rearranging gives: <strong class="text-emerald-300">left (start) = right − m + 1</strong></div>
+                        <div class="text-slate-400">Example (right = 8, m = 3): outgoing = 8−3 = 5 ('a'), start = 8−3+1 = 6 ('b'), middle = 7 ('a'), incoming = 8 ('c') → "bac"!</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-400/30 text-xs text-amber-100">
+                        <strong class="text-amber-300">Overlapping Anagrams ("abab", "ab"):</strong> Even after finding a match, always slide by <strong>1</strong> position—jumping by <code class="font-mono-code">m</code> would miss overlapping matches like index <code class="font-mono-code">1 ("ba")</code>!
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Complete Dry Run Table (s = "cbaebabacd", p = "abc")</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left font-mono-code text-[10px] border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/15 text-slate-400">
+                                    <th class="py-1 pr-1.5">right</th><th class="py-1 pr-1.5">Rem</th><th class="py-1 pr-1.5">Add</th><th class="py-1 pr-1.5">start</th><th class="py-1 pr-1.5">Win</th><th class="py-1 pr-1.5">[a,b,c,d,e]</th><th class="py-1">Result</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10 text-slate-300">
+                                <tr class="bg-emerald-500/12 text-emerald-200 font-bold"><td class="py-1">2</td><td>—</td><td>—</td><td>0</td><td>cba</td><td>[1,1,1,0,0]</td><td>[0] ★</td></tr>
+                                <tr><td class="py-1">3</td><td class="text-rose-300">c</td><td class="text-emerald-300">e</td><td>1</td><td>bae</td><td>[1,1,0,0,1]</td><td>[0]</td></tr>
+                                <tr><td class="py-1">4</td><td class="text-rose-300">b</td><td class="text-emerald-300">b</td><td>2</td><td>aeb</td><td>[1,1,0,0,1]</td><td>[0]</td></tr>
+                                <tr><td class="py-1">5</td><td class="text-rose-300">a</td><td class="text-emerald-300">a</td><td>3</td><td>eba</td><td>[1,1,0,0,1]</td><td>[0]</td></tr>
+                                <tr><td class="py-1">6</td><td class="text-rose-300">e</td><td class="text-emerald-300">b</td><td>4</td><td>bab</td><td>[1,2,0,0,0]</td><td>[0]</td></tr>
+                                <tr><td class="py-1">7</td><td class="text-rose-300">b</td><td class="text-emerald-300">a</td><td>5</td><td>aba</td><td>[2,1,0,0,0]</td><td>[0]</td></tr>
+                                <tr class="bg-emerald-500/12 text-emerald-200 font-bold"><td class="py-1">8</td><td class="text-rose-300">a</td><td class="text-emerald-300">c</td><td>6</td><td>bac</td><td>[1,1,1,0,0]</td><td>[0, 6] ★</td></tr>
+                                <tr><td class="py-1">9</td><td class="text-rose-300">b</td><td class="text-emerald-300">d</td><td>7</td><td>acd</td><td>[1,0,1,1,0]</td><td>[0, 6]</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">
+                        Note at <strong>right = 4</strong>: removing <code>'b'</code> then adding <code>'b'</code> leaves <code>window[]</code> unchanged!
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: FURTHER OPTIMIZATION, COMPLEXITY TABLE & PROOF -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Can We Optimize <code class="font-mono-code">Arrays.equals()</code> Further?</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-emerald-300">Current Approach (<code class="font-mono-code">Arrays.equals</code>):</strong> Compares 26 fixed slots per slide → <code class="font-mono-code">O(26 × n) = O(n)</code>, very clean and bug-free in interviews!</li>
+                        <li><strong class="text-sky-300">Further Constant-Factor Optimization:</strong> Track an integer <code class="font-mono-code">matchedSlots</code> (how many of the 26 letters currently satisfy <code class="font-mono-code">window[c] == target[c]</code>) and update it in <code class="font-mono-code">O(1)</code> on each enter/leave—checking <code class="font-mono-code">matchedSlots == 26</code> without scanning all 26 positions. Both are <code class="font-mono-code">O(n)</code>!</li>
+                        <li><strong class="text-amber-300">Brute Force:</strong> <code class="font-mono-code">O(n × m)</code>—recomputes frequencies for every substring from scratch.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis (Supplied Table)</h3>
+                    <table class="w-full text-left font-mono-code text-[10.5px] border-collapse">
+                        <tbody class="divide-y divide-white/10 text-slate-300">
+                            <tr><td class="py-1 text-slate-400">Best case (m &gt; n)</td><td class="py-1 text-emerald-300 font-bold text-right">O(1)</td></tr>
+                            <tr><td class="py-1 text-slate-400">Time (m &le; n)</td><td class="py-1 text-emerald-300 font-bold text-right">O(m + 26(n−m+1)) = O(n)</td></tr>
+                            <tr><td class="py-1 text-slate-400">Auxiliary space</td><td class="py-1 text-emerald-300 font-bold text-right">O(1) (2 × int[26])</td></tr>
+                            <tr><td class="py-1 text-slate-400">Output space</td><td class="py-1 text-amber-300 font-bold text-right">O(k) (k matches)</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="text-[11px] text-slate-400 pt-1">
+                        Complexities refer to <code class="font-mono-code">findAnagrams()</code> after input strings <code class="font-mono-code">s</code> and <code class="font-mono-code">p</code> have been read.
+                    </p>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Sliding Multiset Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant after iteration right (m − 1 &le; right &lt; n):</strong> (1) <code>target</code> is the exact frequency vector of <code>p</code>; (2) <code>window</code> is the exact frequency vector of <code>s[start .. right]</code> where <code>start = right − m + 1</code>; (3) <code>result</code> holds all valid anagram start indices &le; <code>start</code>.
+                    </p>
+                    <p class="text-slate-300">
+                        Subtracting <code class="font-mono-code">s[right - m]</code> and adding <code class="font-mono-code">s[right]</code> updates <code class="font-mono-code">window</code> to the exact character multiset of <code class="font-mono-code">s[right-m+1..right]</code>. Two length-<code class="font-mono-code">m</code> strings are anagrams iff their 26-letter frequency vectors are identical!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (60 LINES, PRESERVED VERBATIM)
+           ===================================================================== */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '',
+            '    public static void main(String[] args) {',
+            '',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        String s = sc.next();',
+            '        String p = sc.next();',
+            '',
+            '        System.out.println(findAnagrams(s, p));',
+            '    }',
+            '',
+            '    public static List<Integer> findAnagrams(String s, String p) {',
+            '',
+            '        List<Integer> result = new ArrayList<>();',
+            '',
+            '        int n = s.length();',
+            '        int m = p.length();',
+            '',
+            '        if (m > n) {',
+            '            return result;',
+            '        }',
+            '',
+            '        int[] target = new int[26];',
+            '        int[] window = new int[26];',
+            '',
+            '        // Calculate pattern and first window frequencies',
+            '        for (int i = 0; i < m; i++) {',
+            '            target[p.charAt(i) - \'a\']++;',
+            '            window[s.charAt(i) - \'a\']++;',
+            '        }',
+            '',
+            '        // Check the first window',
+            '        if (Arrays.equals(target, window)) {',
+            '            result.add(0);',
+            '        }',
+            '',
+            '        // Slide the window',
+            '        for (int right = m; right < n; right++) {',
+            '',
+            '            // Remove outgoing character',
+            '            window[s.charAt(right - m) - \'a\']--;',
+            '',
+            '            // Add incoming character',
+            '            window[s.charAt(right) - \'a\']++;',
+            '',
+            '            // Calculate current starting index',
+            '            int start = right - m + 1;',
+            '',
+            '            // Check for anagram',
+            '            if (Arrays.equals(target, window)) {',
+            '                result.add(start);',
+            '            }',
+            '        }',
+            '',
+            '        return result;',
+            '    }',
+            '}'
+        ];
+
+        const LIQUID_PALETTE = [
+            { bg: 'linear-gradient(160deg, rgba(16,185,129,0.36), rgba(6,95,70,0.22) 55%, rgba(6,78,59,0.56))', border: 'rgba(110,231,183,0.82)', bar: 'linear-gradient(180deg, rgba(110,231,183,0.96), rgba(16,185,129,0.84) 55%, rgba(4,120,87,0.96))' },
+            { bg: 'linear-gradient(160deg, rgba(56,189,248,0.36), rgba(14,116,144,0.22) 55%, rgba(8,47,73,0.56))', border: 'rgba(125,211,252,0.82)', bar: 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))' },
+            { bg: 'linear-gradient(160deg, rgba(167,139,250,0.36), rgba(109,40,217,0.22) 55%, rgba(46,16,101,0.56))', border: 'rgba(196,181,253,0.82)', bar: 'linear-gradient(180deg, rgba(196,181,253,0.96), rgba(139,92,246,0.84) 55%, rgba(91,33,182,0.96))' },
+            { bg: 'linear-gradient(160deg, rgba(251,191,36,0.36), rgba(180,83,9,0.22) 55%, rgba(69,26,3,0.56))', border: 'rgba(253,224,71,0.82)', bar: 'linear-gradient(180deg, rgba(253,224,71,0.96), rgba(245,158,11,0.84) 55%, rgba(180,83,9,0.96))' },
+            { bg: 'linear-gradient(160deg, rgba(232,121,249,0.36), rgba(162,28,175,0.22) 55%, rgba(74,4,78,0.56))', border: 'rgba(245,208,254,0.82)', bar: 'linear-gradient(180deg, rgba(245,208,254,0.96), rgba(217,70,239,0.84) 55%, rgba(134,25,143,0.96))' },
+            { bg: 'linear-gradient(160deg, rgba(45,212,191,0.36), rgba(15,118,110,0.22) 55%, rgba(4,47,46,0.56))', border: 'rgba(153,246,228,0.82)', bar: 'linear-gradient(180deg, rgba(153,246,228,0.96), rgba(20,184,166,0.84) 55%, rgba(15,118,110,0.96))' },
+            { bg: 'linear-gradient(160deg, rgba(251,113,133,0.36), rgba(159,18,57,0.22) 55%, rgba(76,5,25,0.56))', border: 'rgba(253,164,175,0.82)', bar: 'linear-gradient(180deg, rgba(253,164,175,0.96), rgba(244,63,94,0.84) 55%, rgba(159,18,57,0.96))' }
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. s = "cbaebabacd", p = "abc" → [0, 6]',
+                s: 'cbaebabacd', p: 'abc',
+                expected: '[0, 6]',
+                why: 'Matches at start = 0 ("cba") and start = 6 ("bac"); also shows same-char swap at right = 4 (\'b\' out, \'b\' in)!',
+                how: 'Twin bars align perfectly on Line 36 (idx 0) and Line 53 (idx 6).'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. Overlapping: s = "abab", p = "ab" → [0, 1, 2]',
+                s: 'abab', p: 'ab',
+                expected: '[0, 1, 2]',
+                why: 'Every overlapping length-2 window ("ab", "ba", "ab") is a valid anagram — sliding by 1 captures all three!',
+                how: 'Adds 0, 1, and 2 into result.'
+            },
+            {
+                id: 2,
+                badge: 'Best-Case O(1) Edge',
+                title: '3. Pattern Longer (m > n): s="ab", p="abc" → []',
+                s: 'ab', p: 'abc',
+                expected: '[]',
+                why: 'Hits Line 22 (if (m > n) return result;) before allocating target[26] or window[26] — strict O(1) best case!',
+                how: 'Returns [] immediately.'
+            },
+            {
+                id: 3,
+                badge: 'Duplicate Counts ★',
+                title: '4. Repeated Chars: s="baaabaa", p="aab" → [0, 2, 3, 4]',
+                s: 'baaabaa', p: 'aab',
+                expected: '[0, 2, 3, 4]',
+                why: 'True-to-scale bars show exact count differences: a:3 vs a:2 at [1..3]="aaa" fails, while [0..2], [2..4], [3..5], [4..6] match!',
+                how: 'Returns [0, 2, 3, 4].'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. Exact Length (n == m): s="listen", p="silent" → [0]',
+                s: 'listen', p: 'silent',
+                expected: '[0]',
+                why: 'First window covers all of s; sliding loop right = 6 < 6 executes 0 times!',
+                how: 'Returns [0].'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. No Matches: s="abcdef", p="xyz" → []',
+                s: 'abcdef', p: 'xyz',
+                expected: '[]',
+                why: 'Disjoint letter sets: target[] and window[] never match.',
+                how: 'Returns [].'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Single Char Pattern (m = 1): s="abaca", p="a" → [0, 2, 4]',
+                s: 'abaca', p: 'a',
+                expected: '[0, 2, 4]',
+                why: 'At m = 1, start = right - 1 + 1 = right; merges start & right pointer cleanly without overlap!',
+                how: 'Returns [0, 2, 4].'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let cfg = { s: PRESETS[0].s, p: PRESETS[0].p };
+        let charColorMap = {};
+        let activeBucketIndices = [];
+        let maxFreqScale = 1;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let freqDisplayMode = 'active';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeWinTop: document.getElementById('badgeWinTop'),
+            badgeResTop: document.getElementById('badgeResTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customS: document.getElementById('customS'),
+            customP: document.getElementById('customP'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiRightCard: document.getElementById('kpiRightCard'),
+            kpiRightStart: document.getElementById('kpiRightStart'),
+            kpiRightSub: document.getElementById('kpiRightSub'),
+            kpiSlideCard: document.getElementById('kpiSlideCard'),
+            kpiSlide: document.getElementById('kpiSlide'),
+            kpiSlideSub: document.getElementById('kpiSlideSub'),
+            kpiEqCard: document.getElementById('kpiEqCard'),
+            kpiEq: document.getElementById('kpiEq'),
+            kpiEqSub: document.getElementById('kpiEqSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiResult: document.getElementById('kpiResult'),
+            kpiResultSub: document.getElementById('kpiResultSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            pipe1: document.getElementById('pipe1'),
+            pipe2: document.getElementById('pipe2'),
+            pipe3: document.getElementById('pipe3'),
+            tapeTitle: document.getElementById('tapeTitle'),
+            patternChipsHost: document.getElementById('patternChipsHost'),
+            tapeScrollBox: document.getElementById('tapeScrollBox'),
+            tapeInnerWrap: document.getElementById('tapeInnerWrap'),
+            windowBracket: document.getElementById('windowBracket'),
+            ptrStart: document.getElementById('ptrStart'),
+            ptrRight: document.getElementById('ptrRight'),
+            ptrOut: document.getElementById('ptrOut'),
+            tapeStripInner: document.getElementById('tapeStripInner'),
+            freqTitle: document.getElementById('freqTitle'),
+            freqVaultBox: document.getElementById('freqVaultBox'),
+            twinBarsHost: document.getElementById('twinBarsHost'),
+            formulaBox: document.getElementById('formulaBox'),
+            formulaBadge: document.getElementById('formulaBadge'),
+            cardOutFormula: document.getElementById('cardOutFormula'),
+            valOutFormula: document.getElementById('valOutFormula'),
+            cardInFormula: document.getElementById('cardInFormula'),
+            valInFormula: document.getElementById('valInFormula'),
+            cardStartFormula: document.getElementById('cardStartFormula'),
+            valStartFormula: document.getElementById('valStartFormula'),
+            cardEqFormula: document.getElementById('cardEqFormula'),
+            valEqFormula: document.getElementById('valEqFormula'),
+            diffProofLine: document.getElementById('diffProofLine'),
+            resVaultBox: document.getElementById('resVaultBox'),
+            resListBadge: document.getElementById('resListBadge'),
+            resChipsHost: document.getElementById('resChipsHost'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memAuxInts: document.getElementById('memAuxInts'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. HELPERS, AUDIO & HAPTICS
+           ===================================================================== */
+        function buildColorAndScale({ s, p }) {
+            const map = {};
+            const set = new Set();
+            let ci = 0;
+            for (const ch of p + s) {
+                set.add(ch.charCodeAt(0) - 97);
+                if (map[ch] === undefined) map[ch] = (ci++) % LIQUID_PALETTE.length;
+            }
+            charColorMap = map;
+            activeBucketIndices = Array.from(set).sort((a, b) => a - b);
+
+            const pFreq = Array(26).fill(0);
+            for (const ch of p) pFreq[ch.charCodeAt(0) - 97]++;
+            let maxF = Math.max(1, ...pFreq);
+            if (p.length <= s.length) {
+                const wFreq = Array(26).fill(0);
+                for (let i = 0; i < p.length; i++) wFreq[s.charCodeAt(i) - 97]++;
+                maxF = Math.max(maxF, ...wFreq);
+                for (let i = p.length; i < s.length; i++) {
+                    wFreq[s.charCodeAt(i - p.length) - 97]--;
+                    wFreq[s.charCodeAt(i) - 97]++;
+                    maxF = Math.max(maxF, ...wFreq);
+                }
+            }
+            maxFreqScale = maxF;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.07, type = 'sine', gainPeak = 0.1) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 9) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'addMatch') {
+                playTone(880, 0.14, 'triangle', 0.14);
+                triggerHaptic([14, 10, 22]);
+            } else if (step.flightEvent?.kind === 'winDec') {
+                playTone(340, 0.07, 'sine', 0.08);
+                triggerHaptic(7);
+            } else if (step.flightEvent?.kind === 'winInc' || step.flightEvent?.kind === 'targetInc') {
+                playTone(660, 0.08, 'triangle', 0.1);
+                triggerHaptic(8);
+            } else if (step.isDone) {
+                playTone(920, 0.18, 'sine', 0.14);
+                triggerHaptic([26, 18, 38]);
+            } else {
+                playTone(430, 0.045, 'sine', 0.06);
+            }
+        }
+
+        /* =====================================================================
+           4. JAVA CODE PANEL (SINGLE-PASS HIGHLIGHTER & STRICT SINGLE-LINE)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|('[^']*')|\b(import|public|class|static|void|int|for|if|return|new)\b|\b(Main|Scanner|String|List|Integer|ArrayList|Arrays|System)\b|\b(main|next|findAnagrams|length|charAt|equals|add|println)\b(?=\()|\b(\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, chr, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str || chr) return `<span class="tok-str">${str || chr}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           5. COMPLETE 2-FRAME STEP-BY-STEP TRACE (ALL 60 LINES, ZERO SKIPS!)
+           ===================================================================== */
+        function generateSteps({ s, p }) {
+            const trace = [];
+            const n = s.length;
+            const m = p.length;
+
+            let mainActive = true;
+            let scAlloc = false;
+            let sLoaded = false;
+            let pLoaded = false;
+            let fnActive = false;
+
+            let resultList = null; // [{ start, sub }]
+            let nVal = undefined;
+            let mVal = undefined;
+            let targetArr = null;
+            let winArr = null;
+            let iPtr = undefined;
+            let rightPtr = undefined;
+            let startVar = undefined;
+            let winStart = -1;
+            let winEnd = -1;
+            let leavingIdx = -1;
+            let enteringIdx = -1;
+            let activePatIdx = -1;
+            let activePipe = 1;
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            const arraysEqual = (a, b) => a && b && a.every((v, idx) => v === b[idx]);
+
+            const fmtNonZero = (arr) => {
+                if (!arr) return '—';
+                const parts = [];
+                for (let k = 0; k < 26; k++) {
+                    if (arr[k] > 0) parts.push(`${String.fromCharCode(97 + k)}:${arr[k]}`);
+                }
+                return parts.length ? `{ ${parts.join(', ')} }` : '{ all 0 }';
+            };
+
+            function buildDiffSummary(tArr, wArr) {
+                if (!tArr || !wArr) return null;
+                const matched = [];
+                const mismatched = [];
+                for (const bIdx of activeBucketIndices) {
+                    const ch = String.fromCharCode(97 + bIdx);
+                    const tv = tArr[bIdx];
+                    const wv = wArr[bIdx];
+                    if (tv === 0 && wv === 0) continue;
+                    if (tv === wv) matched.push(`${ch}:${tv}==${wv} ✓`);
+                    else mismatched.push(`${ch}:${tv}≠${wv} ✗`);
+                }
+                return { matched, mismatched, isEqual: mismatched.length === 0 };
+            }
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], auxInts: 0, activeRefs: 0 };
+                }
+                const frames = [];
+
+                if (fnActive) {
+                    const fvars = [
+                        { name: 's', value: `ref → String(${n})`, isRef: true, targetId: 'heap-s', tone: 'sky' },
+                        { name: 'p', value: `ref → String(${m})`, isRef: true, targetId: 'heap-p', tone: 'purple' }
+                    ];
+                    if (resultList !== null) fvars.push({ name: 'result', value: `ref → ArrayList(${resultList.length})`, isRef: true, targetId: 'heap-res', tone: 'emerald' });
+                    if (targetArr !== null) fvars.push({ name: 'target', value: 'ref → int[26]', isRef: true, targetId: 'heap-target', tone: 'purple' });
+                    if (winArr !== null) fvars.push({ name: 'window', value: 'ref → int[26]', isRef: true, targetId: 'heap-win', tone: 'emerald' });
+                    if (nVal !== undefined) fvars.push({ name: 'n', value: String(nVal), isRef: false });
+                    if (mVal !== undefined) fvars.push({ name: 'm', value: String(mVal), isRef: false });
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (rightPtr !== undefined) fvars.push({ name: 'right', value: String(rightPtr), isRef: false, tone: 'emerald' });
+                    if (startVar !== undefined) fvars.push({ name: 'start', value: String(startVar), isRef: false, tone: 'sky' });
+                    frames.push({ title: 'findAnagrams(s, p)', badge: 'TOP FRAME', active: true, tone: 'emerald', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (scAlloc) mvars.push({ name: 'sc', value: 'ref → Scanner', isRef: true, targetId: 'heap-sc', tone: 'sky' });
+                    if (sLoaded) mvars.push({ name: 's', value: `ref → String(${n})`, isRef: true, targetId: 'heap-s', tone: 'sky' });
+                    if (pLoaded) mvars.push({ name: 'p', value: `ref → String(${m})`, isRef: true, targetId: 'heap-p', tone: 'purple' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (scAlloc) heapObjs.push({ id: 'heap-sc', title: 'Scanner sc', status: 'INPUT STREAM', detail: 'System.in', tone: 'sky', reachable: mainActive });
+                if (sLoaded) heapObjs.push({ id: 'heap-s', title: `String s (len ${n})`, status: 'INPUT', detail: `"${s}"`, tone: 'sky', reachable: mainActive || fnActive });
+                if (pLoaded) heapObjs.push({ id: 'heap-p', title: `String p (len ${m})`, status: 'PATTERN', detail: `"${p}"`, tone: 'purple', reachable: mainActive || fnActive });
+                if (resultList !== null) heapObjs.push({ id: 'heap-res', title: `ArrayList result (${resultList.length})`, status: 'OUTPUT O(k)', detail: `[${resultList.map((r) => r.start).join(', ')}]`, tone: 'emerald', reachable: mainActive || fnActive });
+                if (targetArr !== null) heapObjs.push({ id: 'heap-target', title: 'int[26] target (O(1))', status: fnActive ? 'AUX O(1)' : 'GC ELIGIBLE', detail: fmtNonZero(targetArr), tone: 'purple', reachable: fnActive });
+                if (winArr !== null) heapObjs.push({ id: 'heap-win', title: 'int[26] window (O(1))', status: fnActive ? 'AUX O(1)' : 'GC ELIGIBLE', detail: fmtNonZero(winArr), tone: 'emerald', reachable: fnActive });
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return {
+                    jvmExited: false,
+                    frames,
+                    heapObjs,
+                    auxInts: (targetArr ? 26 : 0) + (winArr ? 26 : 0),
+                    activeRefs
+                };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                formulaBadge = 'Idle',
+                outText = '—',
+                inText = '—',
+                startText = '—',
+                startHighlighted = false,
+                eqState = null,      // 'true' | 'false' | null
+                subNote = null,      // Optional substitution proof line
+                activeBucket = -1,
+                bucketAction = null, // 'target' | 'inc' | 'dec' | null
+                flightEvent = null,  // { kind: 'targetInc'|'winInc'|'winDec'|'addMatch', idx, bucketIdx, ch, startIdx }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    formulaBadge,
+                    outText,
+                    inText,
+                    startText,
+                    startHighlighted,
+                    eqState,
+                    subNote,
+                    activeBucket,
+                    bucketAction,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    s, p, n, m,
+                    activePipe,
+                    mainActive, scAlloc, sLoaded, pLoaded, fnActive,
+                    resultList: resultList ? resultList.map((r) => ({ ...r })) : null,
+                    nVal, mVal,
+                    targetArr: targetArr ? [...targetArr] : null,
+                    winArr: winArr ? [...winArr] : null,
+                    diffInfo: buildDiffSummary(targetArr, winArr),
+                    iPtr, rightPtr, startVar, winStart, winEnd, leavingIdx, enteringIdx, activePatIdx,
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 5: main() start
+            pushStep({ line: 5, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 7: Scanner sc
+            scAlloc = true;
+            pushStep({ line: 7, phase: 'Init Scanner sc', narration: 'Creates Scanner sc to read input strings s and p.' });
+
+            // Line 9: String s = sc.next();
+            sLoaded = true;
+            pushStep({ line: 9, phase: `Read s = "${s}"`, narration: `Reads source string s = "${s}" (length ${n}).` });
+
+            // Line 10: String p = sc.next();
+            pLoaded = true;
+            pushStep({ line: 10, phase: `Read p = "${p}"`, narration: `Reads pattern string p = "${p}" (length ${m}).` });
+
+            // Line 12: Call findAnagrams(s, p)
+            pushStep({ line: 12, phase: `Call findAnagrams("${s}", "${p}")`, narration: 'Calls findAnagrams(s, p) — pushing a 2nd Call Stack frame!' });
+
+            // Line 15: Enter findAnagrams
+            fnActive = true;
+            pushStep({ line: 15, phase: 'Enter findAnagrams()', narration: `findAnagrams(s = "${s}", p = "${p}") pushed onto the Call Stack.` });
+
+            // Line 17: List<Integer> result = new ArrayList<>();
+            resultList = [];
+            pushStep({ line: 17, phase: 'Init result = []', narration: 'Allocates empty ArrayList<Integer> result to collect matching start indices.' });
+
+            // Line 19: int n = s.length();
+            nVal = n;
+            pushStep({ line: 19, phase: `int n = ${n}`, narration: `Stores n = s.length() = ${n}.` });
+
+            // Line 20: int m = p.length();
+            mVal = m;
+            pushStep({ line: 20, phase: `int m = ${m}`, narration: `Stores m = p.length() = ${m} (fixed sliding window size).` });
+
+            // Line 22: if (m > n)
+            const tooLong = m > n;
+            pushStep({
+                line: 22,
+                phase: tooLong ? `m (${m}) > n (${n}) (True → O(1) Return)` : `m (${m}) > n (${n}) (False)`,
+                narration: tooLong
+                    ? `Pattern length m (${m}) > string length n (${n}) is TRUE → no anagram can fit! Return empty [] in O(1) best case.`
+                    : `m (${m}) > n (${n}) is FALSE → allocate target[26] and window[26].`,
+                formulaBadge: tooLong ? 'm > n → []' : 'm ≤ n ✓'
+            });
+
+            if (tooLong) {
+                activePipe = 3;
+                pushStep({ line: 23, phase: 'return [] (O(1) Exit)', narration: 'Returns empty result list [] without allocating any frequency arrays!' });
+            } else {
+                // Line 26: int[] target = new int[26];
+                targetArr = Array(26).fill(0);
+                pushStep({ line: 26, phase: 'Alloc int[26] target', narration: 'Allocates fixed int[26] target (character frequencies for pattern p) — O(1) space!' });
+
+                // Line 27: int[] window = new int[26];
+                winArr = Array(26).fill(0);
+                pushStep({ line: 27, phase: 'Alloc int[26] window', narration: 'Allocates fixed int[26] window (character frequencies for active length-m window in s) — O(1) space!' });
+
+                // Lines 30-33: First window loop
+                for (let i = 0; i < m; i++) {
+                    iPtr = i;
+                    winStart = 0;
+                    winEnd = i;
+                    enteringIdx = i;
+                    leavingIdx = -1;
+                    activePatIdx = i;
+
+                    pushStep({
+                        line: 30,
+                        phase: `First Window: i = ${i} (< ${m})`,
+                        narration: `First-window loop check: i = ${i} < ${m} is TRUE → count p[${i}] = '${p[i]}' and s[${i}] = '${s[i]}'.`,
+                        formulaBadge: `Init ${i + 1}/${m}`,
+                        inText: `s[${i}]='${s[i]}'`,
+                        startText: '0'
+                    });
+
+                    // Line 31: target[p.charAt(i) - 'a']++;
+                    const pc = p[i];
+                    const pb = pc.charCodeAt(0) - 97;
+                    targetArr[pb]++;
+                    pushStep({
+                        line: 31,
+                        phase: `target['${pc}']++ → ${targetArr[pb]}`,
+                        narration: `Counts pattern char p[${i}] = '${pc}': '${pc}' - 'a' = ${pb} → target[${pb}]++ (now ${targetArr[pb]}).`,
+                        formulaBadge: `target['${pc}'] = ${targetArr[pb]}`,
+                        inText: `p[${i}]='${pc}'`,
+                        startText: '0',
+                        subNote: `p.charAt(${i}) = '${pc}' → '${pc}' − 'a' = ${pb} → target[${pb}]++ = ${targetArr[pb]}`,
+                        activeBucket: pb,
+                        bucketAction: 'target',
+                        flightEvent: { kind: 'targetInc', idx: i, bucketIdx: pb, ch: pc }
+                    });
+
+                    // Line 32: window[s.charAt(i) - 'a']++;
+                    const sc = s[i];
+                    const sb = sc.charCodeAt(0) - 97;
+                    winArr[sb]++;
+                    pushStep({
+                        line: 32,
+                        phase: `window['${sc}']++ → ${winArr[sb]}`,
+                        narration: `Counts first-window char s[${i}] = '${sc}': '${sc}' - 'a' = ${sb} → window[${sb}]++ (now ${winArr[sb]}).`,
+                        formulaBadge: `window['${sc}'] = ${winArr[sb]}`,
+                        inText: `s[${i}]='${sc}'`,
+                        startText: '0',
+                        subNote: `s.charAt(${i}) = '${sc}' → '${sc}' − 'a' = ${sb} → window[${sb}]++ = ${winArr[sb]}`,
+                        activeBucket: sb,
+                        bucketAction: 'inc',
+                        flightEvent: { kind: 'winInc', idx: i, bucketIdx: sb, ch: sc }
+                    });
+                }
+
+                // Line 30: First loop exit
+                iPtr = m;
+                activePatIdx = -1;
+                enteringIdx = -1;
+                pushStep({
+                    line: 30,
+                    phase: `First Window Ready [0..${m - 1}]`,
+                    narration: `First window s[0..${m - 1}] = "${s.slice(0, m)}" counted! Now check Arrays.equals(target, window) on Line 36.`,
+                    formulaBadge: `"${s.slice(0, m)}" ready`,
+                    startText: '0'
+                });
+                iPtr = undefined;
+
+                // Line 36: if (Arrays.equals(target, window))
+                const firstMatch = arraysEqual(targetArr, winArr);
+                pushStep({
+                    line: 36,
+                    phase: firstMatch ? 'Arrays.equals() → TRUE ★' : 'Arrays.equals() → false',
+                    narration: firstMatch
+                        ? `All 26 buckets match! "${s.slice(0, m)}" IS an anagram of "${p}" → execute result.add(0) on Line 37!`
+                        : `Frequencies differ between "${s.slice(0, m)}" and "${p}" → skip adding 0.`,
+                    formulaBadge: firstMatch ? 'ANAGRAM ★' : 'NO MATCH',
+                    startText: '0',
+                    eqState: firstMatch ? 'true' : 'false'
+                });
+
+                if (firstMatch) {
+                    resultList.push({ start: 0, sub: s.slice(0, m) });
+                    pushStep({
+                        line: 37,
+                        phase: 'result.add(0) ★',
+                        narration: `Appends start index 0 ("${s.slice(0, m)}") to result → [0]!`,
+                        formulaBadge: 'ADD 0 ★',
+                        startText: '0',
+                        eqState: 'true',
+                        flightEvent: { kind: 'addMatch', startIdx: 0 }
+                    });
+                }
+
+                // Lines 41-56: Slide the window (for (int right = m; right < n; right++))
+                activePipe = 2;
+                for (let right = m; right < n; right++) {
+                    rightPtr = right;
+                    startVar = undefined;
+                    const outIdx = right - m;
+                    const inIdx = right;
+                    const startIdx = right - m + 1;
+                    const outCh = s[outIdx];
+                    const inCh = s[inIdx];
+                    const outB = outCh.charCodeAt(0) - 97;
+                    const inB = inCh.charCodeAt(0) - 97;
+
+                    leavingIdx = outIdx;
+                    enteringIdx = inIdx;
+                    winStart = outIdx;
+                    winEnd = right - 1;
+
+                    pushStep({
+                        line: 41,
+                        phase: `Slide Loop: right = ${right} (< ${n})`,
+                        narration: `Slide check: right = ${right} < ${n} is TRUE → remove s[${outIdx}]='${outCh}' (right − m) and add s[${inIdx}]='${inCh}' (right)!`,
+                        formulaBadge: `right = ${right}`,
+                        outText: `[${outIdx}] '${outCh}'`,
+                        inText: `[${inIdx}] '${inCh}'`,
+                        startText: '—'
+                    });
+
+                    // Line 44: window[s.charAt(right - m) - 'a']--;
+                    winArr[outB]--;
+                    winStart = startIdx;
+                    winEnd = right - 1;
+                    pushStep({
+                        line: 44,
+                        phase: `window['${outCh}']-- → ${winArr[outB]}`,
+                        narration: `Removes outgoing char: right - m = ${right} - ${m} = ${outIdx} → s[${outIdx}] = '${outCh}' → window[${outB}]-- (now ${winArr[outB]}).`,
+                        formulaBadge: `− '${outCh}' (→${winArr[outB]})`,
+                        outText: `[${outIdx}] '${outCh}' −1`,
+                        inText: `[${inIdx}] '${inCh}'`,
+                        startText: '—',
+                        subNote: `right − m = ${right} − ${m} = ${outIdx} → s[${outIdx}] = '${outCh}' ('${outCh}'−'a'=${outB}) → window[${outB}]-- = ${winArr[outB]}`,
+                        activeBucket: outB,
+                        bucketAction: 'dec',
+                        flightEvent: { kind: 'winDec', idx: outIdx, bucketIdx: outB, ch: outCh }
+                    });
+
+                    // Line 47: window[s.charAt(right) - 'a']++;
+                    winArr[inB]++;
+                    winStart = startIdx;
+                    winEnd = inIdx;
+                    const sameCharSwap = outCh === inCh;
+                    pushStep({
+                        line: 47,
+                        phase: `window['${inCh}']++ → ${winArr[inB]}`,
+                        narration: `Adds incoming char: s[${inIdx}] = '${inCh}' → window[${inB}]++ (now ${winArr[inB]}).${sameCharSwap ? ` Outgoing & incoming are both '${inCh}', so frequencies return to their previous values!` : ''}`,
+                        formulaBadge: `+ '${inCh}' (→${winArr[inB]})`,
+                        outText: `[${outIdx}] '${outCh}'`,
+                        inText: `[${inIdx}] '${inCh}' +1`,
+                        startText: '—',
+                        subNote: `right = ${inIdx} → s[${inIdx}] = '${inCh}' ('${inCh}'−'a'=${inB}) → window[${inB}]++ = ${winArr[inB]}${sameCharSwap ? ` (same char '${inCh}' out & in!)` : ''}`,
+                        activeBucket: inB,
+                        bucketAction: 'inc',
+                        flightEvent: { kind: 'winInc', idx: inIdx, bucketIdx: inB, ch: inCh }
+                    });
+
+                    // Line 50: int start = right - m + 1;
+                    startVar = startIdx;
+                    pushStep({
+                        line: 50,
+                        phase: `int start = ${right} - ${m} + 1 = ${startIdx}`,
+                        narration: `Computes window starting index: start = right - m + 1 = ${right} - ${m} + 1 = ${startIdx} (window "${s.slice(startIdx, inIdx + 1)}" has length ${inIdx} - ${startIdx} + 1 = ${m}).`,
+                        formulaBadge: `start = ${startIdx}`,
+                        outText: `[${outIdx}] '${outCh}'`,
+                        inText: `[${inIdx}] '${inCh}'`,
+                        startText: `${right}−${m}+1 = ${startIdx}`,
+                        startHighlighted: true,
+                        subNote: `Inclusive window [${startIdx}..${inIdx}]: size = ${inIdx} − ${startIdx} + 1 = ${m} ⇒ start = ${startIdx}`
+                    });
+
+                    // Line 53: if (Arrays.equals(target, window))
+                    const isMatch = arraysEqual(targetArr, winArr);
+                    pushStep({
+                        line: 53,
+                        phase: isMatch ? `Arrays.equals() → TRUE (start=${startIdx}) ★` : 'Arrays.equals() → false',
+                        narration: isMatch
+                            ? `MATCH ★! Every bucket in target[26] equals window[26] → "${s.slice(startIdx, inIdx + 1)}" is an anagram of "${p}"! Execute result.add(${startIdx}) on Line 54.`
+                            : `Mismatch: "${s.slice(startIdx, inIdx + 1)}" does not match "${p}"'s frequencies → continue sliding by 1.`,
+                        formulaBadge: isMatch ? `MATCH @${startIdx} ★` : 'MISMATCH ✗',
+                        outText: `[${outIdx}] '${outCh}'`,
+                        inText: `[${inIdx}] '${inCh}'`,
+                        startText: `${startIdx}`,
+                        eqState: isMatch ? 'true' : 'false'
+                    });
+
+                    if (isMatch) {
+                        resultList.push({ start: startIdx, sub: s.slice(startIdx, inIdx + 1) });
+                        pushStep({
+                            line: 54,
+                            phase: `result.add(${startIdx}) ★`,
+                            narration: `Appends start = ${startIdx} ("${s.slice(startIdx, inIdx + 1)}") to result → [${resultList.map((r) => r.start).join(', ')}]!`,
+                            formulaBadge: `ADD ${startIdx} ★`,
+                            outText: `[${outIdx}] '${outCh}'`,
+                            inText: `[${inIdx}] '${inCh}'`,
+                            startText: `${startIdx}`,
+                            eqState: 'true',
+                            flightEvent: { kind: 'addMatch', startIdx }
+                        });
+                    }
+                }
+
+                // Line 41: Slide loop exit
+                rightPtr = n;
+                startVar = undefined;
+                leavingIdx = -1;
+                enteringIdx = -1;
+                pushStep({
+                    line: 41,
+                    phase: `Slide Loop Exit (right = ${n} < ${n} False)`,
+                    narration: `All ${n - m + 1} length-${m} windows checked in O(n) time! Total anagrams found: ${resultList.length}.`,
+                    formulaBadge: `${resultList.length} found ✓`
+                });
+                rightPtr = undefined;
+
+                // Line 58: return result;
+                activePipe = 3;
+                winStart = -1;
+                winEnd = -1;
+                pushStep({
+                    line: 58,
+                    phase: `return [${resultList.map((r) => r.start).join(', ')}] ★`,
+                    narration: `Returns result list [${resultList.map((r) => r.start).join(', ')}] back to main()!`
+                });
+            }
+
+            // Pop findAnagrams() & print on Line 12
+            fnActive = false;
+            stdoutVal = `[${resultList.map((r) => r.start).join(', ')}]`;
+            pushStep({
+                line: 12,
+                phase: `Print ${stdoutVal} ★`,
+                narration: `findAnagrams() frame popped (target[26] & window[26] now GC-eligible)! main() prints ${stdoutVal} to stdout!`
+            });
+
+            // Line 13: main() returns
+            mainActive = false;
+            pushStep({ line: 13, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.' });
+
+            // Line 60: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 60,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims Heap memory! Anagram start indices for p="${p}" in s="${s}": ${stdoutVal} (O(n) time, O(1) aux space).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           6. GEOMETRY, POINTERS & PHYSICAL ELEMENT FLIGHTS
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getTile = (idx) => el.tapeStripInner.querySelector(`[data-sidx="${idx}"]`);
+            const getPatChip = (idx) => el.patternChipsHost.querySelector(`[data-pidx="${idx}"]`);
+            const getBucket = (bIdx) => el.twinBarsHost.querySelector(`[data-bidx="${bIdx}"]`);
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            // 1. Gliding Window Bracket [winStart .. winEnd]
+            if (!step.isDone && step.fnActive && step.winStart >= 0 && step.winEnd >= step.winStart && step.winEnd < step.n) {
+                const rL = getRelRect(getTile(step.winStart), el.tapeInnerWrap);
+                const rR = getRelRect(getTile(step.winEnd), el.tapeInnerWrap);
+                if (rL && rR) {
+                    const pad = 6;
+                    el.windowBracket.style.transform = `translate3d(${Math.round(rL.left - pad)}px, 0, 0)`;
+                    el.windowBracket.style.width = `${Math.round(rR.right - rL.left + pad * 2)}px`;
+                    el.windowBracket.style.opacity = '1';
+                    el.windowBracket.classList.toggle('is-match-win', step.eqState === 'true');
+                    el.windowBracket.classList.toggle('is-miss-win', step.eqState === 'false');
+                } else el.windowBracket.style.opacity = '0';
+            } else {
+                el.windowBracket.style.opacity = '0';
+            }
+
+            // 2. Non-colliding Top Pointers: start & right (merged cleanly when m == 1 so start == right!)
+            const hasStart = !step.isDone && step.fnActive && step.startVar !== undefined && step.startVar >= 0 && step.startVar < step.n;
+            const hasRight = !step.isDone && step.fnActive && step.enteringIdx >= 0 && step.enteringIdx < step.n;
+
+            if (hasStart && hasRight && step.startVar === step.enteringIdx) {
+                hide(el.ptrStart);
+                const rR = getRelRect(getTile(step.enteringIdx), el.tapeInnerWrap);
+                if (rR) {
+                    el.ptrRight.textContent = `start=right=${step.enteringIdx} ↓`;
+                    const pw = el.ptrRight.offsetWidth || 86;
+                    el.ptrRight.style.transform = `translate3d(${Math.round(rR.cx - pw / 2)}px, ${Math.round(rR.top - 25)}px, 0)`;
+                    el.ptrRight.style.opacity = '1';
+                } else hide(el.ptrRight);
+            } else {
+                if (hasStart) {
+                    const rS = getRelRect(getTile(step.startVar), el.tapeInnerWrap);
+                    if (rS) {
+                        el.ptrStart.textContent = `start=${step.startVar} ↓`;
+                        const pw = el.ptrStart.offsetWidth || 56;
+                        el.ptrStart.style.transform = `translate3d(${Math.round(rS.cx - pw / 2)}px, ${Math.round(rS.top - 25)}px, 0)`;
+                        el.ptrStart.style.opacity = '1';
+                    } else hide(el.ptrStart);
+                } else hide(el.ptrStart);
+
+                if (hasRight) {
+                    const rR = getRelRect(getTile(step.enteringIdx), el.tapeInnerWrap);
+                    if (rR) {
+                        el.ptrRight.textContent = step.activePipe === 1
+                            ? `i=${step.enteringIdx} ↓`
+                            : `right=${step.enteringIdx} (+in) ↓`;
+                        const pw = el.ptrRight.offsetWidth || 72;
+                        el.ptrRight.style.transform = `translate3d(${Math.round(rR.cx - pw / 2)}px, ${Math.round(rR.top - 25)}px, 0)`;
+                        el.ptrRight.style.opacity = '1';
+                    } else hide(el.ptrRight);
+                } else hide(el.ptrRight);
+            }
+
+            // 3. Bottom Pointer right - m (Outgoing)
+            if (!step.isDone && step.fnActive && step.leavingIdx >= 0 && step.leavingIdx < step.n) {
+                const rOut = getRelRect(getTile(step.leavingIdx), el.tapeInnerWrap);
+                if (rOut) {
+                    el.ptrOut.textContent = `↑ right−m=${step.leavingIdx} (−out)`;
+                    const pw = el.ptrOut.offsetWidth || 92;
+                    el.ptrOut.style.transform = `translate3d(${Math.round(rOut.cx - pw / 2)}px, ${Math.round(rOut.bottom + 17)}px, 0)`;
+                    el.ptrOut.style.opacity = '1';
+                } else hide(el.ptrOut);
+            } else hide(el.ptrOut);
+
+            // 4. Physical Curved Arcs & Flying Tokens
+            if (step.flightEvent) {
+                const { kind, idx, bucketIdx, ch, startIdx } = step.flightEvent;
+                const dur = Math.max(320, Math.round(680 / Math.min(speedMultiplier, 2.5)));
+
+                const launch = (rS, rD, mx, my, label, cls, stroke, marker) => {
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                        fill: 'none',
+                        stroke,
+                        'stroke-width': 2.3,
+                        class: 'arc-animated',
+                        'marker-end': `url(#${marker})`
+                    }));
+                    if (animate) {
+                        const tok = document.createElement('div');
+                        tok.className = `flying-token px-2.5 py-0.5 rounded-xl font-mono-code text-xs font-extrabold border-2 border-white shadow-xl whitespace-nowrap ${cls}`;
+                        tok.textContent = label;
+                        tok.style.left = '0px';
+                        tok.style.top = '0px';
+                        el.ghostLayer.appendChild(tok);
+
+                        const hw = tok.offsetWidth / 2;
+                        const hh = tok.offsetHeight / 2;
+                        const wa = tok.animate([
+                            { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                            { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.12)`, opacity: 1, offset: 0.55 },
+                            { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                        ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                        wa.onfinish = () => {
+                            const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+                            fade.onfinish = () => tok.remove();
+                        };
+                        activeAnimations.push(wa);
+                    }
+                };
+
+                if (kind === 'targetInc') {
+                    const rS = getRelRect(getPatChip(idx), el.visualCanvas);
+                    const rD = getRelRect(getBucket(bucketIdx) || el.freqVaultBox, el.visualCanvas);
+                    if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2 + 18, (rS.bottom + rD.top) / 2, `target['${ch}']++`, 'text-slate-950 bg-gradient-to-r from-purple-300 to-fuchsia-200', '#c084fc', 'arrowPurple');
+                } else if (kind === 'winInc') {
+                    const rS = getRelRect(getTile(idx), el.visualCanvas);
+                    const rD = getRelRect(getBucket(bucketIdx) || el.freqVaultBox, el.visualCanvas);
+                    if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2 + 16, (rS.bottom + rD.top) / 2, `+'${ch}'`, 'text-slate-950 bg-gradient-to-r from-emerald-300 to-teal-200', '#34d399', 'arrowEmerald');
+                } else if (kind === 'winDec') {
+                    const rS = getRelRect(getTile(idx), el.visualCanvas);
+                    const rD = getRelRect(getBucket(bucketIdx) || el.freqVaultBox, el.visualCanvas);
+                    if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2 - 16, (rS.bottom + rD.top) / 2, `−'${ch}'`, 'text-white bg-gradient-to-r from-rose-500 to-pink-500', '#fb7185', 'arrowRose');
+                } else if (kind === 'addMatch') {
+                    const rS = getRelRect(el.cardEqFormula, el.visualCanvas);
+                    const rD = getRelRect(el.resVaultBox, el.visualCanvas);
+                    if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2, (rS.bottom + rD.top) / 2, `add(${startIdx}) ★`, 'text-slate-950 bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-200', '#34d399', 'arrowEmerald');
+                }
+            }
+        }
+
+        /* =====================================================================
+           7. STAGE RENDERING
+           ===================================================================== */
+        function renderStage(step) {
+            // 1. 3-Stage Pipeline
+            [el.pipe1, el.pipe2, el.pipe3].forEach((node, idx) => {
+                const pNum = idx + 1;
+                if (step.activePipe === pNum && !step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-emerald-400 bg-emerald-500/20 text-emerald-100 font-bold transition-all';
+                } else if (step.activePipe > pNum || step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-sky-400/50 bg-sky-500/12 text-sky-200 font-semibold transition-all';
+                } else {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all';
+                }
+            });
+
+            // 2. Pattern p Chips Ribbon
+            if (!step.pLoaded) {
+                el.patternChipsHost.innerHTML = `<span class="text-slate-500 italic">pending</span>`;
+            } else {
+                el.patternChipsHost.innerHTML = step.p.split('').map((ch, idx) => {
+                    const pal = LIQUID_PALETTE[(charColorMap[ch] || 0) % LIQUID_PALETTE.length];
+                    const isAct = step.activePatIdx === idx;
+                    return `<span data-pidx="${idx}" class="px-2 py-0.5 rounded-lg border font-extrabold text-white text-[11px] transition-all ${isAct ? 'scale-110 ring-2 ring-purple-300' : ''}" style="background:${pal.bg};border-color:${pal.border};">${ch}</span>`;
+                }).join('');
+            }
+
+            // 3. String s Sliding-Window Tape
+            if (!step.sLoaded) {
+                el.tapeStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-6">Waiting to read String s...</div>`;
+            } else {
+                const codes = step.s.split('').map((c) => c.charCodeAt(0));
+                const minC = Math.min(...codes);
+                const maxC = Math.max(...codes);
+                const spanC = maxC - minC;
+                const tileH = viewMode === 'boxes' ? 'h-12' : 'h-[78px]';
+                const hasWin = !step.isDone && step.winStart >= 0 && step.winEnd >= step.winStart;
+
+                const matchedRanges = (step.isDone && step.resultList) ? step.resultList : [];
+                const inAnyFinalMatch = (idx) => matchedRanges.some((r) => idx >= r.start && idx < r.start + step.m);
+
+                el.tapeStripInner.innerHTML = step.s.split('').map((ch, idx) => {
+                    const pal = LIQUID_PALETTE[(charColorMap[ch] || 0) % LIQUID_PALETTE.length];
+                    const isLeave = !step.isDone && step.fnActive && step.leavingIdx === idx;
+                    const isEnter = !step.isDone && step.fnActive && step.enteringIdx === idx;
+                    const isStartFocus = !step.isDone && step.startHighlighted && step.startVar === idx;
+                    const isInWin = hasWin && idx >= step.winStart && idx <= step.winEnd;
+                    const isOut = hasWin && !isInWin && !isLeave && !isEnter;
+                    const isFinalHit = step.isDone && inAnyFinalMatch(idx);
+
+                    let cls = '';
+                    if (isFinalHit || (isInWin && step.eqState === 'true')) cls = 'is-match-tile';
+                    else if (isStartFocus) cls = 'is-start-focus';
+                    else if (isEnter) cls = 'is-entering';
+                    else if (isLeave) cls = 'is-leaving';
+                    else if (isOut) cls = 'is-outside';
+
+                    const pct = spanC === 0 ? 74 : Math.round(24 + ((ch.charCodeAt(0) - minC) / spanC) * 72);
+                    const sub = isLeave
+                        ? '−out'
+                        : (isStartFocus
+                            ? 'start'
+                            : (isEnter
+                                ? (step.activePipe === 1 ? '+init' : '+in')
+                                : (isFinalHit ? '★' : (isInWin ? 'win' : ''))));
+                    const subCol = isLeave
+                        ? 'text-rose-200'
+                        : (isEnter || isFinalHit ? 'text-emerald-200' : 'text-sky-200');
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${pal.bg};border-color:${pal.border};`;
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-sm font-extrabold text-white leading-none">${ch}</span>${sub ? `<span class="text-[7px] font-bold mt-1 ${subCol}">${sub}</span>` : ''}</div>`
+                        : `<div class="h-[22px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-xs font-extrabold text-white">${ch}</span><span class="text-[6.5px] font-bold mt-0.5 ${subCol}">${sub || ' '}</span></div>
+                           <div class="w-full h-[42px] shrink-0 flex items-end px-0.5"><div class="bulky-bar" style="height:${pct}%;background:${pal.bar};"></div></div>`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-sidx="${idx}" class="char-tile ${cls} w-[46px] sm:w-[52px] ${tileH} rounded-xl p-1 flex flex-col items-center justify-between" style="${boxStyle}">
+                                ${inner}
+                            </div>
+                            <span class="text-[8.5px] ${isStartFocus ? 'text-sky-300 font-bold' : (isEnter ? 'text-emerald-300 font-bold' : (isLeave ? 'text-rose-300 font-bold' : 'text-slate-400'))}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. True-to-Scale Twin Frequency Histogram (target[26] vs. window[26])
+            if (!step.targetArr || !step.winArr) {
+                el.twinBarsHost.innerHTML = `<div class="text-xs text-slate-500 italic py-5">${step.m > step.n ? 'Skipped — m > n O(1) early return!' : 'Waiting to allocate int[26] target &amp; int[26] window...'}</div>`;
+            } else {
+                const indices = freqDisplayMode === 'all26'
+                    ? Array.from({ length: 26 }, (_, k) => k)
+                    : activeBucketIndices;
+                const colW = freqDisplayMode === 'all26' ? 'w-11' : 'w-[66px] sm:w-[74px]';
+
+                el.twinBarsHost.innerHTML = indices.map((bIdx) => {
+                    const ch = String.fromCharCode(97 + bIdx);
+                    const tv = step.targetArr[bIdx];
+                    const wv = step.winArr[bIdx];
+                    const eq = tv === wv;
+                    const isAct = step.activeBucket === bIdx;
+
+                    let cls = !eq ? 'is-mismatch' : (tv > 0 ? 'is-equal-nonzero' : '');
+                    if (isAct && step.bucketAction === 'target') cls += ' is-active-target';
+                    else if (isAct && step.bucketAction === 'inc') cls += ' is-active-inc';
+                    else if (isAct && step.bucketAction === 'dec') cls += ' is-active-dec';
+
+                    // True-to-scale height (0 -> 0%, count -> exact proportion of maxFreqScale!)
+                    const tPct = tv > 0 ? Math.max(8, Math.round((tv / maxFreqScale) * 96)) : 0;
+                    const wPct = wv > 0 ? Math.max(8, Math.round((wv / maxFreqScale) * 96)) : 0;
+                    const tBg = 'linear-gradient(180deg, rgba(196,181,253,0.96), rgba(139,92,246,0.86) 55%, rgba(91,33,182,0.96))';
+                    const wBg = eq
+                        ? 'linear-gradient(180deg, rgba(110,231,183,0.96), rgba(16,185,129,0.86) 55%, rgba(4,120,87,0.96))'
+                        : 'linear-gradient(180deg, rgba(253,164,175,0.96), rgba(244,63,94,0.86) 55%, rgba(159,18,57,0.96))';
+
+                    const statusBadge = !eq
+                        ? `<span class="text-rose-300 font-extrabold">≠</span>`
+                        : (tv > 0 ? `<span class="text-emerald-300 font-extrabold">✓</span>` : `<span class="text-slate-600">·</span>`);
+
+                    return `
+                        <div data-bidx="${bIdx}" class="twin-bucket ${cls} ${colW} p-1.5 flex flex-col items-center gap-1 shrink-0">
+                            <div class="w-full flex items-center justify-between text-[10px] font-bold px-0.5">
+                                <span class="text-white">'${ch}'</span>
+                                ${statusBadge}
+                            </div>
+                            <div class="twin-bar-well">
+                                <div class="w-full h-full flex items-end">${tPct > 0 ? `<div class="bulky-bar" style="height:${tPct}%;background:${tBg};"></div>` : ''}</div>
+                                <div class="w-full h-full flex items-end">${wPct > 0 ? `<div class="bulky-bar" style="height:${wPct}%;background:${wBg};"></div>` : ''}</div>
+                            </div>
+                            <div class="w-full flex items-center justify-between text-[9px] font-bold px-0.5">
+                                <span class="text-purple-200">${tv}</span>
+                                <span class="${eq ? 'text-emerald-200' : 'text-rose-300'}">${wv}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 5. Fixed-Header 3-Formula & Substitution Proof Box
+            el.formulaBadge.textContent = step.formulaBadge;
+            el.valOutFormula.textContent = step.outText;
+            el.valInFormula.textContent = step.inText;
+            el.valStartFormula.textContent = step.startText;
+
+            el.cardStartFormula.className = step.startHighlighted
+                ? 'rounded-xl px-2 py-1.5 bg-sky-500/20 border-2 border-sky-400'
+                : 'rounded-xl px-2 py-1.5 bg-slate-950/75 border border-sky-400/35';
+
+            el.valEqFormula.textContent = step.eqState === 'true'
+                ? 'TRUE ★'
+                : (step.eqState === 'false' ? 'FALSE ✗' : '—');
+            el.cardEqFormula.className = step.eqState === 'true'
+                ? 'rounded-xl px-2 py-1.5 bg-emerald-500/20 border-2 border-emerald-400'
+                : (step.eqState === 'false'
+                    ? 'rounded-xl px-2 py-1.5 bg-rose-500/15 border-2 border-rose-400/75'
+                    : 'rounded-xl px-2 py-1.5 bg-slate-950/75 border border-purple-400/35');
+            el.valEqFormula.className = step.eqState === 'true'
+                ? 'text-xs font-extrabold text-emerald-200 mt-0.5'
+                : (step.eqState === 'false' ? 'text-xs font-extrabold text-rose-200 mt-0.5' : 'text-xs font-extrabold text-slate-300 mt-0.5');
+
+            let proofHtml = '';
+            if (step.subNote) {
+                proofHtml += `<div class="text-sky-200">📐 <strong>Substitution:</strong> ${escapeHtml(step.subNote)}</div>`;
+            }
+            if (step.diffInfo && step.targetArr && step.winArr) {
+                const { matched, mismatched, isEqual } = step.diffInfo;
+                proofHtml += isEqual
+                    ? `<div><strong class="text-emerald-300">All 26 counts match!</strong> ${matched.join(' · ')} ⇒ <strong class="text-emerald-200">Arrays.equals(target, window) == true ★</strong></div>`
+                    : `<div><strong class="text-rose-300">Mismatching slots:</strong> ${mismatched.join(' · ')}${matched.length ? ` <span class="text-slate-500">|</span> <span class="text-emerald-300/80">Matched: ${matched.join(', ')}</span>` : ''}</div>`;
+            } else if (!proofHtml) {
+                proofHtml = '<div>An anagram match occurs iff every letter slot in <code>target[0..25]</code> equals <code>window[0..25]</code>!</div>';
+            }
+            el.diffProofLine.innerHTML = proofHtml;
+
+            // 6. Output List<Integer> result Vault
+            const res = step.resultList;
+            if (!res) {
+                el.resListBadge.textContent = 'not allocated';
+                el.resChipsHost.innerHTML = `<span class="text-[11px] text-slate-500 italic">Not yet allocated</span>`;
+            } else if (!res.length) {
+                el.resListBadge.textContent = '[] (0 matches)';
+                el.resChipsHost.innerHTML = `<span class="text-[11px] text-slate-500 italic">[] — matched start indices (start = right − m + 1) will glide here...</span>`;
+            } else {
+                el.resListBadge.textContent = `[${res.map((r) => r.start).join(', ')}] (${res.length} match${res.length === 1 ? '' : 'es'})`;
+                el.resChipsHost.innerHTML = res.map((r) => `
+                    <span class="px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-100 font-bold">
+                        ${r.start} <span class="text-emerald-300/80 text-[10.5px]">("${escapeHtml(r.sub)}")</span> ★
+                    </span>
+                `).join('');
+            }
+        }
+
+        /* =====================================================================
+           8. LIVE 2-FRAME CALL STACK & HEAP MEMORY DIAGRAM (CLEAN LABELS!)
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memAuxInts.textContent = mem.auxInts;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n + m) — s(${cfg.s.length}), p(${cfg.p.length})`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        JVM process exited — Call Stack unloaded (0 frames).
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/55 bg-emerald-500/8' : 'border-indigo-400/30 opacity-85';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-2.5 flex flex-col gap-1.5 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[8.5px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'amber'
+                                                ? 'border-amber-400/65 bg-amber-500/10'
+                                                : (v.tone === 'sky'
+                                                    ? 'border-sky-400/65 bg-sky-500/10'
+                                                    : 'border-white/10')));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="${v.isRef ? 'col-span-full ' : ''}flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                const toneMap = {
+                    sky: 'border-sky-400/45 bg-sky-500/10',
+                    purple: 'border-purple-400/45 bg-purple-500/10',
+                    emerald: 'border-emerald-400/45 bg-emerald-500/10'
+                };
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2 ${!obj.reachable ? 'opacity-50 border-slate-700 bg-slate-900/50' : (toneMap[obj.tone] || toneMap.sky)}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-bold text-slate-100 text-[10px] truncate">${obj.title}</span>
+                            <span class="text-[7.5px] px-1 py-0.5 rounded bg-slate-950/70 text-slate-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[9.5px] text-slate-200 mt-0.5 break-all">${escapeHtml(obj.detail)}</div>
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowPurple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#c084fc" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isPurple = targetId === 'heap-p' || targetId === 'heap-target';
+                const isEmerald = targetId === 'heap-res' || targetId === 'heap-win';
+                const color = isEmerald ? '#34d399' : (isPurple ? '#c084fc' : '#38bdf8');
+                const marker = isEmerald ? 'memArrowEmerald' : (isPurple ? 'memArrowPurple' : 'memArrowSky');
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.6,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 2.9, fill: color }));
+            });
+        }
+
+        /* =====================================================================
+           9. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'findAnagrams()' : (s.mainActive ? 'main()' : 'none');
+            const resText = s.resultList ? `[${s.resultList.map((r) => r.start).join(', ')}]` : '[]';
+            const winSub = (s.winStart >= 0 && s.winEnd >= s.winStart) ? `"${s.s.slice(s.winStart, s.winEnd + 1)}"` : '—';
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeWinTop.textContent = s.winStart >= 0 ? `win [${s.winStart}..${s.winEnd}] ${winSub}` : 'window: —';
+            el.badgeResTop.textContent = `result: ${resText}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiRightStart.textContent = s.rightPtr !== undefined
+                ? `r=${s.rightPtr}${s.startVar !== undefined ? ` · s=${s.startVar}` : ''}`
+                : (s.iPtr !== undefined ? `init i=${s.iPtr}` : '—');
+            el.kpiRightSub.textContent = s.winStart >= 0 ? `win ${winSub}` : `n=${s.n}, m=${s.m}`;
+            if (s.line === 50) {
+                el.kpiRightCard.classList.remove('flash-pop');
+                void el.kpiRightCard.offsetWidth;
+                el.kpiRightCard.classList.add('flash-pop');
+            }
+
+            el.kpiSlide.textContent = (s.leavingIdx >= 0 && s.enteringIdx >= 0)
+                ? `−'${s.s[s.leavingIdx]}' / +'${s.s[s.enteringIdx]}'`
+                : (s.enteringIdx >= 0 ? `+'${s.s[s.enteringIdx]}'` : '—');
+            if (s.flightEvent?.kind === 'winDec' || s.flightEvent?.kind === 'winInc') {
+                el.kpiSlideCard.classList.remove('flash-pop');
+                void el.kpiSlideCard.offsetWidth;
+                el.kpiSlideCard.classList.add('flash-pop');
+            }
+
+            el.kpiEq.textContent = s.eqState === 'true' ? 'TRUE ★' : (s.eqState === 'false' ? 'false' : '—');
+            el.kpiEq.className = s.eqState === 'true'
+                ? 'font-mono-code text-xs sm:text-sm font-bold text-emerald-300 mt-1 truncate'
+                : (s.eqState === 'false'
+                    ? 'font-mono-code text-xs sm:text-sm font-bold text-rose-300 mt-1 truncate'
+                    : 'font-mono-code text-xs sm:text-sm font-bold text-purple-200 mt-1 truncate');
+            if (s.eqState) {
+                el.kpiEqCard.classList.remove('flash-pop');
+                void el.kpiEqCard.offsetWidth;
+                el.kpiEqCard.classList.add('flash-pop');
+            }
+
+            el.kpiResult.textContent = s.stdoutVal ?? resText;
+            el.kpiResultSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : 'Start indices';
+            if (s.flightEvent?.kind === 'addMatch' || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.tapeTitle.textContent = `String s = "${s.s}" (n = ${s.n}, m = ${s.m})`;
+            el.freqTitle.textContent = freqDisplayMode === 'all26'
+                ? 'Twin Frequency Arrays — All 26 Letters (target vs. window)'
+                : `Twin Frequency Arrays — Active Letters (${activeBucketIndices.length} slots · target vs. window)`;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `s = "${cfg.s}" | p = "${cfg.p}"`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent?.kind === 'addMatch'
+                ? 920
+                : (curr?.flightEvent ? 560 : 380);
+            const delay = Math.max(65, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            cfg = { s: nextCfg.s, p: nextCfg.p };
+            buildColorAndScale(cfg);
+            el.customS.value = cfg.s;
+            el.customP.value = cfg.p;
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(cfg);
+            el.tapeScrollBox.scrollLeft = 0;
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : (p.badge.includes('★')
+                                        ? 'bg-purple-500/20 text-purple-200 border border-purple-400/40'
+                                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>s = "${escapeHtml(p.s)}", p = "${escapeHtml(p.p)}"</div>
+                            <div class="text-emerald-300 font-bold">Output: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                el.tapeScrollBox.scrollLeft = 0;
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            document.querySelectorAll('.freq-mode-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    freqDisplayMode = btn.dataset.freqmode;
+                    document.querySelectorAll('.freq-mode-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const sVal = el.customS.value.trim().toLowerCase();
+                const pVal = el.customP.value.trim().toLowerCase();
+                if (!/^[a-z]{1,14}$/.test(sVal)) {
+                    showError('Please enter 1 to 14 lowercase English letters (a–z) for s.');
+                    return;
+                }
+                if (!/^[a-z]{1,10}$/.test(pVal)) {
+                    showError('Please enter 1 to 10 lowercase English letters (a–z) for p.');
+                    return;
+                }
+                loadDataset({ s: sVal, p: pVal });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+        });
+    </script>
+</body>
+</html>

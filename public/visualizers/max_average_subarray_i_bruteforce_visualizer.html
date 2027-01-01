@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>643. Maximum Average Subarray I (Brute Force — O(n × k) Time, O(1) Space) — Interactive Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.15), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(245, 158, 11, 0.32));
+            border: 1px solid rgba(125, 211, 252, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Active Subarray Window Bracket [i .. i + k - 1] */
+        .window-bracket {
+            position: absolute;
+            top: 24px;
+            bottom: 24px;
+            left: 0;
+            border-radius: 18px;
+            border: 1.5px dashed rgba(56, 189, 248, 0.72);
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.11), rgba(245, 158, 11, 0.06));
+            pointer-events: none;
+            z-index: 5;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), width 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+        .window-bracket.is-best-win {
+            border-color: rgba(52, 211, 153, 0.88);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.15), rgba(56, 189, 248, 0.06));
+        }
+
+        /* Signed Liquid-Glass Array Tiles */
+        .arr-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.78));
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.28s ease;
+        }
+        .arr-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .arr-tile.is-outside {
+            opacity: 0.44;
+            filter: saturate(0.6);
+        }
+        .arr-tile.is-in-win {
+            border-color: rgba(125, 211, 252, 0.65);
+        }
+        .arr-tile.is-ptr-j {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.66) !important;
+            transform: translateY(-6px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 26;
+        }
+        .arr-tile.is-best-tile {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.62) !important;
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 24;
+        }
+
+        /* Signed 0-Baseline Liquid Bar Well */
+        .signed-bar-well {
+            width: 100%;
+            height: 54px;
+            display: flex;
+            flex-direction: column;
+            padding: 0 2px;
+        }
+        .signed-pos-zone {
+            height: 50%;
+            display: flex;
+            align-items: flex-end;
+        }
+        .signed-zero-line {
+            width: 100%;
+            height: 2px;
+            background: rgba(148, 163, 184, 0.52);
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .signed-neg-zone {
+            height: 50%;
+            display: flex;
+            align-items: flex-start;
+            padding-top: 1px;
+        }
+        .bulky-bar-pos {
+            position: relative;
+            width: 100%;
+            border-radius: 7px 7px 3px 3px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.42), 0 4px 10px rgba(2, 6, 23, 0.42);
+            transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bulky-bar-pos::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .bulky-bar-neg {
+            position: relative;
+            width: 100%;
+            border-radius: 3px 3px 7px 7px;
+            overflow: hidden;
+            box-shadow: inset 0 -2px 4px rgba(255, 255, 255, 0.32), 0 4px 10px rgba(244, 63, 94, 0.35);
+            transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Gliding Pointers */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 560px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.9px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.8px;
+            line-height: 1.56;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(245, 158, 11, 0.15));
+            border-left-color: #38bdf8;
+            box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #7dd3fc; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #34d399);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.42s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-amber-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-sky-500/20 shrink-0">
+                        Σ/k
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-emerald-200 bg-clip-text text-transparent truncate">
+                            643. Maximum Average Subarray I — Approach 1: Brute Force
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                            <span>Check Every Length-k Window [i..i+k−1] • (double) sum / k • O(n × k) Time • O(1) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeMaxTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    maxAvg: —
+                </span>
+                <span id="badgeOutTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    stdout: pending
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM ARRAY / k INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-sky-400 min-w-[280px]">
+                        <option value="0">1: Supplied Example 1 ([1, 12, -5, -6, 50, 3], k = 4 → 12.75000)</option>
+                        <option value="1">2: Supplied Example 2 ([5], k = 1 → 5.00000)</option>
+                        <option value="2">3: All Negatives — Why -∞! ([-5, -2, -8, -1, -4], k = 2 → -2.50000)</option>
+                        <option value="3">4: Full Array Window k == n ([4, -1, 2, 1], k = 4 → 1.50000)</option>
+                        <option value="4">5: Single Element Windows k = 1 ([-3, 7, 2, 9, -4], k = 1 → 9.00000)</option>
+                        <option value="5">6: Heavy Overlap Showcase ([2, 4, 6, 8, 10, 12], k = 3 → 10.00000)</option>
+                        <option value="6">7: Edge — All Zeros ([0, 0, 0, 0], k = 2 → 0.00000)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">nums (1–8 ints):</span>
+                    <input id="customArr" type="text" value="1, 12, -5, -6, 50, 3" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-40 sm:w-48 outline-none focus:border-sky-400" aria-label="Integer array nums" />
+                    <span class="text-amber-300 font-semibold">k:</span>
+                    <input id="customK" type="number" min="1" max="8" value="4" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-14 outline-none focus:border-amber-400" aria-label="Window length k" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Run Brute Force
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): VISUALIZATION & VARIABLE TRACKING -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiICard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>WINDOW [i..]</span>
+                            <span class="text-sky-400 text-xs">k</span>
+                        </div>
+                        <div id="kpiWin" class="font-mono-code text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiWinSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">i ≤ n − k</div>
+                    </div>
+
+                    <div id="kpiSumCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>j / sum</span>
+                            <span class="text-amber-400 text-xs">Σ</span>
+                        </div>
+                        <div id="kpiSum" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiSumSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">0 total adds</div>
+                    </div>
+
+                    <div id="kpiAvgCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>AVERAGE</span>
+                            <span class="text-purple-300 text-xs">÷k</span>
+                        </div>
+                        <div id="kpiAvg" class="font-mono-code text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiAvgSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">(double) sum / k</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>MAX AVG ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">max</span>
+                        </div>
+                        <div id="kpiMax" class="font-mono-code text-sm sm:text-base font-bold text-emerald-300 mt-1 truncate">—</div>
+                        <div id="kpiMaxSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(n × k) · O(1)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sky-300 text-sm">Σ/k</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Signed Array nums[] with Length-k Window, Redundant-Add Tracker &amp; Average Vault
+                            </h2>
+                        </div>
+                        <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                            <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                            <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                            <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: SIGNED int[] nums TAPE WITH WINDOW BRACKET [i..i+k-1] & GLIDING i / j POINTERS -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="arrTitle">int[] nums = [1, 12, -5, -6, 50, 3] (n = 6, k = 4)</span>
+                                    </span>
+                                    <span id="arrStatus" class="text-amber-300 font-semibold">Ready</span>
+                                </div>
+                                <div class="stream-scroll px-3 py-3 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[196px] flex items-center">
+                                    <div id="arrInnerWrap" class="relative mx-auto w-max pt-9 pb-9 px-4">
+                                        <div id="windowBracket" class="window-bracket opacity-0"></div>
+                                        <div id="ptrI" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">i ↓</div>
+                                        <div id="ptrJ" class="ptr-pill opacity-0 px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-amber-500/30 border border-amber-300 text-amber-100 shadow-lg shadow-amber-500/30">↑ j</div>
+                                        <div id="arrStripInner" class="relative z-10 flex items-end gap-3 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART B: LIVE WINDOW SUM & (double) AVERAGE CHAMBER -->
+                            <div id="calcChamberBox" class="glass-subcard rounded-2xl p-3 border border-purple-400/30 space-y-2 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                                    <span class="text-purple-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                        <span>Window Sum, Floating-Point Average &amp; Math.max Gate</span>
+                                    </span>
+                                    <span id="calcBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Idle</span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-center">
+                                    <div id="cardSumBox" class="sm:col-span-4 rounded-xl px-2.5 py-2 bg-slate-950/75 border border-amber-400/30">
+                                        <div class="text-[9px] text-amber-300 font-bold">int sum (Window)</div>
+                                        <div id="valWinSum" class="text-sm font-extrabold text-white mt-0.5">—</div>
+                                    </div>
+                                    <div id="cardAvgBox" class="sm:col-span-4 rounded-xl px-2.5 py-2 bg-slate-950/75 border border-purple-400/35">
+                                        <div class="text-[9px] text-purple-300 font-bold">(double) sum / k</div>
+                                        <div id="valWinAvg" class="text-sm font-extrabold text-purple-200 mt-0.5">—</div>
+                                    </div>
+                                    <div id="cardMaxBox" class="sm:col-span-4 rounded-xl px-2.5 py-2 bg-slate-950/75 border border-emerald-400/35">
+                                        <div class="text-[9px] text-emerald-300 font-bold">maxAverage</div>
+                                        <div id="valMaxAvg" class="text-sm font-extrabold text-emerald-200 mt-0.5">—</div>
+                                    </div>
+                                </div>
+
+                                <div id="calcFormulaLine" class="text-[11px] text-slate-300 bg-slate-950/65 rounded-lg px-2.5 py-1.5 border border-white/10 truncate">
+                                    sum = 0 → add all k elements → average = (double) sum / k → Math.max(maxAverage, average)
+                                </div>
+                            </div>
+
+                            <!-- PART C: EVALUATED WINDOWS LEADERBOARD & REDUNDANCY TRACKER -->
+                            <div id="ledgerVaultBox" class="glass-subcard rounded-2xl p-3 border border-emerald-400/30 space-y-2 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10.5px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span>Evaluated Length-k Windows (Notice Repeated Element Additions!)</span>
+                                    </span>
+                                    <span id="totalAddsPill" class="px-2.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold text-amber-200">0 additions</span>
+                                </div>
+                                <div id="windowsLedgerHost" class="flex flex-wrap items-center gap-2 min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 font-mono-code text-[11px]">
+                                    <span class="text-slate-500 italic">Each length-k window's sum and average will log here...</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG Arcs Overlay -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying Elements Layer -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Narration Footer -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">printf("%.5f%n")</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">nums = [1, 12, -5, -6, 50, 3], k = 4</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to test every contiguous subarray of length k, sum its elements with inner loop j, compute (double) sum / k, and track maxAverage!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Line 23
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → findMaxAverage) &amp; Heap
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts depend on JVM compressed OOPs and object headers). Only the input array <code class="font-mono-code text-sky-300">int[] nums</code> lives on the Heap—<strong>0 auxiliary Heap objects</strong> are allocated, keeping auxiliary space strictly <code class="font-mono-code text-emerald-300">O(1)</code>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Aux Heap Allocs: <strong class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — int[6] nums</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — scalars only</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — primitive double</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[210px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Input Array Only (0 Aux Objects)</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Explanation &amp; Walkthrough
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Trade-offs, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: VERBATIM PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">643. Maximum Average Subarray I</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/35">Approach 1: Brute Force • O(n × k) Time • O(1) Space</span>
+                    </div>
+                    <p>
+                        You are given an integer array <code class="font-mono-code text-sky-300">nums</code> consisting of <code class="font-mono-code">n</code> elements, and an integer <code class="font-mono-code text-amber-300">k</code>.
+                        Find a contiguous subarray whose length is equal to <code class="font-mono-code">k</code> that has the maximum average value and return this value. Any answer with a calculation error less than <code class="font-mono-code">10⁻⁵</code> will be accepted.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>
+                            <div><strong>Example 1:</strong> Input: <code class="text-white">nums = [1, 12, -5, -6, 50, 3], k = 4</code> → Output: <strong class="text-emerald-300">12.75000</strong></div>
+                            <div class="text-slate-400 pl-2">Explanation: Maximum average is (12 - 5 - 6 + 50) / 4 = 51 / 4 = 12.75.</div>
+                        </div>
+                        <div>
+                            <div><strong>Example 2:</strong> Input: <code class="text-white">nums = [5], k = 1</code> → Output: <strong class="text-emerald-300">5.00000</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 font-mono-code text-slate-300 text-[11px]">
+                            <li>n == nums.length</li>
+                            <li>1 &le; k &le; n &le; 10⁵</li>
+                            <li>-10⁴ &le; nums[i] &le; 10⁴</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-amber-300 uppercase tracking-wider mb-1">Brute Force Algorithm (Supplied)</div>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-300 text-[11px]">
+                            <li>Start from index 0.</li>
+                            <li>Calculate the sum of the next <code class="font-mono-code">k</code> elements.</li>
+                            <li>Calculate their average.</li>
+                            <li>Update the maximum average.</li>
+                            <li>Move the starting index forward and repeat.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: EXPLANATION & WALKTHROUGH -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Key Details in the Java Implementation</h3>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong class="text-rose-300">Why <code class="font-mono-code">Double.NEGATIVE_INFINITY</code> (not <code class="font-mono-code">0</code>):</strong> Since <code class="font-mono-code">nums[i]</code> can be negative down to <code class="font-mono-code">-10⁴</code>, every window average could be negative (try <strong>Test Case 3</strong>!). Initializing to <code class="font-mono-code">0</code> would return the wrong answer <code class="font-mono-code">0.0</code>!</li>
+                        <li><strong class="text-purple-300">Why <code class="font-mono-code">(double) sum / k</code>:</strong> Both <code class="font-mono-code">sum</code> and <code class="font-mono-code">k</code> are <code class="font-mono-code">int</code>s. Without casting <code class="font-mono-code">(double)</code> first, Java performs integer division (<code class="font-mono-code">51 / 4 = 12</code> instead of <code class="font-mono-code">12.75</code>)!</li>
+                        <li><strong class="text-amber-300">Why the loop stops at <code class="font-mono-code">nums.length - k</code>:</strong> Starting at any index <code class="font-mono-code">&gt; n - k</code> would have fewer than <code class="font-mono-code">k</code> elements remaining and throw <code class="font-mono-code">ArrayIndexOutOfBoundsException</code>.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Walkthrough (Example 1: [1, 12, -5, -6, 50, 3], k = 4)</h3>
+                    <div class="text-xs font-mono-code space-y-1.5 text-slate-300">
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-sky-400/35">i = 0 [0..3]: 1 + 12 + (-5) + (-6) = <strong>2</strong> → avg = 2.0 / 4 = <strong>0.50000</strong> (max = 0.5)</div>
+                        <div class="p-1.5 rounded bg-emerald-500/12 border border-emerald-400/45">i = 1 [1..4]: 12 + (-5) + (-6) + 50 = <strong>51</strong> → avg = 51.0 / 4 = <strong class="text-emerald-300">12.75000 ★</strong> (max = 12.75)</div>
+                        <div class="p-1.5 rounded bg-slate-950/60 border border-white/10">i = 2 [2..5]: (-5) + (-6) + 50 + 3 = <strong>42</strong> → avg = 42.0 / 4 = <strong>10.50000</strong> (keep 12.75)</div>
+                        <div class="p-1.5 rounded bg-amber-500/12 border border-amber-400/35">Notice: elements <code>-5</code> &amp; <code>-6</code> were added <strong>3 times</strong>! Total = 12 additions.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: TRADE-OFFS, COMPLEXITY & PROOF -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Why Brute Force Is Slow vs. Sliding Window</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-amber-300">Brute Force (Used here):</strong> Recalculates the sum of <code class="font-mono-code">k</code> elements from scratch for every starting index <code class="font-mono-code">i</code>—re-adding the <code class="font-mono-code">k - 1</code> overlapping elements over and over. With <code class="font-mono-code">n = 10⁵, k = 5×10⁴</code>, that's <code class="font-mono-code">2.5 × 10⁹</code> operations (TLE!).</li>
+                        <li><strong class="text-emerald-300">Fixed-Size Sliding Window (<code class="font-mono-code">O(n)</code>):</strong> Updates the window sum in <code class="font-mono-code">O(1)</code> via <code class="font-mono-code">sum += nums[i] - nums[i - k]</code>, doing only <code class="font-mono-code">n</code> operations total!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-amber-300">O((n − k + 1) × k) = O(n × k)</div>
+                            <p class="text-slate-400 mt-0.5">There are <code class="font-mono-code">n - k + 1</code> windows, and each inner loop performs <code class="font-mono-code">k</code> additions (worst case <code class="font-mono-code">O(n²)</code> when <code class="font-mono-code">k ≈ n / 2</code>).</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">Only primitive scalar variables (<code class="font-mono-code">maxAverage</code>, <code class="font-mono-code">i</code>, <code class="font-mono-code">j</code>, <code class="font-mono-code">sum</code>, <code class="font-mono-code">average</code>) on the Call Stack.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Exhaustive Loop Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant before outer iteration i (0 &le; i &le; n − k + 1):</strong> <code>maxAverage</code> equals the maximum average among all contiguous subarrays of length <code>k</code> starting at indices <code>0, 1, …, i − 1</code>.
+                    </p>
+                    <p class="text-slate-300">
+                        <strong>Initialization:</strong> At <code class="font-mono-code">i = 0</code>, <code class="font-mono-code">maxAverage = -∞</code> is smaller than every finite average. <strong>Maintenance:</strong> The inner loop computes the exact sum of <code class="font-mono-code">nums[i .. i+k-1]</code>, divides by <code class="font-mono-code">k</code> in floating point, and updates <code class="font-mono-code">maxAverage</code>. <strong>Termination:</strong> After <code class="font-mono-code">i = n - k</code>, every valid length-<code class="font-mono-code">k</code> subarray has been evaluated!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (30 LINES, PRESERVED VERBATIM)
+           ===================================================================== */
+        const JAVA_CODE_LINES = [
+            'public class Main {',
+            '',
+            '    public static double findMaxAverage(int[] nums, int k) {',
+            '',
+            '        double maxAverage = Double.NEGATIVE_INFINITY;',
+            '',
+            '        for (int i = 0; i <= nums.length - k; i++) {',
+            '',
+            '            int sum = 0;',
+            '',
+            '            for (int j = i; j < i + k; j++) {',
+            '                sum += nums[j];',
+            '            }',
+            '',
+            '            double average = (double) sum / k;',
+            '',
+            '            maxAverage = Math.max(maxAverage, average);',
+            '        }',
+            '',
+            '        return maxAverage;',
+            '    }',
+            '',
+            '    public static void main(String[] args) {',
+            '',
+            '        int[] nums = {1, 12, -5, -6, 50, 3};',
+            '        int k = 4;',
+            '',
+            '        System.out.printf("%.5f%n", findMaxAverage(nums, k));',
+            '    }',
+            '}'
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. [1, 12, -5, -6, 50, 3], k = 4 → 12.75000',
+                nums: [1, 12, -5, -6, 50, 3], k: 4,
+                expected: '12.75000',
+                why: 'Tests mixed positives and negatives: window [1..4] sums to 51 → 51 / 4 = 12.75. Also shows elements -5 and -6 added 3 times!',
+                how: 'Returns 12.75000 in 12 total additions.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. [5], k = 1 → 5.00000',
+                nums: [5], k: 1,
+                expected: '5.00000',
+                why: 'Minimum constraint boundary (n = 1, k = 1): exactly 1 window [0..0] evaluated.',
+                how: 'Returns 5.00000 in 1 addition.'
+            },
+            {
+                id: 2,
+                badge: 'Why -Infinity! ★',
+                title: '3. All Negatives ([-5, -2, -8, -1, -4], k = 2 → -2.50000)',
+                nums: [-5, -2, -8, -1, -4], k: 2,
+                expected: '-2.50000',
+                why: 'Proves why maxAverage MUST start at Double.NEGATIVE_INFINITY (not 0): every average is negative, and window [3..4] (-5 / 2 = -2.5) beats -∞!',
+                how: 'Returns -2.50000.'
+            },
+            {
+                id: 3,
+                badge: 'Derived Edge Case',
+                title: '4. Full Array k == n ([4, -1, 2, 1], k = 4 → 1.50000)',
+                nums: [4, -1, 2, 1], k: 4,
+                expected: '1.50000',
+                why: 'When k == n, outer loop runs only once (i = 0 <= 0) and computes the average of the entire array (6 / 4 = 1.5).',
+                how: 'Returns 1.50000.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. k = 1 ([-3, 7, 2, 9, -4], k = 1 → 9.00000)',
+                nums: [-3, 7, 2, 9, -4], k: 1,
+                expected: '9.00000',
+                why: 'When k = 1, maximum average subarray reduces to finding the maximum single element in nums[].',
+                how: 'Returns 9.00000.'
+            },
+            {
+                id: 5,
+                badge: 'Overlap Showcase',
+                title: '6. Heavy Redundancy ([2, 4, 6, 8, 10, 12], k = 3 → 10.00000)',
+                nums: [2, 4, 6, 8, 10, 12], k: 3,
+                expected: '10.00000',
+                why: 'Every window improves maxAverage; middle elements 6 and 8 are re-added 3 times (12 additions vs 6 in Sliding Window!).',
+                how: 'Returns 10.00000.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. All Zeros ([0, 0, 0, 0], k = 2 → 0.00000)',
+                nums: [0, 0, 0, 0], k: 2,
+                expected: '0.00000',
+                why: 'First window beats -∞ with 0.0; subsequent identical 0.0 windows leave maxAverage unchanged.',
+                how: 'Returns 0.00000.'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let cfg = { nums: [...PRESETS[0].nums], k: PRESETS[0].k };
+        let maxAbsVal = 50;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeMaxTop: document.getElementById('badgeMaxTop'),
+            badgeOutTop: document.getElementById('badgeOutTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customArr: document.getElementById('customArr'),
+            customK: document.getElementById('customK'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiICard: document.getElementById('kpiICard'),
+            kpiWin: document.getElementById('kpiWin'),
+            kpiWinSub: document.getElementById('kpiWinSub'),
+            kpiSumCard: document.getElementById('kpiSumCard'),
+            kpiSum: document.getElementById('kpiSum'),
+            kpiSumSub: document.getElementById('kpiSumSub'),
+            kpiAvgCard: document.getElementById('kpiAvgCard'),
+            kpiAvg: document.getElementById('kpiAvg'),
+            kpiAvgSub: document.getElementById('kpiAvgSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiMax: document.getElementById('kpiMax'),
+            kpiMaxSub: document.getElementById('kpiMaxSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            arrTitle: document.getElementById('arrTitle'),
+            arrStatus: document.getElementById('arrStatus'),
+            arrInnerWrap: document.getElementById('arrInnerWrap'),
+            windowBracket: document.getElementById('windowBracket'),
+            ptrI: document.getElementById('ptrI'),
+            ptrJ: document.getElementById('ptrJ'),
+            arrStripInner: document.getElementById('arrStripInner'),
+            calcChamberBox: document.getElementById('calcChamberBox'),
+            calcBadge: document.getElementById('calcBadge'),
+            cardSumBox: document.getElementById('cardSumBox'),
+            valWinSum: document.getElementById('valWinSum'),
+            cardAvgBox: document.getElementById('cardAvgBox'),
+            valWinAvg: document.getElementById('valWinAvg'),
+            cardMaxBox: document.getElementById('cardMaxBox'),
+            valMaxAvg: document.getElementById('valMaxAvg'),
+            calcFormulaLine: document.getElementById('calcFormulaLine'),
+            ledgerVaultBox: document.getElementById('ledgerVaultBox'),
+            totalAddsPill: document.getElementById('totalAddsPill'),
+            windowsLedgerHost: document.getElementById('windowsLedgerHost'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. HELPERS, AUDIO & HAPTICS
+           ===================================================================== */
+        function fmtDouble(v) {
+            if (v === undefined || v === null) return '—';
+            if (v === -Infinity) return '-∞';
+            return Number(v).toFixed(5);
+        }
+
+        function fmtShortDouble(v) {
+            if (v === undefined || v === null) return '—';
+            if (v === -Infinity) return '-∞';
+            return Number(v).toFixed(2);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.07, type = 'sine', gainPeak = 0.1) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 9) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'newMax') {
+                playTone(860, 0.14, 'triangle', 0.14);
+                triggerHaptic([14, 10, 20]);
+            } else if (step.flightEvent?.kind === 'addElem') {
+                playTone(620, 0.07, 'sine', 0.09);
+                triggerHaptic(7);
+            } else if (step.isDone) {
+                playTone(920, 0.18, 'sine', 0.14);
+                triggerHaptic([26, 18, 38]);
+            } else {
+                playTone(420, 0.045, 'sine', 0.06);
+            }
+        }
+
+        /* =====================================================================
+           4. JAVA CODE PANEL (SINGLE-PASS HIGHLIGHTER & STRICT SINGLE-LINE)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(public|class|static|void|double|int|for|return)\b|\b(Main|Double|Math|String|System)\b|\b(findMaxAverage|max|main|printf)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           5. COMPLETE 2-FRAME STEP-BY-STEP TRACE (ZERO SKIPPED LINES!)
+           ===================================================================== */
+        function generateSteps({ nums, k }) {
+            const trace = [];
+            const n = nums.length;
+
+            let mainActive = true;
+            let arrLoaded = false;
+            let kLoaded = false;
+            let fnActive = false;
+
+            let maxAverage = undefined;
+            let iPtr = undefined;
+            let sumVal = undefined;
+            let jPtr = undefined;
+            let avgVal = undefined;
+            let bestWinStart = -1;
+            let addCounts = Array(n).fill(0);
+            let totalAdds = 0;
+            let evaluatedWindows = []; // [{ start, end, sum, avg, isBest }]
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], activeRefs: 0 };
+                }
+                const frames = [];
+                if (fnActive) {
+                    const fvars = [
+                        { name: 'nums', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-nums', tone: 'sky' },
+                        { name: 'k', value: String(k), isRef: false, tone: 'amber' }
+                    ];
+                    if (maxAverage !== undefined) fvars.push({ name: 'maxAverage', value: fmtShortDouble(maxAverage), isRef: false, tone: 'emerald' });
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (sumVal !== undefined) fvars.push({ name: 'sum', value: String(sumVal), isRef: false, tone: 'amber' });
+                    if (jPtr !== undefined) fvars.push({ name: 'j', value: String(jPtr), isRef: false, tone: 'amber' });
+                    if (avgVal !== undefined) fvars.push({ name: 'average', value: fmtShortDouble(avgVal), isRef: false, tone: 'purple' });
+                    frames.push({ title: 'findMaxAverage(nums, k)', badge: 'TOP FRAME', active: true, tone: 'emerald', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (arrLoaded) mvars.push({ name: 'nums', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-nums', tone: 'sky' });
+                    if (kLoaded) mvars.push({ name: 'k', value: String(k), isRef: false, tone: 'amber' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (arrLoaded) {
+                    heapObjs.push({
+                        id: 'heap-nums',
+                        title: `int[${n}] nums (Input)`,
+                        status: 'UNMUTATED (0 AUX)',
+                        detail: `[${nums.join(', ')}]`,
+                        reachable: mainActive || fnActive
+                    });
+                }
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return { jvmExited: false, frames, heapObjs, activeRefs };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                arrStatus = 'Ready',
+                calcBadge = 'Idle',
+                calcFormula = 'sum = 0 → add all k elements → average = (double) sum / k → Math.max(maxAverage, average)',
+                flightEvent = null, // { kind: 'addElem'|'newMax', jIdx, val, winIdx, avg }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    arrStatus,
+                    calcBadge,
+                    calcFormula,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    nums: [...nums], n, k,
+                    mainActive, arrLoaded, kLoaded, fnActive,
+                    maxAverage, iPtr, sumVal, jPtr, avgVal,
+                    bestWinStart,
+                    addCounts: [...addCounts],
+                    totalAdds,
+                    evaluatedWindows: evaluatedWindows.map((w) => ({ ...w })),
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 23: main() start
+            pushStep({ line: 23, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 25: int[] nums = ...
+            arrLoaded = true;
+            pushStep({
+                line: 25,
+                phase: `Init nums[${n}]`,
+                narration: `Allocates int[${n}] nums = [${nums.join(', ')}] on the Heap.`,
+                arrStatus: `Loaded ${n} integer${n === 1 ? '' : 's'}`
+            });
+
+            // Line 26: int k = ...
+            kLoaded = true;
+            pushStep({
+                line: 26,
+                phase: `int k = ${k}`,
+                narration: `Sets fixed subarray length k = ${k} (${n - k + 1} contiguous window${n - k === 0 ? '' : 's'} to evaluate).`,
+                arrStatus: `Window size k = ${k}`
+            });
+
+            // Line 28: Call findMaxAverage(nums, k)
+            pushStep({
+                line: 28,
+                phase: `Call findMaxAverage(nums, ${k})`,
+                narration: `Calls findMaxAverage(nums, ${k}) — pushing a 2nd Call Stack frame!`,
+                arrStatus: 'Calling findMaxAverage()...'
+            });
+
+            // Line 3: Enter findMaxAverage
+            fnActive = true;
+            pushStep({
+                line: 3,
+                phase: 'Enter findMaxAverage()',
+                narration: `findMaxAverage(nums, k = ${k}) pushed onto the Call Stack.`
+            });
+
+            // Line 5: double maxAverage = Double.NEGATIVE_INFINITY;
+            maxAverage = -Infinity;
+            pushStep({
+                line: 5,
+                phase: 'maxAverage = -∞',
+                narration: 'Initializes maxAverage = Double.NEGATIVE_INFINITY so even all-negative subarrays will properly update the maximum!',
+                calcBadge: 'Init -∞',
+                calcFormula: 'maxAverage = -∞ (handles negative averages safely!)'
+            });
+
+            // Lines 7-18: Outer loop for (int i = 0; i <= nums.length - k; i++)
+            for (let i = 0; i <= n - k; i++) {
+                iPtr = i;
+                sumVal = undefined;
+                jPtr = undefined;
+                avgVal = undefined;
+
+                pushStep({
+                    line: 7,
+                    phase: `Outer i = ${i} (<= ${n - k})`,
+                    narration: `Outer loop check: i = ${i} <= ${n - k} is TRUE → evaluate length-${k} window [${i} .. ${i + k - 1}].`,
+                    arrStatus: `Window [${i} .. ${i + k - 1}]`,
+                    calcBadge: `Win [${i}..${i + k - 1}]`
+                });
+
+                // Line 9: int sum = 0;
+                sumVal = 0;
+                pushStep({
+                    line: 9,
+                    phase: 'int sum = 0',
+                    narration: `Resets sum = 0 to recompute the sum of window [${i} .. ${i + k - 1}] from scratch.`,
+                    arrStatus: `Window [${i} .. ${i + k - 1}] · sum = 0`,
+                    calcBadge: 'sum = 0',
+                    calcFormula: `Reset sum = 0 for window [${i} .. ${i + k - 1}]`
+                });
+
+                const termsStr = [];
+                for (let j = i; j < i + k; j++) {
+                    jPtr = j;
+                    pushStep({
+                        line: 11,
+                        phase: `Inner j = ${j} (< ${i + k})`,
+                        narration: `Inner loop check: j = ${j} < ${i + k} is TRUE → add nums[${j}] = ${nums[j]}.`,
+                        arrStatus: `Adding nums[${j}] = ${nums[j]}`,
+                        calcBadge: `j = ${j}`,
+                        calcFormula: termsStr.length ? `sum = ${termsStr.join(' + ')} (+ ${nums[j]} next)` : `Adding first element nums[${j}] = ${nums[j]}`
+                    });
+
+                    // Line 12: sum += nums[j];
+                    const prevSum = sumVal;
+                    sumVal += nums[j];
+                    addCounts[j]++;
+                    totalAdds++;
+                    termsStr.push(nums[j] < 0 ? `(${nums[j]})` : `${nums[j]}`);
+
+                    pushStep({
+                        line: 12,
+                        phase: `sum += ${nums[j]} → ${sumVal}`,
+                        narration: `Adds nums[${j}] (${nums[j]}) to sum: ${prevSum} + (${nums[j]}) = ${sumVal}.${addCounts[j] > 1 ? ` (Note: nums[${j}] has now been added ${addCounts[j]}× redundantly!)` : ''}`,
+                        arrStatus: `sum = ${sumVal}${addCounts[j] > 1 ? ` · nums[${j}] ×${addCounts[j]}` : ''}`,
+                        calcBadge: `sum = ${sumVal}`,
+                        calcFormula: `sum = ${termsStr.join(' + ')} = ${sumVal}`,
+                        flightEvent: { kind: 'addElem', jIdx: j, val: nums[j] }
+                    });
+                }
+
+                // Inner loop exit check
+                jPtr = i + k;
+                pushStep({
+                    line: 11,
+                    phase: `Inner exit (j = ${i + k} < ${i + k} False)`,
+                    narration: `Inner loop ends (j = ${i + k} < ${i + k} is FALSE). Full sum of [${i}..${i + k - 1}] = ${sumVal}.`,
+                    arrStatus: `Window [${i}..${i + k - 1}] sum = ${sumVal}`,
+                    calcBadge: `sum = ${sumVal}`,
+                    calcFormula: `Window [${i}..${i + k - 1}] sum = ${sumVal}`
+                });
+                jPtr = undefined;
+
+                // Line 15: double average = (double) sum / k;
+                avgVal = sumVal / k;
+                pushStep({
+                    line: 15,
+                    phase: `average = ${sumVal}.0 / ${k} = ${fmtDouble(avgVal)}`,
+                    narration: `Casts sum to double to avoid integer division: (double) ${sumVal} / ${k} = ${fmtDouble(avgVal)}.`,
+                    arrStatus: `avg = ${fmtDouble(avgVal)}`,
+                    calcBadge: `avg = ${fmtShortDouble(avgVal)}`,
+                    calcFormula: `average = (double) ${sumVal} / ${k} = ${fmtDouble(avgVal)}`
+                });
+
+                // Line 17: maxAverage = Math.max(maxAverage, average);
+                const prevMax = maxAverage;
+                const isNewBest = avgVal > maxAverage;
+                if (isNewBest) {
+                    maxAverage = avgVal;
+                    bestWinStart = i;
+                    evaluatedWindows.forEach((w) => { w.isBest = false; });
+                }
+                evaluatedWindows.push({ start: i, end: i + k - 1, sum: sumVal, avg: avgVal, isBest: isNewBest });
+
+                pushStep({
+                    line: 17,
+                    phase: isNewBest ? `NEW MAX: ${fmtDouble(maxAverage)} ★` : `Keep maxAverage = ${fmtDouble(maxAverage)}`,
+                    narration: isNewBest
+                        ? `Math.max(${fmtShortDouble(prevMax)}, ${fmtDouble(avgVal)}) = ${fmtDouble(avgVal)} ★! New best window is [${i} .. ${i + k - 1}]!`
+                        : `Math.max(${fmtDouble(prevMax)}, ${fmtDouble(avgVal)}) = ${fmtDouble(maxAverage)} — previous best window [${bestWinStart}..${bestWinStart + k - 1}] remains higher.`,
+                    arrStatus: isNewBest ? `NEW MAX ★ ${fmtDouble(maxAverage)}` : `Best stays ${fmtDouble(maxAverage)}`,
+                    calcBadge: isNewBest ? 'NEW MAX ★' : 'KEEP MAX',
+                    calcFormula: `Math.max(${fmtShortDouble(prevMax)}, ${fmtDouble(avgVal)}) = ${fmtDouble(maxAverage)}`,
+                    flightEvent: isNewBest ? { kind: 'newMax', winIdx: evaluatedWindows.length - 1, avg: avgVal } : null
+                });
+            }
+
+            // Line 7: Outer loop exit
+            iPtr = n - k + 1;
+            sumVal = undefined;
+            avgVal = undefined;
+            pushStep({
+                line: 7,
+                phase: `Outer exit (i = ${n - k + 1} <= ${n - k} False)`,
+                narration: `All ${n - k + 1} windows evaluated (${totalAdds} total additions)! Maximum average = ${fmtDouble(maxAverage)}.`,
+                arrStatus: `Best window: [${bestWinStart}..${bestWinStart + k - 1}] ★`
+            });
+            iPtr = undefined;
+
+            // Line 20: return maxAverage;
+            const finalAns = maxAverage;
+            pushStep({
+                line: 20,
+                phase: `return ${fmtDouble(finalAns)} ★`,
+                narration: `Returns maxAverage = ${fmtDouble(finalAns)} from findMaxAverage() back to main().`,
+                arrStatus: `Returning ${fmtDouble(finalAns)} ★`
+            });
+
+            // Pop findMaxAverage() & print on Line 28
+            fnActive = false;
+            stdoutVal = fmtDouble(finalAns);
+            pushStep({
+                line: 28,
+                phase: `Print ${stdoutVal} ★`,
+                narration: `findMaxAverage() frame popped! System.out.printf("%.5f%n", ...) prints ${stdoutVal} to stdout!`
+            });
+
+            // Line 29: main() returns
+            mainActive = false;
+            pushStep({ line: 29, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.' });
+
+            // Line 30: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 30,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims Heap memory! Max average: ${stdoutVal} (${totalAdds} additions across ${n - k + 1} windows — O(n × k) time, O(1) space).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           6. GEOMETRY, POINTERS & PHYSICAL ELEMENT FLIGHTS
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getTile = (idx) => el.arrStripInner.querySelector(`[data-idx="${idx}"]`);
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            const activeWinStart = (!step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr <= step.n - step.k)
+                ? step.iPtr
+                : (step.isDone && step.bestWinStart >= 0 ? step.bestWinStart : -1);
+
+            // 1. Active Window Bracket [start .. start + k - 1]
+            if (activeWinStart >= 0) {
+                const rL = getRelRect(getTile(activeWinStart), el.arrInnerWrap);
+                const rR = getRelRect(getTile(activeWinStart + step.k - 1), el.arrInnerWrap);
+                if (rL && rR) {
+                    const pad = 7;
+                    el.windowBracket.style.transform = `translate3d(${Math.round(rL.left - pad)}px, 0, 0)`;
+                    el.windowBracket.style.width = `${Math.round(rR.right - rL.left + pad * 2)}px`;
+                    el.windowBracket.style.opacity = '1';
+                    el.windowBracket.classList.toggle('is-best-win', step.isDone || (step.bestWinStart === activeWinStart && step.line === 17));
+                } else el.windowBracket.style.opacity = '0';
+            } else {
+                el.windowBracket.style.opacity = '0';
+            }
+
+            // 2. Top Pointer i
+            if (!step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr <= step.n - step.k) {
+                const rI = getRelRect(getTile(step.iPtr), el.arrInnerWrap);
+                if (rI) {
+                    el.ptrI.textContent = `i=${step.iPtr} ↓`;
+                    const pw = el.ptrI.offsetWidth || 44;
+                    el.ptrI.style.transform = `translate3d(${Math.round(rI.cx - pw / 2)}px, ${Math.round(rI.top - 25)}px, 0)`;
+                    el.ptrI.style.opacity = '1';
+                } else hide(el.ptrI);
+            } else hide(el.ptrI);
+
+            // 3. Bottom Pointer j
+            if (!step.isDone && step.fnActive && step.jPtr !== undefined && step.jPtr < step.n && step.jPtr < (step.iPtr ?? 0) + step.k) {
+                const rJ = getRelRect(getTile(step.jPtr), el.arrInnerWrap);
+                if (rJ) {
+                    el.ptrJ.textContent = `↑ j=${step.jPtr}`;
+                    const pw = el.ptrJ.offsetWidth || 44;
+                    el.ptrJ.style.transform = `translate3d(${Math.round(rJ.cx - pw / 2)}px, ${Math.round(rJ.bottom + 18)}px, 0)`;
+                    el.ptrJ.style.opacity = '1';
+                } else hide(el.ptrJ);
+            } else hide(el.ptrJ);
+
+            // 4. Physical Flights
+            if (step.flightEvent) {
+                const { kind, jIdx, val, avg } = step.flightEvent;
+                const dur = Math.max(360, Math.round(700 / Math.min(speedMultiplier, 2.5)));
+
+                if (kind === 'addElem') {
+                    const rS = getRelRect(getTile(jIdx), el.visualCanvas);
+                    const rD = getRelRect(el.cardSumBox, el.visualCanvas);
+                    if (rS && rD) {
+                        const mx = (rS.cx + rD.cx) / 2 - 16;
+                        const my = (rS.bottom + rD.top) / 2;
+                        el.arcGroup.appendChild(svgEl('path', {
+                            d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                            fill: 'none',
+                            stroke: '#fbbf24',
+                            'stroke-width': 2.3,
+                            class: 'arc-animated',
+                            'marker-end': 'url(#arrowAmber)'
+                        }));
+                        if (animate) {
+                            const tok = document.createElement('div');
+                            tok.className = 'flying-token px-2.5 py-0.5 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-amber-300 to-yellow-200 border-2 border-white shadow-xl whitespace-nowrap';
+                            tok.textContent = val >= 0 ? `+${val}` : `${val}`;
+                            tok.style.left = '0px';
+                            tok.style.top = '0px';
+                            el.ghostLayer.appendChild(tok);
+
+                            const hw = tok.offsetWidth / 2;
+                            const hh = tok.offsetHeight / 2;
+                            const wa = tok.animate([
+                                { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                                { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.12)`, opacity: 1, offset: 0.55 },
+                                { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                            wa.onfinish = () => {
+                                const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+                                fade.onfinish = () => tok.remove();
+                            };
+                            activeAnimations.push(wa);
+                        }
+                    }
+                } else if (kind === 'newMax') {
+                    const rS = getRelRect(el.cardAvgBox, el.visualCanvas);
+                    const rD = getRelRect(el.ledgerVaultBox, el.visualCanvas);
+                    if (rS && rD) {
+                        const mx = (rS.cx + rD.cx) / 2 + 20;
+                        const my = (rS.bottom + rD.top) / 2;
+                        el.arcGroup.appendChild(svgEl('path', {
+                            d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                            fill: 'none',
+                            stroke: '#34d399',
+                            'stroke-width': 2.5,
+                            class: 'arc-animated',
+                            'marker-end': 'url(#arrowEmerald)'
+                        }));
+                        if (animate) {
+                            const tok = document.createElement('div');
+                            tok.className = 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-200 border-2 border-white shadow-2xl whitespace-nowrap';
+                            tok.textContent = `NEW MAX ★ ${fmtShortDouble(avg)}`;
+                            tok.style.left = '0px';
+                            tok.style.top = '0px';
+                            el.ghostLayer.appendChild(tok);
+
+                            const hw = tok.offsetWidth / 2;
+                            const hh = tok.offsetHeight / 2;
+                            const wa = tok.animate([
+                                { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                                { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.14)`, opacity: 1, offset: 0.55 },
+                                { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                            wa.onfinish = () => {
+                                const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+                                fade.onfinish = () => tok.remove();
+                            };
+                            activeAnimations.push(wa);
+                        }
+                    }
+                }
+            }
+        }
+
+        /* =====================================================================
+           7. STAGE RENDERING
+           ===================================================================== */
+        function renderStage(step) {
+            // 1. Signed Array Tiles
+            if (!step.arrLoaded) {
+                el.arrStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-6">Waiting to allocate int[] nums...</div>`;
+            } else {
+                const tileH = viewMode === 'boxes' ? 'h-14' : 'h-[92px]';
+                const inWin = (idx) => !step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr <= step.n - step.k && idx >= step.iPtr && idx < step.iPtr + step.k;
+                const inBest = (idx) => step.isDone && step.bestWinStart >= 0 && idx >= step.bestWinStart && idx < step.bestWinStart + step.k;
+
+                el.arrStripInner.innerHTML = step.nums.map((val, idx) => {
+                    const isJ = !step.isDone && step.fnActive && step.jPtr === idx && idx < (step.iPtr ?? 0) + step.k;
+                    const isWin = inWin(idx);
+                    const isBest = inBest(idx);
+                    const isOut = !step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr <= step.n - step.k && !isWin;
+                    const cnt = step.addCounts[idx];
+
+                    let cls = '';
+                    if (isBest) cls = 'is-best-tile';
+                    else if (isJ) cls = 'is-ptr-j';
+                    else if (isWin) cls = 'is-in-win';
+                    else if (isOut) cls = 'is-outside';
+
+                    const pct = val === 0 ? 0 : Math.max(22, Math.round((Math.abs(val) / maxAbsVal) * 96));
+                    const posBarBg = isBest
+                        ? 'linear-gradient(180deg, rgba(110,231,183,0.98), rgba(16,185,129,0.88) 55%, rgba(4,120,87,0.98))'
+                        : 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))';
+                    const negBarBg = isBest
+                        ? 'linear-gradient(180deg, rgba(4,120,87,0.98), rgba(16,185,129,0.88) 55%, rgba(110,231,183,0.98))'
+                        : 'linear-gradient(180deg, rgba(159,18,57,0.96), rgba(244,63,94,0.86) 55%, rgba(253,164,175,0.96))';
+
+                    const tileBg = isBest
+                        ? 'linear-gradient(160deg, rgba(16,185,129,0.4), rgba(6,95,70,0.26) 55%, rgba(6,78,59,0.62))'
+                        : (val < 0
+                            ? 'linear-gradient(160deg, rgba(244,63,94,0.26), rgba(136,19,55,0.18) 55%, rgba(30,10,24,0.62))'
+                            : (val > 0
+                                ? 'linear-gradient(160deg, rgba(56,189,248,0.3), rgba(14,116,144,0.18) 55%, rgba(8,47,73,0.58))'
+                                : 'linear-gradient(160deg, rgba(148,163,184,0.22), rgba(30,41,59,0.4) 55%, rgba(15,23,42,0.7))'));
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${tileBg};`;
+
+                    const sub = cnt > 1 ? `add ×${cnt}!` : (cnt === 1 ? 'add ×1' : (val < 0 ? 'neg' : (val > 0 ? 'pos' : 'zero')));
+                    const subCol = cnt > 1 ? 'text-amber-300' : (cnt === 1 ? 'text-sky-200' : 'text-slate-400');
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-base font-extrabold text-white">${val}</span><span class="text-[7px] font-bold mt-0.5 ${subCol}">${sub}</span></div>`
+                        : `<div class="h-[24px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-xs font-extrabold text-white">${val}</span><span class="text-[6.8px] font-bold mt-0.5 ${subCol}">${sub}</span></div>
+                           <div class="signed-bar-well">
+                               <div class="signed-pos-zone">${val > 0 ? `<div class="bulky-bar-pos" style="height:${pct}%;background:${posBarBg};"></div>` : ''}</div>
+                               <div class="signed-zero-line"></div>
+                               <div class="signed-neg-zone">${val < 0 ? `<div class="bulky-bar-neg" style="height:${pct}%;background:${negBarBg};"></div>` : ''}</div>
+                           </div>`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-idx="${idx}" class="arr-tile ${cls} w-[62px] sm:w-[70px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${boxStyle}">
+                                ${inner}
+                            </div>
+                            <span class="text-[9px] ${isBest ? 'text-emerald-300 font-bold' : (isJ ? 'text-amber-300 font-bold' : 'text-slate-400')}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Window Sum & Average Chamber
+            el.calcBadge.textContent = step.calcBadge;
+            el.valWinSum.textContent = step.sumVal !== undefined ? String(step.sumVal) : '—';
+            el.valWinAvg.textContent = step.avgVal !== undefined ? fmtDouble(step.avgVal) : '—';
+            el.valMaxAvg.textContent = step.maxAverage !== undefined ? fmtDouble(step.maxAverage) : '—';
+            el.calcFormulaLine.textContent = step.calcFormula;
+
+            // 3. Evaluated Windows Leaderboard
+            el.totalAddsPill.textContent = `${step.totalAdds} total add${step.totalAdds === 1 ? '' : 's'} (O(n×k))`;
+            if (!step.evaluatedWindows.length) {
+                el.windowsLedgerHost.innerHTML = `<span class="text-slate-500 italic">Each length-${step.k} window's sum and average will log here...</span>`;
+            } else {
+                el.windowsLedgerHost.innerHTML = step.evaluatedWindows.map((w) => `
+                    <span class="px-2.5 py-1 rounded-xl border ${w.isBest ? 'bg-emerald-500/22 border-emerald-400 text-emerald-100 font-bold' : 'bg-slate-900/80 border-white/15 text-slate-300'}">
+                        [${w.start}..${w.end}] Σ=${w.sum} → <strong class="${w.isBest ? 'text-emerald-200' : 'text-sky-200'}">${fmtShortDouble(w.avg)}</strong>${w.isBest ? ' ★' : ''}
+                    </span>
+                `).join('');
+            }
+        }
+
+        /* =====================================================================
+           8. LIVE 2-FRAME CALL STACK & HEAP MEMORY DIAGRAM (CLEAN LABELS!)
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — int[${cfg.nums.length}] nums`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        JVM process exited — Call Stack unloaded (0 frames).
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/55 bg-emerald-500/8' : 'border-indigo-400/30 opacity-85';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-3 flex flex-col gap-2 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'amber'
+                                                ? 'border-amber-400/65 bg-amber-500/10'
+                                                : (v.tone === 'sky'
+                                                    ? 'border-sky-400/65 bg-sky-500/10'
+                                                    : 'border-white/10')));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="${v.isRef ? 'col-span-full ' : ''}flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2.5 ${obj.reachable ? 'border-sky-400/45 bg-sky-500/10' : 'opacity-50 border-slate-700 bg-slate-900/50'}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                            <span class="text-[8px] px-1.5 py-0.5 rounded bg-slate-950/70 text-emerald-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-200 mt-1 break-all">${escapeHtml(obj.detail)}</div>
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: '#38bdf8',
+                    'stroke-width': 1.8,
+                    class: 'arc-animated',
+                    'marker-end': 'url(#memArrowSky)'
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.1, fill: '#38bdf8' }));
+            });
+        }
+
+        /* =====================================================================
+           9. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'findMaxAverage()' : (s.mainActive ? 'main()' : 'none');
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeMaxTop.textContent = `maxAvg: ${fmtShortDouble(s.maxAverage)}`;
+            el.badgeOutTop.textContent = `stdout: ${s.stdoutVal ?? 'pending'}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiWin.textContent = s.iPtr !== undefined && s.iPtr <= s.n - s.k
+                ? `[${s.iPtr}..${s.iPtr + s.k - 1}]`
+                : '—';
+            el.kpiWinSub.textContent = `k = ${s.k}, i ≤ ${s.n - s.k}`;
+
+            el.kpiSum.textContent = s.sumVal !== undefined
+                ? (s.jPtr !== undefined && s.jPtr < s.n ? `j=${s.jPtr} · ${s.sumVal}` : `sum=${s.sumVal}`)
+                : '—';
+            el.kpiSumSub.textContent = `${s.totalAdds} total add${s.totalAdds === 1 ? '' : 's'}`;
+            if (s.flightEvent?.kind === 'addElem') {
+                el.kpiSumCard.classList.remove('flash-pop');
+                void el.kpiSumCard.offsetWidth;
+                el.kpiSumCard.classList.add('flash-pop');
+            }
+
+            el.kpiAvg.textContent = fmtShortDouble(s.avgVal);
+            if (s.line === 15) {
+                el.kpiAvgCard.classList.remove('flash-pop');
+                void el.kpiAvgCard.offsetWidth;
+                el.kpiAvgCard.classList.add('flash-pop');
+            }
+
+            el.kpiMax.textContent = s.stdoutVal !== null ? s.stdoutVal : fmtShortDouble(s.maxAverage);
+            el.kpiMaxSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : 'O(n × k) · O(1)';
+            if (s.flightEvent?.kind === 'newMax' || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.arrTitle.textContent = `int[] nums = [${s.nums.join(', ')}] (n = ${s.n}, k = ${s.k})`;
+            el.arrStatus.textContent = s.arrStatus;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `nums = [${cfg.nums.join(', ')}], k = ${cfg.k}`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent?.kind === 'newMax'
+                ? 880
+                : (curr?.flightEvent?.kind === 'addElem' ? 540 : 380);
+            const delay = Math.max(65, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            cfg = { nums: [...nextCfg.nums], k: nextCfg.k };
+            maxAbsVal = Math.max(1, ...cfg.nums.map((v) => Math.abs(v)));
+            el.customArr.value = cfg.nums.join(', ');
+            el.customK.value = String(cfg.k);
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(cfg);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.startsWith('Supplied')
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : (p.badge.includes('★')
+                                        ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
+                                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>nums = [${p.nums.join(', ')}], k = ${p.k}</div>
+                            <div class="text-emerald-300 font-bold">Output: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-sky-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const raw = el.customArr.value.trim();
+                if (!raw || /(^,|,$|,,)/.test(raw.replace(/\s+/g, ''))) {
+                    showError('Invalid list format: remove leading, trailing, or empty commas in nums.');
+                    return;
+                }
+                const tokens = raw.split(/[\s,]+/);
+                if (tokens.length < 1 || tokens.length > 8 || tokens.some((t) => !/^-?\d+$/.test(t))) {
+                    showError('Please enter 1 to 8 integers in [-10000, 10000] for nums.');
+                    return;
+                }
+                const parsed = tokens.map(Number);
+                if (parsed.some((v) => !Number.isInteger(v) || v < -10000 || v > 10000)) {
+                    showError('Each integer in nums must be between -10000 and 10000.');
+                    return;
+                }
+                const rawK = el.customK.value.trim();
+                const kVal = Number(rawK);
+                if (!/^\d+$/.test(rawK) || !Number.isInteger(kVal) || kVal < 1 || kVal > parsed.length) {
+                    showError(`k must be an integer between 1 and nums.length (${parsed.length}).`);
+                    return;
+                }
+                loadDataset({ nums: parsed, k: kVal });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+        });
+    </script>
+</body>
+</html>

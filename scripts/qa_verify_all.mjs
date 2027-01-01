@@ -356,8 +356,77 @@ for (const reqVis of [
   'base_conversion_power_visualizer.html',
   'armstrong_number_string_visualizer.html',
   'armstrong_number_recursive_visualizer.html',
+  'find_all_anagrams_algotrace_visualizer.html',
+  'find_all_anagrams_sliding_window_visualizer.html',
+  'find_all_anagrams_target_right_start_visualizer.html',
+  'max_average_subarray_i_bruteforce_visualizer.html',
+  'max_average_subarray_i_sliding_window_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
+}
+
+// New #438 Find All Anagrams (AlgoTrace) audio + trace oracle checks
+{
+  const html = fs.readFileSync(path.join(visDir, 'find_all_anagrams_algotrace_visualizer.html'), 'utf8');
+  check('438 AlgoTrace has Audio + Haptics', /playStepCue/.test(html) && /btnAudio/.test(html) && /btnHaptics/.test(html));
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+  const traceFn = vm.runInNewContext(scripts[1] + '\ntraceJava;');
+  for (const [s, p, exp] of [
+    ['cbaebabacd', 'abc', [0, 6]],
+    ['abab', 'ab', [0, 1, 2]],
+    ['ab', 'abc', []],
+    ['baaab', 'aab', [0, 2]],
+  ]) {
+    const res = traceFn(s, p).result;
+    check(`438 AlgoTrace trace (${s}, ${p})`, JSON.stringify(res) === JSON.stringify(exp), `got=${JSON.stringify(res)} exp=${JSON.stringify(exp)}`);
+  }
+}
+
+// New #438 Find All Anagrams (Liquid Glass) preset oracle checks
+for (const visFile of [
+  'find_all_anagrams_sliding_window_visualizer.html',
+  'find_all_anagrams_target_right_start_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    const res = [];
+    if (p.p.length <= p.s.length) {
+      const fq = Array(26).fill(0), wn = Array(26).fill(0);
+      for (let i = 0; i < p.p.length; i++) { fq[p.p.charCodeAt(i) - 97]++; wn[p.s.charCodeAt(i) - 97]++; }
+      if (fq.every((v, j) => v === wn[j])) res.push(0);
+      for (let i = p.p.length; i < p.s.length; i++) {
+        wn[p.s.charCodeAt(i - p.p.length) - 97]--;
+        wn[p.s.charCodeAt(i) - 97]++;
+        if (fq.every((v, j) => v === wn[j])) res.push(i - p.p.length + 1);
+      }
+    }
+    const actual = `[${res.join(', ')}]`;
+    check(`${visFile} preset #${p.id + 1}`, actual === p.expected, `expected=${p.expected} actual=${actual}`);
+  }
+}
+
+// New #643 Maximum Average Subarray I (Brute Force & Sliding Window) preset oracle checks
+for (const visFile of [
+  'max_average_subarray_i_bruteforce_visualizer.html',
+  'max_average_subarray_i_sliding_window_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  for (const p of presets) {
+    let best = -Infinity;
+    for (let i = 0; i <= p.nums.length - p.k; i++) {
+      let sum = 0;
+      for (let j = i; j < i + p.k; j++) sum += p.nums[j];
+      best = Math.max(best, sum / p.k);
+    }
+    const actual = best.toFixed(5);
+    check(`${visFile} preset #${p.id + 1}`, actual === p.expected, `expected=${p.expected} actual=${actual}`);
+  }
 }
 
 // New Binary Representation (32-Bit) preset oracle checks

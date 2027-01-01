@@ -13140,5 +13140,387 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://www.geeksforgeeks.org/problems/armstrong-numbers2727/1"
+  },
+  {
+    "id": "find-all-anagrams-in-a-string",
+    "number": 438,
+    "title": "Find All Anagrams in a String",
+    "slug": "find-all-anagrams-in-a-string",
+    "difficulty": "Medium",
+    "categories": [
+      "Strings",
+      "Sliding Window",
+      "Hashing"
+    ],
+    "addedDate": "2027-01-01",
+    "visualizerUrl": "/visualizers/find_all_anagrams_sliding_window_visualizer.html",
+    "solutions": [
+      {
+        "id": "sliding-window-liquid-glass",
+        "label": "Sliding Window (Twin freq[26] vs. window[26])",
+        "badge": "Optimal · O(n)",
+        "approach": "Build fixed-size frequency arrays freq[26] for pattern p and window[26] for s[0..m-1]. Compare with Arrays.equals(freq, window) and slide right across s updating only the outgoing char s[i - m] and incoming char s[i], recording i - m + 1 on every match.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/find_all_anagrams_sliding_window_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Guard Against m > n",
+            "description": "If pattern length m exceeds string length n, return an empty list immediately.",
+            "stateSnapshot": "if (m > n) return result;",
+            "highlight": "Guard"
+          },
+          {
+            "step": 2,
+            "title": "Build First Window Frequencies",
+            "description": "Allocate int[26] freq and window; count p[0..m-1] and s[0..m-1]. Check index 0.",
+            "stateSnapshot": "freq[p[i]-'a']++; window[s[i]-'a']++;",
+            "highlight": "Init Window"
+          },
+          {
+            "step": 3,
+            "title": "Slide Window in O(1) Updates",
+            "description": "For i = m..n-1, decrement outgoing s[i - m] and increment incoming s[i].",
+            "stateSnapshot": "window[s[i-m]-'a']--; window[s[i]-'a']++;",
+            "highlight": "Slide"
+          },
+          {
+            "step": 4,
+            "title": "Compare & Record Start Index",
+            "description": "If Arrays.equals(freq, window), add start index i - m + 1 to result.",
+            "stateSnapshot": "if (Arrays.equals(freq, window)) result.add(i - m + 1);",
+            "highlight": "Match"
+          }
+        ]
+      },
+      {
+        "id": "sliding-window-algotrace",
+        "label": "Sliding Window — AlgoTrace Step-by-Step View",
+        "badge": "AlgoTrace · Detailed",
+        "approach": "Fine-grained operation-by-operation trace of the exact same O(n) / O(1) sliding window algorithm with live Call Stack/Heap references, clickable result indices, dry-run comparison table, and interactive edge-case explorer.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/find_all_anagrams_algotrace_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Read Input & Enter findAnagrams",
+            "description": "Trace main() creating Scanner/Strings and sharing references with findAnagrams(s, p).",
+            "stateSnapshot": "findAnagrams(s, p)",
+            "highlight": "Call Frame"
+          },
+          {
+            "step": 2,
+            "title": "Count First m Characters",
+            "description": "Separate read and increment events for freq[p[i] - 'a'] and window[s[i] - 'a'].",
+            "stateSnapshot": "freq[p[i]-'a']++, window[s[i]-'a']++",
+            "highlight": "Init"
+          },
+          {
+            "step": 3,
+            "title": "Track Outgoing & Incoming Transfers",
+            "description": "Animate outgoing character removal (-1) and incoming character addition (+1) at each slide.",
+            "stateSnapshot": "s[i - m] out, s[i] in",
+            "highlight": "Transfer"
+          },
+          {
+            "step": 4,
+            "title": "Verify Equality & Pop Frame",
+            "description": "Compare all 26 counters, append matched start index, and release auxiliary arrays on return.",
+            "stateSnapshot": "return result",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "sliding-window-target-right-start",
+        "label": "Sliding Window (Explicit target, right & start)",
+        "badge": "Variant · 60-Line Proof",
+        "approach": "Explicitly tracks target[26] vs. window[26] with loop index right = m..n-1 and variable int start = right - m + 1. Highlights non-colliding start/right pointers (merging cleanly when m == 1), true-to-scale frequency bars, and step-by-step substitution proofs.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/find_all_anagrams_target_right_start_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Guard & Allocate target[26], window[26]",
+            "description": "Return [] early if m > n; otherwise allocate target[26] and window[26].",
+            "stateSnapshot": "int[] target = new int[26]; int[] window = new int[26];",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Count Pattern & First Window",
+            "description": "Count p[0..m-1] into target and s[0..m-1] into window; check start = 0.",
+            "stateSnapshot": "if (Arrays.equals(target, window)) result.add(0);",
+            "highlight": "First Window"
+          },
+          {
+            "step": 3,
+            "title": "Slide right & Compute start",
+            "description": "For right = m..n-1, remove s[right - m], add s[right], and compute int start = right - m + 1.",
+            "stateSnapshot": "int start = right - m + 1;",
+            "highlight": "Slide"
+          },
+          {
+            "step": 4,
+            "title": "Verify Arrays.equals & Record start",
+            "description": "Append start whenever target[] and window[] match across all 26 letters.",
+            "stateSnapshot": "if (Arrays.equals(target, window)) result.add(start);",
+            "highlight": "Match"
+          }
+        ]
+      }
+    ],
+    "description": "Given two lowercase English strings `s` and `p`, return all **zero-based starting indices** of `p`'s anagrams in `s`. An anagram is any substring of `s` of length `p.length()` containing the exact same characters with the exact same multiplicities.",
+    "inputFormat": "Two strings `s` and `p` consisting of lowercase English letters (`'a'`–`'z'`).",
+    "outputFormat": "A `List<Integer>` of starting indices where `s[idx .. idx + p.length() - 1]` is an anagram of `p`.",
+    "constraints": [
+      "1 <= s.length, p.length <= 3 * 10^4",
+      "s and p consist of lowercase English letters"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "s = \"cbaebabacd\", p = \"abc\"",
+        "output": "[0, 6]",
+        "explanation": "Substring at index 0 is \"cba\" and substring at index 6 is \"bac\"; both are anagrams of \"abc\".",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "s = \"abab\", p = \"ab\"",
+        "output": "[0, 1, 2]",
+        "explanation": "Overlapping windows \"ab\" (0), \"ba\" (1), and \"ab\" (2) are all anagrams of \"ab\".",
+        "type": "official"
+      }
+    ],
+    "approach": "Use a fixed-length sliding window of size `m = p.length()`. Maintain `freq[26]` for `p` and `window[26]` for the active window in `s`. After checking `[0..m-1]`, slide right one index at a time by removing `s[i - m]` and adding `s[i]`, comparing the 26 counts via `Arrays.equals(freq, window)`.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Check Early Return Guard",
+        "description": "Return [] immediately when m > n."
+      },
+      {
+        "step": 2,
+        "title": "Initialize Both Frequency Arrays",
+        "description": "Populate freq[26] from p and window[26] from the first m chars of s."
+      },
+      {
+        "step": 3,
+        "title": "Slide Window One Character Right",
+        "description": "Decrement s[i - m] and increment s[i] inside window[26]."
+      },
+      {
+        "step": 4,
+        "title": "Compare & Collect Matches",
+        "description": "Append i - m + 1 whenever Arrays.equals(freq, window) is true."
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Each slide does 2 constant-time frequency updates and compares a fixed 26-element array (O(26n) = O(n)).",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Uses two fixed int[26] auxiliary arrays (52 ints total), independent of n and m (excluding output list O(k)).",
+    "keyObservations": [
+      "Two strings are anagrams iff their 26-letter frequency histograms are identical.",
+      "Sliding by 1 position naturally captures overlapping matches (e.g., \"abab\", \"ab\" -> [0, 1, 2]).",
+      "Always check the m > n guard before indexing s.charAt(i) for i < m."
+    ],
+    "importantPattern": "Fixed-Size Sliding Window + Frequency Array",
+    "commonMistakes": [
+      "Forgetting the early return if (m > n), causing StringIndexOutOfBoundsException.",
+      "Recording i instead of i - m + 1 when a match is detected.",
+      "Rebuilding frequency counts for every substring, degrading runtime to O(n * m)."
+    ],
+    "optimalApproach": "Fixed sliding window with two int[26] arrays (or a matched-character counter) runs in O(n) time and O(1) auxiliary space.",
+    "relatedProblems": [
+      {
+        "number": 242,
+        "title": "Valid Anagram",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 567,
+        "title": "Permutation in String",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 76,
+        "title": "Minimum Window Substring",
+        "difficulty": "Hard"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/find-all-anagrams-in-a-string/"
+  },
+  {
+    "id": "maximum-average-subarray-i",
+    "number": 643,
+    "title": "Maximum Average Subarray I",
+    "slug": "maximum-average-subarray-i",
+    "difficulty": "Easy",
+    "categories": [
+      "Arrays",
+      "Sliding Window"
+    ],
+    "addedDate": "2027-01-01",
+    "visualizerUrl": "/visualizers/max_average_subarray_i_sliding_window_visualizer.html",
+    "solutions": [
+      {
+        "id": "sliding-window",
+        "label": "Optimized Sliding Window (Single Pass)",
+        "badge": "Optimal · O(n)",
+        "approach": "Compute the sum of the first k elements once and set maxSum = sum. Then slide right for i = k..n-1 with sum = sum - nums[i - k] + nums[i], updating maxSum = Math.max(maxSum, sum). Cast to double and divide by k only once at return.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_average_subarray_i_sliding_window_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Sum First Window [0..k-1]",
+            "description": "Accumulate the initial k elements into int sum and set maxSum = sum.",
+            "stateSnapshot": "for (i = 0..k-1) sum += nums[i]; maxSum = sum;",
+            "highlight": "Init Window"
+          },
+          {
+            "step": 2,
+            "title": "Slide Right in O(1)",
+            "description": "Subtract outgoing nums[i - k] and add incoming nums[i].",
+            "stateSnapshot": "sum = sum - nums[i - k] + nums[i];",
+            "highlight": "Slide"
+          },
+          {
+            "step": 3,
+            "title": "Update Best Integer Sum",
+            "description": "Keep the largest window sum seen so far.",
+            "stateSnapshot": "maxSum = Math.max(maxSum, sum);",
+            "highlight": "Best Sum"
+          },
+          {
+            "step": 4,
+            "title": "Divide by k Once as double",
+            "description": "Cast maxSum to double before dividing by k to preserve decimals.",
+            "stateSnapshot": "return (double) maxSum / k;",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "brute-force",
+        "label": "Brute Force (Nested Loops)",
+        "badge": "Brute Force · O(n × k)",
+        "approach": "Initialize maxAverage = Double.NEGATIVE_INFINITY. For each starting index i = 0..n-k, sum all k elements nums[i..i+k-1] from scratch, compute (double) sum / k, and update maxAverage.",
+        "timeComplexity": "O(n * k)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_average_subarray_i_bruteforce_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Initialize maxAverage to -Infinity",
+            "description": "Use Double.NEGATIVE_INFINITY so all-negative inputs update properly.",
+            "stateSnapshot": "double maxAverage = Double.NEGATIVE_INFINITY;",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Recompute Each Window Sum",
+            "description": "For each i = 0..n-k, reset sum = 0 and loop j = i..i+k-1 adding nums[j].",
+            "stateSnapshot": "for (j = i; j < i + k; j++) sum += nums[j];",
+            "highlight": "Sum"
+          },
+          {
+            "step": 3,
+            "title": "Compute Floating-Point Average",
+            "description": "Cast sum to double before dividing by k to avoid integer truncation.",
+            "stateSnapshot": "double average = (double) sum / k;",
+            "highlight": "Divide"
+          },
+          {
+            "step": 4,
+            "title": "Track Maximum Average",
+            "description": "Update maxAverage = Math.max(maxAverage, average) and return after all windows.",
+            "stateSnapshot": "maxAverage = Math.max(maxAverage, average);",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
+    "description": "Given an integer array `nums` of length `n` and an integer `k`, find a **contiguous subarray of length `k`** that has the **maximum average value** and return this value. Answers within `10^-5` of the true value are accepted.",
+    "inputFormat": "An integer array `nums` and a window size integer `k` (`1 <= k <= nums.length`).",
+    "outputFormat": "A floating-point `double` representing the maximum average of any contiguous subarray of length `k`.",
+    "constraints": [
+      "n == nums.length",
+      "1 <= k <= n <= 10^5",
+      "-10^4 <= nums[i] <= 10^4"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "nums = [1, 12, -5, -6, 50, 3], k = 4",
+        "output": "12.75000",
+        "explanation": "Subarray [12, -5, -6, 50] has sum 51, so average = 51 / 4 = 12.75.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "nums = [5], k = 1",
+        "output": "5.00000",
+        "explanation": "Only one subarray [5] of length 1 exists with average 5.0.",
+        "type": "official"
+      }
+    ],
+    "approach": "Because `k > 0` is constant, maximizing `sum / k` is equivalent to maximizing the integer window `sum`. Use a fixed-size sliding window to compute the first `k`-element sum once, then slide across `nums` in `O(1)` per step and divide `(double) maxSum / k` once at the end.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Compute Initial Window Sum",
+        "description": "Sum nums[0..k-1] and initialize maxSum = sum."
+      },
+      {
+        "step": 2,
+        "title": "Slide Window Right",
+        "description": "Update sum = sum - nums[i - k] + nums[i] for every i from k to n - 1."
+      },
+      {
+        "step": 3,
+        "title": "Track Maximum Sum",
+        "description": "Update maxSum = Math.max(maxSum, sum) after each slide."
+      },
+      {
+        "step": 4,
+        "title": "Return Floating-Point Average",
+        "description": "Cast maxSum to double before dividing by k."
+      }
+    ],
+    "timeComplexity": "O(n)",
+    "timeComplexityExplanation": "Single pass across nums: k additions for the first window plus n - k constant-time slides.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Only scalar variables sum, maxSum, and i are allocated on the Call Stack.",
+    "keyObservations": [
+      "Initializing maxSum = sum (from the first valid window) handles all-negative arrays cleanly without needing -Infinity.",
+      "In brute force, initializing maxAverage = 0 fails on all-negative inputs — use Double.NEGATIVE_INFINITY.",
+      "Maximum possible sum 10^5 * 10^4 = 10^9 safely fits in a signed 32-bit int."
+    ],
+    "importantPattern": "Fixed-Size Sliding Window (Running Sum)",
+    "commonMistakes": [
+      "Writing sum / k without casting (double), causing integer division truncation (51 / 4 = 12 instead of 12.75).",
+      "Initializing maxAverage to 0 instead of Double.NEGATIVE_INFINITY or the first window sum.",
+      "Recomputing the inner sum loop from scratch, taking O(n * k) time."
+    ],
+    "optimalApproach": "Fixed sliding window tracking integer maxSum and dividing (double) maxSum / k once achieves O(n) time and O(1) space.",
+    "relatedProblems": [
+      {
+        "number": 438,
+        "title": "Find All Anagrams in a String",
+        "difficulty": "Medium"
+      },
+      {
+        "number": 53,
+        "title": "Maximum Subarray",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-average-subarray-i/"
   }
 ];
