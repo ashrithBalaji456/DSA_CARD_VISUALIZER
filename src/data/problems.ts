@@ -4734,10 +4734,122 @@ export const PROBLEMS: DSAProblem[] = [
     ],
     "timeComplexity": "O(n^3)",
     "timeComplexityExplanation": "Sorting takes O(n log n). Dual nested anchor loops yield O(n^2) iterations, each running an O(n) two-pointer scan, giving strictly O(n^3) total time.",
-    "spaceComplexity": "O(1)",
-    "spaceComplexityExplanation": "Operates purely in-place using scalar pointers without hash sets or auxiliary storage.",
-    "visualizerUrl": "/visualizers/four_sum_visualizer.html",
-    "addedDate": "2026-11-19",
+    "spaceComplexity": "O(log n)",
+    "spaceComplexityExplanation": "Zero auxiliary HashSet allocated; uses only O(log n) Dual-Pivot Quicksort recursion stack (excluding the O(k) output list).",
+    "visualizerUrl": "/visualizers/4sum_two_pointers_visualizer.html",
+    "addedDate": "2027-01-02",
+    "solutions": [
+      {
+        "id": "sorting-two-pointers",
+        "label": "Optimized: Sorting + Two Pointers (0 HashSet)",
+        "badge": "Optimal · O(n³)",
+        "approach": "Sort nums[] in-place with Arrays.sort(nums). Fix anchors i (0..n-4, skipping if i > 0 && nums[i] == nums[i-1]) and j (i+1..n-3, skipping if j > i+1 && nums[j] == nums[j-1]). Converge left = j + 1 and right = n - 1 against target, skipping duplicate left/right values inline on matches.",
+        "timeComplexity": "O(n^3)",
+        "spaceComplexity": "O(log n)",
+        "visualizerUrl": "/visualizers/4sum_two_pointers_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Sort Array In-Place",
+            "description": "Call Arrays.sort(nums) so duplicates sit adjacent and sums behave monotonically.",
+            "stateSnapshot": "Arrays.sort(nums);",
+            "highlight": "Sort"
+          },
+          {
+            "step": 2,
+            "title": "Fix Anchors i & j (With j > i + 1 Guard)",
+            "description": "Skip duplicate i (i > 0) and duplicate j (j > i + 1 so valid pairs like [2,2,2,2] are preserved).",
+            "stateSnapshot": "if (j > i + 1 && nums[j] == nums[j - 1]) continue;",
+            "highlight": "Anchors"
+          },
+          {
+            "step": 3,
+            "title": "Converge Two Pointers (left → ← right)",
+            "description": "Compute sum = nums[i] + nums[j] + nums[left] + nums[right]; move left++ if < target, right-- if > target.",
+            "stateSnapshot": "while (left < right) { sum = nums[i] + nums[j] + nums[left] + nums[right]; }",
+            "highlight": "Two Pointers"
+          },
+          {
+            "step": 4,
+            "title": "Record Quadruplet & Skip Inner Dups",
+            "description": "When sum == target, add quadruplet directly to result, move left++ and right--, and skip adjacent duplicates on both ends.",
+            "stateSnapshot": "result.add(...); left++; right--; // skip left & right dups",
+            "highlight": "Dedup"
+          }
+        ]
+      },
+      {
+        "id": "brute-force-hashset",
+        "label": "Normal: Brute Force (Sort + 4 Loops + HashSet)",
+        "badge": "Brute Force · O(n⁴)",
+        "approach": "Sort nums[] in-place so every quadruplet (i < j < k < l) is generated in canonical non-decreasing order. Test all C(n, 4) combinations using 4 nested loops; insert matches (sum == target) into a HashSet<List<Integer>> to deduplicate, then return new ArrayList<>(set).",
+        "timeComplexity": "O(n^4)",
+        "spaceComplexity": "O(k + log n)",
+        "visualizerUrl": "/visualizers/4sum_bruteforce_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Sort Array In-Place",
+            "description": "Call Arrays.sort(nums) so duplicate quadruplets always share the exact same sorted order.",
+            "stateSnapshot": "Arrays.sort(nums);",
+            "highlight": "Sort"
+          },
+          {
+            "step": 2,
+            "title": "Enumerate All C(n, 4) Quadruplets",
+            "description": "Run four nested loops (i < j < k < l) to inspect every distinct 4-index subset.",
+            "stateSnapshot": "for (i < n-3) for (j < n-2) for (k < n-1) for (l < n)",
+            "highlight": "Quad Loops"
+          },
+          {
+            "step": 3,
+            "title": "Check sum == target & Deduplicate",
+            "description": "Insert matching quadruplets into HashSet<List<Integer>> to discard duplicates in O(1) expected time.",
+            "stateSnapshot": "if (sum == target) set.add(Arrays.asList(...));",
+            "highlight": "HashSet"
+          },
+          {
+            "step": 4,
+            "title": "Return Unique Quadruplets",
+            "description": "Return new ArrayList<>(set) containing all unique target-sum quadruplets.",
+            "stateSnapshot": "return new ArrayList<>(set);",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "two-pointers-long-classic",
+        "label": "Classic View: 64-bit long Overflow-Safe Two Pointers",
+        "badge": "Classic · long Sum",
+        "approach": "Sorting + Dual Anchors + Converging Two Pointers using 64-bit long sum casting to guard against ±10^9 integer overflow, with 4-level duplicate pruning.",
+        "timeComplexity": "O(n^3)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/four_sum_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Sort Array & Fix Dual Anchors",
+            "description": "Sort nums ascending. Iterate anchor i from 0 to n-4 (skip if nums[i] == nums[i-1]) and j from i+1 to n-3.",
+            "stateSnapshot": "Arrays.sort(nums); i in [0..n-4], j in [i+1..n-3]",
+            "highlight": "Anchors"
+          },
+          {
+            "step": 2,
+            "title": "64-bit Two-Pointer Convergence",
+            "description": "Compute 64-bit sum = (long) nums[i] + nums[j] + nums[left] + nums[right] to avoid 32-bit overflow.",
+            "stateSnapshot": "sum = (long) nums[i] + nums[j] + nums[left] + nums[right]",
+            "highlight": "Evaluate"
+          },
+          {
+            "step": 3,
+            "title": "Match & 4-Level Duplicate Pruning",
+            "description": "Append matches, advance left, retreat right, and skip adjacent duplicate values.",
+            "stateSnapshot": "result.add(...); while (left < right && nums[left] == nums[left-1]) left++",
+            "highlight": "Prune"
+          }
+        ]
+      }
+    ],
     "keyObservations": [
       "Sorting reduces 4Sum from O(n^4) brute force down to O(n^3) by transforming the inner pair into sorted Two Sum.",
       "Guarantees unique quadruplets without a HashSet by skipping identical consecutive values at i, j, left, and right.",

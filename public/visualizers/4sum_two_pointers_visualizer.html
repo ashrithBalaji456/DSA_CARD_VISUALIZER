@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4 Sum (Optimized: Sorting + Two Pointers — O(n³) Time, O(log n) Aux Space) — Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(56, 189, 248, 0.34));
+            border: 1px solid rgba(110, 231, 183, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Converging Two-Pointer Search Range Bracket [left .. right] */
+        .search-bracket {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 16px;
+            border: 1.5px dashed rgba(45, 212, 191, 0.72);
+            background: linear-gradient(180deg, rgba(20, 184, 166, 0.11), rgba(56, 189, 248, 0.05));
+            pointer-events: none;
+            z-index: 5;
+            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), width 0.44s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease, top 0.3s ease, opacity 0.22s ease, border-color 0.22s ease;
+        }
+        .search-bracket.is-target-win {
+            border: 2px solid rgba(52, 211, 153, 0.94);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.07));
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.32);
+        }
+
+        /* Signed Liquid-Glass Array Tiles */
+        .arr-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.78));
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.28s ease;
+        }
+        .arr-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .arr-tile.is-uninit {
+            border-style: dashed;
+            opacity: 0.4;
+        }
+        .arr-tile.is-dimmed {
+            opacity: 0.42;
+            filter: saturate(0.55);
+        }
+        .arr-tile.is-ptr-i {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.65) !important;
+            transform: translateY(-5px) scale(1.07);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 25;
+        }
+        .arr-tile.is-ptr-j {
+            outline: 2.5px solid #c084fc !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(192, 132, 252, 0.65) !important;
+            transform: translateY(-5px) scale(1.07);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 26;
+        }
+        .arr-tile.is-ptr-left {
+            outline: 2.5px solid #2dd4bf !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(45, 212, 191, 0.65) !important;
+            transform: translateY(-5px) scale(1.07);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 27;
+        }
+        .arr-tile.is-ptr-right {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.68) !important;
+            transform: translateY(-6px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 28;
+        }
+        .arr-tile.is-target-hit {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.72) !important;
+            transform: translateY(-6px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 29;
+        }
+        .arr-tile.is-skip-dup {
+            outline: 2.5px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.68) !important;
+            transform: translateY(3px) scale(0.96);
+            opacity: 0.94 !important;
+            filter: none !important;
+            z-index: 29;
+        }
+
+        /* True-to-Scale Signed 0-Baseline Liquid Bar Well */
+        .signed-bar-well {
+            width: 100%;
+            height: 76px;
+            display: flex;
+            flex-direction: column;
+            padding: 0 2px;
+        }
+        .signed-pos-zone {
+            display: flex;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+        .signed-zero-line {
+            width: 100%;
+            height: 2px;
+            background: rgba(148, 163, 184, 0.52);
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .signed-neg-zone {
+            display: flex;
+            align-items: flex-start;
+            padding-top: 1px;
+            flex-shrink: 0;
+        }
+        .bulky-bar-pos {
+            position: relative;
+            width: 100%;
+            border-radius: 5px 5px 2px 2px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.42), 0 4px 10px rgba(2, 6, 23, 0.42);
+            transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bulky-bar-pos::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .bulky-bar-neg {
+            position: relative;
+            width: 100%;
+            border-radius: 2px 2px 5px 5px;
+            overflow: hidden;
+            box-shadow: inset 0 -2px 4px rgba(255, 255, 255, 0.32), 0 4px 10px rgba(244, 63, 94, 0.35);
+            transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Gliding Centered-Arrow Pointers */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 620px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.35px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.2px;
+            line-height: 1.42;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.16));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #6ee7b7; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.4s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 shrink-0">
+                        4→←
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-sky-200 bg-clip-text text-transparent truncate">
+                            4 Sum — Optimized Approach: Sorting + Two Pointers
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>Arrays.sort(nums) • Fix i &amp; j, Converge left → ← right • Inline Dup Skip (j &gt; i+1) • O(n³) Time · O(log n) Aux</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeSumTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    sum: — / target: 5
+                </span>
+                <span id="badgeResTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    result: 0 quads
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM ARRAY / TARGET INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[300px]">
+                        <option value="0">1: Supplied Dry Run &amp; Example 3 ([1, 1, 3, 4, -3], target=5 → [[-3, 1, 3, 4]])</option>
+                        <option value="1">2: Why j &gt; i + 1 (Not j &gt; 0!) ([2, 2, 2, 2], target=8 → [[2, 2, 2, 2]] ★)</option>
+                        <option value="2">3: Supplied Example 1 ([1, -2, 3, 5, 7, 9], target=7 → [[-2, 1, 3, 5]])</option>
+                        <option value="3">4: Supplied Example 2 — No Match ([7, -7, 1, 2, 14, 3], target=9 → [])</option>
+                        <option value="4">5: Multiple Quadruplets ([1, 0, -1, 0, -2, 2], target=0 → 3 quads ★)</option>
+                        <option value="5">6: All 4 Skip Guards — All Zeros ([0, 0, 0, 0, 0], target=0 → [[0, 0, 0, 0]])</option>
+                        <option value="6">7: Edge — Fewer Than 4 Elements ([1, 2, 3], target=6 → [])</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">nums (1–8 ints):</span>
+                    <input id="customArr" type="text" value="1, 1, 3, 4, -3" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-36 sm:w-44 outline-none focus:border-sky-400" aria-label="Integer array nums" />
+                    <span class="text-emerald-300 font-semibold">target:</span>
+                    <input id="customTarget" type="number" min="-10000" max="10000" value="5" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-20 outline-none focus:border-emerald-400" aria-label="Target sum" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Run Two Pointers
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): VISUALIZATION & VARIABLE TRACKING -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiPtrCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>(i, j · L, R)</span>
+                            <span class="text-sky-400 text-xs">→←</span>
+                        </div>
+                        <div id="kpiPtrs" class="font-mono-code text-xs sm:text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiPtrsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">0 sums (vs 5 O(n⁴))</div>
+                    </div>
+
+                    <div id="kpiSumCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>SUM vs TARGET</span>
+                            <span class="text-amber-400 text-xs">Σ</span>
+                        </div>
+                        <div id="kpiSum" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiSumSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">target = 5</div>
+                    </div>
+
+                    <div id="kpiSkipCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-rose-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>DUPS SKIPPED</span>
+                            <span class="text-rose-300 text-xs">↷</span>
+                        </div>
+                        <div id="kpiSkips" class="font-mono-code text-sm font-bold text-rose-300 mt-1 truncate">0</div>
+                        <div id="kpiSkipsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Inline (0 HashSet!)</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>RESULT ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">[]</span>
+                        </div>
+                        <div id="kpiResCount" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0</div>
+                        <div id="kpiResSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(n³) · O(log n)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-300 text-sm">4→←</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Sorted Array nums[], Fixed (i, j) + Converging (left → ← right) &amp; 3-Way Decision Gate
+                            </h2>
+                        </div>
+                        <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                            <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                            <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                            <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: 3-STAGE PIPELINE -->
+                            <div class="grid grid-cols-3 gap-1.5 font-mono-code text-[10px]">
+                                <div id="pipe1" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">1. Load &amp; Arrays.sort(nums)</div>
+                                <div id="pipe2" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">2. Fix i &amp; j, Converge left → ← right</div>
+                                <div id="pipe3" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">3. Return List result</div>
+                            </div>
+
+                            <!-- PART B: TRUE-TO-SCALE SIGNED int[] nums WITH CONVERGING BRACKET & 4 NON-OVERLAPPING CENTERED POINTERS -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="arrTitle">int[] nums = [1, 1, 3, 4, -3] (Unsorted)</span>
+                                    </span>
+                                    <span id="sortStatePill" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[9.5px] font-bold text-slate-400">Unsorted</span>
+                                </div>
+                                <div class="stream-scroll px-3 py-3 rounded-xl bg-slate-950/55 border border-emerald-400/20 min-h-[228px] flex items-center">
+                                    <div id="arrInnerWrap" class="relative mx-auto w-max pt-12 pb-12 px-7">
+                                        <div id="searchBracket" class="search-bracket opacity-0"></div>
+                                        <!-- Top Lane: i (Sky) & left (Teal) — always left >= i + 2, zero overlap! -->
+                                        <div id="ptrI" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">i</span>
+                                            <span class="text-[10px] leading-none text-sky-300 -mt-0.5">▼</span>
+                                        </div>
+                                        <div id="ptrLeft" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-teal-500/30 border border-teal-300 text-teal-100 shadow-lg shadow-teal-500/30">left</span>
+                                            <span class="text-[10px] leading-none text-teal-300 -mt-0.5">▼</span>
+                                        </div>
+                                        <!-- Bottom Lane: j (Purple) & right (Amber) — always right >= j + 1, zero overlap! -->
+                                        <div id="ptrJ" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span class="text-[10px] leading-none text-purple-300 -mb-0.5">▲</span>
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-purple-500/30 border border-purple-300 text-purple-100 shadow-lg shadow-purple-500/30">j</span>
+                                        </div>
+                                        <div id="ptrRight" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span class="text-[10px] leading-none text-amber-300 -mb-0.5">▲</span>
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-amber-500/30 border border-amber-300 text-amber-100 shadow-lg shadow-amber-500/30">right</span>
+                                        </div>
+                                        <div id="arrStripInner" class="relative z-10 flex items-end gap-3 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: FIXED-HEADER 4-TERM SUM & STEP-ACCURATE 3-WAY DECISION GATE -->
+                            <div id="sumGateBox" class="glass-subcard rounded-2xl p-3 border border-purple-400/30 space-y-2.5 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-purple-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                        <span>1. Monotonic Two-Pointer Gate — sum = nums[i] + nums[j] + nums[left] + nums[right]</span>
+                                    </span>
+                                    <span id="sumGateBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Idle</span>
+                                </div>
+
+                                <!-- Fixed-header 5-card equation row -->
+                                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center">
+                                    <div class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-sky-400/35">
+                                        <div class="text-[8.5px] text-sky-300 font-bold uppercase">nums[i]</div>
+                                        <div id="valTermI" class="text-sm font-extrabold text-white mt-0.5">—</div>
+                                        <div id="subTermI" class="text-[8px] text-sky-300/80">fixed 1st</div>
+                                    </div>
+                                    <div class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-purple-400/35">
+                                        <div class="text-[8.5px] text-purple-300 font-bold uppercase">+ nums[j]</div>
+                                        <div id="valTermJ" class="text-sm font-extrabold text-purple-200 mt-0.5">—</div>
+                                        <div id="subTermJ" class="text-[8px] text-purple-300/80">fixed 2nd</div>
+                                    </div>
+                                    <div class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-teal-400/35">
+                                        <div class="text-[8.5px] text-teal-300 font-bold uppercase">+ nums[left]</div>
+                                        <div id="valTermL" class="text-sm font-extrabold text-teal-200 mt-0.5">—</div>
+                                        <div id="subTermL" class="text-[8px] text-teal-300/80">low ptr →</div>
+                                    </div>
+                                    <div class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-amber-400/35">
+                                        <div class="text-[8.5px] text-amber-300 font-bold uppercase">+ nums[right]</div>
+                                        <div id="valTermR" class="text-sm font-extrabold text-amber-200 mt-0.5">—</div>
+                                        <div id="subTermR" class="text-[8px] text-amber-300/80">← high ptr</div>
+                                    </div>
+                                    <div id="cardSumResult" class="col-span-2 sm:col-span-1 rounded-xl px-2 py-1.5 bg-slate-950/75 border border-white/15 transition-all">
+                                        <div id="lblTargetHeader" class="text-[8.5px] text-emerald-300 font-bold uppercase">= sum (vs 5)</div>
+                                        <div id="valSumTotal" class="text-sm font-extrabold text-slate-200 mt-0.5">—</div>
+                                        <div id="subSumCheck" class="text-[8px] text-slate-400">compare vs target</div>
+                                    </div>
+                                </div>
+
+                                <!-- Step-accurate 3-way branch row (never highlights prematurely!) -->
+                                <div class="grid grid-cols-3 gap-1.5 text-center text-[9.5px]">
+                                    <div id="brLess" class="rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 opacity-55 transition-all">
+                                        <div class="font-bold text-teal-300">sum &lt; target</div>
+                                        <div>left++ (increase sum)</div>
+                                    </div>
+                                    <div id="brEqual" class="rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 opacity-55 transition-all">
+                                        <div class="font-bold text-emerald-300">sum == target</div>
+                                        <div>add, left++, right--, skip dups</div>
+                                    </div>
+                                    <div id="brGreater" class="rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 opacity-55 transition-all">
+                                        <div class="font-bold text-amber-300">sum &gt; target</div>
+                                        <div>right-- (decrease sum)</div>
+                                    </div>
+                                </div>
+
+                                <div id="sumProofLine" class="text-[10.5px] text-slate-300 bg-slate-950/80 rounded-lg px-2.5 py-1.5 border border-white/10">
+                                    Fixing <code>i</code> and <code>j</code> reduces 4 Sum to a sorted Two-Pointer search on <code>[j+1 .. n-1]</code> — cutting time from <code>O(n⁴)</code> to <code>O(n³)</code> with <strong>0 HashSets</strong>!
+                                </div>
+                            </div>
+
+                            <!-- PART D: OUTPUT List<List<Integer>> result VAULT (NO HASHSET NEEDED!) -->
+                            <div id="resVaultBox" class="glass-subcard rounded-2xl p-3 border border-emerald-400/35 space-y-2 transition-all font-mono-code">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span>2. List&lt;List&lt;Integer&gt;&gt; result — Direct Unique Quadruplets (0 HashSet!)</span>
+                                    </span>
+                                    <span id="resVaultBadge" class="text-emerald-200 font-bold">[] (0 quadruplets)</span>
+                                </div>
+                                <div id="resChipsHost" class="flex flex-wrap items-center gap-2 min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 text-xs">
+                                    <span class="text-[11px] text-slate-500 italic">Unique target-sum quadruplets will glide directly into result — all 4 duplicate guards run inline!</span>
+                                </div>
+                            </div>
+
+                            <!-- PART E: LIVE DRY-RUN TABLE & O(n³) vs O(n⁴) SAVINGS -->
+                            <div class="glass-subcard rounded-2xl p-3 border border-sky-400/30 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span>Live Two-Pointer Dry-Run Table</span>
+                                    </span>
+                                    <span id="opsComparePill" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-bold">0 sums (vs. 5 Brute Force)</span>
+                                </div>
+                                <div class="stream-scroll max-h-[160px] overflow-y-auto">
+                                    <table class="w-full text-center font-mono-code text-[10.5px] border-collapse">
+                                        <thead class="sticky top-0 bg-slate-950/95">
+                                            <tr class="border-b border-white/15 text-slate-400 text-[9.5px]">
+                                                <th class="py-1 px-1 text-sky-300">i</th>
+                                                <th class="py-1 px-1 text-purple-300">j</th>
+                                                <th class="py-1 px-1 text-teal-300">left</th>
+                                                <th class="py-1 px-1 text-amber-300">right</th>
+                                                <th class="py-1 px-1.5 text-slate-200">Calculation</th>
+                                                <th class="py-1 px-1">Sum</th>
+                                                <th class="py-1 px-1.5 text-emerald-300">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dryRunBody" class="divide-y divide-white/10 text-slate-300">
+                                            <tr><td colspan="7" class="py-3 text-slate-500 italic text-[11px]">Evaluated two-pointer steps will log row-by-row...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG Arcs Overlay -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying Elements Layer -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Narration Footer -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">Scanner / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">nums = [1, 1, 3, 4, -3] | target = 5</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to sort nums[] in-place, fix i and j, converge left → ← right in O(n³), and skip duplicates inline (including the crucial j &gt; i + 1 guard)!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Line 5
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & ZERO-HASHSET HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → fourSum) &amp; Heap (0 Auxiliary HashSet!)
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts depend on JVM compressed OOPs and object headers). Eliminating the <code class="font-mono-code">HashSet</code> via 4 inline duplicate-skip guards (<code class="font-mono-code">i</code>, <code class="font-mono-code">j</code>, <code class="font-mono-code">left</code>, <code class="font-mono-code">right</code>) keeps auxiliary space strictly <code class="font-mono-code text-emerald-300">O(log n)</code> (typical sorting stack inside <code class="font-mono-code">Arrays.sort(int[])</code>)!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Aux HashSets: <strong class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — int[5] nums</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(log n) — sort stack only</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(log n) sort / O(1) scan</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(k) — ArrayList result</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[220px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Scanner, int[] nums &amp; Output result</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Why j &gt; i + 1 &amp; Dry Run
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. k-Sum Pattern, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: VERBATIM PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">4 Sum</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">Optimized: Sorting + Two Pointers • O(n³) Time • O(log n) Aux</span>
+                    </div>
+                    <p>
+                        Given an integer array <code class="font-mono-code text-sky-300">nums</code> and an integer <code class="font-mono-code text-emerald-300">target</code>. Return all quadruplets <code class="font-mono-code">[nums[a], nums[b], nums[c], nums[d]]</code> such that:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 font-mono-code text-xs text-slate-300 pl-1">
+                        <li>a, b, c, d are all distinct valid indices of nums.</li>
+                        <li>nums[a] + nums[b] + nums[c] + nums[d] == target.</li>
+                    </ul>
+                    <p class="text-xs text-slate-300">
+                        Notice that the solution set must not contain duplicate quadruplets. One element can be a part of multiple quadruplets. The output and the quadruplets can be returned in any order.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div><strong>Example 1:</strong> <code class="text-white">nums = [1, -2, 3, 5, 7, 9], target = 7</code> → <strong class="text-emerald-300">[[-2, 1, 3, 5]]</strong> <span class="text-slate-400">(nums[1]+nums[0]+nums[2]+nums[3] = 7)</span></div>
+                        <div><strong>Example 2:</strong> <code class="text-white">nums = [7, -7, 1, 2, 14, 3], target = 9</code> → <strong class="text-emerald-300">[]</strong> <span class="text-slate-400">(No quadruplets add up to 9)</span></div>
+                        <div><strong>Example 3:</strong> <code class="text-white">nums = [1, 1, 3, 4, -3], target = 5</code> → <strong class="text-emerald-300">[[-3, 1, 3, 4]]</strong></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 font-mono-code text-slate-300 text-[11px]">
+                            <li>1 &le; nums.length &le; 200</li>
+                            <li>-10⁴ &le; nums[i] &le; 10⁴</li>
+                            <li>-10⁴ &le; target &le; 10⁴</li>
+                        </ul>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-purple-500/10 border border-purple-400/30 text-[11px] text-purple-100">
+                        <strong class="text-purple-300">Fun Fact 1 (Supplied):</strong> 4SUM is a classic fine-grained complexity problem; the 4SUM conjecture supports conditional lower bounds for several computational geometry and string-processing problems.
+                    </div>
+                    <div>
+                        <div class="font-bold text-emerald-300 uppercase tracking-wider mb-1">Two-Pointer Rules (Supplied)</div>
+                        <div class="font-mono-code text-[11px] space-y-1 text-slate-300">
+                            <div>• <code class="text-teal-300 font-bold">sum &lt; target</code> → <code>left++</code></div>
+                            <div>• <code class="text-amber-300 font-bold">sum &gt; target</code> → <code>right--</code></div>
+                            <div>• <code class="text-emerald-300 font-bold">sum == target</code> → store quadruplet, move both &amp; skip dups</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: CRUCIAL j > i + 1 CONDITION & SUPPLIED DRY RUN -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-rose-300">C. Crucial Condition: Why <code class="font-mono-code">j &gt; i + 1</code> (NOT <code class="font-mono-code">j &gt; 0</code>)?</h3>
+                    <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-400/35 font-mono-code text-[11px] text-rose-100 space-y-1">
+                        <div class="text-rose-300 font-bold">if (j &gt; i + 1 &amp;&amp; nums[j] == nums[j - 1]) continue;</div>
+                        <div>Because <code>j</code> starts at <code>i + 1</code>, we MUST allow its first occurrence even when <code>nums[j] == nums[i]</code>!</div>
+                    </div>
+                    <p class="text-xs text-slate-300">
+                        Try <strong>Test Case 2</strong> (<code class="font-mono-code">nums = [2, 2, 2, 2], target = 8</code>): at <code class="font-mono-code">i = 0, j = 1</code>, <code class="font-mono-code">nums[1] == nums[0] == 2</code>. A buggy check <code class="font-mono-code">j &gt; 0</code> would skip <code class="font-mono-code">j = 1</code> and return <code class="font-mono-code">[]</code> instead of <code class="font-mono-code">[[2, 2, 2, 2]]</code>! Checking <code class="font-mono-code">j &gt; i + 1</code> lets the first <code class="font-mono-code">j</code> run while still skipping later duplicate <code class="font-mono-code">j</code> values (like <code class="font-mono-code">j = 2</code> in <code class="font-mono-code">[-3, 1, 1, 3, 4]</code>)!
+                    </p>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Supplied Dry Run (Sorted: [-3, 1, 1, 3, 4], target = 5)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center font-mono-code text-[10.5px] border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/15 text-slate-400">
+                                    <th class="py-1">i</th><th class="py-1">j</th><th class="py-1">left</th><th class="py-1">right</th><th class="py-1">Calculation</th><th class="py-1">Sum</th><th class="py-1">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10 text-slate-300">
+                                <tr><td class="py-1">0</td><td>1</td><td>2</td><td>4</td><td>-3+1+1+4</td><td>3</td><td class="text-teal-300">left++</td></tr>
+                                <tr class="bg-emerald-500/14 text-emerald-200 font-bold"><td class="py-1">0</td><td>1</td><td>3</td><td>4</td><td>-3+1+3+4</td><td>5</td><td>Add ★</td></tr>
+                                <tr class="bg-rose-500/12 text-rose-200"><td class="py-1">0</td><td>2</td><td>—</td><td>—</td><td>Duplicate j</td><td>—</td><td>Skip ↷</td></tr>
+                                <tr><td class="py-1">1</td><td>2</td><td>3</td><td>4</td><td>1+1+3+4</td><td>9</td><td class="text-amber-300">right--</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-[11px] font-mono-code text-emerald-200">Final result: <strong>[[-3, 1, 3, 4]]</strong> (only 3 sums vs. 5 in Brute Force!)</p>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: k-SUM PATTERN, COMPLEXITY & MONOTONICITY PROOF -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">E. Remember the General k-Sum Pattern (Supplied)</h3>
+                    <table class="w-full text-left font-mono-code text-[10.5px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/15 text-slate-400">
+                                <th class="py-1">Problem</th><th class="py-1">Fixed</th><th class="py-1">2-Ptrs</th><th class="py-1">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-slate-300">
+                            <tr><td class="py-1">Two Sum (sorted)</td><td>0</td><td>left, right</td><td class="text-sky-300">O(n)</td></tr>
+                            <tr><td class="py-1">Three Sum</td><td>1 (i)</td><td>left, right</td><td class="text-purple-300">O(n²)</td></tr>
+                            <tr class="bg-emerald-500/12 font-bold"><td class="py-1 text-emerald-200">Four Sum</td><td>2 (i, j)</td><td>left, right</td><td class="text-emerald-300">O(n³) ★</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="text-[11px] text-slate-400 pt-1">
+                        Every extra element adds one fixed outer loop, while the innermost pair always runs in linear <code class="font-mono-code">O(n)</code> with two pointers!
+                    </p>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Comparison (Supplied)</h3>
+                    <table class="w-full text-left font-mono-code text-[10.5px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/15 text-slate-400">
+                                <th class="py-1">Approach</th><th class="py-1">Time</th><th class="py-1">Aux Space</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-slate-300">
+                            <tr><td class="py-1.5">Brute Force</td><td class="text-amber-300">O(n⁴) exp</td><td>O(k + log n)</td></tr>
+                            <tr class="bg-emerald-500/12 font-bold"><td class="py-1.5 text-emerald-200">Sort + 2 Pointers</td><td class="text-emerald-300">O(n³) ★</td><td class="text-emerald-300">O(log n) ★</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="text-[11px] text-slate-400 pt-1">
+                        Both approaches require <code class="font-mono-code">O(k)</code> output space to return the <code class="font-mono-code">k</code> unique quadruplets. On variants with <code class="font-mono-code">±10⁹</code> values, compute <code class="font-mono-code">long sum</code> to avoid 32-bit overflow.
+                    </p>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">G. Correctness (Monotonic Two-Pointer Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant for fixed (i, j):</strong> Every unrecorded valid pair <code>(p, q)</code> with <code>j &lt; p &lt; q &lt; n</code> and <code>nums[p] + nums[q] == target − nums[i] − nums[j]</code> satisfies <code>left &le; p &lt; q &le; right</code>.
+                    </p>
+                    <p class="text-slate-300">
+                        Because <code class="font-mono-code">nums</code> is sorted, if <code class="font-mono-code">sum &lt; target</code>, pairing <code class="font-mono-code">nums[left]</code> with any smaller <code class="font-mono-code">q &lt; right</code> can only be smaller still—so <code class="font-mono-code">left++</code> never discards a valid answer. Symmetrically, <code class="font-mono-code">sum &gt; target</code> safely eliminates <code class="font-mono-code">right</code> (<code class="font-mono-code">right--</code>). The four inline skip guards (<code class="font-mono-code">i</code>, <code class="font-mono-code">j &gt; i + 1</code>, <code class="font-mono-code">left</code>, <code class="font-mono-code">right</code>) ensure every distinct quadruplet is emitted once!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (76 LINES, PRESERVED VERBATIM)
+           ===================================================================== */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '',
+            '    public static void main(String[] args) {',
+            '',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        int n = sc.nextInt();',
+            '        int[] nums = new int[n];',
+            '',
+            '        for (int i = 0; i < n; i++) {',
+            '            nums[i] = sc.nextInt();',
+            '        }',
+            '',
+            '        int target = sc.nextInt();',
+            '',
+            '        System.out.println(fourSum(nums, target));',
+            '    }',
+            '',
+            '    public static List<List<Integer>> fourSum(int[] nums, int target) {',
+            '',
+            '        List<List<Integer>> result = new ArrayList<>();',
+            '',
+            '        Arrays.sort(nums);',
+            '',
+            '        int n = nums.length;',
+            '',
+            '        for (int i = 0; i < n - 3; i++) {',
+            '',
+            '            // Skip duplicate i',
+            '            if (i > 0 && nums[i] == nums[i - 1]) {',
+            '                continue;',
+            '            }',
+            '',
+            '            for (int j = i + 1; j < n - 2; j++) {',
+            '',
+            '                // Skip duplicate j',
+            '                if (j > i + 1 && nums[j] == nums[j - 1]) {',
+            '                    continue;',
+            '                }',
+            '',
+            '                int left = j + 1;',
+            '                int right = n - 1;',
+            '',
+            '                while (left < right) {',
+            '',
+            '                    int sum = nums[i] + nums[j] + nums[left] + nums[right];',
+            '',
+            '                    if (sum == target) {',
+            '',
+            '                        result.add(Arrays.asList(nums[i], nums[j], nums[left], nums[right]));',
+            '',
+            '                        left++;',
+            '                        right--;',
+            '',
+            '                        while (left < right && nums[left] == nums[left - 1]) {',
+            '                            left++;',
+            '                        }',
+            '',
+            '                        while (left < right && nums[right] == nums[right + 1]) {',
+            '                            right--;',
+            '                        }',
+            '',
+            '                    } else if (sum < target) {',
+            '                        left++;',
+            '                    } else {',
+            '                        right--;',
+            '                    }',
+            '                }',
+            '            }',
+            '        }',
+            '',
+            '        return result;',
+            '    }',
+            '}'
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Dry Run ★',
+                title: '1. Example 3 ([1, 1, 3, 4, -3], target = 5 → [[-3, 1, 3, 4]])',
+                nums: [1, 1, 3, 4, -3], target: 5,
+                expected: '[[-3, 1, 3, 4]]',
+                why: 'Matches the exact supplied Dry Run! Sorts to [-3, 1, 1, 3, 4], finds [-3, 1, 3, 4] via left++, then skips duplicate j=2 on Line 39!',
+                how: 'Only 3 sums evaluated (vs. 5 in Brute Force), 0 HashSet!'
+            },
+            {
+                id: 1,
+                badge: 'Why j > i + 1 ★',
+                title: '2. All Twos ([2, 2, 2, 2], target = 8 → [[2, 2, 2, 2]])',
+                nums: [2, 2, 2, 2], target: 8,
+                expected: '[[2, 2, 2, 2]]',
+                why: 'Matches Section 4! At i=0, j=1: nums[1]==nums[0], yet j > i + 1 (1 > 1) is FALSE — allowing [[2, 2, 2, 2]] to be found!',
+                how: 'Proves why j > 0 would fail on this test case.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 1',
+                title: '3. Example 1 ([1, -2, 3, 5, 7, 9], target = 7 → [[-2, 1, 3, 5]])',
+                nums: [1, -2, 3, 5, 7, 9], target: 7,
+                expected: '[[-2, 1, 3, 5]]',
+                why: 'Sorts to [-2, 1, 3, 5, 7, 9]; right-- rapidly prunes oversized sums in O(n³)!',
+                how: 'Returns [[-2, 1, 3, 5]].'
+            },
+            {
+                id: 3,
+                badge: 'Supplied Example 2',
+                title: '4. No Match ([7, -7, 1, 2, 14, 3], target = 9 → [])',
+                nums: [7, -7, 1, 2, 14, 3], target: 9,
+                expected: '[]',
+                why: 'No quadruplet sums to 9; converging left/right pointers finish cleanly with empty result [].',
+                how: 'Returns [].'
+            },
+            {
+                id: 4,
+                badge: 'Multi-Quad Classic ★',
+                title: '5. Multiple Quads ([1, 0, -1, 0, -2, 2], target = 0 → 3 quads)',
+                nums: [1, 0, -1, 0, -2, 2], target: 0,
+                expected: '[[-2, -1, 1, 2], [-2, 0, 0, 2], [-1, 0, 0, 1]]',
+                why: 'Classic LeetCode 18 showcase: finds all 3 distinct quadruplets cleanly with inline duplicate skipping!',
+                how: 'Returns 3 quadruplets in fewer sums than Brute Force.'
+            },
+            {
+                id: 5,
+                badge: 'All 4 Skip Guards ★',
+                title: '6. Five Zeros ([0, 0, 0, 0, 0], target = 0 → [[0, 0, 0, 0]])',
+                nums: [0, 0, 0, 0, 0], target: 0,
+                expected: '[[0, 0, 0, 0]]',
+                why: 'Exercises all 4 inline duplicate-skip guards (i, j, left, and right!) — adds [0, 0, 0, 0] exactly once!',
+                how: 'Returns [[0, 0, 0, 0]] with 0 HashSets.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Fewer Than 4 Elements ([1, 2, 3], target = 6 → [])',
+                nums: [1, 2, 3], target: 6,
+                expected: '[]',
+                why: 'Constraints allow n >= 1! Outer loop 0 < 3 - 3 (0 < 0) exits immediately with 0 iterations.',
+                how: 'Returns [].'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let cfg = { nums: [...PRESETS[0].nums], target: PRESETS[0].target };
+        let maxPosVal = 4;
+        let maxNegVal = 3;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeSumTop: document.getElementById('badgeSumTop'),
+            badgeResTop: document.getElementById('badgeResTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customArr: document.getElementById('customArr'),
+            customTarget: document.getElementById('customTarget'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiPtrCard: document.getElementById('kpiPtrCard'),
+            kpiPtrs: document.getElementById('kpiPtrs'),
+            kpiPtrsSub: document.getElementById('kpiPtrsSub'),
+            kpiSumCard: document.getElementById('kpiSumCard'),
+            kpiSum: document.getElementById('kpiSum'),
+            kpiSumSub: document.getElementById('kpiSumSub'),
+            kpiSkipCard: document.getElementById('kpiSkipCard'),
+            kpiSkips: document.getElementById('kpiSkips'),
+            kpiSkipsSub: document.getElementById('kpiSkipsSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiResCount: document.getElementById('kpiResCount'),
+            kpiResSub: document.getElementById('kpiResSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            pipe1: document.getElementById('pipe1'),
+            pipe2: document.getElementById('pipe2'),
+            pipe3: document.getElementById('pipe3'),
+            arrTitle: document.getElementById('arrTitle'),
+            sortStatePill: document.getElementById('sortStatePill'),
+            arrInnerWrap: document.getElementById('arrInnerWrap'),
+            searchBracket: document.getElementById('searchBracket'),
+            ptrI: document.getElementById('ptrI'),
+            ptrJ: document.getElementById('ptrJ'),
+            ptrLeft: document.getElementById('ptrLeft'),
+            ptrRight: document.getElementById('ptrRight'),
+            arrStripInner: document.getElementById('arrStripInner'),
+            sumGateBox: document.getElementById('sumGateBox'),
+            sumGateBadge: document.getElementById('sumGateBadge'),
+            valTermI: document.getElementById('valTermI'),
+            subTermI: document.getElementById('subTermI'),
+            valTermJ: document.getElementById('valTermJ'),
+            subTermJ: document.getElementById('subTermJ'),
+            valTermL: document.getElementById('valTermL'),
+            subTermL: document.getElementById('subTermL'),
+            valTermR: document.getElementById('valTermR'),
+            subTermR: document.getElementById('subTermR'),
+            cardSumResult: document.getElementById('cardSumResult'),
+            lblTargetHeader: document.getElementById('lblTargetHeader'),
+            valSumTotal: document.getElementById('valSumTotal'),
+            subSumCheck: document.getElementById('subSumCheck'),
+            brLess: document.getElementById('brLess'),
+            brEqual: document.getElementById('brEqual'),
+            brGreater: document.getElementById('brGreater'),
+            sumProofLine: document.getElementById('sumProofLine'),
+            resVaultBox: document.getElementById('resVaultBox'),
+            resVaultBadge: document.getElementById('resVaultBadge'),
+            resChipsHost: document.getElementById('resChipsHost'),
+            opsComparePill: document.getElementById('opsComparePill'),
+            dryRunBody: document.getElementById('dryRunBody'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. HELPERS, AUDIO & HAPTICS
+           ===================================================================== */
+        function nChoose4(n) {
+            return n < 4 ? 0 : (n * (n - 1) * (n - 2) * (n - 3)) / 24;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function fmtQuadList(listOfQuads) {
+            return `[${listOfQuads.map((q) => `[${q.join(', ')}]`).join(', ')}]`;
+        }
+
+        function fmtCalc4(a, b, c, d) {
+            const p = (x) => (x < 0 ? `-${Math.abs(x)}` : `+${x}`);
+            return `${a}${p(b)}${p(c)}${p(d)}`;
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.06, type = 'sine', gainPeak = 0.09) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 8) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'addQuad') {
+                playTone(880, 0.14, 'triangle', 0.14);
+                triggerHaptic([14, 10, 22]);
+            } else if (step.skipDupIdx >= 0) {
+                playTone(300, 0.1, 'sawtooth', 0.07);
+                triggerHaptic([12, 10, 12]);
+            } else if (step.flightEvent?.kind === 'sortMove') {
+                playTone(620, 0.11, 'triangle', 0.11);
+                triggerHaptic(10);
+            } else if (step.isDone) {
+                playTone(920, 0.18, 'sine', 0.14);
+                triggerHaptic([26, 18, 38]);
+            } else {
+                playTone(420, 0.04, 'sine', 0.05);
+            }
+        }
+
+        /* =====================================================================
+           4. JAVA CODE PANEL (SINGLE-PASS HIGHLIGHTER & STRICT SINGLE-LINE)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(import|public|class|static|void|int|for|while|if|else|continue|return|new)\b|\b(Main|Scanner|List|Integer|ArrayList|Arrays|System|String)\b|\b(main|nextInt|fourSum|sort|add|asList|println)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           5. COMPLETE 2-FRAME STEP-BY-STEP TRACE (ALL 76 LINES, ZERO SKIPS!)
+           ===================================================================== */
+        function generateSteps({ nums: inputNums, target }) {
+            const trace = [];
+            const n = inputNums.length;
+            const bruteQuads = nChoose4(n);
+
+            let mainActive = true;
+            let scAlloc = false;
+            let nVal = undefined;
+            let arrAlloc = false;
+            let arrItems = Array.from({ length: n }, (_, idx) => ({ id: idx, val: 0 }));
+            let loadedCount = 0;
+            let inputI = undefined;
+            let targetLoaded = false;
+
+            let fnActive = false;
+            let resAlloc = false;
+            let isSorted = false;
+            let fnN = undefined;
+            let iPtr = undefined;
+            let jPtr = undefined;
+            let leftPtr = undefined;
+            let rightPtr = undefined;
+            let sumVar = undefined;
+
+            let resultList = []; // [[a, b, c, d], ...]
+            let sumsEvaluated = 0;
+            let dupsSkipped = 0;
+            let dryRunRows = []; // [{ i, j, left, right, calc, sum, action, tone }]
+            let activePipe = 1;
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], activeRefs: 0 };
+                }
+                const frames = [];
+
+                if (fnActive) {
+                    const fvars = [
+                        { name: 'nums', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-nums', tone: 'sky' },
+                        { name: 'target', value: String(target), isRef: false, tone: 'emerald' }
+                    ];
+                    if (resAlloc) fvars.push({ name: 'result', value: `ref → ArrayList(${resultList.length})`, isRef: true, targetId: 'heap-res', tone: 'emerald' });
+                    if (fnN !== undefined) fvars.push({ name: 'n', value: String(fnN), isRef: false });
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (jPtr !== undefined) fvars.push({ name: 'j', value: String(jPtr), isRef: false, tone: 'purple' });
+                    if (leftPtr !== undefined) fvars.push({ name: 'left', value: String(leftPtr), isRef: false, tone: 'teal' });
+                    if (rightPtr !== undefined) fvars.push({ name: 'right', value: String(rightPtr), isRef: false, tone: 'amber' });
+                    if (sumVar !== undefined) fvars.push({ name: 'sum', value: String(sumVar), isRef: false, tone: sumVar === target ? 'emerald' : 'amber' });
+                    frames.push({ title: 'fourSum(nums, target)', badge: 'TOP FRAME', active: true, tone: 'emerald', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (scAlloc) mvars.push({ name: 'sc', value: 'ref → Scanner', isRef: true, targetId: 'heap-sc', tone: 'sky' });
+                    if (arrAlloc) mvars.push({ name: 'nums', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-nums', tone: 'sky' });
+                    if (nVal !== undefined) mvars.push({ name: 'n', value: String(nVal), isRef: false });
+                    if (inputI !== undefined) mvars.push({ name: 'i', value: String(inputI), isRef: false, tone: 'sky' });
+                    if (targetLoaded) mvars.push({ name: 'target', value: String(target), isRef: false, tone: 'emerald' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (scAlloc) heapObjs.push({ id: 'heap-sc', title: 'Scanner sc', status: 'INPUT STREAM', detail: 'System.in', tone: 'sky', reachable: mainActive });
+                if (arrAlloc) {
+                    heapObjs.push({
+                        id: 'heap-nums',
+                        title: `int[${n}] nums`,
+                        status: loadedCount < n ? `LOADING (${loadedCount}/${n})` : (isSorted ? 'SORTED IN-PLACE' : 'UNSORTED'),
+                        detail: `[${arrItems.map((it) => it.val).join(', ')}]`,
+                        tone: 'sky',
+                        reachable: mainActive || fnActive
+                    });
+                }
+                if (resAlloc) {
+                    heapObjs.push({
+                        id: 'heap-res',
+                        title: `ArrayList result (${resultList.length})`,
+                        status: 'OUTPUT O(k) · 0 HASHSET',
+                        detail: fmtQuadList(resultList),
+                        tone: 'emerald',
+                        reachable: mainActive || fnActive
+                    });
+                }
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return { jvmExited: false, frames, heapObjs, activeRefs };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                gateBadge = 'Idle',
+                branchState = null, // 'eq-true'|'eq-false'|'less-true'|'less-false'|'greater'|null
+                skipDupIdx = -1,
+                proofHtml = 'Fixing <code>i</code> and <code>j</code> reduces 4 Sum to a sorted Two-Pointer search on <code>[j+1 .. n-1]</code> — cutting time from <code>O(n⁴)</code> to <code>O(n³)</code> with <strong>0 HashSets</strong>!',
+                flightEvent = null, // { kind: 'sortMove'|'addQuad', sortMoves, quad }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    gateBadge,
+                    branchState,
+                    skipDupIdx,
+                    proofHtml,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    items: arrItems.map((it) => ({ ...it })),
+                    loadedCount, n, target, bruteQuads, isSorted,
+                    activePipe,
+                    mainActive, scAlloc, arrAlloc, targetLoaded, fnActive,
+                    inputI, iPtr, jPtr, leftPtr, rightPtr, sumVar,
+                    resultList: resultList.map((q) => [...q]),
+                    sumsEvaluated,
+                    dupsSkipped,
+                    dryRunRows: dryRunRows.map((r) => ({ ...r })),
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 5: main() start
+            pushStep({ line: 5, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 7: Scanner sc
+            scAlloc = true;
+            pushStep({ line: 7, phase: 'Init Scanner sc', narration: 'Creates Scanner sc to read n, nums[], and target.' });
+
+            // Line 9: int n = sc.nextInt();
+            nVal = n;
+            pushStep({ line: 9, phase: `Read n = ${n}`, narration: `Reads array length n = ${n} (Brute Force would check ${bruteQuads} quadruplet${bruteQuads === 1 ? '' : 's'}).` });
+
+            // Line 10: int[] nums = new int[n];
+            arrAlloc = true;
+            pushStep({ line: 10, phase: `Alloc int[${n}] nums`, narration: `Allocates int[${n}] nums on the Heap (initialized to default 0s).` });
+
+            // Lines 12-14: Load elements
+            for (let i = 0; i < n; i++) {
+                inputI = i;
+                pushStep({ line: 12, phase: `Input Loop: i = ${i} (< ${n})`, narration: `Input loop check: i = ${i} < ${n} is TRUE → read nums[${i}].` });
+                arrItems[i] = { id: i, val: inputNums[i] };
+                loadedCount = i + 1;
+                pushStep({ line: 13, phase: `nums[${i}] = ${inputNums[i]}`, narration: `Stores nums[${i}] = ${inputNums[i]} (${loadedCount}/${n} loaded).` });
+            }
+            inputI = n;
+            pushStep({ line: 12, phase: `Input Loop Exit (i = ${n})`, narration: `Input loaded: [${arrItems.map((x) => x.val).join(', ')}].` });
+            inputI = undefined;
+
+            // Line 16: int target = sc.nextInt();
+            targetLoaded = true;
+            pushStep({ line: 16, phase: `Read target = ${target}`, narration: `Reads target sum = ${target}.` });
+
+            // Line 18: Call fourSum(nums, target)
+            pushStep({ line: 18, phase: `Call fourSum(nums, ${target})`, narration: `Calls fourSum(nums, ${target}) — pushing a 2nd Call Stack frame!` });
+
+            // Line 21: Enter fourSum
+            fnActive = true;
+            pushStep({ line: 21, phase: 'Enter fourSum()', narration: `fourSum(nums, target = ${target}) pushed onto the Call Stack.` });
+
+            // Line 23: List<List<Integer>> result = new ArrayList<>();
+            resAlloc = true;
+            pushStep({ line: 23, phase: 'Init result = []', narration: 'Allocates ArrayList result directly — notice NO HashSet is needed!' });
+
+            // Line 25: Arrays.sort(nums); — physical lift & glide!
+            const beforeIdxById = new Map();
+            arrItems.forEach((it, idx) => beforeIdxById.set(it.id, idx));
+            const sortedItems = [...arrItems].sort((a, b) => a.val - b.val || a.id - b.id);
+            const sortMoves = sortedItems.map((it, toIdx) => ({
+                id: it.id, val: it.val, fromIdx: beforeIdxById.get(it.id), toIdx
+            }));
+            arrItems = sortedItems;
+            isSorted = true;
+
+            pushStep({
+                line: 25,
+                phase: 'Arrays.sort(nums) ✓',
+                narration: `Sorts nums[] ascending in-place → [${arrItems.map((x) => x.val).join(', ')}]! Sorting enables O(n) converging two-pointer scans AND O(1) inline duplicate skipping!`,
+                gateBadge: 'SORTED ✓',
+                proofHtml: `Sorted in-place: <strong class="text-emerald-200">[${arrItems.map((x) => x.val).join(', ')}]</strong>. Adjacent equal values can now be skipped inline in O(1), and moving <code>left++</code> / <code>right--</code> adjusts <code>sum</code> monotonically!`,
+                flightEvent: { kind: 'sortMove', sortMoves }
+            });
+
+            // Line 27: int n = nums.length;
+            fnN = n;
+            pushStep({ line: 27, phase: `int n = ${n}`, narration: `Stores n = nums.length = ${n}.` });
+
+            // Lines 29-72: Fixed i & j + Converging Two Pointers
+            activePipe = 2;
+            const vals = arrItems.map((x) => x.val);
+            for (let i = 0; i < n - 3; i++) {
+                iPtr = i;
+                jPtr = undefined;
+                leftPtr = undefined;
+                rightPtr = undefined;
+                sumVar = undefined;
+
+                pushStep({
+                    line: 29,
+                    phase: `Outer i = ${i} (< ${n - 3})`,
+                    narration: `Outer loop check: i = ${i} < ${n - 3} is TRUE → candidate 1st element nums[${i}] = ${vals[i]}.`,
+                    gateBadge: `Fix i = ${i}`
+                });
+
+                // Line 32: if (i > 0 && nums[i] == nums[i - 1])
+                const isDupI = i > 0 && vals[i] === vals[i - 1];
+                pushStep({
+                    line: 32,
+                    phase: isDupI ? `Dup i: nums[${i}] == nums[${i - 1}] (Skip!)` : (i === 0 ? 'i > 0 is False (First i)' : `nums[${i}] (${vals[i]}) ≠ nums[${i - 1}] ✓`),
+                    narration: isDupI
+                        ? `i > 0 && nums[${i}] (${vals[i]}) == nums[${i - 1}] (${vals[i - 1]}) is TRUE → already processed ${vals[i]} as 1st element! Execute continue on Line 33.`
+                        : (i === 0
+                            ? `i = 0: i > 0 is FALSE → first outer index is always allowed.`
+                            : `nums[${i}] (${vals[i]}) != nums[${i - 1}] (${vals[i - 1]}) → fresh 1st element!`),
+                    gateBadge: isDupI ? 'SKIP DUP i ↷' : `Fixed i=${i} ✓`,
+                    skipDupIdx: isDupI ? i : -1,
+                    proofHtml: isDupI
+                        ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400 text-rose-200 font-bold">INLINE DUP SKIP (i) ↷</span> Already explored all quadruplets starting with <code>${vals[i]}</code> at index <code>${i - 1}</code> — skipping index <code>${i}</code>!`
+                        : `Fixed 1st element <strong class="text-sky-300">nums[${i}] = ${vals[i]}</strong> → now scan 2nd fixed element <code>j = ${i + 1} .. ${n - 3}</code>.`
+                });
+
+                if (isDupI) {
+                    dupsSkipped++;
+                    dryRunRows.push({
+                        i, j: '—', left: '—', right: '—', calc: `Duplicate i (${vals[i]})`, sum: '—', action: 'Skip i ↷', tone: 'skip'
+                    });
+                    pushStep({
+                        line: 33,
+                        phase: `continue (Skipped i = ${i}) ↷`,
+                        narration: `Skips duplicate fixed index i = ${i} (total inline duplicate skips: ${dupsSkipped})!`,
+                        gateBadge: 'CONTINUED ↷',
+                        skipDupIdx: i
+                    });
+                    continue;
+                }
+
+                // Lines 36-71: for (int j = i + 1; j < n - 2; j++)
+                for (let j = i + 1; j < n - 2; j++) {
+                    jPtr = j;
+                    leftPtr = undefined;
+                    rightPtr = undefined;
+                    sumVar = undefined;
+
+                    pushStep({
+                        line: 36,
+                        phase: `2nd Loop j = ${j} (< ${n - 2})`,
+                        narration: `2nd loop check: j = ${j} < ${n - 2} is TRUE → candidate 2nd element nums[${j}] = ${vals[j]}.`,
+                        gateBadge: `i=${i}, j=${j}`
+                    });
+
+                    // Line 39: if (j > i + 1 && nums[j] == nums[j - 1])
+                    const isFirstJ = j === i + 1;
+                    const sameAsPrev = vals[j] === vals[j - 1];
+                    const isDupJ = !isFirstJ && sameAsPrev;
+                    pushStep({
+                        line: 39,
+                        phase: isDupJ
+                            ? `Dup j: nums[${j}] == nums[${j - 1}] (Skip!)`
+                            : (isFirstJ ? `j > i+1 (${j} > ${i + 1}) False ✓` : `nums[${j}] (${vals[j]}) ≠ nums[${j - 1}] ✓`),
+                        narration: isDupJ
+                            ? `j (${j}) > i + 1 (${i + 1}) && nums[${j}] (${vals[j]}) == nums[${j - 1}] (${vals[j - 1]}) is TRUE → duplicate 2nd element! Execute continue on Line 40.`
+                            : (isFirstJ && sameAsPrev
+                                ? `CRUCIAL GUARD ★! Even though nums[${j}] == nums[${i}] (${vals[j]}), j > i + 1 (${j} > ${i + 1}) is FALSE so we ALLOW this first j! (Using j > 0 would wrongly skip valid answers like [2,2,2,2]!)`
+                                : (isFirstJ
+                                    ? `j = ${j} == i + 1: j > i + 1 is FALSE → first j for i = ${i} is always allowed.`
+                                    : `nums[${j}] (${vals[j]}) != nums[${j - 1}] (${vals[j - 1]}) → fresh 2nd element!`)),
+                        gateBadge: isDupJ ? 'SKIP DUP j ↷' : (isFirstJ && sameAsPrev ? 'j > i+1 SAVED ★' : `Fixed j=${j} ✓`),
+                        skipDupIdx: isDupJ ? j : -1,
+                        proofHtml: isDupJ
+                            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400 text-rose-200 font-bold">INLINE DUP SKIP (j) ↷</span> <code>j (${j}) &gt; i+1 (${i + 1})</code> and <code>nums[${j}] == nums[${j - 1}] == ${vals[j]}</code> → skipping duplicate <code>j</code>!`
+                            : (isFirstJ && sameAsPrev
+                                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/22 border border-emerald-400 text-emerald-200 font-bold">WHY j &gt; i + 1 MATTERS ★</span> <code>nums[${j}] == nums[${i}] (${vals[j]})</code>, but since <code>j == i + 1</code>, we MUST allow it!`
+                                : `Fixed pair <strong class="text-sky-300">nums[${i}]=${vals[i]}</strong>, <strong class="text-purple-300">nums[${j}]=${vals[j]}</strong> → search suffix <code>[${j + 1}..${n - 1}]</code> for two numbers summing to <strong class="text-emerald-300">${target - vals[i] - vals[j]}</strong>!`)
+                    });
+
+                    if (isDupJ) {
+                        dupsSkipped++;
+                        dryRunRows.push({
+                            i, j, left: '—', right: '—', calc: `Duplicate j (${vals[j]})`, sum: '—', action: 'Skip j ↷', tone: 'skip'
+                        });
+                        pushStep({
+                            line: 40,
+                            phase: `continue (Skipped j = ${j}) ↷`,
+                            narration: `Skips duplicate fixed index j = ${j} (total inline duplicate skips: ${dupsSkipped})!`,
+                            gateBadge: 'CONTINUED ↷',
+                            skipDupIdx: j
+                        });
+                        continue;
+                    }
+
+                    // Line 43: int left = j + 1;
+                    leftPtr = j + 1;
+                    pushStep({
+                        line: 43,
+                        phase: `int left = ${leftPtr}`,
+                        narration: `Sets low pointer left = j + 1 = ${leftPtr} (nums[${leftPtr}] = ${vals[leftPtr]}).`,
+                        gateBadge: `left = ${leftPtr}`
+                    });
+
+                    // Line 44: int right = n - 1;
+                    rightPtr = n - 1;
+                    pushStep({
+                        line: 44,
+                        phase: `int right = ${rightPtr}`,
+                        narration: `Sets high pointer right = n - 1 = ${rightPtr} (nums[${rightPtr}] = ${vals[rightPtr]}). Two-pointer window is [${leftPtr}..${rightPtr}]!`,
+                        gateBadge: `[${leftPtr}..${rightPtr}]`
+                    });
+
+                    // Lines 46-70: while (left < right)
+                    while (leftPtr < rightPtr) {
+                        sumVar = undefined;
+                        const l = leftPtr;
+                        const r = rightPtr;
+                        const a = vals[i];
+                        const b = vals[j];
+                        const c = vals[l];
+                        const d = vals[r];
+                        const sVal = a + b + c + d;
+                        const calcStr = fmtCalc4(a, b, c, d);
+
+                        pushStep({
+                            line: 46,
+                            phase: `while (${l} < ${r}) True`,
+                            narration: `Two-pointer check: left (${l}) < right (${r}) is TRUE → test (${a}, ${b}, ${c}, ${d}).`,
+                            gateBadge: `L=${l}, R=${r}`
+                        });
+
+                        // Line 48: int sum = nums[i] + nums[j] + nums[left] + nums[right];
+                        sumVar = sVal;
+                        sumsEvaluated++;
+                        pushStep({
+                            line: 48,
+                            phase: `int sum = ${sVal}`,
+                            narration: `Computes sum = ${calcStr} = ${sVal} (target = ${target}).`,
+                            gateBadge: `sum = ${sVal}`,
+                            proofHtml: `<code>${calcStr} = <strong class="${sVal === target ? 'text-emerald-300' : (sVal < target ? 'text-teal-200' : 'text-amber-200')}">${sVal}</strong></code> (compare against <code>target = ${target}</code> on Line 50)`
+                        });
+
+                        // Line 50: if (sum == target) — strictly highlight ONLY sum == target!
+                        const isMatch = sVal === target;
+                        pushStep({
+                            line: 50,
+                            phase: isMatch ? `if (${sVal} == ${target}) → TRUE ★` : `if (${sVal} == ${target}) → False`,
+                            narration: isMatch
+                                ? `sum (${sVal}) == target (${target}) is TRUE ★! Record [${a}, ${b}, ${c}, ${d}] directly into result on Line 52!`
+                                : `sum (${sVal}) == target (${target}) is FALSE → check else if (sum < target) on Line 65.`,
+                            gateBadge: isMatch ? `== ${target} ★` : `${sVal} ≠ ${target}`,
+                            branchState: isMatch ? 'eq-true' : 'eq-false',
+                            proofHtml: isMatch
+                                ? `<strong class="text-emerald-300">Exact Match ★!</strong> <code>${calcStr} = ${target}</code> → add <code>[${a}, ${b}, ${c}, ${d}]</code>, move both pointers inward, and skip any adjacent duplicates!`
+                                : `<code>sum (${sVal}) ≠ target (${target})</code> → next step: test <code>sum &lt; target</code> on Line 65.`
+                        });
+
+                        if (isMatch) {
+                            // Line 52: result.add(Arrays.asList(...));
+                            resultList.push([a, b, c, d]);
+                            dryRunRows.push({
+                                i, j, left: l, right: r, calc: calcStr, sum: sVal, action: 'Add ★', tone: 'add'
+                            });
+                            pushStep({
+                                line: 52,
+                                phase: `result.add([${a},${b},${c},${d}]) ★`,
+                                narration: `Adds unique quadruplet [${a}, ${b}, ${c}, ${d}] directly to result (size now ${resultList.length})!`,
+                                gateBadge: 'ADDED ★',
+                                branchState: 'eq-true',
+                                proofHtml: `<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-bold">ADDED TO RESULT ★</span> Stored <code>[${a}, ${b}, ${c}, ${d}]</code> directly — 0 HashSets!`,
+                                flightEvent: { kind: 'addQuad', quad: [a, b, c, d] }
+                            });
+
+                            // Line 54: left++;
+                            leftPtr++;
+                            pushStep({
+                                line: 54,
+                                phase: `left++ → ${leftPtr}`,
+                                narration: `Advances left from ${l} to ${leftPtr}.`,
+                                gateBadge: `left → ${leftPtr}`
+                            });
+
+                            // Line 55: right--;
+                            rightPtr--;
+                            pushStep({
+                                line: 55,
+                                phase: `right-- → ${rightPtr}`,
+                                narration: `Moves right from ${r} to ${rightPtr}.`,
+                                gateBadge: `right → ${rightPtr}`
+                            });
+
+                            // Lines 57-59: while (left < right && nums[left] == nums[left - 1]) left++;
+                            while (leftPtr < rightPtr && vals[leftPtr] === vals[leftPtr - 1]) {
+                                const dupL = leftPtr;
+                                pushStep({
+                                    line: 57,
+                                    phase: `Left Dup: nums[${dupL}] == nums[${dupL - 1}] (${vals[dupL]})`,
+                                    narration: `Left-skip check: left (${dupL}) < right (${rightPtr}) && nums[${dupL}] == nums[${dupL - 1}] (${vals[dupL]}) is TRUE → skip on Line 58!`,
+                                    gateBadge: 'SKIP LEFT DUP ↷',
+                                    skipDupIdx: dupL,
+                                    proofHtml: `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400 text-rose-200 font-bold">SKIP LEFT DUP ↷</span> <code>nums[${dupL}] == nums[${dupL - 1}] == ${vals[dupL]}</code> → incrementing <code>left++</code>!`
+                                });
+                                leftPtr++;
+                                dupsSkipped++;
+                                dryRunRows.push({
+                                    i, j, left: dupL, right: rightPtr, calc: `Dup left (${vals[dupL]})`, sum: '—', action: 'Skip left ↷', tone: 'skip'
+                                });
+                                pushStep({
+                                    line: 58,
+                                    phase: `left++ → ${leftPtr} (Skipped Dup ↷)`,
+                                    narration: `Skipped duplicate left value ${vals[dupL]} → left is now ${leftPtr}.`,
+                                    gateBadge: `left → ${leftPtr}`,
+                                    skipDupIdx: dupL
+                                });
+                            }
+                            pushStep({
+                                line: 57,
+                                phase: leftPtr >= rightPtr ? `Left-skip exit (${leftPtr} < ${rightPtr} False)` : `Left-skip exit (nums[${leftPtr}] ≠ nums[${leftPtr - 1}])`,
+                                narration: leftPtr >= rightPtr
+                                    ? `Left-skip guard stops: left (${leftPtr}) < right (${rightPtr}) is FALSE.`
+                                    : `Left-skip guard stops: nums[${leftPtr}] (${vals[leftPtr]}) != nums[${leftPtr - 1}] (${vals[leftPtr - 1]}) — fresh value ready!`,
+                                gateBadge: 'Left clean ✓'
+                            });
+
+                            // Lines 61-63: while (left < right && nums[right] == nums[right + 1]) right--;
+                            while (leftPtr < rightPtr && vals[rightPtr] === vals[rightPtr + 1]) {
+                                const dupR = rightPtr;
+                                pushStep({
+                                    line: 61,
+                                    phase: `Right Dup: nums[${dupR}] == nums[${dupR + 1}] (${vals[dupR]})`,
+                                    narration: `Right-skip check: left (${leftPtr}) < right (${dupR}) && nums[${dupR}] == nums[${dupR + 1}] (${vals[dupR]}) is TRUE → skip on Line 62!`,
+                                    gateBadge: 'SKIP RIGHT DUP ↶',
+                                    skipDupIdx: dupR,
+                                    proofHtml: `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400 text-rose-200 font-bold">SKIP RIGHT DUP ↶</span> <code>nums[${dupR}] == nums[${dupR + 1}] == ${vals[dupR]}</code> → decrementing <code>right--</code>!`
+                                });
+                                rightPtr--;
+                                dupsSkipped++;
+                                dryRunRows.push({
+                                    i, j, left: leftPtr, right: dupR, calc: `Dup right (${vals[dupR]})`, sum: '—', action: 'Skip right ↶', tone: 'skip'
+                                });
+                                pushStep({
+                                    line: 62,
+                                    phase: `right-- → ${rightPtr} (Skipped Dup ↶)`,
+                                    narration: `Skipped duplicate right value ${vals[dupR]} → right is now ${rightPtr}.`,
+                                    gateBadge: `right → ${rightPtr}`,
+                                    skipDupIdx: dupR
+                                });
+                            }
+                            pushStep({
+                                line: 61,
+                                phase: leftPtr >= rightPtr ? `Right-skip exit (${leftPtr} < ${rightPtr} False)` : `Right-skip exit (nums[${rightPtr}] ≠ nums[${rightPtr + 1}])`,
+                                narration: leftPtr >= rightPtr
+                                    ? `Right-skip guard stops: left (${leftPtr}) < right (${rightPtr}) is FALSE.`
+                                    : `Right-skip guard stops: nums[${rightPtr}] (${vals[rightPtr]}) != nums[${rightPtr + 1}] (${vals[rightPtr + 1]}) — fresh value ready!`,
+                                gateBadge: 'Right clean ✓'
+                            });
+
+                        } else {
+                            // Line 65: else if (sum < target) — strictly highlight ONLY sum < target!
+                            const isLess = sVal < target;
+                            pushStep({
+                                line: 65,
+                                phase: isLess ? `else if (${sVal} < ${target}) → TRUE` : `else if (${sVal} < ${target}) → False`,
+                                narration: isLess
+                                    ? `sum (${sVal}) < target (${target}) is TRUE → sum is too small! Move left++ on Line 66 to increase sum.`
+                                    : `sum (${sVal}) < target (${target}) is FALSE → sum > target (too large)! Enter else on Line 67.`,
+                                gateBadge: isLess ? 'TOO SMALL → left++' : 'NOT < target → else',
+                                branchState: isLess ? 'less-true' : 'less-false',
+                                proofHtml: isLess
+                                    ? `<strong class="text-teal-300">Sum too small (${sVal} &lt; ${target}):</strong> Because <code>nums[]</code> is sorted, moving <strong class="text-teal-200">left++</strong> increases the sum toward <code>${target}</code>!`
+                                    : `<code>${sVal} &lt; ${target}</code> is FALSE → therefore <code>sum &gt; target</code>; enter <code>else</code> branch!`
+                            });
+
+                            if (isLess) {
+                                leftPtr++;
+                                dryRunRows.push({
+                                    i, j, left: l, right: r, calc: calcStr, sum: sVal, action: 'left++ →', tone: 'less'
+                                });
+                                pushStep({
+                                    line: 66,
+                                    phase: `left++ → ${leftPtr}`,
+                                    narration: `Moves left from ${l} to ${leftPtr} (seeking larger value to raise ${sVal} toward ${target}).`,
+                                    gateBadge: `left → ${leftPtr}`,
+                                    branchState: 'less-true'
+                                });
+                            } else {
+                                pushStep({
+                                    line: 67,
+                                    phase: `else (sum ${sVal} > ${target})`,
+                                    narration: `Enters else branch because sum (${sVal}) > target (${target}) → move right-- on Line 68.`,
+                                    gateBadge: 'TOO LARGE → right--',
+                                    branchState: 'greater',
+                                    proofHtml: `<strong class="text-amber-300">Sum too large (${sVal} &gt; ${target}):</strong> Because <code>nums[]</code> is sorted, moving <strong class="text-amber-200">right--</strong> decreases the sum toward <code>${target}</code>!`
+                                });
+
+                                rightPtr--;
+                                dryRunRows.push({
+                                    i, j, left: l, right: r, calc: calcStr, sum: sVal, action: '← right--', tone: 'greater'
+                                });
+                                pushStep({
+                                    line: 68,
+                                    phase: `right-- → ${rightPtr}`,
+                                    narration: `Moves right from ${r} to ${rightPtr} (seeking smaller value to lower ${sVal} toward ${target}).`,
+                                    gateBadge: `right → ${rightPtr}`,
+                                    branchState: 'greater'
+                                });
+                            }
+                        }
+                    }
+
+                    // While loop exit
+                    sumVar = undefined;
+                    pushStep({
+                        line: 46,
+                        phase: `while (${leftPtr} < ${rightPtr}) False`,
+                        narration: `Pointers met/crossed (left = ${leftPtr}, right = ${rightPtr}) → finished two-pointer scan for (i=${i}, j=${j})!`,
+                        gateBadge: `Done (${i},${j})`
+                    });
+                }
+
+                // 2nd loop j exit
+                jPtr = n - 2;
+                leftPtr = undefined;
+                rightPtr = undefined;
+                sumVar = undefined;
+                pushStep({
+                    line: 36,
+                    phase: `Exit j (j = ${n - 2} < ${n - 2} False)`,
+                    narration: `2nd loop j ends for fixed i = ${i}.`
+                });
+                jPtr = undefined;
+            }
+
+            // Outer loop i exit
+            iPtr = Math.max(0, n - 3);
+            jPtr = undefined;
+            leftPtr = undefined;
+            rightPtr = undefined;
+            sumVar = undefined;
+            pushStep({
+                line: 29,
+                phase: n < 4 ? `Outer exit (0 < ${n - 3} False)` : `Outer exit (i = ${n - 3} < ${n - 3} False)`,
+                narration: n < 4
+                    ? `Array has only ${n} element${n === 1 ? '' : 's'} (< 4): outer loop exits immediately → returns [].`
+                    : `Two-pointer search complete! Found ${resultList.length} unique quadruplet${resultList.length === 1 ? '' : 's'} in ${sumsEvaluated} sums (vs. ${bruteQuads} in Brute Force!) with ${dupsSkipped} inline duplicate skip${dupsSkipped === 1 ? '' : 's'}.`
+            });
+            iPtr = undefined;
+
+            // Line 74: return result;
+            activePipe = 3;
+            const finalStr = fmtQuadList(resultList);
+            pushStep({
+                line: 74,
+                phase: `return ${resultList.length} quad${resultList.length === 1 ? '' : 's'} ★`,
+                narration: `Returns result = ${finalStr} directly from fourSum() back to main()!`
+            });
+
+            // Pop fourSum() & print on Line 18
+            fnActive = false;
+            stdoutVal = finalStr;
+            pushStep({
+                line: 18,
+                phase: `Print ${finalStr} ★`,
+                narration: `fourSum() frame popped! main() prints ${finalStr} to stdout!`
+            });
+
+            // Line 19: main() returns
+            mainActive = false;
+            pushStep({ line: 19, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.' });
+
+            // Line 76: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 76,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims Heap memory! 4 Sum output (target = ${target}): ${finalStr} (${sumsEvaluated} O(n³) sums vs. ${bruteQuads} O(n⁴) Brute Force, 0 HashSet!).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           6. GEOMETRY, 4 CENTERED POINTERS & PHYSICAL SORT / QUAD FLIGHTS
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getTile = (idx) => el.arrStripInner.querySelector(`[data-idx="${idx}"]`);
+            const getCol = (idx) => getTile(idx)?.parentElement || null;
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            const hasValidSearch = !step.isDone && step.fnActive && step.leftPtr !== undefined && step.rightPtr !== undefined && step.leftPtr < step.rightPtr && step.leftPtr >= 0 && step.rightPtr < step.n;
+
+            // 1. Converging Search Bracket [left .. right] measured from untransformed column wrappers!
+            if (hasValidSearch) {
+                const rL = getRelRect(getCol(step.leftPtr), el.arrInnerWrap);
+                const rR = getRelRect(getCol(step.rightPtr), el.arrInnerWrap);
+                if (rL && rR) {
+                    const pad = 6;
+                    el.searchBracket.style.transform = `translate3d(${Math.round(rL.left - pad)}px, 0, 0)`;
+                    el.searchBracket.style.top = `${Math.round(rL.top - 7)}px`;
+                    el.searchBracket.style.height = `${Math.round(rL.height + 12)}px`;
+                    el.searchBracket.style.width = `${Math.round(rR.right - rL.left + pad * 2)}px`;
+                    el.searchBracket.style.opacity = '1';
+                    el.searchBracket.classList.toggle('is-target-win', step.branchState === 'eq-true');
+                } else el.searchBracket.style.opacity = '0';
+            } else {
+                el.searchBracket.style.opacity = '0';
+            }
+
+            const placeTop = (ptrEl, idx, text) => {
+                const r = getRelRect(getCol(idx), el.arrInnerWrap);
+                if (!r) return hide(ptrEl);
+                const lbl = ptrEl.querySelector('.ptr-label');
+                if (lbl) lbl.textContent = text;
+                const pw = ptrEl.offsetWidth || 44;
+                const ph = ptrEl.offsetHeight || 28;
+                ptrEl.style.transform = `translate3d(${Math.round(r.cx - pw / 2)}px, ${Math.round(r.top - ph - 8)}px, 0)`;
+                ptrEl.style.opacity = '1';
+            };
+
+            const placeBottom = (ptrEl, idx, text) => {
+                const r = getRelRect(getCol(idx), el.arrInnerWrap);
+                if (!r) return hide(ptrEl);
+                const lbl = ptrEl.querySelector('.ptr-label');
+                if (lbl) lbl.textContent = text;
+                const pw = ptrEl.offsetWidth || 44;
+                ptrEl.style.transform = `translate3d(${Math.round(r.cx - pw / 2)}px, ${Math.round(r.bottom + 8)}px, 0)`;
+                ptrEl.style.opacity = '1';
+            };
+
+            // Top Lane: i (Sky) & left (Teal) — always left >= i + 2, zero overlap!
+            const activeI = (!step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr < step.n - 3)
+                ? step.iPtr
+                : (!step.isDone && !step.fnActive && step.inputI !== undefined && step.inputI < step.n ? step.inputI : -1);
+            if (activeI >= 0) placeTop(el.ptrI, activeI, step.fnActive ? `i=${activeI}` : `load[${activeI}]`);
+            else hide(el.ptrI);
+
+            if (!step.isDone && step.fnActive && step.leftPtr !== undefined && step.leftPtr >= 0 && step.leftPtr < step.n && step.leftPtr !== activeI) {
+                placeTop(el.ptrLeft, step.leftPtr, `left=${step.leftPtr}`);
+            } else hide(el.ptrLeft);
+
+            // Bottom Lane: j (Purple) & right (Amber) — always right >= j + 1, zero overlap!
+            const activeJ = (!step.isDone && step.fnActive && step.jPtr !== undefined && step.jPtr < step.n - 2) ? step.jPtr : -1;
+            if (activeJ >= 0) placeBottom(el.ptrJ, activeJ, `j=${activeJ}`);
+            else hide(el.ptrJ);
+
+            if (!step.isDone && step.fnActive && step.rightPtr !== undefined && step.rightPtr >= 0 && step.rightPtr < step.n && step.rightPtr !== activeJ) {
+                placeBottom(el.ptrRight, step.rightPtr, `right=${step.rightPtr}`);
+            } else hide(el.ptrRight);
+
+            // Physical Animations
+            if (!step.flightEvent) return;
+            const dur = Math.max(360, Math.round(740 / Math.min(speedMultiplier, 2.5)));
+
+            if (step.flightEvent.kind === 'sortMove' && animate) {
+                const { sortMoves } = step.flightEvent;
+                const colStep = (getCol(1) && getCol(0))
+                    ? (getCol(1).getBoundingClientRect().left - getCol(0).getBoundingClientRect().left)
+                    : 78;
+
+                sortMoves.forEach((mv) => {
+                    if (mv.fromIdx === mv.toIdx) return;
+                    const tile = getTile(mv.toIdx);
+                    if (!tile) return;
+                    const dx = (mv.fromIdx - mv.toIdx) * colStep;
+                    const liftY = mv.fromIdx < mv.toIdx ? -26 : 18;
+                    const wa = tile.animate([
+                        { transform: `translate3d(${dx}px, 0px, 0) scale(1)` },
+                        { transform: `translate3d(${dx * 0.5}px, ${liftY}px, 0) scale(1.07)`, offset: 0.5 },
+                        { transform: 'translate3d(0px, 0px, 0) scale(1)' }
+                    ], { duration: Math.round(dur * 1.15), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                    activeAnimations.push(wa);
+                });
+            } else if (step.flightEvent.kind === 'addQuad') {
+                const { quad } = step.flightEvent;
+                const rS = getRelRect(el.cardSumResult, el.visualCanvas);
+                const rD = getRelRect(el.resVaultBox, el.visualCanvas);
+                if (rS && rD) {
+                    const mx = (rS.cx + rD.cx) / 2 + 18;
+                    const my = (rS.bottom + rD.top) / 2;
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                        fill: 'none',
+                        stroke: '#34d399',
+                        'stroke-width': 2.5,
+                        class: 'arc-animated',
+                        'marker-end': 'url(#arrowEmerald)'
+                    }));
+
+                    if (animate) {
+                        const tok = document.createElement('div');
+                        tok.className = 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-200 border-2 border-white shadow-2xl whitespace-nowrap';
+                        tok.textContent = `[${quad.join(', ')}] ★`;
+                        tok.style.left = '0px';
+                        tok.style.top = '0px';
+                        el.ghostLayer.appendChild(tok);
+
+                        const hw = tok.offsetWidth / 2;
+                        const hh = tok.offsetHeight / 2;
+                        const wa = tok.animate([
+                            { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                            { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.12)`, opacity: 1, offset: 0.55 },
+                            { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                        ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                        wa.onfinish = () => {
+                            const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+                            fade.onfinish = () => tok.remove();
+                        };
+                        activeAnimations.push(wa);
+                    }
+                }
+            }
+        }
+
+        /* =====================================================================
+           7. STAGE RENDERING
+           ===================================================================== */
+        function renderStage(step) {
+            // 1. 3-Stage Pipeline
+            [el.pipe1, el.pipe2, el.pipe3].forEach((node, idx) => {
+                const pNum = idx + 1;
+                if (step.activePipe === pNum && !step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-emerald-400 bg-emerald-500/20 text-emerald-100 font-bold transition-all';
+                } else if (step.activePipe > pNum || step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-sky-400/50 bg-sky-500/12 text-sky-200 font-semibold transition-all';
+                } else {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all';
+                }
+            });
+
+            // 2. Sort State Pill
+            el.sortStatePill.textContent = step.isSorted ? 'SORTED ASCENDING ✓' : (step.loadedCount < step.n ? `Loading ${step.loadedCount}/${step.n}` : 'Unsorted');
+            el.sortStatePill.className = step.isSorted
+                ? 'px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[9.5px] font-bold text-emerald-200'
+                : 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[9.5px] font-bold text-slate-400';
+
+            // 3. True-to-Scale Signed Array Tiles
+            if (!step.arrAlloc) {
+                el.arrStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-6">Waiting to allocate int[] nums...</div>`;
+            } else {
+                const tileH = viewMode === 'boxes' ? 'h-14' : 'h-[112px]';
+                const drawablePx = 74;
+                const totalSpan = maxPosVal + maxNegVal;
+                const posZonePx = totalSpan === 0 ? 37 : Math.round((maxPosVal / totalSpan) * drawablePx);
+                const negZonePx = totalSpan === 0 ? 37 : (drawablePx - posZonePx);
+
+                const hasSearch = !step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr < step.n - 3 && step.jPtr !== undefined && step.jPtr < step.n - 2 && step.leftPtr !== undefined && step.rightPtr !== undefined && step.leftPtr < step.rightPtr;
+
+                el.arrStripInner.innerHTML = step.items.map((item, idx) => {
+                    const val = item.val;
+                    const isUninit = idx >= step.loadedCount;
+                    const isSkip = step.skipDupIdx === idx;
+                    const isI = !step.isDone && step.fnActive && step.iPtr === idx && step.iPtr < step.n - 3;
+                    const isJ = !step.isDone && step.fnActive && step.jPtr === idx && step.jPtr < step.n - 2;
+                    const isL = !step.isDone && step.fnActive && step.leftPtr === idx && step.leftPtr < step.n;
+                    const isR = !step.isDone && step.fnActive && step.rightPtr === idx && step.rightPtr >= 0 && step.rightPtr < step.n;
+                    const inQuad = isI || isJ || (hasSearch && (isL || isR));
+                    const inSuffix = hasSearch && idx >= step.leftPtr && idx <= step.rightPtr;
+                    const isDim = hasSearch && !isI && !isJ && !inSuffix && !isSkip;
+
+                    let cls = '';
+                    if (isUninit) cls = 'is-uninit';
+                    else if (isSkip) cls = 'is-skip-dup';
+                    else if (inQuad && step.branchState === 'eq-true') cls = 'is-target-hit';
+                    else if (isR) cls = 'is-ptr-right';
+                    else if (isL) cls = 'is-ptr-left';
+                    else if (isJ) cls = 'is-ptr-j';
+                    else if (isI) cls = 'is-ptr-i';
+                    else if (isDim) cls = 'is-dimmed';
+
+                    const barPx = (isUninit || val === 0)
+                        ? 0
+                        : (val > 0
+                            ? Math.max(2, Math.round((val / maxPosVal) * posZonePx))
+                            : Math.max(2, Math.round((Math.abs(val) / maxNegVal) * negZonePx)));
+
+                    const posBarBg = 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))';
+                    const negBarBg = 'linear-gradient(180deg, rgba(159,18,57,0.96), rgba(244,63,94,0.86) 55%, rgba(253,164,175,0.96))';
+
+                    const tileBg = val < 0
+                        ? 'linear-gradient(160deg, rgba(244,63,94,0.26), rgba(136,19,55,0.18) 55%, rgba(30,10,24,0.62))'
+                        : (val > 0
+                            ? 'linear-gradient(160deg, rgba(56,189,248,0.3), rgba(14,116,144,0.18) 55%, rgba(8,47,73,0.58))'
+                            : 'linear-gradient(160deg, rgba(148,163,184,0.22), rgba(30,41,59,0.4) 55%, rgba(15,23,42,0.7))');
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${tileBg};`;
+
+                    const sub = isUninit
+                        ? 'init 0'
+                        : (isSkip
+                            ? 'skip dup ↷'
+                            : (isI ? 'fixed i' : (isJ ? 'fixed j' : (isL ? 'left →' : (isR ? '← right' : (val < 0 ? 'neg' : (val > 0 ? 'pos' : 'zero')))))));
+                    const subCol = isSkip
+                        ? 'text-rose-200'
+                        : (isI ? 'text-sky-200' : (isJ ? 'text-purple-200' : (isL ? 'text-teal-200' : (isR ? 'text-amber-200' : 'text-slate-400'))));
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-base font-extrabold text-white">${val}</span><span class="text-[7px] font-bold mt-0.5 ${subCol}">${sub}</span></div>`
+                        : `<div class="h-[24px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-xs font-extrabold text-white">${val}</span><span class="text-[6.8px] font-bold mt-0.5 ${subCol}">${sub}</span></div>
+                           <div class="signed-bar-well">
+                               <div class="signed-pos-zone" style="height:${posZonePx}px;">${barPx > 0 && val > 0 ? `<div class="bulky-bar-pos" style="height:${barPx}px;background:${posBarBg};"></div>` : ''}</div>
+                               <div class="signed-zero-line"></div>
+                               <div class="signed-neg-zone" style="height:${negZonePx}px;">${barPx > 0 && val < 0 ? `<div class="bulky-bar-neg" style="height:${barPx}px;background:${negBarBg};"></div>` : ''}</div>
+                           </div>`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-idx="${idx}" class="arr-tile ${cls} w-[56px] sm:w-[64px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${boxStyle}">
+                                ${inner}
+                            </div>
+                            <span class="text-[9px] ${isSkip ? 'text-rose-300 font-bold' : (isI ? 'text-sky-300 font-bold' : (isJ ? 'text-purple-300 font-bold' : (isL ? 'text-teal-300 font-bold' : (isR ? 'text-amber-300 font-bold' : 'text-slate-400'))))}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. Fixed-Header Sum & Step-Accurate 3-Way Decision Gate
+            el.sumGateBadge.textContent = step.gateBadge;
+            el.lblTargetHeader.textContent = `= sum (vs ${step.target})`;
+            const hasI = step.fnActive && step.iPtr !== undefined && step.iPtr < step.n - 3;
+            const hasJ = step.fnActive && step.jPtr !== undefined && step.jPtr < step.n - 2;
+            const hasL = step.fnActive && step.leftPtr !== undefined && step.leftPtr >= 0 && step.leftPtr < step.n;
+            const hasR = step.fnActive && step.rightPtr !== undefined && step.rightPtr >= 0 && step.rightPtr < step.n;
+
+            el.valTermI.textContent = hasI ? String(step.items[step.iPtr].val) : '—';
+            el.subTermI.textContent = hasI ? `nums[${step.iPtr}]` : 'fixed 1st';
+            el.valTermJ.textContent = hasJ ? String(step.items[step.jPtr].val) : '—';
+            el.subTermJ.textContent = hasJ ? `nums[${step.jPtr}]` : 'fixed 2nd';
+            el.valTermL.textContent = hasL ? String(step.items[step.leftPtr].val) : '—';
+            el.subTermL.textContent = hasL ? `nums[${step.leftPtr}]` : 'low ptr →';
+            el.valTermR.textContent = hasR ? String(step.items[step.rightPtr].val) : '—';
+            el.subTermR.textContent = hasR ? `nums[${step.rightPtr}]` : '← high ptr';
+
+            el.valSumTotal.textContent = step.sumVar !== undefined ? String(step.sumVar) : '—';
+            el.subSumCheck.textContent = step.sumVar === step.target
+                ? `== ${step.target} (MATCH ★)`
+                : (step.sumVar !== undefined ? (step.sumVar < step.target ? `< ${step.target} (small)` : `> ${step.target} (large)`) : 'compare vs target');
+
+            el.cardSumResult.className = step.sumVar === step.target
+                ? 'col-span-2 sm:col-span-1 rounded-xl px-2 py-1.5 bg-emerald-500/20 border-2 border-emerald-400 transition-all'
+                : (step.sumVar !== undefined && step.sumVar < step.target
+                    ? 'col-span-2 sm:col-span-1 rounded-xl px-2 py-1.5 bg-teal-500/18 border border-teal-400/70 transition-all'
+                    : (step.sumVar !== undefined && step.sumVar > step.target
+                        ? 'col-span-2 sm:col-span-1 rounded-xl px-2 py-1.5 bg-amber-500/18 border border-amber-400/70 transition-all'
+                        : 'col-span-2 sm:col-span-1 rounded-xl px-2 py-1.5 bg-slate-950/75 border border-white/15 transition-all'));
+
+            // Step-accurate branch highlighting (NEVER highlights prematurely!)
+            const bs = step.branchState;
+            el.brEqual.className = bs === 'eq-true'
+                ? 'rounded-lg px-2 py-1.5 border-2 border-emerald-400 bg-emerald-500/22 text-emerald-100 transition-all'
+                : (bs === 'eq-false'
+                    ? 'rounded-lg px-2 py-1.5 border-2 border-rose-400 bg-rose-500/16 text-rose-100 transition-all'
+                    : 'rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 opacity-55 transition-all');
+
+            el.brLess.className = bs === 'less-true'
+                ? 'rounded-lg px-2 py-1.5 border-2 border-teal-400 bg-teal-500/22 text-teal-100 transition-all'
+                : (bs === 'less-false'
+                    ? 'rounded-lg px-2 py-1.5 border-2 border-rose-400 bg-rose-500/16 text-rose-100 transition-all'
+                    : 'rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 opacity-55 transition-all');
+
+            el.brGreater.className = bs === 'greater'
+                ? 'rounded-lg px-2 py-1.5 border-2 border-amber-400 bg-amber-500/22 text-amber-100 transition-all'
+                : 'rounded-lg px-2 py-1.5 border border-white/10 bg-slate-950/65 text-slate-400 opacity-55 transition-all';
+
+            el.sumProofLine.innerHTML = step.proofHtml;
+
+            // 5. Output List<List<Integer>> result Vault
+            const rLen = step.resultList.length;
+            el.resVaultBadge.textContent = `${fmtQuadList(step.resultList)} (${rLen} quadruplet${rLen === 1 ? '' : 's'})`;
+            if (!rLen) {
+                el.resChipsHost.innerHTML = `<span class="text-[11px] text-slate-500 italic">Unique target-sum quadruplets will glide directly into result — all 4 duplicate guards run inline!</span>`;
+            } else {
+                el.resChipsHost.innerHTML = step.resultList.map((quad, idx) => {
+                    const isNew = idx === rLen - 1 && step.flightEvent?.kind === 'addQuad';
+                    return `
+                        <span class="px-3 py-1 rounded-xl font-bold transition-all ${isNew ? 'bg-emerald-500/28 border-2 border-emerald-300 text-white flash-pop' : 'bg-emerald-500/15 border border-emerald-400/55 text-emerald-100'}">
+                            [${quad.join(', ')}] ★
+                        </span>
+                    `;
+                }).join('');
+            }
+
+            // 6. Live Two-Pointer Dry-Run Table & O(n³) vs O(n⁴) Comparison
+            el.opsComparePill.textContent = `${step.sumsEvaluated} O(n³) sum${step.sumsEvaluated === 1 ? '' : 's'} (vs. ${step.bruteQuads} O(n⁴) Brute Force)`;
+            if (!step.dryRunRows.length) {
+                el.dryRunBody.innerHTML = `<tr><td colspan="7" class="py-3 text-slate-500 italic text-[11px]">Evaluated two-pointer steps will log row-by-row...</td></tr>`;
+            } else {
+                el.dryRunBody.innerHTML = step.dryRunRows.map((row, idx) => {
+                    const isLatest = idx === step.dryRunRows.length - 1;
+                    const rowCls = row.tone === 'add'
+                        ? 'bg-emerald-500/14 text-emerald-100 font-bold'
+                        : (row.tone === 'skip'
+                            ? 'bg-rose-500/12 text-rose-200 font-semibold'
+                            : (isLatest ? 'bg-sky-500/10' : ''));
+                    const actCls = row.tone === 'add'
+                        ? 'text-emerald-300 font-extrabold'
+                        : (row.tone === 'skip'
+                            ? 'text-rose-300 font-bold'
+                            : (row.tone === 'less' ? 'text-teal-300 font-semibold' : 'text-amber-300 font-semibold'));
+                    return `
+                        <tr class="${rowCls}">
+                            <td class="py-1 px-1 text-sky-300">${row.i}</td>
+                            <td class="py-1 px-1 text-purple-300">${row.j}</td>
+                            <td class="py-1 px-1 text-teal-300">${row.left}</td>
+                            <td class="py-1 px-1 text-amber-300">${row.right}</td>
+                            <td class="py-1 px-1.5">${escapeHtml(row.calc)}</td>
+                            <td class="py-1 px-1 font-bold ${row.sum === step.target ? 'text-emerald-300' : 'text-slate-300'}">${row.sum}</td>
+                            <td class="py-1 px-1.5 ${actCls}">${escapeHtml(row.action)}</td>
+                        </tr>
+                    `;
+                }).join('');
+                const tableScroll = el.dryRunBody.closest('.stream-scroll');
+                if (tableScroll) tableScroll.scrollTop = tableScroll.scrollHeight;
+            }
+        }
+
+        /* =====================================================================
+           8. LIVE 2-FRAME CALL STACK & ZERO-HASHSET HEAP MEMORY DIAGRAM
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — int[${cfg.nums.length}] nums`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        JVM process exited — Call Stack unloaded (0 frames).
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/55 bg-emerald-500/8' : 'border-indigo-400/30 opacity-85';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-2.5 flex flex-col gap-1.5 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[8.5px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'teal'
+                                                ? 'border-teal-400/65 bg-teal-500/10'
+                                                : (v.tone === 'amber'
+                                                    ? 'border-amber-400/65 bg-amber-500/10'
+                                                    : (v.tone === 'sky'
+                                                        ? 'border-sky-400/65 bg-sky-500/10'
+                                                        : 'border-white/10'))));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="${v.isRef ? 'col-span-full ' : ''}flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                const toneMap = {
+                    sky: 'border-sky-400/45 bg-sky-500/10',
+                    emerald: 'border-emerald-400/45 bg-emerald-500/10'
+                };
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2.5 ${!obj.reachable ? 'opacity-50 border-slate-700 bg-slate-900/50' : (toneMap[obj.tone] || toneMap.sky)}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                            <span class="text-[8px] px-1.5 py-0.5 rounded bg-slate-950/70 text-emerald-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-200 mt-1 break-all">${escapeHtml(obj.detail)}</div>
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isRes = targetId === 'heap-res';
+                const color = isRes ? '#34d399' : '#38bdf8';
+                const marker = isRes ? 'memArrowEmerald' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.7,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.0, fill: color }));
+            });
+        }
+
+        /* =====================================================================
+           9. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'fourSum()' : (s.mainActive ? 'main()' : 'none');
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeSumTop.textContent = `sum: ${s.sumVar ?? '—'} / target: ${s.target}`;
+            el.badgeResTop.textContent = `result: ${s.resultList.length} quad${s.resultList.length === 1 ? '' : 's'}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiPtrs.textContent = s.fnActive && s.iPtr !== undefined
+                ? `(${s.iPtr},${s.jPtr ?? '—'} · ${s.leftPtr ?? '—'},${s.rightPtr ?? '—'})`
+                : '—';
+            el.kpiPtrsSub.textContent = `${s.sumsEvaluated} sums (vs ${s.bruteQuads} O(n⁴))`;
+
+            el.kpiSum.textContent = s.sumVar !== undefined ? `${s.sumVar} / ${s.target}` : `— / ${s.target}`;
+            el.kpiSumSub.textContent = s.sumVar === s.target
+                ? '== target (MATCH ★)'
+                : (s.sumVar !== undefined ? (s.sumVar < s.target ? '< target → left++' : '> target → right--') : `target = ${s.target}`);
+            if (s.line === 48) {
+                el.kpiSumCard.classList.remove('flash-pop');
+                void el.kpiSumCard.offsetWidth;
+                el.kpiSumCard.classList.add('flash-pop');
+            }
+
+            el.kpiSkips.textContent = String(s.dupsSkipped);
+            if (s.line === 33 || s.line === 40 || s.line === 58 || s.line === 62) {
+                el.kpiSkipCard.classList.remove('flash-pop');
+                void el.kpiSkipCard.offsetWidth;
+                el.kpiSkipCard.classList.add('flash-pop');
+            }
+
+            el.kpiResCount.textContent = String(s.resultList.length);
+            el.kpiResSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : 'O(n³) · O(log n)';
+            if (s.flightEvent?.kind === 'addQuad' || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.arrTitle.textContent = `int[] nums = [${s.items.map((x) => x.val).join(', ')}] (${s.isSorted ? 'Sorted Ascending' : 'Unsorted'})`;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `nums = [${cfg.nums.join(', ')}] | target = ${cfg.target}`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent
+                ? 880
+                : (curr?.skipDupIdx >= 0 ? 520 : 340);
+            const delay = Math.max(55, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            cfg = { nums: [...nextCfg.nums], target: nextCfg.target };
+            maxPosVal = Math.max(0, ...cfg.nums.filter((v) => v > 0));
+            maxNegVal = Math.max(0, ...cfg.nums.filter((v) => v < 0).map((v) => Math.abs(v)));
+            el.customArr.value = cfg.nums.join(', ');
+            el.customTarget.value = String(cfg.target);
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(cfg);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.includes('★')
+                                    ? 'bg-emerald-500/22 text-emerald-200 border border-emerald-400/45'
+                                    : (p.badge.startsWith('Supplied')
+                                        ? 'bg-sky-500/18 text-sky-200 border border-sky-400/35'
+                                        : 'bg-purple-500/15 text-purple-200 border border-purple-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>nums = [${p.nums.join(', ')}], target = ${p.target}</div>
+                            <div class="text-emerald-300 font-bold">Output: ${escapeHtml(p.expected)}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const raw = el.customArr.value.trim();
+                const rawTokens = raw ? raw.split(',').flatMap((part) => part.trim().split(/\s+/)) : [];
+                if (!rawTokens.length || rawTokens.length > 8 || rawTokens.some((t) => !/^-?\d+$/.test(t))) {
+                    showError('Please enter 1 to 8 valid integers separated by commas or spaces (no blanks, decimals, or letters).');
+                    return;
+                }
+                const parsed = rawTokens.map(Number);
+                const rawTarget = el.customTarget.value.trim();
+                const tVal = /^-?\d+$/.test(rawTarget) ? Number(rawTarget) : NaN;
+                if (parsed.some((v) => !Number.isInteger(v) || v < -10000 || v > 10000)) {
+                    showError('Please enter 1 to 8 integers between -10000 and 10000 so the stage stays crisp.');
+                    return;
+                }
+                if (!Number.isInteger(tVal) || tVal < -10000 || tVal > 10000) {
+                    showError('Target must be an integer between -10000 and 10000.');
+                    return;
+                }
+                loadDataset({ nums: parsed, target: tVal });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+        });
+    </script>
+</body>
+</html>

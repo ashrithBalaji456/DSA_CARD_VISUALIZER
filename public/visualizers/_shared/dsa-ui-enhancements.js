@@ -843,4 +843,144 @@
   } else {
     document.addEventListener('DOMContentLoaded', initStandaloneFullscreenButton);
   }
+
+  // --- 5. Universal Auto-Center Active Code Line (all 218 standalone visualizers) ---
+  function initAutoCenterCodeLine() {
+    if (window.__dsaCodeCenterActive) return;
+    window.__dsaCodeCenterActive = true;
+
+    const ACTIVE_SELECTOR = '.code-line.active-line, .code-line.code-active, .code-line.border-l-4, #editor .line.on';
+    if (typeof MutationObserver === 'undefined') return;
+    const reqRaf = typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame.bind(window)
+      : (cb) => setTimeout(cb, 16);
+    const cancelRaf = typeof cancelAnimationFrame === 'function'
+      ? cancelAnimationFrame.bind(window)
+      : clearTimeout;
+    const lastCenteredKey = new WeakMap();
+    const lastScrollAt = new WeakMap();
+    let rafId = 0;
+    let rafPending = false;
+
+    function findScrollableCodeContainer(lineEl) {
+      let cur = lineEl.parentElement;
+      let depth = 0;
+      while (cur && cur !== document.body && cur !== document.documentElement && depth < 5) {
+        const cs = window.getComputedStyle(cur);
+        const oy = cs.overflowY;
+        const isScrollable = (oy === 'auto' || oy === 'scroll' || oy === 'overlay');
+        if (isScrollable && cur.scrollHeight > cur.clientHeight + 2) {
+          return cur;
+        }
+        cur = cur.parentElement;
+        depth++;
+      }
+      return null;
+    }
+
+    function getLineKey(lineEl) {
+      const attr = lineEl.getAttribute('data-line') || lineEl.getAttribute('data-n');
+      if (attr) return attr;
+      const parent = lineEl.parentElement;
+      if (!parent) return '';
+      return String(Array.prototype.indexOf.call(parent.children, lineEl));
+    }
+
+    function centerActiveLines(forceImmediate) {
+      const actives = document.querySelectorAll(ACTIVE_SELECTOR);
+      if (!actives.length) return;
+      const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+
+      for (let i = 0; i < actives.length; i++) {
+        const lineEl = actives[i];
+        const container = findScrollableCodeContainer(lineEl);
+        if (!container) continue;
+
+        const key = getLineKey(lineEl);
+        if (!forceImmediate && lastCenteredKey.get(container) === key) continue;
+        lastCenteredKey.set(container, key);
+
+        const lineRect = lineEl.getBoundingClientRect();
+        const contRect = container.getBoundingClientRect();
+        if (!lineRect.height || !contRect.height) continue;
+
+        const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+        const lineCenterInView = (lineRect.top - contRect.top) + (lineRect.height / 2);
+        const desiredCenter = contRect.height / 2;
+        const delta = lineCenterInView - desiredCenter;
+        const targetTop = Math.max(0, Math.min(maxScroll, container.scrollTop + delta));
+
+        if (Math.abs(targetTop - container.scrollTop) <= 3) continue;
+
+        const prevAt = lastScrollAt.get(container) || 0;
+        const rapid = (now - prevAt) < 140;
+        lastScrollAt.set(container, now);
+
+        container.scrollTo({
+          top: targetTop,
+          behavior: (forceImmediate || rapid) ? 'auto' : 'smooth'
+        });
+      }
+    }
+
+    function scheduleCenter() {
+      if (rafPending) return;
+      rafPending = true;
+      rafId = reqRaf(() => {
+        rafPending = false;
+        rafId = 0;
+        centerActiveLines(false);
+      });
+    }
+
+    const mo = new MutationObserver((mutations) => {
+      for (let i = 0; i < mutations.length; i++) {
+        const m = mutations[i];
+        if (m.type === 'attributes') {
+          const t = m.target;
+          if (t && t.matches && t.matches(ACTIVE_SELECTOR)) {
+            scheduleCenter();
+            return;
+          }
+        } else if (m.type === 'childList' && m.addedNodes.length) {
+          for (let j = 0; j < m.addedNodes.length; j++) {
+            const n = m.addedNodes[j];
+            if (n.nodeType !== 1) continue;
+            if ((n.matches && n.matches(ACTIVE_SELECTOR)) || (n.querySelector && n.querySelector(ACTIVE_SELECTOR))) {
+              scheduleCenter();
+              return;
+            }
+          }
+        }
+      }
+    });
+
+    const start = () => {
+      mo.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class']
+      });
+      reqRaf(() => centerActiveLines(true));
+    };
+
+    if (document.body) {
+      start();
+    } else {
+      document.addEventListener('DOMContentLoaded', start);
+    }
+
+    window.addEventListener('resize', () => {
+      if (rafPending) cancelRaf(rafId);
+      rafPending = true;
+      rafId = reqRaf(() => {
+        rafPending = false;
+        rafId = 0;
+        centerActiveLines(true);
+      });
+    });
+  }
+
+  initAutoCenterCodeLine();
 })();
