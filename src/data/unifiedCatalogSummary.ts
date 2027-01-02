@@ -32,7 +32,7 @@ export const UNIFIED_CATEGORIES: UnifiedCategoryMeta[] = [
     "id": "hashing",
     "name": "Hashing",
     "color": "#ec4899",
-    "total": 869
+    "total": 870
   },
   {
     "id": "two-pointers",

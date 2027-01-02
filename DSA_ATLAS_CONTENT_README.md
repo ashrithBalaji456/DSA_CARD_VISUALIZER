@@ -110,7 +110,7 @@ pie showData
 | :---: | :--- | :---: | :---: |
 | 1 | **Arrays** | 🎬 **72** Play Card problems | **2,227** items |
 | 2 | **Strings** | 🎬 **28** Play Card problems | **939** items |
-| 3 | **Hashing** | 🎬 **22** Play Card problems | **869** items |
+| 3 | **Hashing** | 🎬 **23** Play Card problems | **870** items |
 | 4 | **Two Pointers** | 🎬 **31** Play Card problems | **263** items |
 | 5 | **Sliding Window** | 🎬 **18** Play Card problems | **159** items |
 | 6 | **Binary Search** | 🎬 **2** Play Card problems | **360** items |
@@ -165,7 +165,7 @@ All **121 curated DSA problems** are listed below in **category-separated tables
 | `#493` | **Reverse Pairs** | 🔴 Hard | `Arrays` `Sorting` `Two Pointers` | 🎬 Interactive Play Card | Modified Merge Sort (Divide & Conquer with Monotonic Two-Pointer Counting) | `O(n log n)` / `O(n)` |
 | `#325` | **Maximum Size Subarray Sum Equals K** | 🟡 Medium | `Arrays` `Hashing` `Prefix Sum` | 🎬 Interactive Play Card | Prefix Sum with Earliest Index Hash Map | `O(n)` / `O(n)` |
 | `#560` | **Subarray Sum Equals K** | 🟡 Medium | `Arrays` `Hashing` `Prefix Sum` | **2 Play Cards:**<br/>🎬 Prefix Sum + Frequency Hash Map<br/>🎬 Brute Force Subarray Scan | Prefix Sum with Frequency Hash Map | `O(n)` / `O(n)` |
-| `#15` | **3Sum** | 🟡 Medium | `Arrays` `Two Pointers` `Sorting` | 🎬 Interactive Play Card | Sorting + Converging Two Pointers (Lookaround pattern) | `O(n^2)` / `O(1)` |
+| `#15` | **3Sum** | 🟡 Medium | `Arrays` `Two Pointers` `Sorting` `Hashing` | 🎬 Approach 1: Brute Force (Sort + 3 Loops + HashSet) | Brute Force Enumeration + Canonical Sorting + HashSet Deduplication | `O(n^3)` / `O(k + log n)` |
 | `#31` | **Next Permutation** | 🟡 Medium | `Arrays` `Two Pointers` | **2 Play Cards:**<br/>🎬 In-Place Pivot & Suffix Reversal<br/>🎬 In-Place Pivot & Reverse (Java) | Lexicographic Pivot Breakpoint + Suffix Reversal | `O(n)` / `O(1)` |
 | `#75` | **Sort Colors** | 🟡 Medium | `Arrays` `Two Pointers` `Sorting` | **3 Play Cards:**<br/>🎬 Dutch National Flag (1-Pass Q12)<br/>🎬 Two-Pass Counting Sort (Q12)<br/>🎬 Dutch National Flag (Classic) | Dutch National Flag 3-Way Partitioning | `O(n)` / `O(1)` |
 | `#88` | **Merge Sorted Array** | 🟢 Easy | `Arrays` `Two Pointers` `Sorting` | **4 Play Cards:**<br/>🎬 Reverse 3-Pointer In-Place (LC 88)<br/>🎬 Gap Method / Shell Sort (GFG)<br/>🎬 Extra Array Two-Pointer<br/>🎬 In-Place Merge (Classic View) | Reverse Three-Pointer In-Place Traversal | `O(m + n)` / `O(1)` |

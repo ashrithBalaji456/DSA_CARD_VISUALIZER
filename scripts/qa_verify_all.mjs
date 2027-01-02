@@ -365,8 +365,37 @@ for (const reqVis of [
   'max_product_subarray_kadane_dp_visualizer.html',
   'max_vowels_substring_bruteforce_visualizer.html',
   'max_vowels_substring_sliding_window_visualizer.html',
+  '3sum_bruteforce_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
+}
+
+// New #15 3Sum (Approach 1: Brute Force) preset oracle checks
+{
+  const visFile = '3sum_bruteforce_visualizer.html';
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  const canon = (list) => list.map((t) => [...t].sort((a, b) => a - b).join(',')).sort();
+  for (const p of presets) {
+    const s = [...p.nums].sort((a, b) => a - b);
+    const seen = new Set();
+    const out = [];
+    for (let i = 0; i < s.length - 2; i++) {
+      for (let j = i + 1; j < s.length - 1; j++) {
+        for (let k = j + 1; k < s.length; k++) {
+          if (s[i] + s[j] + s[k] === 0) {
+            const key = `${s[i]},${s[j]},${s[k]}`;
+            if (!seen.has(key)) { seen.add(key); out.push([s[i], s[j], s[k]]); }
+          }
+        }
+      }
+    }
+    const exp = JSON.parse(p.expected);
+    check(`${visFile} preset #${p.id + 1}`, JSON.stringify(canon(out)) === JSON.stringify(canon(exp)),
+      `expected=${p.expected} actual=${JSON.stringify(out)}`);
+  }
 }
 
 // New #1456 Maximum Number of Vowels in a Substring (Brute Force & Sliding Window) preset oracle checks

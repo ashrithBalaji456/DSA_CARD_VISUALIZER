@@ -3462,79 +3462,120 @@ export const PROBLEMS: DSAProblem[] = [
     "categories": [
       "Arrays",
       "Two Pointers",
-      "Sorting"
+      "Sorting",
+      "Hashing"
     ],
-    "description": "Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] such that i != j, i != k, and j != k, and nums[i] + nums[j] + nums[k] == 0.\n\nNotice that the solution set must not contain duplicate triplets.",
-    "inputFormat": "nums = [int]",
-    "outputFormat": "[[int, int, int]] (list of unique triplets)",
+    "addedDate": "2027-01-02",
+    "visualizerUrl": "/visualizers/3sum_bruteforce_visualizer.html",
+    "solutions": [
+      {
+        "id": "brute-force-hashset",
+        "label": "Approach 1: Brute Force (Sort + 3 Loops + HashSet)",
+        "badge": "Brute Force · O(n³)",
+        "approach": "Sort nums[] in-place with Arrays.sort(nums) so every triplet generated with i < j < k appears in non-decreasing canonical order. Use three nested loops to test all C(n, 3) triplets for nums[i] + nums[j] + nums[k] == 0, adding matches into a HashSet<List<Integer>> to automatically deduplicate, then return new ArrayList<>(set).",
+        "timeComplexity": "O(n^3)",
+        "spaceComplexity": "O(k + log n)",
+        "visualizerUrl": "/visualizers/3sum_bruteforce_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Sort Array In-Place",
+            "description": "Call Arrays.sort(nums) so duplicate triplets always share the exact same sorted order.",
+            "stateSnapshot": "Arrays.sort(nums);",
+            "highlight": "Sort"
+          },
+          {
+            "step": 2,
+            "title": "Enumerate All Triplets (i < j < k)",
+            "description": "Loop i = 0..n-3, j = i+1..n-2, k = j+1..n-1 to inspect all C(n, 3) distinct index triples.",
+            "stateSnapshot": "for (i < n - 2) for (j < n - 1) for (k < n)",
+            "highlight": "Triple Loop"
+          },
+          {
+            "step": 3,
+            "title": "Check Zero Sum & Deduplicate",
+            "description": "If nums[i] + nums[j] + nums[k] == 0, call set.add(Arrays.asList(...)) to reject duplicates in O(1) expected time.",
+            "stateSnapshot": "if (nums[i] + nums[j] + nums[k] == 0) set.add(...);",
+            "highlight": "HashSet"
+          },
+          {
+            "step": 4,
+            "title": "Return Unique Triplets",
+            "description": "Convert the HashSet to a new ArrayList<>(set) and return it.",
+            "stateSnapshot": "return new ArrayList<>(set);",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
+    "description": "Given an integer array `nums`, return all unique triplets `[nums[i], nums[j], nums[k]]` such that `i != j`, `i != k`, `j != k`, and `nums[i] + nums[j] + nums[k] == 0`. Notice that the solution set must not contain duplicate triplets. One element can be part of multiple triplets, and triplets can be returned in any order.",
+    "inputFormat": "An integer array `nums` of length `n` (`1 <= n <= 3000`, `-10^4 <= nums[i] <= 10^4`).",
+    "outputFormat": "A list of unique triplets `[[a, b, c], ...]` where `a + b + c == 0`.",
     "constraints": [
-      "3 <= nums.length <= 3000",
-      "-10^5 <= nums[i] <= 10^5"
+      "1 <= nums.length <= 3000",
+      "-10^4 <= nums[i] <= 10^4"
     ],
     "examples": [
       {
         "exampleNumber": 1,
-        "input": "nums = [-1, 0, 1, 2, -1, -4]",
-        "output": "[[-1, -1, 2], [-1, 0, 1]]",
-        "explanation": "nums[0] + nums[1] + nums[2] = (-1) + 0 + 1 = 0.\nnums[1] + nums[2] + nums[4] = 0 + 1 + (-1) = 0.\nnums[0] + nums[3] + nums[4] = (-1) + 2 + (-1) = 0.\nThe distinct triplets are [-1, 0, 1] and [-1, -1, 2].",
+        "input": "nums = [2, -2, 0, 3, -3, 5]",
+        "output": "[[-3, -2, 5], [-3, 0, 3], [-2, 0, 2]]",
+        "explanation": "(-3)+(-2)+5 = 0, (-3)+0+3 = 0, and (-2)+0+2 = 0.",
         "type": "official"
       },
       {
         "exampleNumber": 2,
-        "input": "nums = [0, 1, 1]",
-        "output": "[]",
-        "explanation": "The only possible triplet does not sum up to 0.",
+        "input": "nums = [2, -1, -1, 3, -1]",
+        "output": "[[-1, -1, 2]]",
+        "explanation": "Two -1s at different indices form [-1, -1, 2]; reusing the third -1 produces duplicates rejected by HashSet.",
         "type": "official"
       },
       {
         "exampleNumber": 3,
-        "input": "nums = [0, 0, 0]",
-        "output": "[[0, 0, 0]]",
-        "explanation": "The only possible triplet sums up to 0.",
-        "type": "official"
+        "input": "nums = [8, -6, 5, 4]",
+        "output": "[]",
+        "explanation": "No three distinct elements sum to 0.",
+        "type": "illustrative"
       }
     ],
-    "approach": "Sorting + Two Pointers: First sort nums in O(n log n). Loop through nums with anchor index i. Skip duplicate anchors. For each i, set left = i + 1 and right = n - 1. Calculate sum = nums[i] + nums[left] + nums[right]. If sum == 0, record triplet, advance left, retreat right, and skip identical values on both sides. If sum < 0, advance left; if sum > 0, retreat right.",
+    "approach": "Sort `nums[]` first so every generated triplet `(i < j < k)` is canonical (`nums[i] <= nums[j] <= nums[k]`). Then check all `C(n, 3)` triplets with three nested loops and insert zero-sum triplets into a `HashSet<List<Integer>>` to eliminate duplicates automatically.",
     "flowSteps": [
       {
         "step": 1,
         "title": "Sort Array Ascending",
-        "description": "Sort nums in non-decreasing order so negative values sit on the left and positive values sit on the right.",
-        "stateSnapshot": "Arrays.sort(nums)",
-        "highlight": "Sort"
+        "description": "Call Arrays.sort(nums) so identical triplets always share the same element order."
       },
       {
         "step": 2,
-        "title": "Fix Anchor & Skip Duplicate i",
-        "description": "Iterate i from 0 to n - 3. If i > 0 and nums[i] == nums[i - 1], continue to avoid duplicate triplets.",
-        "stateSnapshot": "if (i > 0 && nums[i] == nums[i-1]) continue",
-        "highlight": "Anchor"
+        "title": "Check All Triplets (i < j < k)",
+        "description": "Iterate three nested loops to compute nums[i] + nums[j] + nums[k]."
       },
       {
         "step": 3,
-        "title": "Converging Two-Pointer Scan",
-        "description": "Set left = i + 1, right = n - 1. If sum == 0, add triplet and skip duplicates; if sum < 0, left++; if sum > 0, right--.",
-        "stateSnapshot": "sum = nums[i] + nums[left] + nums[right]",
-        "highlight": "Pointers"
+        "title": "Deduplicate with HashSet",
+        "description": "Add zero-sum triplets to set; HashSet discards duplicates automatically."
+      },
+      {
+        "step": 4,
+        "title": "Return List",
+        "description": "Return new ArrayList<>(set) containing all unique zero-sum triplets."
       }
     ],
-    "timeComplexity": "O(n^2)",
-    "timeComplexityExplanation": "O(n log n) sorting plus O(n) anchor iterations with an O(n) two-pointer convergence scan.",
-    "spaceComplexity": "O(1)",
-    "spaceComplexityExplanation": "O(1) auxiliary space beyond the output array and sorting stack space.",
-    "visualizerUrl": "/visualizers/three_sum_visualizer.html",
-    "addedDate": "2026-11-13",
+    "timeComplexity": "O(n^3)",
+    "timeComplexityExplanation": "O(n log n) for Arrays.sort(nums) plus n(n-1)(n-2)/6 triplet checks with O(1) expected HashSet.add().",
+    "spaceComplexity": "O(k + log n)",
+    "spaceComplexityExplanation": "Stores k unique triplets in the HashSet plus O(log n) Dual-Pivot Quicksort recursion stack.",
     "keyObservations": [
-      "Sorting transforms 3Sum into n Two Sum (sorted) problems, reducing time complexity from O(n^3) to O(n^2).",
-      "To guarantee unique triplets without a HashSet, skip duplicate elements at the anchor (i), the left pointer, and the right pointer.",
-      "If nums[i] > 0, we can terminate early because the remaining sorted elements are also positive and cannot sum to 0."
+      "Sorting before inserting into HashSet is mandatory because Java List.equals() is order-sensitive.",
+      "Using i < j < k guarantees distinct indices and automatically returns [] when n < 3.",
+      "Three nested loops evaluate C(n, 3) combinations, which motivates optimizing to O(n^2) with Two Pointers."
     ],
-    "importantPattern": "Sorting + Converging Two Pointers (Lookaround pattern)",
+    "importantPattern": "Brute Force Enumeration + Canonical Sorting + HashSet Deduplication",
     "commonMistakes": [
-      "Forgetting to skip duplicates after finding a match, generating identical triplets.",
-      "Incrementing only left or decrementing only right upon finding a match rather than moving both."
+      "Skipping Arrays.sort(nums) before inserting Lists into HashSet, allowing permutations like [2,-1,-1] and [-1,2,-1] as duplicates.",
+      "Forgetting to check all three loop bounds (i < n - 2, j < n - 1, k < n)."
     ],
-    "optimalApproach": "Sorting + Two Pointers with 3-Level Duplicate Pruning",
+    "optimalApproach": "Sorting + Converging Two Pointers with duplicate skipping reduces time to O(n^2) and auxiliary space to O(log n).",
     "relatedProblems": [
       {
         "number": 1,
@@ -3542,28 +3583,8 @@ export const PROBLEMS: DSAProblem[] = [
         "difficulty": "Easy"
       },
       {
-        "number": 493,
-        "title": "Reverse Pairs",
-        "difficulty": "Hard"
-      },
-      {
-        "number": 189,
-        "title": "Rotate Array",
-        "difficulty": "Medium"
-      },
-      {
-        "number": 56,
-        "title": "Meeting Rooms (Interval Overlap)",
-        "difficulty": "Medium"
-      },
-      {
-        "number": 167,
-        "title": "Two Sum II - Input Array Is Sorted",
-        "difficulty": "Medium"
-      },
-      {
-        "number": 11,
-        "title": "Container With Most Water",
+        "number": 16,
+        "title": "3Sum Closest",
         "difficulty": "Medium"
       },
       {

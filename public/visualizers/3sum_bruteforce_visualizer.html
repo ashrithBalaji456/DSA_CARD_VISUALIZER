@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3 Sum (Approach 1: Brute Force — O(n³) Time, O(k + log n) Space) — Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(168, 85, 247, 0.34));
+            border: 1px solid rgba(125, 211, 252, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Signed Liquid-Glass Array Tiles */
+        .arr-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.78));
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.28s ease;
+        }
+        .arr-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .arr-tile.is-uninit {
+            border-style: dashed;
+            opacity: 0.4;
+        }
+        .arr-tile.is-dimmed {
+            opacity: 0.46;
+            filter: saturate(0.6);
+        }
+        .arr-tile.is-ptr-i {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.65) !important;
+            transform: translateY(-5px) scale(1.07);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 25;
+        }
+        .arr-tile.is-ptr-j {
+            outline: 2.5px solid #c084fc !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(192, 132, 252, 0.65) !important;
+            transform: translateY(-5px) scale(1.07);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 26;
+        }
+        .arr-tile.is-ptr-k {
+            outline: 2.5px solid #fbbf24 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.68) !important;
+            transform: translateY(-6px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 27;
+        }
+        .arr-tile.is-zero-hit {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.72) !important;
+            transform: translateY(-6px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 28;
+        }
+        .arr-tile.is-dup-hit {
+            outline: 2.5px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.65) !important;
+            transform: translateY(-4px) scale(1.05);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 28;
+        }
+
+        /* True-to-Scale Signed 0-Baseline Liquid Bar Well */
+        .signed-bar-well {
+            width: 100%;
+            height: 78px;
+            display: flex;
+            flex-direction: column;
+            padding: 0 2px;
+        }
+        .signed-pos-zone {
+            display: flex;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+        .signed-zero-line {
+            width: 100%;
+            height: 2px;
+            background: rgba(148, 163, 184, 0.52);
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .signed-neg-zone {
+            display: flex;
+            align-items: flex-start;
+            padding-top: 1px;
+            flex-shrink: 0;
+        }
+        .bulky-bar-pos {
+            position: relative;
+            width: 100%;
+            border-radius: 5px 5px 2px 2px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.42), 0 4px 10px rgba(2, 6, 23, 0.42);
+            transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bulky-bar-pos::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .bulky-bar-neg {
+            position: relative;
+            width: 100%;
+            border-radius: 2px 2px 5px 5px;
+            overflow: hidden;
+            box-shadow: inset 0 -2px 4px rgba(255, 255, 255, 0.32), 0 4px 10px rgba(244, 63, 94, 0.35);
+            transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Gliding Centered-Arrow Pointers */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 600px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.6px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.5px;
+            line-height: 1.48;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.16));
+            border-left-color: #38bdf8;
+            box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #7dd3fc; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.4s ease-out; }
+
+        @keyframes dupShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .dup-shake { animation: dupShake 0.34s ease-in-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-purple-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-sky-500/20 shrink-0">
+                        3Σ=0
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-purple-200 bg-clip-text text-transparent truncate">
+                            3 Sum — Approach 1: Brute Force (Sort + 3 Nested Loops + HashSet)
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                            <span>Arrays.sort(nums) • Check All Triplets (i &lt; j &lt; k) • HashSet Deduplication • O(n³) Time · O(k + log n) Aux Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeSumTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    sum: —
+                </span>
+                <span id="badgeSetTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    set: 0 unique
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM ARRAY INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-sky-400 min-w-[280px]">
+                        <option value="0">1: Supplied Dry Run &amp; Example 2 ([2, -1, -1, 3, -1] → [[-1, -1, 2]])</option>
+                        <option value="1">2: Supplied Example 1 ([2, -2, 0, 3, -3, 5] → 3 triplets)</option>
+                        <option value="2">3: Supplied Quiz — No Solution ([8, -6, 5, 4] → [])</option>
+                        <option value="3">4: Edge — All Zeros Duplicate Storm ([0, 0, 0, 0] → [[0, 0, 0]])</option>
+                        <option value="4">5: Edge — Fewer Than 3 Elements ([1, -1] → [])</option>
+                        <option value="5">6: Classic Mixed Duplicates ([-1, 0, 1, 2, -1, -4] → 2 triplets)</option>
+                        <option value="6">7: Edge — Exact 3-Element Match ([-3, 1, 2] → [[-3, 1, 2]])</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">nums (1–7 ints in [-10000, 10000]):</span>
+                    <input id="customArr" type="text" value="2, -1, -1, 3, -1" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-40 sm:w-48 outline-none focus:border-sky-400" aria-label="Integer array nums" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Run 3 Sum
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): VISUALIZATION & VARIABLE TRACKING -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiPtrCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>INDICES (i, j, k)</span>
+                            <span class="text-sky-400 text-xs">i&lt;j&lt;k</span>
+                        </div>
+                        <div id="kpiPtrs" class="font-mono-code text-xs sm:text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiPtrsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">0 / 10 triplets</div>
+                    </div>
+
+                    <div id="kpiSumCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-amber-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>TRIPLET SUM</span>
+                            <span class="text-amber-400 text-xs">==0</span>
+                        </div>
+                        <div id="kpiSum" class="font-mono-code text-sm font-bold text-amber-300 mt-1 truncate">—</div>
+                        <div id="kpiSumSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">nums[i]+j+k</div>
+                    </div>
+
+                    <div id="kpiDupCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-rose-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>DUPS BLOCKED</span>
+                            <span class="text-rose-300 text-xs">⊘</span>
+                        </div>
+                        <div id="kpiDups" class="font-mono-code text-sm font-bold text-rose-300 mt-1 truncate">0</div>
+                        <div id="kpiDupsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">HashSet guard</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>UNIQUE SET ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">{}</span>
+                        </div>
+                        <div id="kpiUnique" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">0</div>
+                        <div id="kpiUniqueSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(n³) · O(k+log n)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sky-300 text-sm">3Σ=0</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Signed Array nums[], 3-Term Sum Gate &amp; HashSet&lt;List&lt;Integer&gt;&gt; Deduplication Vault
+                            </h2>
+                        </div>
+                        <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                            <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                            <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                            <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: 3-STAGE PIPELINE -->
+                            <div class="grid grid-cols-3 gap-1.5 font-mono-code text-[10px]">
+                                <div id="pipe1" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">1. Load &amp; Arrays.sort(nums)</div>
+                                <div id="pipe2" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">2. Nested Loops (i &lt; j &lt; k)</div>
+                                <div id="pipe3" class="rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all">3. return new ArrayList&lt;&gt;(set)</div>
+                            </div>
+
+                            <!-- PART B: TRUE-TO-SCALE SIGNED int[] nums WITH NON-OVERLAPPING CENTERED i, j, k POINTERS -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="arrTitle">int[] nums = [2, -1, -1, 3, -1] (Unsorted)</span>
+                                    </span>
+                                    <span id="sortStatePill" class="px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[9.5px] font-bold text-slate-400">Unsorted</span>
+                                </div>
+                                <div class="stream-scroll px-3 py-3 rounded-xl bg-slate-950/55 border border-sky-400/20 min-h-[222px] flex items-center">
+                                    <div id="arrInnerWrap" class="relative mx-auto w-max pt-12 pb-12 px-6">
+                                        <!-- Top Pointer i (Sky) -->
+                                        <div id="ptrI" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">i</span>
+                                            <span class="text-[10px] leading-none text-sky-300 -mt-0.5">▼</span>
+                                        </div>
+                                        <!-- Bottom Pointer j (Purple) -->
+                                        <div id="ptrJ" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span class="text-[10px] leading-none text-purple-300 -mb-0.5">▲</span>
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-purple-500/30 border border-purple-300 text-purple-100 shadow-lg shadow-purple-500/30">j</span>
+                                        </div>
+                                        <!-- Top Pointer k (Amber) -->
+                                        <div id="ptrK" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9.5px] font-extrabold bg-amber-500/30 border border-amber-300 text-amber-100 shadow-lg shadow-amber-500/30">k</span>
+                                            <span class="text-[10px] leading-none text-amber-300 -mt-0.5">▼</span>
+                                        </div>
+                                        <div id="arrStripInner" class="relative z-10 flex items-end gap-3.5 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: FIXED-HEADER 3-TERM SUM EQUATION CHAMBER (nums[i] + nums[j] + nums[k] == 0) -->
+                            <div id="sumGateBox" class="glass-subcard rounded-2xl p-3 border border-purple-400/30 space-y-2 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-purple-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                        <span>1. Triplet Sum Gate — if (nums[i] + nums[j] + nums[k] == 0)</span>
+                                    </span>
+                                    <span id="sumGateBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Idle</span>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-12 gap-1.5 text-center">
+                                    <div class="sm:col-span-3 rounded-xl px-2 py-1.5 bg-slate-950/75 border border-sky-400/35">
+                                        <div class="text-[8.5px] text-sky-300 font-bold uppercase">nums[i]</div>
+                                        <div id="valTermI" class="text-sm font-extrabold text-white mt-0.5">—</div>
+                                        <div id="subTermI" class="text-[8px] text-sky-300/80">1st element</div>
+                                    </div>
+                                    <div class="sm:col-span-3 rounded-xl px-2 py-1.5 bg-slate-950/75 border border-purple-400/35">
+                                        <div class="text-[8.5px] text-purple-300 font-bold uppercase">+ nums[j]</div>
+                                        <div id="valTermJ" class="text-sm font-extrabold text-purple-200 mt-0.5">—</div>
+                                        <div id="subTermJ" class="text-[8px] text-purple-300/80">2nd element</div>
+                                    </div>
+                                    <div class="sm:col-span-3 rounded-xl px-2 py-1.5 bg-slate-950/75 border border-amber-400/35">
+                                        <div class="text-[8.5px] text-amber-300 font-bold uppercase">+ nums[k]</div>
+                                        <div id="valTermK" class="text-sm font-extrabold text-amber-200 mt-0.5">—</div>
+                                        <div id="subTermK" class="text-[8px] text-amber-300/80">3rd element</div>
+                                    </div>
+                                    <div id="cardSumResult" class="sm:col-span-3 rounded-xl px-2 py-1.5 bg-slate-950/75 border border-white/15 transition-all">
+                                        <div class="text-[8.5px] text-emerald-300 font-bold uppercase">= Sum</div>
+                                        <div id="valSumTotal" class="text-sm font-extrabold text-slate-200 mt-0.5">—</div>
+                                        <div id="subSumCheck" class="text-[8px] text-slate-400">target == 0</div>
+                                    </div>
+                                </div>
+
+                                <div id="sumProofLine" class="text-[10.5px] text-slate-300 bg-slate-950/80 rounded-lg px-2.5 py-1.5 border border-white/10">
+                                    Sorting <code>nums[]</code> first guarantees every triplet satisfies <code>nums[i] &le; nums[j] &le; nums[k]</code>, so <code>HashSet</code> automatically rejects duplicate triplets!
+                                </div>
+                            </div>
+
+                            <!-- PART D: HashSet<List<Integer>> DEDUPLICATION VAULT -->
+                            <div id="setVaultBox" class="glass-subcard rounded-2xl p-3 border border-emerald-400/35 space-y-2 transition-all font-mono-code">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span>2. HashSet&lt;List&lt;Integer&gt;&gt; set — Unique Canonical Triplets</span>
+                                    </span>
+                                    <span id="setVaultBadge" class="text-emerald-200 font-bold">{} (0 unique)</span>
+                                </div>
+                                <div id="setChipsHost" class="flex flex-wrap items-center gap-2 min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 text-xs">
+                                    <span class="text-[11px] text-slate-500 italic">Unique zero-sum triplets will glide here; duplicates are automatically rejected by HashSet...</span>
+                                </div>
+                            </div>
+
+                            <!-- PART E: LIVE DRY-RUN TRIPLET TABLE (MIRRORS SUPPLIED DRY RUN!) -->
+                            <div class="glass-subcard rounded-2xl p-3 border border-sky-400/30 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span>Live Brute-Force Dry-Run Table (All C(n, 3) Triplets)</span>
+                                    </span>
+                                    <span id="tripletsBadge" class="text-amber-200 font-bold">0 / 10 triplets tested</span>
+                                </div>
+                                <div class="stream-scroll max-h-[160px] overflow-y-auto">
+                                    <table class="w-full text-center font-mono-code text-[10.5px] border-collapse">
+                                        <thead class="sticky top-0 bg-slate-950/95">
+                                            <tr class="border-b border-white/15 text-slate-400 text-[9.5px]">
+                                                <th class="py-1 px-1.5 text-sky-300">i</th>
+                                                <th class="py-1 px-1.5 text-purple-300">j</th>
+                                                <th class="py-1 px-1.5 text-amber-300">k</th>
+                                                <th class="py-1 px-1.5 text-slate-200">Triplet</th>
+                                                <th class="py-1 px-1.5">Sum</th>
+                                                <th class="py-1 px-1.5 text-emerald-300">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dryRunBody" class="divide-y divide-white/10 text-slate-300">
+                                            <tr><td colspan="6" class="py-3 text-slate-500 italic text-[11px]">Evaluated (i, j, k) triplets will log row-by-row...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG Arcs Overlay -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying Elements Layer -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Narration Footer -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">Scanner / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">n = 5 | nums = [2, -1, -1, 3, -1]</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to load nums[], sort it in-place with Arrays.sort(nums), inspect every triplet (i &lt; j &lt; k), and deduplicate zero-sum triplets using HashSet!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Line 5
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-sky-400/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → threeSum) &amp; Heap Objects
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts depend on JVM compressed OOPs, HashSet load factor, and boxed <code class="font-mono-code">Integer</code> caches). <code class="font-mono-code text-emerald-300">HashSet&lt;List&lt;Integer&gt;&gt; set</code> stores <code class="font-mono-code">k</code> unique triplets (<code class="font-mono-code">O(k)</code>), while <code class="font-mono-code text-sky-300">Arrays.sort(int[])</code> uses Dual-Pivot Quicksort (<code class="font-mono-code">O(log n)</code> recursion stack), giving <code class="font-mono-code text-emerald-300">O(k + log n)</code> auxiliary space!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/35 text-purple-200">
+                        Unique Triplets: <strong id="memTriplets" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — int[5] nums</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(k + log n) — HashSet + sort</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(log n) during sort / O(1) loop</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(k) — ArrayList(set)</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[220px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Scanner, int[] nums, HashSet &amp; ArrayList</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Explanation &amp; Dry Run
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Brute Force vs. Two Pointers &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: VERBATIM PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">3 Sum</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/35">Approach 1: Brute Force • O(n³) Time • O(k + log n) Aux Space</span>
+                    </div>
+                    <p>
+                        Given an integer array <code class="font-mono-code text-sky-300">nums</code>. Return all triplets such that:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 font-mono-code text-xs text-slate-300 pl-1">
+                        <li>i != j, i != k, and j != k</li>
+                        <li>nums[i] + nums[j] + nums[k] == 0</li>
+                    </ul>
+                    <p class="text-xs text-slate-300">
+                        Notice that the solution set must not contain duplicate triplets. One element can be a part of multiple triplets. The output and the triplets can be returned in any order.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div>
+                            <div><strong>Example 1:</strong> Input: <code class="text-white">nums = [2, -2, 0, 3, -3, 5]</code> → Output: <strong class="text-emerald-300">[[-2, 0, 2], [-3, -2, 5], [-3, 0, 3]]</strong></div>
+                            <div class="text-slate-400 pl-2">nums[1]+nums[2]+nums[0]=0, nums[4]+nums[1]+nums[5]=0, nums[4]+nums[2]+nums[3]=0</div>
+                        </div>
+                        <div>
+                            <div><strong>Example 2:</strong> Input: <code class="text-white">nums = [2, -1, -1, 3, -1]</code> → Output: <strong class="text-emerald-300">[[-1, -1, 2]]</strong></div>
+                            <div class="text-slate-400 pl-2">Two -1s at different indices are valid, but reusing the -1 at index 4 creates a duplicate triplet.</div>
+                        </div>
+                        <div>
+                            <div><strong>Now Your Turn! Quiz:</strong> Input: <code class="text-white">nums = [8, -6, 5, 4]</code> → Output: <strong class="text-emerald-300">[]</strong></div>
+                            <div class="text-slate-400 pl-2">No three elements produce a sum of zero.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 font-mono-code text-slate-300 text-[11px]">
+                            <li>1 &le; nums.length &le; 3000</li>
+                            <li>-10⁴ &le; nums[i] &le; 10⁴</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-amber-300 uppercase tracking-wider mb-1">Normal Approach — Brute Force (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-300 text-[11px]">
+                            <li>Use three nested loops (<code class="font-mono-code">i &lt; j &lt; k</code>) to generate all possible triplets.</li>
+                            <li>Check whether their sum is zero (<code class="font-mono-code">nums[i] + nums[j] + nums[k] == 0</code>).</li>
+                            <li>Sort the array first (<code class="font-mono-code">Arrays.sort(nums)</code>) and use a <code class="font-mono-code">HashSet&lt;List&lt;Integer&gt;&gt;</code> to avoid duplicate triplets.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: EXPLANATION & SUPPLIED DRY RUN -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-sky-300">C. Why Sort Before Using <code class="font-mono-code">HashSet</code>?</h3>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong class="text-rose-300">Without sorting:</strong> Java's <code class="font-mono-code">List.equals()</code> checks order! So <code class="font-mono-code">[2, -1, -1]</code> and <code class="font-mono-code">[-1, 2, -1]</code> would have <em>different</em> hash codes and both get stored in the <code class="font-mono-code">HashSet</code>!</li>
+                        <li><strong class="text-emerald-300">With <code class="font-mono-code">Arrays.sort(nums)</code> first:</strong> Because <code class="font-mono-code">i &lt; j &lt; k</code>, every generated triplet is automatically sorted (<code class="font-mono-code">nums[i] &le; nums[j] &le; nums[k]</code>). Duplicate triplets like <code class="font-mono-code">[-1, -1, 2]</code> are guaranteed to look identical, so <code class="font-mono-code">set.add()</code> deduplicates them in <code class="font-mono-code">O(1)</code> expected time!</li>
+                        <li><strong class="text-sky-300">Why <code class="font-mono-code">i &lt; n - 2</code>, <code class="font-mono-code">j = i + 1</code>, <code class="font-mono-code">k = j + 1</code>:</strong> Guarantees strictly distinct indices (<code class="font-mono-code">i != j != k</code>) and ensures each unordered index triple is visited only once (and automatically handles <code class="font-mono-code">n &lt; 3</code> by running 0 times!).</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">D. Supplied Dry Run (nums = [2, -1, -1, 3, -1] → Sorted: [-1, -1, -1, 2, 3])</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center font-mono-code text-[10px] border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/15 text-slate-400">
+                                    <th class="py-1">i</th><th class="py-1">j</th><th class="py-1">k</th><th class="py-1">Triplet</th><th class="py-1">Sum</th><th class="py-1">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10 text-slate-300">
+                                <tr><td class="py-0.5">0</td><td>1</td><td>2</td><td>[-1,-1,-1]</td><td>-3</td><td>Ignore</td></tr>
+                                <tr class="bg-emerald-500/14 text-emerald-200 font-bold"><td class="py-0.5">0</td><td>1</td><td>3</td><td>[-1,-1,2]</td><td>0</td><td>Add ★</td></tr>
+                                <tr><td class="py-0.5">0</td><td>1</td><td>4</td><td>[-1,-1,3]</td><td>1</td><td>Ignore</td></tr>
+                                <tr class="bg-rose-500/12 text-rose-200"><td class="py-0.5">0</td><td>2</td><td>3</td><td>[-1,-1,2]</td><td>0</td><td>Duplicate ⊘</td></tr>
+                                <tr><td class="py-0.5">0</td><td>2</td><td>4</td><td>[-1,-1,3]</td><td>1</td><td>Ignore</td></tr>
+                                <tr><td class="py-0.5">0</td><td>3</td><td>4</td><td>[-1,2,3]</td><td>4</td><td>Ignore</td></tr>
+                                <tr class="bg-rose-500/12 text-rose-200"><td class="py-0.5">1</td><td>2</td><td>3</td><td>[-1,-1,2]</td><td>0</td><td>Duplicate ⊘</td></tr>
+                                <tr><td class="py-0.5">1</td><td>2</td><td>4</td><td>[-1,-1,3]</td><td>1</td><td>Ignore</td></tr>
+                                <tr><td class="py-0.5">1</td><td>3</td><td>4</td><td>[-1,2,3]</td><td>4</td><td>Ignore</td></tr>
+                                <tr><td class="py-0.5">2</td><td>3</td><td>4</td><td>[-1,2,3]</td><td>4</td><td>Ignore</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: TRADE-OFFS, COMPLEXITY & PROOF -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">E. Brute Force vs. Sorting + Two Pointers</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li><strong class="text-amber-300">Brute Force (Used here):</strong> Checks all <code class="font-mono-code">C(n, 3)</code> triplets → <code class="font-mono-code">O(n³)</code> expected time. For max constraint <code class="font-mono-code">n = 3000</code>, that's <code class="font-mono-code">4.5 × 10⁹</code> iterations (TLE!).</li>
+                        <li><strong class="text-emerald-300">Sorting + Two Pointers (<code class="font-mono-code">O(n²)</code>):</strong> Fix <code class="font-mono-code">nums[i]</code> and run converging <code class="font-mono-code">left</code>/<code class="font-mono-code">right</code> pointers on the sorted suffix, skipping adjacent duplicates inline—eliminates both the 3rd loop AND the <code class="font-mono-code">HashSet</code> (<code class="font-mono-code">O(n²)</code> time, <code class="font-mono-code">O(log n)</code> aux space)!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-amber-300">O(n³) expected</div>
+                            <p class="text-slate-400 mt-0.5"><code class="font-mono-code">Arrays.sort</code> is <code class="font-mono-code">O(n log n)</code>; 3 nested loops inspect <code class="font-mono-code">n(n−1)(n−2)/6 = Θ(n³)</code> triples with <code class="font-mono-code">O(1)</code> expected <code class="font-mono-code">HashSet.add()</code>.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(k + log n)</div>
+                            <p class="text-slate-400 mt-0.5"><code class="font-mono-code">k</code> unique triplets in <code class="font-mono-code">HashSet</code> + <code class="font-mono-code">O(log n)</code> Dual-Pivot Quicksort stack (output <code class="font-mono-code">ArrayList</code> also holds <code class="font-mono-code">k</code> triplets).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">G. Correctness (Exhaustive + Canonical Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Loop Invariant:</strong> At any point in the triple loop, <code>set</code> contains the exact set of unique sorted triplets <code>[a, b, c]</code> with <code>a + b + c == 0</code> among all index triples <code>(i, j, k)</code> with <code>0 &le; i &lt; j &lt; k &lt; n</code> visited so far.
+                    </p>
+                    <p class="text-slate-300">
+                        (1) <strong>Completeness:</strong> Sorting permutes <code class="font-mono-code">nums</code> without changing the multiset of elements, and <code class="font-mono-code">0 &le; i &lt; j &lt; k &lt; n</code> enumerates every 3-element subset of distinct indices. (2) <strong>No Duplicates:</strong> Because <code class="font-mono-code">nums</code> is sorted, every zero-sum triplet enters <code class="font-mono-code">set</code> in non-decreasing order <code class="font-mono-code">[a, b, c]</code>, guaranteeing <code class="font-mono-code">HashSet</code> collapses identical triplets to a single entry!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (42 LINES, PRESERVED VERBATIM)
+           ===================================================================== */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '',
+            '    public static void main(String[] args) {',
+            '',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        int n = sc.nextInt();',
+            '        int[] nums = new int[n];',
+            '',
+            '        for (int i = 0; i < n; i++) {',
+            '            nums[i] = sc.nextInt();',
+            '        }',
+            '',
+            '        System.out.println(threeSum(nums));',
+            '    }',
+            '',
+            '    public static List<List<Integer>> threeSum(int[] nums) {',
+            '',
+            '        Set<List<Integer>> set = new HashSet<>();',
+            '',
+            '        Arrays.sort(nums);',
+            '',
+            '        int n = nums.length;',
+            '',
+            '        for (int i = 0; i < n - 2; i++) {',
+            '',
+            '            for (int j = i + 1; j < n - 1; j++) {',
+            '',
+            '                for (int k = j + 1; k < n; k++) {',
+            '',
+            '                    if (nums[i] + nums[j] + nums[k] == 0) {',
+            '                        set.add(Arrays.asList(nums[i], nums[j], nums[k]));',
+            '                    }',
+            '                }',
+            '            }',
+            '        }',
+            '',
+            '        return new ArrayList<>(set);',
+            '    }',
+            '}'
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Dry Run ★',
+                title: '1. Example 2 ([2, -1, -1, 3, -1] → [[-1, -1, 2]])',
+                nums: [2, -1, -1, 3, -1],
+                expected: '[[-1, -1, 2]]',
+                why: 'Matches the exact supplied dry run! After sorting to [-1, -1, -1, 2, 3], triplet [-1, -1, 2] appears 3 times — added once and blocked twice by HashSet!',
+                how: 'Returns [[-1, -1, 2]] in 10 triplet checks.'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 1',
+                title: '2. Example 1 ([2, -2, 0, 3, -3, 5] → 3 triplets)',
+                nums: [2, -2, 0, 3, -3, 5],
+                expected: '[[-3, -2, 5], [-3, 0, 3], [-2, 0, 2]]',
+                why: 'Shows one element participating in multiple valid triplets (-3 and 0 each appear in two triplets)!',
+                how: 'Finds all 3 unique triplets across 20 combinations.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Quiz',
+                title: '3. No Solution ([8, -6, 5, 4] → [])',
+                nums: [8, -6, 5, 4],
+                expected: '[]',
+                why: 'Matches the supplied "Now Your Turn!" quiz: none of the 4 triplets sums to 0.',
+                how: 'Returns empty list [].'
+            },
+            {
+                id: 3,
+                badge: 'Duplicate Storm ★',
+                title: '4. All Zeros ([0, 0, 0, 0] → [[0, 0, 0]])',
+                nums: [0, 0, 0, 0],
+                expected: '[[0, 0, 0]]',
+                why: 'All 4 triplets sum to 0, yet HashSet keeps exactly ONE [0, 0, 0] and rejects the other 3 duplicates!',
+                how: 'Returns [[0, 0, 0]].'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. Too Short n < 3 ([1, -1] → [])',
+                nums: [1, -1],
+                expected: '[]',
+                why: 'Constraints allow n >= 1! When n = 2, outer loop condition i = 0 < n - 2 (0 < 0) is immediately false — no index error!',
+                how: 'Returns [] with 0 triplet checks.'
+            },
+            {
+                id: 5,
+                badge: 'Classic Interview Case',
+                title: '6. Mixed Duplicates ([-1, 0, 1, 2, -1, -4] → 2 triplets)',
+                nums: [-1, 0, 1, 2, -1, -4],
+                expected: '[[-1, -1, 2], [-1, 0, 1]]',
+                why: 'Classic LeetCode 3Sum test: finds [-1, -1, 2] and [-1, 0, 1] while blocking duplicate [-1, 0, 1]!',
+                how: 'Returns 2 unique triplets.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Exact 3-Element Match ([-3, 1, 2] → [[-3, 1, 2]])',
+                nums: [-3, 1, 2],
+                expected: '[[-3, 1, 2]]',
+                why: 'Smallest array that can hold a triplet (n = 3): evaluates exactly C(3, 3) = 1 combination.',
+                how: 'Returns [[-3, 1, 2]].'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let currentNums = [...PRESETS[0].nums];
+        let maxPosVal = 3;
+        let maxNegVal = 1;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeSumTop: document.getElementById('badgeSumTop'),
+            badgeSetTop: document.getElementById('badgeSetTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customArr: document.getElementById('customArr'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiPtrCard: document.getElementById('kpiPtrCard'),
+            kpiPtrs: document.getElementById('kpiPtrs'),
+            kpiPtrsSub: document.getElementById('kpiPtrsSub'),
+            kpiSumCard: document.getElementById('kpiSumCard'),
+            kpiSum: document.getElementById('kpiSum'),
+            kpiSumSub: document.getElementById('kpiSumSub'),
+            kpiDupCard: document.getElementById('kpiDupCard'),
+            kpiDups: document.getElementById('kpiDups'),
+            kpiDupsSub: document.getElementById('kpiDupsSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiUnique: document.getElementById('kpiUnique'),
+            kpiUniqueSub: document.getElementById('kpiUniqueSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            pipe1: document.getElementById('pipe1'),
+            pipe2: document.getElementById('pipe2'),
+            pipe3: document.getElementById('pipe3'),
+            arrTitle: document.getElementById('arrTitle'),
+            sortStatePill: document.getElementById('sortStatePill'),
+            arrInnerWrap: document.getElementById('arrInnerWrap'),
+            ptrI: document.getElementById('ptrI'),
+            ptrJ: document.getElementById('ptrJ'),
+            ptrK: document.getElementById('ptrK'),
+            arrStripInner: document.getElementById('arrStripInner'),
+            sumGateBox: document.getElementById('sumGateBox'),
+            sumGateBadge: document.getElementById('sumGateBadge'),
+            valTermI: document.getElementById('valTermI'),
+            subTermI: document.getElementById('subTermI'),
+            valTermJ: document.getElementById('valTermJ'),
+            subTermJ: document.getElementById('subTermJ'),
+            valTermK: document.getElementById('valTermK'),
+            subTermK: document.getElementById('subTermK'),
+            cardSumResult: document.getElementById('cardSumResult'),
+            valSumTotal: document.getElementById('valSumTotal'),
+            subSumCheck: document.getElementById('subSumCheck'),
+            sumProofLine: document.getElementById('sumProofLine'),
+            setVaultBox: document.getElementById('setVaultBox'),
+            setVaultBadge: document.getElementById('setVaultBadge'),
+            setChipsHost: document.getElementById('setChipsHost'),
+            tripletsBadge: document.getElementById('tripletsBadge'),
+            dryRunBody: document.getElementById('dryRunBody'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memTriplets: document.getElementById('memTriplets'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. HELPERS, AUDIO & HAPTICS
+           ===================================================================== */
+        function nChoose3(n) {
+            return n < 3 ? 0 : (n * (n - 1) * (n - 2)) / 6;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function fmtTripletList(listOfTrips) {
+            return `[${listOfTrips.map((t) => `[${t.join(', ')}]`).join(', ')}]`;
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.06, type = 'sine', gainPeak = 0.09) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 8) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'addUnique') {
+                playTone(880, 0.14, 'triangle', 0.14);
+                triggerHaptic([14, 10, 22]);
+            } else if (step.flightEvent?.kind === 'dupBlocked') {
+                playTone(260, 0.12, 'sawtooth', 0.08);
+                triggerHaptic([18, 12, 18]);
+            } else if (step.flightEvent?.kind === 'sortMove') {
+                playTone(620, 0.11, 'triangle', 0.11);
+                triggerHaptic(10);
+            } else if (step.isDone) {
+                playTone(920, 0.18, 'sine', 0.14);
+                triggerHaptic([26, 18, 38]);
+            } else {
+                playTone(420, 0.04, 'sine', 0.05);
+            }
+        }
+
+        /* =====================================================================
+           4. JAVA CODE PANEL (SINGLE-PASS HIGHLIGHTER & STRICT SINGLE-LINE)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(import|public|class|static|void|int|for|if|return|new)\b|\b(Main|Scanner|List|Integer|Set|HashSet|Arrays|ArrayList|System|String)\b|\b(main|nextInt|threeSum|sort|add|asList|println)\b(?=\()|\b(-?\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           5. COMPLETE 2-FRAME STEP-BY-STEP TRACE (ALL 42 LINES, ZERO SKIPS!)
+           ===================================================================== */
+        function generateSteps(inputNums) {
+            const trace = [];
+            const n = inputNums.length;
+            const totalTriplets = nChoose3(n);
+
+            let mainActive = true;
+            let scAlloc = false;
+            let nVal = undefined;
+            let arrAlloc = false;
+            // Track each element with stable identity id so Arrays.sort() animates physical glides!
+            let arrItems = Array.from({ length: n }, (_, idx) => ({ id: idx, val: 0 }));
+            let loadedCount = 0;
+            let inputI = undefined;
+
+            let fnActive = false;
+            let setAlloc = false;
+            let isSorted = false;
+            let fnN = undefined;
+            let iPtr = undefined;
+            let jPtr = undefined;
+            let kPtr = undefined;
+
+            let uniqueTriplets = []; // [[a, b, c], ...]
+            let uniqueKeys = new Set();
+            let dupBlocked = 0;
+            let tripletsTested = 0;
+            let dryRunRows = []; // [{ i, j, k, triplet, sum, action }]
+            let retListAlloc = false;
+            let activePipe = 1;
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], uniqueCount: 0, activeRefs: 0 };
+                }
+                const frames = [];
+
+                if (fnActive) {
+                    const fvars = [{ name: 'nums', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-nums', tone: 'sky' }];
+                    if (setAlloc) fvars.push({ name: 'set', value: `ref → HashSet(${uniqueTriplets.length})`, isRef: true, targetId: 'heap-set', tone: 'emerald' });
+                    if (fnN !== undefined) fvars.push({ name: 'n', value: String(fnN), isRef: false });
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: 'sky' });
+                    if (jPtr !== undefined) fvars.push({ name: 'j', value: String(jPtr), isRef: false, tone: 'purple' });
+                    if (kPtr !== undefined) fvars.push({ name: 'k', value: String(kPtr), isRef: false, tone: 'amber' });
+                    frames.push({ title: 'threeSum(int[] nums)', badge: 'TOP FRAME', active: true, tone: 'emerald', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (scAlloc) mvars.push({ name: 'sc', value: 'ref → Scanner', isRef: true, targetId: 'heap-sc', tone: 'sky' });
+                    if (arrAlloc) mvars.push({ name: 'nums', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-nums', tone: 'sky' });
+                    if (nVal !== undefined) mvars.push({ name: 'n', value: String(nVal), isRef: false });
+                    if (inputI !== undefined) mvars.push({ name: 'i', value: String(inputI), isRef: false, tone: 'sky' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (scAlloc) heapObjs.push({ id: 'heap-sc', title: 'Scanner sc', status: 'INPUT STREAM', detail: 'System.in', tone: 'sky', reachable: mainActive });
+                if (arrAlloc) {
+                    heapObjs.push({
+                        id: 'heap-nums',
+                        title: `int[${n}] nums`,
+                        status: loadedCount < n ? `LOADING (${loadedCount}/${n})` : (isSorted ? 'SORTED IN-PLACE' : 'UNSORTED'),
+                        detail: `[${arrItems.map((it) => it.val).join(', ')}]`,
+                        tone: 'sky',
+                        reachable: mainActive || fnActive
+                    });
+                }
+                if (setAlloc) {
+                    heapObjs.push({
+                        id: 'heap-set',
+                        title: `HashSet set (${uniqueTriplets.length})`,
+                        status: fnActive ? 'AUX O(k)' : 'GC ELIGIBLE',
+                        detail: uniqueTriplets.length ? fmtTripletList(uniqueTriplets) : '{}',
+                        tone: 'emerald',
+                        reachable: fnActive
+                    });
+                }
+                if (retListAlloc) {
+                    heapObjs.push({
+                        id: 'heap-ret',
+                        title: `ArrayList output (${uniqueTriplets.length})`,
+                        status: mainActive ? 'OUTPUT O(k)' : 'GC ELIGIBLE',
+                        detail: fmtTripletList(uniqueTriplets),
+                        tone: 'purple',
+                        reachable: mainActive || fnActive
+                    });
+                }
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return { jvmExited: false, frames, heapObjs, uniqueCount: uniqueTriplets.length, activeRefs };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                gateBadge = 'Idle',
+                sumVal = undefined,
+                sumState = null, // 'zero' | 'nonzero' | 'added' | 'dup' | null
+                proofHtml = 'Sorting <code>nums[]</code> first guarantees every triplet satisfies <code>nums[i] &le; nums[j] &le; nums[k]</code>, so <code>HashSet</code> automatically rejects duplicate triplets!',
+                highlightSetKey = null,
+                flightEvent = null, // { kind: 'sortMove'|'addUnique'|'dupBlocked', sortMoves, triplet, key }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    gateBadge,
+                    sumVal,
+                    sumState,
+                    proofHtml,
+                    highlightSetKey,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    items: arrItems.map((it) => ({ ...it })),
+                    loadedCount, n, totalTriplets, isSorted,
+                    activePipe,
+                    mainActive, scAlloc, arrAlloc, fnActive,
+                    inputI, iPtr, jPtr, kPtr,
+                    uniqueTriplets: uniqueTriplets.map((t) => [...t]),
+                    dupBlocked,
+                    tripletsTested,
+                    dryRunRows: dryRunRows.map((r) => ({ ...r })),
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 5: main() start
+            pushStep({ line: 5, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 7: Scanner sc
+            scAlloc = true;
+            pushStep({ line: 7, phase: 'Init Scanner sc', narration: 'Creates Scanner sc to read array length n and elements.' });
+
+            // Line 9: int n = sc.nextInt();
+            nVal = n;
+            pushStep({ line: 9, phase: `Read n = ${n}`, narration: `Reads array length n = ${n} (${totalTriplets} total C(${n}, 3) triplet${totalTriplets === 1 ? '' : 's'}).` });
+
+            // Line 10: int[] nums = new int[n];
+            arrAlloc = true;
+            pushStep({ line: 10, phase: `Alloc int[${n}] nums`, narration: `Allocates int[${n}] nums on the Heap (initialized to default 0s).` });
+
+            // Lines 12-14: Read elements into nums[]
+            for (let i = 0; i < n; i++) {
+                inputI = i;
+                pushStep({ line: 12, phase: `Input Loop: i = ${i} (< ${n})`, narration: `Input loop check: i = ${i} < ${n} is TRUE → read nums[${i}].` });
+
+                arrItems[i] = { id: i, val: inputNums[i] };
+                loadedCount = i + 1;
+                pushStep({ line: 13, phase: `nums[${i}] = ${inputNums[i]}`, narration: `Stores nums[${i}] = ${inputNums[i]} (${loadedCount}/${n} loaded).` });
+            }
+            inputI = n;
+            pushStep({ line: 12, phase: `Input Loop Exit (i = ${n})`, narration: `Input array loaded: [${arrItems.map((x) => x.val).join(', ')}].` });
+            inputI = undefined;
+
+            // Line 16: Call threeSum(nums)
+            pushStep({ line: 16, phase: 'Call threeSum(nums)', narration: 'Calls threeSum(nums) — pushing a 2nd Call Stack frame!' });
+
+            // Line 19: Enter threeSum
+            fnActive = true;
+            pushStep({ line: 19, phase: 'Enter threeSum()', narration: `threeSum(nums) pushed onto the Call Stack.` });
+
+            // Line 21: Set<List<Integer>> set = new HashSet<>();
+            setAlloc = true;
+            pushStep({ line: 21, phase: 'Init HashSet set', narration: 'Allocates empty HashSet<List<Integer>> set on the Heap to reject duplicate triplets.' });
+
+            // Line 23: Arrays.sort(nums); — compute physical element permutation!
+            const beforeIdxById = new Map();
+            arrItems.forEach((it, idx) => beforeIdxById.set(it.id, idx));
+            const sortedItems = [...arrItems].sort((a, b) => a.val - b.val || a.id - b.id);
+            const sortMoves = sortedItems.map((it, toIdx) => ({
+                id: it.id,
+                val: it.val,
+                fromIdx: beforeIdxById.get(it.id),
+                toIdx
+            }));
+            arrItems = sortedItems;
+            isSorted = true;
+
+            pushStep({
+                line: 23,
+                phase: 'Arrays.sort(nums) ✓',
+                narration: `Sorts nums[] in ascending order in-place → [${arrItems.map((x) => x.val).join(', ')}]! Now every triplet (i < j < k) is generated in canonical non-decreasing order so HashSet catches all duplicates!`,
+                gateBadge: 'SORTED ✓',
+                proofHtml: `Sorted in-place: <strong class="text-sky-200">[${arrItems.map((x) => x.val).join(', ')}]</strong>. Because <code>nums[i] &le; nums[j] &le; nums[k]</code>, duplicate triplets will always have identical element order!`,
+                flightEvent: { kind: 'sortMove', sortMoves }
+            });
+
+            // Line 25: int n = nums.length;
+            fnN = n;
+            pushStep({ line: 25, phase: `int n = ${n}`, narration: `Stores n = nums.length = ${n}.` });
+
+            // Lines 27-38: Triple Nested Loop
+            activePipe = 2;
+            const vals = arrItems.map((x) => x.val);
+            for (let i = 0; i < n - 2; i++) {
+                iPtr = i;
+                jPtr = undefined;
+                kPtr = undefined;
+                pushStep({
+                    line: 27,
+                    phase: `Outer i = ${i} (< ${n - 2})`,
+                    narration: `Outer loop check: i = ${i} < ${n - 2} is TRUE → fix 1st element nums[${i}] = ${vals[i]}.`,
+                    gateBadge: `Fix i = ${i}`
+                });
+
+                for (let j = i + 1; j < n - 1; j++) {
+                    jPtr = j;
+                    kPtr = undefined;
+                    pushStep({
+                        line: 29,
+                        phase: `Middle j = ${j} (< ${n - 1})`,
+                        narration: `Middle loop check: j = ${j} < ${n - 1} is TRUE → fix 2nd element nums[${j}] = ${vals[j]}.`,
+                        gateBadge: `Fix j = ${j}`
+                    });
+
+                    for (let k = j + 1; k < n; k++) {
+                        kPtr = k;
+                        const a = vals[i];
+                        const b = vals[j];
+                        const c = vals[k];
+                        const sum = a + b + c;
+                        const isZero = sum === 0;
+                        const tripStr = `[${a},${b},${c}]`;
+
+                        pushStep({
+                            line: 31,
+                            phase: `Inner k = ${k} (< ${n})`,
+                            narration: `Inner loop check: k = ${k} < ${n} is TRUE → test triplet (i=${i}, j=${j}, k=${k}) = [${a}, ${b}, ${c}].`,
+                            gateBadge: `Test (${i},${j},${k})`
+                        });
+
+                        // Line 33: if (nums[i] + nums[j] + nums[k] == 0)
+                        tripletsTested++;
+                        if (!isZero) {
+                            dryRunRows.push({ i, j, k, triplet: tripStr, sum, action: 'Ignore' });
+                        }
+                        const fmtT = (x) => (x < 0 ? `(${x})` : `${x}`);
+                        pushStep({
+                            line: 33,
+                            phase: isZero ? `Sum == 0 (TRUE ★)` : `Sum = ${sum} ≠ 0 (False)`,
+                            narration: isZero
+                                ? `Check ${fmtT(a)} + ${fmtT(b)} + ${fmtT(c)} = 0 == 0 is TRUE ★! Proceed to Line 34: set.add([${a}, ${b}, ${c}]).`
+                                : `Check ${fmtT(a)} + ${fmtT(b)} + ${fmtT(c)} = ${sum} == 0 is FALSE → ignore triplet [${a}, ${b}, ${c}].`,
+                            gateBadge: isZero ? 'SUM == 0 ★' : `SUM = ${sum} ✗`,
+                            sumVal: sum,
+                            sumState: isZero ? 'zero' : 'nonzero',
+                            proofHtml: isZero
+                                ? `<strong class="text-emerald-300">Zero-Sum Found!</strong> <code>${fmtT(a)} + ${fmtT(b)} + ${fmtT(c)} = 0</code> → next step: attempt <code>set.add([${a}, ${b}, ${c}])</code> on Line 34!`
+                                : `<code>${fmtT(a)} + ${fmtT(b)} + ${fmtT(c)} = ${sum} ≠ 0</code> → Ignore and advance <code>k</code>.`
+                        });
+
+                        if (isZero) {
+                            // Line 34: set.add(Arrays.asList(nums[i], nums[j], nums[k]));
+                            const key = `${a},${b},${c}`;
+                            const isDup = uniqueKeys.has(key);
+                            if (isDup) {
+                                dupBlocked++;
+                                dryRunRows.push({ i, j, k, triplet: tripStr, sum: 0, action: 'Duplicate' });
+                                pushStep({
+                                    line: 34,
+                                    phase: `Duplicate [${a},${b},${c}] ⊘`,
+                                    narration: `HashSet already contains [${a}, ${b}, ${c}]! set.add() returns false and blocks this duplicate triplet (total blocked: ${dupBlocked})!`,
+                                    gateBadge: 'DUPLICATE ⊘',
+                                    sumVal: 0,
+                                    sumState: 'dup',
+                                    highlightSetKey: key,
+                                    proofHtml: `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400 text-rose-200 font-bold">DUPLICATE BLOCKED ⊘</span> Triplet <code>[${a}, ${b}, ${c}]</code> from indices <code>(${i},${j},${k})</code> already exists in <code>HashSet</code>!`,
+                                    flightEvent: { kind: 'dupBlocked', triplet: [a, b, c], key }
+                                });
+                            } else {
+                                uniqueKeys.add(key);
+                                uniqueTriplets.push([a, b, c]);
+                                dryRunRows.push({ i, j, k, triplet: tripStr, sum: 0, action: 'Add' });
+                                pushStep({
+                                    line: 34,
+                                    phase: `set.add([${a},${b},${c}]) ★`,
+                                    narration: `Unique canonical triplet [${a}, ${b}, ${c}] added to HashSet (size now ${uniqueTriplets.length})!`,
+                                    gateBadge: 'ADDED ★',
+                                    sumVal: 0,
+                                    sumState: 'added',
+                                    highlightSetKey: key,
+                                    proofHtml: `<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-bold">ADDED TO HASHSET ★</span> Unique sorted triplet <code>[${a}, ${b}, ${c}]</code> stored in <code>set</code>!`,
+                                    flightEvent: { kind: 'addUnique', triplet: [a, b, c], key }
+                                });
+                            }
+                        }
+                    }
+
+                    // Inner loop k exit
+                    kPtr = n;
+                    pushStep({
+                        line: 31,
+                        phase: `Inner exit (k = ${n} < ${n} False)`,
+                        narration: `Inner k-loop finishes for (i=${i}, j=${j}).`
+                    });
+                    kPtr = undefined;
+                }
+
+                // Middle loop j exit
+                jPtr = n - 1;
+                pushStep({
+                    line: 29,
+                    phase: `Middle exit (j = ${n - 1} < ${n - 1} False)`,
+                    narration: `Middle j-loop finishes for i = ${i}.`
+                });
+                jPtr = undefined;
+            }
+
+            // Outer loop i exit (also handles n < 3 gracefully!)
+            iPtr = Math.max(0, n - 2);
+            pushStep({
+                line: 27,
+                phase: n < 3 ? `Outer exit (0 < ${n - 2} False)` : `Outer exit (i = ${n - 2} < ${n - 2} False)`,
+                narration: n < 3
+                    ? `Array has only ${n} element${n === 1 ? '' : 's'} (< 3): outer condition 0 < ${n - 2} is immediately FALSE → 0 triplets tested!`
+                    : `All ${totalTriplets} triplets checked! HashSet holds ${uniqueTriplets.length} unique zero-sum triplet${uniqueTriplets.length === 1 ? '' : 's'} (${dupBlocked} duplicate${dupBlocked === 1 ? '' : 's'} blocked).`
+            });
+            iPtr = undefined;
+
+            // Line 40: return new ArrayList<>(set);
+            activePipe = 3;
+            retListAlloc = true;
+            const finalStr = fmtTripletList(uniqueTriplets);
+            pushStep({
+                line: 40,
+                phase: `return ${uniqueTriplets.length} triplet${uniqueTriplets.length === 1 ? '' : 's'} ★`,
+                narration: `Converts HashSet into a new ArrayList<>(set) = ${finalStr} and returns it to main()!`
+            });
+
+            // Pop threeSum() & print on Line 16
+            fnActive = false;
+            stdoutVal = finalStr;
+            pushStep({
+                line: 16,
+                phase: `Print ${finalStr} ★`,
+                narration: `threeSum() frame popped (HashSet now GC-eligible)! main() prints ${finalStr} to stdout!`
+            });
+
+            // Line 17: main() returns
+            mainActive = false;
+            pushStep({ line: 17, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.' });
+
+            // Line 42: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 42,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims Heap memory! 3 Sum output: ${finalStr} (${tripletsTested} triplets checked, ${dupBlocked} duplicates blocked).`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           6. GEOMETRY, CENTERED POINTERS & PHYSICAL SORT / HASHSET FLIGHTS
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getTile = (idx) => el.arrStripInner.querySelector(`[data-idx="${idx}"]`);
+            const getCol = (idx) => getTile(idx)?.parentElement || null;
+            const hide = (p) => { if (p) p.style.opacity = '0'; };
+
+            // 1. Top Pointer i (or input loop i) — centered ▼ arrow locked to col cx
+            const activeI = (!step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr < step.n - 2)
+                ? step.iPtr
+                : (!step.isDone && !step.fnActive && step.inputI !== undefined && step.inputI < step.n ? step.inputI : -1);
+
+            if (activeI >= 0) {
+                const rI = getRelRect(getCol(activeI), el.arrInnerWrap);
+                if (rI) {
+                    const lbl = el.ptrI.querySelector('.ptr-label');
+                    if (lbl) lbl.textContent = step.fnActive ? `i=${activeI}` : `load[${activeI}]`;
+                    const pw = el.ptrI.offsetWidth || 42;
+                    const ph = el.ptrI.offsetHeight || 28;
+                    el.ptrI.style.transform = `translate3d(${Math.round(rI.cx - pw / 2)}px, ${Math.round(rI.top - ph - 6)}px, 0)`;
+                    el.ptrI.style.opacity = '1';
+                } else hide(el.ptrI);
+            } else hide(el.ptrI);
+
+            // 2. Bottom Pointer j (Purple) — centered ▲ arrow locked to col cx
+            if (!step.isDone && step.fnActive && step.jPtr !== undefined && step.jPtr < step.n - 1) {
+                const rJ = getRelRect(getCol(step.jPtr), el.arrInnerWrap);
+                if (rJ) {
+                    const lbl = el.ptrJ.querySelector('.ptr-label');
+                    if (lbl) lbl.textContent = `j=${step.jPtr}`;
+                    const pw = el.ptrJ.offsetWidth || 42;
+                    el.ptrJ.style.transform = `translate3d(${Math.round(rJ.cx - pw / 2)}px, ${Math.round(rJ.bottom + 6)}px, 0)`;
+                    el.ptrJ.style.opacity = '1';
+                } else hide(el.ptrJ);
+            } else hide(el.ptrJ);
+
+            // 3. Top Pointer k (Amber) — centered ▼ arrow locked to col cx (always >= i + 2, so zero overlap with i!)
+            if (!step.isDone && step.fnActive && step.kPtr !== undefined && step.kPtr < step.n) {
+                const rK = getRelRect(getCol(step.kPtr), el.arrInnerWrap);
+                if (rK) {
+                    const lbl = el.ptrK.querySelector('.ptr-label');
+                    if (lbl) lbl.textContent = `k=${step.kPtr}`;
+                    const pw = el.ptrK.offsetWidth || 42;
+                    const ph = el.ptrK.offsetHeight || 28;
+                    el.ptrK.style.transform = `translate3d(${Math.round(rK.cx - pw / 2)}px, ${Math.round(rK.top - ph - 6)}px, 0)`;
+                    el.ptrK.style.opacity = '1';
+                } else hide(el.ptrK);
+            } else hide(el.ptrK);
+
+            // 4. Physical Movement Animations
+            if (!step.flightEvent) return;
+            const dur = Math.max(360, Math.round(740 / Math.min(speedMultiplier, 2.5)));
+
+            if (step.flightEvent.kind === 'sortMove' && animate) {
+                // FLIP-style smooth physical lift & glide for every element that moved during Arrays.sort(nums)
+                const { sortMoves } = step.flightEvent;
+                const colWidthEstimate = (getCol(1) && getCol(0))
+                    ? (getCol(1).getBoundingClientRect().left - getCol(0).getBoundingClientRect().left)
+                    : 82;
+
+                sortMoves.forEach((mv) => {
+                    if (mv.fromIdx === mv.toIdx) return;
+                    const tile = getTile(mv.toIdx);
+                    if (!tile) return;
+                    const dx = (mv.fromIdx - mv.toIdx) * colWidthEstimate;
+                    const liftY = mv.fromIdx < mv.toIdx ? -26 : 18;
+                    const wa = tile.animate([
+                        { transform: `translate3d(${dx}px, 0px, 0) scale(1)` },
+                        { transform: `translate3d(${dx * 0.5}px, ${liftY}px, 0) scale(1.07)`, offset: 0.5 },
+                        { transform: 'translate3d(0px, 0px, 0) scale(1)' }
+                    ], { duration: Math.round(dur * 1.15), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                    activeAnimations.push(wa);
+                });
+            } else if (step.flightEvent.kind === 'addUnique' || step.flightEvent.kind === 'dupBlocked') {
+                const isDup = step.flightEvent.kind === 'dupBlocked';
+                const { triplet, key } = step.flightEvent;
+                const rS = getRelRect(el.cardSumResult, el.visualCanvas);
+                const chipNode = el.setChipsHost.querySelector(`[data-setkey="${key}"]`);
+                const rD = getRelRect(chipNode || el.setVaultBox, el.visualCanvas);
+                if (rS && rD) {
+                    const mx = (rS.cx + rD.cx) / 2 + (isDup ? -18 : 18);
+                    const my = (rS.bottom + rD.top) / 2;
+                    el.arcGroup.appendChild(svgEl('path', {
+                        d: `M ${rS.cx} ${rS.bottom + 2} Q ${mx} ${my} ${rD.cx} ${rD.top - 2}`,
+                        fill: 'none',
+                        stroke: isDup ? '#fb7185' : '#34d399',
+                        'stroke-width': 2.5,
+                        class: 'arc-animated',
+                        'marker-end': isDup ? 'url(#arrowRose)' : 'url(#arrowEmerald)'
+                    }));
+
+                    if (animate) {
+                        const tok = document.createElement('div');
+                        tok.className = isDup
+                            ? 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-white bg-gradient-to-r from-rose-500 to-pink-500 border-2 border-white shadow-xl whitespace-nowrap'
+                            : 'flying-token px-3 py-1 rounded-xl font-mono-code text-xs font-extrabold text-slate-950 bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-200 border-2 border-white shadow-2xl whitespace-nowrap';
+                        tok.textContent = isDup ? `[${triplet.join(',')}] DUP ⊘` : `[${triplet.join(',')}] ★`;
+                        tok.style.left = '0px';
+                        tok.style.top = '0px';
+                        el.ghostLayer.appendChild(tok);
+
+                        const hw = tok.offsetWidth / 2;
+                        const hh = tok.offsetHeight / 2;
+                        const wa = tok.animate([
+                            { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                            { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.12)`, opacity: 1, offset: 0.55 },
+                            { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                        ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                        wa.onfinish = () => {
+                            const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+                            fade.onfinish = () => tok.remove();
+                        };
+                        activeAnimations.push(wa);
+                    }
+                }
+            }
+        }
+
+        /* =====================================================================
+           7. STAGE RENDERING
+           ===================================================================== */
+        function renderStage(step) {
+            // 1. 3-Stage Pipeline
+            [el.pipe1, el.pipe2, el.pipe3].forEach((node, idx) => {
+                const pNum = idx + 1;
+                if (step.activePipe === pNum && !step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-sky-400 bg-sky-500/20 text-sky-100 font-bold transition-all';
+                } else if (step.activePipe > pNum || step.isDone) {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-emerald-400/50 bg-emerald-500/12 text-emerald-200 font-semibold transition-all';
+                } else {
+                    node.className = 'rounded-xl px-2.5 py-1.5 border border-white/10 bg-slate-950/60 text-slate-400 transition-all';
+                }
+            });
+
+            // 2. Sort State Pill
+            el.sortStatePill.textContent = step.isSorted ? 'SORTED ASCENDING ✓' : (step.loadedCount < step.n ? `Loading ${step.loadedCount}/${step.n}` : 'Unsorted');
+            el.sortStatePill.className = step.isSorted
+                ? 'px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[9.5px] font-bold text-emerald-200'
+                : 'px-2 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[9.5px] font-bold text-slate-400';
+
+            // 3. True-to-Scale Signed Array Tiles
+            if (!step.arrAlloc) {
+                el.arrStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-6">Waiting to allocate int[] nums...</div>`;
+            } else {
+                const tileH = viewMode === 'boxes' ? 'h-14' : 'h-[114px]';
+                const drawablePx = 76;
+                const totalSpan = maxPosVal + maxNegVal;
+                const posZonePx = totalSpan === 0 ? 38 : Math.round((maxPosVal / totalSpan) * drawablePx);
+                const negZonePx = totalSpan === 0 ? 38 : (drawablePx - posZonePx);
+
+                const hasTriple = !step.isDone && step.fnActive && step.iPtr !== undefined && step.jPtr !== undefined && step.kPtr !== undefined && step.kPtr < step.n;
+
+                el.arrStripInner.innerHTML = step.items.map((item, idx) => {
+                    const val = item.val;
+                    const isUninit = idx >= step.loadedCount;
+                    const isI = !step.isDone && step.fnActive && step.iPtr === idx;
+                    const isJ = !step.isDone && step.fnActive && step.jPtr === idx;
+                    const isK = !step.isDone && step.fnActive && step.kPtr === idx;
+                    const inTriple = isI || isJ || isK;
+                    const isDim = hasTriple && !inTriple;
+
+                    let cls = '';
+                    if (isUninit) cls = 'is-uninit';
+                    else if (inTriple && (step.sumState === 'zero' || step.sumState === 'added')) cls = 'is-zero-hit';
+                    else if (inTriple && step.sumState === 'dup') cls = 'is-dup-hit';
+                    else if (isK) cls = 'is-ptr-k';
+                    else if (isJ) cls = 'is-ptr-j';
+                    else if (isI) cls = 'is-ptr-i';
+                    else if (isDim) cls = 'is-dimmed';
+
+                    const barPx = (isUninit || val === 0)
+                        ? 0
+                        : (val > 0
+                            ? Math.max(2, Math.round((val / maxPosVal) * posZonePx))
+                            : Math.max(2, Math.round((Math.abs(val) / maxNegVal) * negZonePx)));
+
+                    const posBarBg = 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))';
+                    const negBarBg = 'linear-gradient(180deg, rgba(159,18,57,0.96), rgba(244,63,94,0.86) 55%, rgba(253,164,175,0.96))';
+
+                    const tileBg = val < 0
+                        ? 'linear-gradient(160deg, rgba(244,63,94,0.26), rgba(136,19,55,0.18) 55%, rgba(30,10,24,0.62))'
+                        : (val > 0
+                            ? 'linear-gradient(160deg, rgba(56,189,248,0.3), rgba(14,116,144,0.18) 55%, rgba(8,47,73,0.58))'
+                            : 'linear-gradient(160deg, rgba(148,163,184,0.22), rgba(30,41,59,0.4) 55%, rgba(15,23,42,0.7))');
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${tileBg};`;
+
+                    const sub = isUninit
+                        ? 'init 0'
+                        : (isI ? '1st (i)' : (isJ ? '2nd (j)' : (isK ? '3rd (k)' : (val < 0 ? 'neg' : (val > 0 ? 'pos' : 'zero')))));
+                    const subCol = isI
+                        ? 'text-sky-200'
+                        : (isJ ? 'text-purple-200' : (isK ? 'text-amber-200' : 'text-slate-400'));
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-base font-extrabold text-white">${val}</span><span class="text-[7px] font-bold mt-0.5 ${subCol}">${sub}</span></div>`
+                        : `<div class="h-[24px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-xs font-extrabold text-white">${val}</span><span class="text-[6.8px] font-bold mt-0.5 ${subCol}">${sub}</span></div>
+                           <div class="signed-bar-well">
+                               <div class="signed-pos-zone" style="height:${posZonePx}px;">${barPx > 0 && val > 0 ? `<div class="bulky-bar-pos" style="height:${barPx}px;background:${posBarBg};"></div>` : ''}</div>
+                               <div class="signed-zero-line"></div>
+                               <div class="signed-neg-zone" style="height:${negZonePx}px;">${barPx > 0 && val < 0 ? `<div class="bulky-bar-neg" style="height:${barPx}px;background:${negBarBg};"></div>` : ''}</div>
+                           </div>`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-idx="${idx}" class="arr-tile ${cls} w-[62px] sm:w-[70px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${boxStyle}">
+                                ${inner}
+                            </div>
+                            <span class="text-[9px] ${isI ? 'text-sky-300 font-bold' : (isJ ? 'text-purple-300 font-bold' : (isK ? 'text-amber-300 font-bold' : 'text-slate-400'))}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. Fixed-Header 3-Term Sum Gate
+            el.sumGateBadge.textContent = step.gateBadge;
+            const hasI = step.fnActive && step.iPtr !== undefined && step.iPtr < step.n - 2;
+            const hasJ = step.fnActive && step.jPtr !== undefined && step.jPtr < step.n - 1;
+            const hasK = step.fnActive && step.kPtr !== undefined && step.kPtr < step.n;
+
+            el.valTermI.textContent = hasI ? String(step.items[step.iPtr].val) : '—';
+            el.subTermI.textContent = hasI ? `nums[${step.iPtr}]` : '1st element';
+            el.valTermJ.textContent = hasJ ? String(step.items[step.jPtr].val) : '—';
+            el.subTermJ.textContent = hasJ ? `nums[${step.jPtr}]` : '2nd element';
+            el.valTermK.textContent = hasK ? String(step.items[step.kPtr].val) : '—';
+            el.subTermK.textContent = hasK ? `nums[${step.kPtr}]` : '3rd element';
+
+            el.valSumTotal.textContent = step.sumVal !== undefined ? String(step.sumVal) : '—';
+            el.subSumCheck.textContent = step.sumState === 'zero' || step.sumState === 'added'
+                ? '== 0 (TRUE ★)'
+                : (step.sumState === 'dup'
+                    ? '== 0 (DUP ⊘)'
+                    : (step.sumState === 'nonzero' ? '≠ 0 (ignore)' : 'target == 0'));
+
+            el.cardSumResult.className = (step.sumState === 'zero' || step.sumState === 'added')
+                ? 'sm:col-span-3 rounded-xl px-2 py-1.5 bg-emerald-500/20 border-2 border-emerald-400 transition-all'
+                : (step.sumState === 'dup'
+                    ? 'sm:col-span-3 rounded-xl px-2 py-1.5 bg-rose-500/20 border-2 border-rose-400 transition-all'
+                    : 'sm:col-span-3 rounded-xl px-2 py-1.5 bg-slate-950/75 border border-white/15 transition-all');
+            el.sumProofLine.innerHTML = step.proofHtml;
+
+            // 5. HashSet<List<Integer>> Deduplication Vault
+            const uLen = step.uniqueTriplets.length;
+            el.setVaultBadge.textContent = `${uLen ? fmtTripletList(step.uniqueTriplets) : '{}'} (${uLen} unique${step.dupBlocked ? ` · ${step.dupBlocked} dup blocked` : ''})`;
+            if (!uLen) {
+                el.setChipsHost.innerHTML = `<span class="text-[11px] text-slate-500 italic">Unique zero-sum triplets will glide here; duplicates are automatically rejected by HashSet...</span>`;
+            } else {
+                el.setChipsHost.innerHTML = step.uniqueTriplets.map((trip) => {
+                    const key = trip.join(',');
+                    const isHi = step.highlightSetKey === key;
+                    const isDupHit = isHi && step.sumState === 'dup';
+                    const isNewHit = isHi && step.sumState === 'added';
+                    const chipCls = isDupHit
+                        ? 'bg-rose-500/25 border-2 border-rose-400 text-rose-100 dup-shake'
+                        : (isNewHit
+                            ? 'bg-emerald-500/28 border-2 border-emerald-300 text-white flash-pop'
+                            : 'bg-emerald-500/15 border border-emerald-400/55 text-emerald-100');
+                    return `
+                        <span data-setkey="${key}" class="px-3 py-1 rounded-xl font-bold transition-all ${chipCls}">
+                            [${trip.join(', ')}]${isDupHit ? ' (exists ⊘)' : ' ★'}
+                        </span>
+                    `;
+                }).join('');
+            }
+
+            // 6. Live Dry-Run Triplet Table
+            el.tripletsBadge.textContent = `${step.tripletsTested} / ${step.totalTriplets} triplets tested`;
+            if (!step.dryRunRows.length) {
+                el.dryRunBody.innerHTML = `<tr><td colspan="6" class="py-3 text-slate-500 italic text-[11px]">Evaluated (i, j, k) triplets will log row-by-row...</td></tr>`;
+            } else {
+                el.dryRunBody.innerHTML = step.dryRunRows.map((row, idx) => {
+                    const isLatest = idx === step.dryRunRows.length - 1;
+                    const rowCls = row.action === 'Add'
+                        ? 'bg-emerald-500/14 text-emerald-100 font-bold'
+                        : (row.action === 'Duplicate'
+                            ? 'bg-rose-500/12 text-rose-200 font-semibold'
+                            : (isLatest ? 'bg-sky-500/10' : ''));
+                    const actBadge = row.action === 'Add'
+                        ? '<span class="text-emerald-300 font-extrabold">Add ★</span>'
+                        : (row.action === 'Duplicate'
+                            ? '<span class="text-rose-300 font-bold">Duplicate ⊘</span>'
+                            : '<span class="text-slate-500">Ignore</span>');
+                    return `
+                        <tr class="${rowCls}">
+                            <td class="py-1 px-1.5 text-sky-300">${row.i}</td>
+                            <td class="py-1 px-1.5 text-purple-300">${row.j}</td>
+                            <td class="py-1 px-1.5 text-amber-300">${row.k}</td>
+                            <td class="py-1 px-1.5">${escapeHtml(row.triplet)}</td>
+                            <td class="py-1 px-1.5 font-bold ${row.sum === 0 ? 'text-emerald-300' : 'text-slate-300'}">${row.sum}</td>
+                            <td class="py-1 px-1.5">${actBadge}</td>
+                        </tr>
+                    `;
+                }).join('');
+                // Auto-scroll dry run table smoothly to bottom
+                const tableScroll = el.dryRunBody.closest('.stream-scroll');
+                if (tableScroll) tableScroll.scrollTop = tableScroll.scrollHeight;
+            }
+        }
+
+        /* =====================================================================
+           8. LIVE 2-FRAME CALL STACK & HEAP MEMORY DIAGRAM (CLEAN LABELS!)
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memTriplets.textContent = mem.uniqueCount;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — int[${currentNums.length}] nums`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        JVM process exited — Call Stack unloaded (0 frames).
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/55 bg-emerald-500/8' : 'border-indigo-400/30 opacity-85';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-2.5 flex flex-col gap-1.5 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[8.5px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'amber'
+                                                ? 'border-amber-400/65 bg-amber-500/10'
+                                                : (v.tone === 'sky'
+                                                    ? 'border-sky-400/65 bg-sky-500/10'
+                                                    : 'border-white/10')));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="${v.isRef ? 'col-span-full ' : ''}flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="col-span-full text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                const toneMap = {
+                    sky: 'border-sky-400/45 bg-sky-500/10',
+                    emerald: 'border-emerald-400/45 bg-emerald-500/10',
+                    purple: 'border-purple-400/45 bg-purple-500/10'
+                };
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2 ${!obj.reachable ? 'opacity-50 border-slate-700 bg-slate-900/50' : (toneMap[obj.tone] || toneMap.sky)}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-bold text-slate-100 text-[10px] truncate">${obj.title}</span>
+                            <span class="text-[7.5px] px-1 py-0.5 rounded bg-slate-950/70 text-slate-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[9.5px] text-slate-200 mt-0.5 break-all">${escapeHtml(obj.detail)}</div>
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isSet = targetId === 'heap-set';
+                const color = isSet ? '#34d399' : '#38bdf8';
+                const marker = isSet ? 'memArrowEmerald' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.7,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.0, fill: color }));
+            });
+        }
+
+        /* =====================================================================
+           9. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'threeSum()' : (s.mainActive ? 'main()' : 'none');
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeSumTop.textContent = s.sumVal !== undefined ? `sum: ${s.sumVal}` : 'sum: —';
+            el.badgeSetTop.textContent = `set: ${s.uniqueTriplets.length} unique`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiPtrs.textContent = s.fnActive && s.iPtr !== undefined
+                ? `(${s.iPtr}, ${s.jPtr ?? '—'}, ${s.kPtr ?? '—'})`
+                : '—';
+            el.kpiPtrsSub.textContent = `${s.tripletsTested} / ${s.totalTriplets} triplets`;
+
+            el.kpiSum.textContent = s.sumVal !== undefined ? String(s.sumVal) : '—';
+            el.kpiSumSub.textContent = s.sumVal === 0 ? '== 0 (MATCH ★)' : (s.sumVal !== undefined ? '≠ 0 (ignore)' : 'nums[i]+j+k');
+            if (s.line === 33) {
+                el.kpiSumCard.classList.remove('flash-pop');
+                void el.kpiSumCard.offsetWidth;
+                el.kpiSumCard.classList.add('flash-pop');
+            }
+
+            el.kpiDups.textContent = String(s.dupBlocked);
+            if (s.flightEvent?.kind === 'dupBlocked') {
+                el.kpiDupCard.classList.remove('flash-pop');
+                void el.kpiDupCard.offsetWidth;
+                el.kpiDupCard.classList.add('flash-pop');
+            }
+
+            el.kpiUnique.textContent = String(s.uniqueTriplets.length);
+            el.kpiUniqueSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : 'O(n³) · O(k+log n)';
+            if (s.flightEvent?.kind === 'addUnique' || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.arrTitle.textContent = `int[] nums = [${s.items.map((x) => x.val).join(', ')}] (${s.isSorted ? 'Sorted Ascending' : 'Unsorted'})`;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `n = ${currentNums.length} | nums = [${currentNums.join(', ')}]`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent
+                ? 880
+                : (curr?.line === 33 ? 480 : 320);
+            const delay = Math.max(55, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(arr, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            currentNums = [...arr];
+            maxPosVal = Math.max(0, ...currentNums.filter((v) => v > 0));
+            maxNegVal = Math.max(0, ...currentNums.filter((v) => v < 0).map((v) => Math.abs(v)));
+            el.customArr.value = currentNums.join(', ');
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(currentNums);
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.includes('★')
+                                    ? 'bg-emerald-500/22 text-emerald-200 border border-emerald-400/45'
+                                    : (p.badge.startsWith('Supplied')
+                                        ? 'bg-sky-500/18 text-sky-200 border border-sky-400/35'
+                                        : 'bg-purple-500/15 text-purple-200 border border-purple-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>nums = [${p.nums.join(', ')}]</div>
+                            <div class="text-emerald-300 font-bold">Output: ${escapeHtml(p.expected)}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-sky-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p.nums, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p.nums, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const raw = el.customArr.value.trim();
+                const rawTokens = raw ? raw.split(',').flatMap((part) => part.trim().split(/\s+/)) : [];
+                if (!rawTokens.length || rawTokens.length > 7 || rawTokens.some((t) => !/^-?\d+$/.test(t))) {
+                    showError('Please enter 1 to 7 valid integers separated by commas or spaces (no blanks, decimals, or letters).');
+                    return;
+                }
+                const parsed = rawTokens.map(Number);
+                if (parsed.some((v) => !Number.isInteger(v) || v < -10000 || v > 10000)) {
+                    showError('Please enter 1 to 7 integers between -10000 and 10000 so all C(n, 3) triplets stay crisp.');
+                    return;
+                }
+                loadDataset(parsed);
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0].nums, 0);
+        });
+    </script>
+</body>
+</html>
