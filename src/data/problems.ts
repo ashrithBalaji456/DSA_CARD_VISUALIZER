@@ -14047,5 +14047,182 @@ export const PROBLEMS: DSAProblem[] = [
       }
     ],
     "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/"
+  },
+  {
+    "id": "maximum-points-you-can-obtain-from-cards",
+    "number": 1423,
+    "title": "Maximum Points You Can Obtain from Cards",
+    "slug": "maximum-points-you-can-obtain-from-cards",
+    "difficulty": "Medium",
+    "categories": [
+      "Arrays",
+      "Sliding Window",
+      "Prefix Sum"
+    ],
+    "addedDate": "2027-01-02",
+    "visualizerUrl": "/visualizers/max_points_cards_sliding_window_visualizer.html",
+    "solutions": [
+      {
+        "id": "sliding-window",
+        "label": "Sliding Window (Left-to-Right Swap)",
+        "badge": "Optimal · O(k)",
+        "approach": "Start by taking the first k cards from the left (leftSum) and record max = leftSum. Then trade 1 left card out for 1 right card in for i = k - 1 down to 0: leftSum -= cardPoints[i], rightSum += cardPoints[right], right--, and update max = Math.max(max, leftSum + rightSum).",
+        "timeComplexity": "O(k)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_points_cards_sliding_window_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Take Initial Left Hand",
+            "description": "Sum the first k cards into leftSum and initialize max = leftSum and right = n - 1.",
+            "stateSnapshot": "for (int i = 0; i < k; i++) leftSum += cardPoints[i]; max = leftSum; right = n - 1;",
+            "highlight": "Init"
+          },
+          {
+            "step": 2,
+            "title": "Swap Out Leftmost Kept Card",
+            "description": "Remove cardPoints[i] from leftSum as i steps from k - 1 down to 0.",
+            "stateSnapshot": "leftSum -= cardPoints[i];",
+            "highlight": "Remove Left"
+          },
+          {
+            "step": 3,
+            "title": "Swap In Rightmost Available Card",
+            "description": "Add cardPoints[right] into rightSum and decrement right.",
+            "stateSnapshot": "rightSum += cardPoints[right]; right--;",
+            "highlight": "Add Right"
+          },
+          {
+            "step": 4,
+            "title": "Update Best Score",
+            "description": "Compare leftSum + rightSum against max after each split and return max.",
+            "stateSnapshot": "max = Math.max(max, leftSum + rightSum); return max;",
+            "highlight": "Result"
+          }
+        ]
+      },
+      {
+        "id": "brute-force",
+        "label": "Brute Force (Recompute Every Split)",
+        "badge": "Brute Force · O(k²)",
+        "approach": "Try every valid split count leftCount = 0..k. For each split, recompute leftSum from index 0..leftCount-1 and rightSum from the last k - leftCount elements, then update max = Math.max(max, leftSum + rightSum).",
+        "timeComplexity": "O(k^2)",
+        "spaceComplexity": "O(1)",
+        "visualizerUrl": "/visualizers/max_points_cards_bruteforce_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Choose Split Count",
+            "description": "Iterate leftCount from 0 to k, defining rightCount = k - leftCount.",
+            "stateSnapshot": "for (int leftCount = 0; leftCount <= k; leftCount++)",
+            "highlight": "Split"
+          },
+          {
+            "step": 2,
+            "title": "Sum Left Prefix",
+            "description": "Loop i = 0..leftCount-1 to recompute leftSum from scratch.",
+            "stateSnapshot": "for (int i = 0; i < leftCount; i++) leftSum += cardPoints[i];",
+            "highlight": "Left Sum"
+          },
+          {
+            "step": 3,
+            "title": "Sum Right Suffix",
+            "description": "Loop j = 0..rightCount-1 to recompute rightSum from the right end.",
+            "stateSnapshot": "for (int j = 0; j < k - leftCount; j++) rightSum += cardPoints[n - 1 - j];",
+            "highlight": "Right Sum"
+          },
+          {
+            "step": 4,
+            "title": "Track Global Maximum",
+            "description": "Update max = Math.max(max, leftSum + rightSum) and return max.",
+            "stateSnapshot": "max = Math.max(max, leftSum + rightSum); return max;",
+            "highlight": "Result"
+          }
+        ]
+      }
+    ],
+    "description": "There are several cards **arranged in a row**, and each card has an associated number of points given in the integer array `cardPoints`. In one step, you can take one card from the **beginning** or from the **end** of the row. You must take exactly `k` cards. Return the **maximum score** you can obtain.",
+    "inputFormat": "An integer array `cardPoints` of length `n` and an integer `k` (`1 <= k <= n`).",
+    "outputFormat": "An integer representing the maximum total points obtainable by taking `k` cards from either end.",
+    "constraints": [
+      "1 <= cardPoints.length <= 10^5",
+      "1 <= cardPoints[i] <= 10^4",
+      "1 <= k <= cardPoints.length"
+    ],
+    "examples": [
+      {
+        "exampleNumber": 1,
+        "input": "cardPoints = [1, 2, 3, 4, 5, 6, 1], k = 3",
+        "output": "12",
+        "explanation": "Take the three cards on the right: 1 + 6 + 5 = 12.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 2,
+        "input": "cardPoints = [2, 2, 2], k = 2",
+        "output": "4",
+        "explanation": "Regardless of which two cards you take, the score is always 4.",
+        "type": "official"
+      },
+      {
+        "exampleNumber": 3,
+        "input": "cardPoints = [9, 7, 7, 9, 7, 7, 9], k = 7",
+        "output": "55",
+        "explanation": "You must take all 7 cards, giving the sum of the entire array (55).",
+        "type": "official"
+      }
+    ],
+    "approach": "Taking `k` cards from either end is equivalent to choosing `leftCount` cards from the front and `k - leftCount` cards from the back (for `0 <= leftCount <= k`). Start with all `k` cards from the front (`leftSum`), then slide the split one card at a time in `O(1)` per swap: subtract `cardPoints[i]` from the left and add `cardPoints[right]` from the right, updating `max` at every split.",
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Build Initial k-Left Hand",
+        "description": "Sum cardPoints[0..k-1] into leftSum and set max = leftSum."
+      },
+      {
+        "step": 2,
+        "title": "Trade One Left for One Right",
+        "description": "For i = k - 1 down to 0, subtract cardPoints[i] from leftSum and add cardPoints[right] to rightSum."
+      },
+      {
+        "step": 3,
+        "title": "Advance Right Pointer",
+        "description": "Decrement right after adding cardPoints[right] so the two ends never collide even when k == n."
+      },
+      {
+        "step": 4,
+        "title": "Return Best Split Score",
+        "description": "Track max = Math.max(max, leftSum + rightSum) across all k + 1 splits and return max."
+      }
+    ],
+    "timeComplexity": "O(k)",
+    "timeComplexityExplanation": "Loop 1 reads k cards once, and Loop 2 performs k constant-time swaps (1 subtraction + 1 addition each) = 3k reads/updates, which is O(k) and never touches the middle n - 2k cards.",
+    "spaceComplexity": "O(1)",
+    "spaceComplexityExplanation": "Maintains only primitive scalar variables (n, leftSum, rightSum, max, right, i) with zero auxiliary arrays.",
+    "keyObservations": [
+      "Every valid sequence of k picks from either end reduces to some split (L left prefix cards + (k - L) right suffix cards).",
+      "Re-summing every split takes k(k + 1) additions (O(k^2)); sliding one swap at a time reduces this to 3k = O(k) updates.",
+      "Even when k == n, pointer i (k - 1 down to 0) and pointer right (n - 1 down to 0) visit disjoint roles cleanly."
+    ],
+    "importantPattern": "Fixed-Size Split / End-to-End Sliding Window",
+    "commonMistakes": [
+      "Forgetting to include the all-left split (init max = leftSum before the swap loop).",
+      "Resetting leftSum or rightSum inside the swap loop instead of maintaining running totals.",
+      "Using a greedy rule (always picking the larger visible end), which fails when a high-value card sits behind a smaller card."
+    ],
+    "optimalApproach": "Initialize leftSum with the first k cards and perform k O(1) left-for-right swaps to evaluate all k + 1 splits in O(k) time and O(1) space.",
+    "relatedProblems": [
+      {
+        "number": 643,
+        "title": "Maximum Average Subarray I",
+        "difficulty": "Easy"
+      },
+      {
+        "number": 1456,
+        "title": "Maximum Number of Vowels in a Substring of Given Length",
+        "difficulty": "Medium"
+      }
+    ],
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/"
   }
 ];

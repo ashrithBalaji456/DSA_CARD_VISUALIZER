@@ -666,6 +666,29 @@ for (const visFile of [
   }
 }
 
+// New #1423 Maximum Points You Can Obtain from Cards preset oracle checks
+for (const visFile of [
+  'max_points_cards_sliding_window_visualizer.html',
+  'max_points_cards_bruteforce_visualizer.html',
+]) {
+  const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
+  const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
+  const presets = m ? vm.runInNewContext(m[1]) : [];
+  check(`${visFile} has presets`, presets.length === 7, `count=${presets.length}`);
+  check(`${visFile} loads shared UI enhancement script`, html.includes('<script src="./_shared/dsa-ui-enhancements.js"></script>'));
+  for (const p of presets) {
+    let best = 0;
+    for (let l = 0; l <= p.k; l++) {
+      let sum = 0;
+      for (let i = 0; i < l; i++) sum += p.cards[i];
+      for (let i = 0; i < p.k - l; i++) sum += p.cards[p.cards.length - 1 - i];
+      if (sum > best) best = sum;
+    }
+    check(`${visFile} preset #${p.id + 1}`, String(best) === p.expected,
+      `cards=[${p.cards.join(', ')}] k=${p.k} expected=${p.expected} actual=${best}`);
+  }
+}
+
 // =========================================================================
 // 4. All 111 Catalog Problems Integrity Check
 // =========================================================================

@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1423. Maximum Points You Can Obtain from Cards (Optimized Sliding Window — O(k) Time, O(1) Space) — Java DSA Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =====================================================================
+           LIQUID-GLASS DARK DESIGN SYSTEM
+           ===================================================================== */
+        :root {
+            --bg-base: #050914;
+            --glass-border: rgba(186, 230, 253, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.17), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.15), transparent 42%),
+                linear-gradient(160deg, #050914 0%, #091122 52%, #050a16 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(7, 13, 28, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+        }
+        .glass-subcard {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(7, 13, 25, 0.64) 100%);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(2, 6, 23, 0.34);
+        }
+        .glass-pill {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.54));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .glass-btn {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(30, 41, 59, 0.7));
+            border-color: rgba(125, 211, 252, 0.65);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .glass-btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+        .glass-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+        .glass-btn-primary {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(56, 189, 248, 0.48));
+            border-color: rgba(167, 243, 208, 0.74);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .glass-btn-stop {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.52), rgba(225, 29, 72, 0.48));
+            border-color: rgba(253, 164, 175, 0.75);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .glass-btn-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(56, 189, 248, 0.34));
+            border: 1px solid rgba(110, 231, 183, 0.85);
+            color: #f0f9ff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .stage-grid-bg {
+            background-color: rgba(4, 8, 18, 0.84);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.08), transparent 65%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Dual Sliding-Split Brackets: Left (Sky) & Right (Purple) */
+        .pick-bracket {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 16px;
+            pointer-events: none;
+            z-index: 5;
+            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), width 0.44s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease, top 0.3s ease, opacity 0.22s ease, border-color 0.22s ease;
+        }
+        .pick-bracket-left {
+            border: 1.5px dashed rgba(56, 189, 248, 0.84);
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), rgba(14, 165, 233, 0.05));
+        }
+        .pick-bracket-right {
+            border: 1.5px dashed rgba(192, 132, 252, 0.86);
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.14), rgba(139, 92, 246, 0.05));
+        }
+        .pick-bracket.is-best-win {
+            border: 2px solid rgba(52, 211, 153, 0.94);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.07));
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.32);
+        }
+        .bracket-tag {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 8.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        /* Liquid-Glass Card Tiles */
+        .card-tile {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.78));
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.28s ease;
+        }
+        .card-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 66%);
+            pointer-events: none;
+        }
+        .card-tile.is-uninit {
+            border-style: dashed;
+            opacity: 0.4;
+        }
+        .card-tile.is-middle-skip {
+            opacity: 0.34;
+            filter: saturate(0.4);
+        }
+        .card-tile.is-left-pick {
+            border-color: rgba(56, 189, 248, 0.7);
+        }
+        .card-tile.is-right-pick {
+            border-color: rgba(192, 132, 252, 0.7);
+        }
+        .card-tile.is-init-add {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.68) !important;
+            transform: translateY(-6px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 26;
+        }
+        .card-tile.is-leaving {
+            outline: 2.5px solid #fb7185 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.72) !important;
+            transform: translateY(4px) scale(0.95);
+            opacity: 0.94 !important;
+            filter: none !important;
+            z-index: 27;
+        }
+        .card-tile.is-entering {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.74) !important;
+            transform: translateY(-6px) scale(1.08);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 28;
+        }
+        .card-tile.is-best-card {
+            outline: 2.5px solid #34d399 !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.68) !important;
+            transform: translateY(-4px) scale(1.05);
+            opacity: 1 !important;
+            filter: none !important;
+            z-index: 26;
+        }
+
+        /* True-to-Scale Positive Bar Well */
+        .pos-bar-well {
+            width: 100%;
+            height: 68px;
+            display: flex;
+            align-items: flex-end;
+            padding: 0 2px;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.45);
+        }
+        .bulky-bar {
+            position: relative;
+            width: 100%;
+            border-radius: 6px 6px 2px 2px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.42), 0 4px 10px rgba(2, 6, 23, 0.44);
+            transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bulky-bar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        /* Physical Hand Card Slots (k slots) */
+        .hand-slot {
+            min-width: 58px;
+            height: 54px;
+            border-radius: 12px;
+            border: 1.5px dashed rgba(148, 163, 184, 0.28);
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.28s ease, border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+        }
+        .hand-slot.filled-left {
+            border-style: solid;
+            border-color: rgba(56, 189, 248, 0.8);
+            background: linear-gradient(155deg, rgba(56, 189, 248, 0.28), rgba(8, 47, 73, 0.72));
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.2);
+        }
+        .hand-slot.filled-right {
+            border-style: solid;
+            border-color: rgba(192, 132, 252, 0.85);
+            background: linear-gradient(155deg, rgba(168, 85, 247, 0.3), rgba(46, 16, 101, 0.72));
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.22);
+        }
+        .hand-slot.slot-vacated {
+            border-style: dashed;
+            border-color: rgba(251, 113, 133, 0.78);
+            background: rgba(136, 19, 55, 0.22);
+        }
+        .hand-slot.filled-best {
+            border-style: solid;
+            border-color: rgba(52, 211, 153, 0.92);
+            background: linear-gradient(155deg, rgba(16, 185, 129, 0.32), rgba(6, 78, 59, 0.75));
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Gliding Centered-Arrow Pointers */
+        .ptr-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 35;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+
+        .flying-token {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform;
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
+        }
+
+        .stream-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.4);
+        }
+        .stream-scroll::-webkit-scrollbar { height: 7px; }
+        .stream-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .stream-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+
+        .code-scroll {
+            max-height: 620px;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(52, 211, 153, 0.45) rgba(15, 23, 42, 0.35);
+        }
+        .code-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .code-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 999px; }
+        @media (min-width: 1280px) { .code-scroll { max-height: none; } }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            padding: 1.55px 12px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            white-space: pre;
+            font-size: 11.5px;
+            line-height: 1.48;
+        }
+        .code-line.active-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.16));
+            border-left-color: #34d399;
+            box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.15);
+        }
+        .code-ln {
+            width: 30px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+            color: rgba(148, 163, 184, 0.55);
+            user-select: none;
+        }
+        .code-line.active-line .code-ln { color: #6ee7b7; font-weight: 700; }
+        .code-text { white-space: pre; tab-size: 4; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-type { color: #38bdf8; }
+        .tok-num { color: #fbbf24; }
+        .tok-str { color: #34d399; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-fn { color: #93c5fd; }
+
+        @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+        .arc-animated { stroke-dasharray: 6 5; animation: dashFlow 0.9s linear infinite; }
+
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(148, 163, 184, 0.24);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+        input[type="range"].glass-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+        }
+
+        @keyframes pulseFlash {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .flash-pop { animation: pulseFlash 0.4s ease-out; }
+    </style>
+    <script src="./_shared/dsa-ui-enhancements.js"></script>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+        <!-- 1. TOP STICKY LIQUID-GLASS EXECUTION TOOLBAR -->
+        <header class="glass-panel rounded-2xl px-4 py-3 space-y-2.5 sticky top-2 z-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-400 to-purple-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 shrink-0">
+                        L⇄R
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-sky-200 bg-clip-text text-transparent truncate">
+                            1423. Maximum Points You Can Obtain from Cards — Approach 2: Sliding Window
+                        </h1>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span>Sum First k Left Cards Once • Trade 1 Left (−cardPoints[i]) for 1 Right (+cardPoints[right]) • O(k) Time · O(1) Space</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-xl p-1 flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0 self-start lg:self-auto">
+                    <button id="btnReset" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Reset Execution">
+                        <span>↺</span><span>Reset</span>
+                    </button>
+                    <button id="btnPrev" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Previous Step (Left Arrow)">
+                        <span>⏮</span><span>Previous</span>
+                    </button>
+                    <button id="btnPlayPause" class="glass-btn glass-btn-primary px-4 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 min-w-[90px] justify-center whitespace-nowrap" title="Start / Pause (Space)">
+                        <span id="playIcon">▶</span><span id="playLabel">Start</span>
+                    </button>
+                    <button id="btnNext" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap" title="Next Step (Right Arrow)">
+                        <span>Next</span><span>⏭</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start lg:self-auto">
+                    <div class="glass-pill rounded-xl px-2.5 py-1 flex items-center gap-1 text-xs whitespace-nowrap">
+                        <span class="text-slate-400 text-[11px] mr-1 whitespace-nowrap">⏱ Speed</span>
+                        <button data-speed="0.5" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">0.5x</button>
+                        <button data-speed="1" class="speed-btn px-2 py-0.5 rounded-md font-mono-code transition glass-btn-active">1x</button>
+                        <button data-speed="2" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">2x</button>
+                        <button data-speed="4" class="speed-btn px-2 py-0.5 rounded-md font-mono-code text-slate-300 hover:text-white transition">4x</button>
+                    </div>
+                    <button id="btnAudio" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Audio Cues">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                    <button id="btnHaptics" class="glass-btn glass-btn-active w-9 h-9 rounded-xl flex items-center justify-center text-sm text-slate-200 shrink-0" title="Toggle Vibration / Haptics">
+                        <span id="hapticsIcon">📳</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution progress row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-white/10">
+                <span id="badgeStep" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+                    Step: 1 / 1
+                </span>
+                <span id="phaseBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 shrink-0">
+                    main() Start
+                </span>
+                <span id="badgeHandTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 shrink-0">
+                    L: — · R: — · Total: —
+                </span>
+                <span id="badgeOutTop" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 shrink-0">
+                    max: —
+                </span>
+                <div class="flex-1 min-w-[140px] flex items-center pl-1">
+                    <input id="stepSlider" type="range" min="0" max="0" value="0" class="glass-slider w-full" aria-label="Execution Timeline Scrubber" />
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. TEST CASES & CUSTOM CARDS / k INPUT BAR -->
+        <section class="glass-panel rounded-2xl px-4 py-2.5 space-y-2">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <span>🧪</span><span>TEST CASES:</span>
+                    </span>
+                    <select id="presetSelect" class="glass-pill rounded-xl px-3 py-1.5 text-xs text-slate-100 bg-slate-900/90 outline-none focus:border-emerald-400 min-w-[290px]">
+                        <option value="0">1: Supplied Example 1 ([1, 2, 3, 4, 5, 6, 1], k = 3 → 12)</option>
+                        <option value="1">2: Supplied Example 2 ([2, 2, 2], k = 2 → 4)</option>
+                        <option value="2">3: Supplied Example 3 — Take All k == n ([9, 7, 7, 9, 7, 7, 9], k = 7 → 55)</option>
+                        <option value="3">4: Mixed Left + Right Split Wins ([10, 1, 2, 3, 1, 8, 9], k = 3 → 27 ★)</option>
+                        <option value="4">5: Pure Left Split Wins ([12, 8, 6, 1, 2, 3], k = 3 → 26)</option>
+                        <option value="5">6: Edge — Single Pick k = 1 ([4, 100, 99, 7], k = 1 → 7)</option>
+                        <option value="6">7: Edge — Single Card n = 1, k = 1 ([42], k = 1 → 42)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+                    <span class="text-sky-300 font-semibold">cards (1–9 pos ints):</span>
+                    <input id="customArr" type="text" value="1, 2, 3, 4, 5, 6, 1" class="glass-pill rounded-xl px-2.5 py-1 text-xs text-slate-100 w-40 sm:w-48 outline-none focus:border-sky-400" aria-label="Integer array cardPoints" />
+                    <span class="text-emerald-300 font-semibold">k:</span>
+                    <input id="customK" type="number" min="1" max="9" value="3" class="glass-pill rounded-xl px-2 py-1 text-xs text-slate-100 w-14 outline-none focus:border-emerald-400" aria-label="Number of cards k" />
+                    <button id="btnLoadCustom" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-200">
+                        Run Sliding Window
+                    </button>
+                </div>
+            </div>
+            <div id="errorBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-between">
+                <span id="errorText"></span>
+                <button id="btnCloseError" class="text-rose-200 hover:text-white font-bold px-1">✕</button>
+            </div>
+        </section>
+
+        <!-- 3. MAIN 2-COLUMN WORKSPACE -->
+        <main class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+            <!-- LEFT COLUMN (7/12): VISUALIZATION & VARIABLE TRACKING -->
+            <section class="xl:col-span-7 flex flex-col gap-3.5">
+
+                <!-- 5-CARD LIVE VARIABLE TELEMETRY ROW -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <div class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-indigo-400/35">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>ACTIVE FRAME</span>
+                            <span class="text-indigo-300 text-xs">ƒ</span>
+                        </div>
+                        <div id="kpiFrame" class="font-mono-code text-xs sm:text-sm font-bold text-indigo-200 mt-1 truncate">main()</div>
+                        <div id="kpiFrameSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">1 stack frame</div>
+                    </div>
+
+                    <div id="kpiPtrCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>i · right</span>
+                            <span class="text-sky-400 text-xs">← ←</span>
+                        </div>
+                        <div id="kpiPtrs" class="font-mono-code text-xs sm:text-sm font-bold text-sky-300 mt-1 truncate">—</div>
+                        <div id="kpiPtrsSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">0 ops (O(k))</div>
+                    </div>
+
+                    <div id="kpiLeftCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-sky-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>leftSum</span>
+                            <span class="text-sky-400 text-xs">L</span>
+                        </div>
+                        <div id="kpiLeftSum" class="font-mono-code text-sm font-bold text-sky-200 mt-1 truncate">—</div>
+                        <div id="kpiLeftSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Shrinks ←</div>
+                    </div>
+
+                    <div id="kpiRightCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-purple-400/40">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>rightSum</span>
+                            <span class="text-purple-300 text-xs">R</span>
+                        </div>
+                        <div id="kpiRightSum" class="font-mono-code text-sm font-bold text-purple-200 mt-1 truncate">—</div>
+                        <div id="kpiRightSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">Grows ←</div>
+                    </div>
+
+                    <div id="kpiOutCard" class="glass-panel rounded-xl p-3 flex flex-col justify-between border border-emerald-400/40 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>MAX SCORE ★</span>
+                            <span class="text-emerald-400 font-mono-code text-[11px]">max</span>
+                        </div>
+                        <div id="kpiMax" class="font-mono-code text-base font-bold text-emerald-300 mt-1 truncate">—</div>
+                        <div id="kpiMaxSub" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">O(k) · O(1)</div>
+                    </div>
+                </div>
+
+                <!-- MAIN VISUALIZATION STAGE -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-300 text-sm">L⇄R</span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                O(1) End-Swap Plan, Card Row, Physical Hand (k Cards) &amp; Visual Math Proof
+                            </h2>
+                        </div>
+                        <div class="glass-pill rounded-xl p-0.5 flex items-center gap-0.5 text-[10px] font-mono-code">
+                            <button data-view="both" class="view-btn px-2 py-1 rounded-lg transition glass-btn-active">Bars + Boxes</button>
+                            <button data-view="boxes" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Boxes</button>
+                            <button data-view="bars" class="view-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white">Bars</button>
+                        </div>
+                    </div>
+
+                    <div id="visualCanvas" class="stage-grid-bg rounded-xl border border-white/10 relative px-3.5 pt-3.5 pb-4 select-none overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-3">
+
+                            <!-- PART A: CLEAR O(1) SWAP PLAN ROADMAP (Init kL+0R → trade 1 left for 1 right) -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-code px-1">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider">1. Sliding Swap Plan (Start with all k on Left, trade 1-for-1 in O(1))</span>
+                                    <span id="swapPlanStatus" class="text-slate-400">0 / 4 hands checked</span>
+                                </div>
+                                <div id="swapPlanRow" class="flex flex-wrap items-center gap-1.5 font-mono-code text-[10px]"></div>
+                            </div>
+
+                            <!-- PART B: CLEAN CARD ROW WITH LABELED LEFT/RIGHT BRACKETS & NON-OVERLAPPING TOP/BOTTOM POINTERS -->
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code px-1">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span id="arrTitle">2. Card Row cardPoints = [1, 2, 3, 4, 5, 6, 1] (pick k = 3 from ends)</span>
+                                    </span>
+                                    <div class="flex items-center gap-2 text-[9px] text-slate-400">
+                                        <span class="text-sky-300">■ Left</span>
+                                        <span class="text-purple-300">■ Right</span>
+                                        <span class="text-rose-300">■ −Out (i)</span>
+                                        <span class="text-emerald-300">■ +In (right)</span>
+                                    </div>
+                                </div>
+                                <div id="deckScrollBox" class="stream-scroll px-3 py-3 rounded-xl bg-slate-950/55 border border-emerald-400/20 min-h-[238px] flex items-center">
+                                    <div id="arrInnerWrap" class="relative mx-auto w-max pt-12 pb-12 px-8">
+                                        <div id="leftBracket" class="pick-bracket pick-bracket-left opacity-0">
+                                            <span id="leftBracketTag" class="bracket-tag bg-sky-950/95 text-sky-200 border border-sky-400/70">LEFT</span>
+                                        </div>
+                                        <div id="rightBracket" class="pick-bracket pick-bracket-right opacity-0">
+                                            <span id="rightBracketTag" class="bracket-tag bg-purple-950/95 text-purple-200 border border-purple-400/70">RIGHT</span>
+                                        </div>
+                                        <!-- Top Pointer i (Sky during Init, Rose during Remove) -->
+                                        <div id="ptrI" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30">i</span>
+                                            <span id="ptrIArrow" class="text-[10px] leading-none text-sky-300 -mt-0.5">▼</span>
+                                        </div>
+                                        <!-- Bottom Pointer right (Emerald/Purple — never overlaps top i even when k == n!) -->
+                                        <div id="ptrRight" class="ptr-pill opacity-0 flex flex-col items-center">
+                                            <span id="ptrRightArrow" class="text-[10px] leading-none text-emerald-300 -mb-0.5">▲</span>
+                                            <span class="ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-emerald-500/30 border border-emerald-300 text-emerald-100 shadow-lg shadow-emerald-500/30">right</span>
+                                        </div>
+                                        <div id="arrStripInner" class="relative z-10 flex items-end gap-2.5 font-mono-code"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART C: PHYSICAL "YOUR HAND" TRAY (k SLOTS) + FIXED-HEADER O(1) SWAP ENGINE & VISUAL PROOF -->
+                            <div id="handChamberBox" class="glass-subcard rounded-2xl p-3 border border-emerald-400/30 space-y-2.5 font-mono-code transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        <span id="handTitle">3. Your Hand (Keep k − 1 Cards Reused ✓ — Swap Only 1 Card per Step!)</span>
+                                    </span>
+                                    <span id="handStatusBadge" class="px-2.5 py-0.5 rounded bg-slate-900/80 border border-white/15 text-[10px] font-bold text-slate-400">Idle</span>
+                                </div>
+
+                                <!-- Physical k-card slots -->
+                                <div id="handSlotsHost" class="flex flex-wrap items-center justify-center gap-2 py-1.5 px-2 rounded-xl bg-slate-950/65 border border-white/10"></div>
+
+                                <!-- Fixed-Header 5-Card O(1) Update Row (leftSum + Leaving | Entering + rightSum = Total) -->
+                                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center">
+                                    <div id="cardLeftSum" class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-sky-400/35">
+                                        <div class="text-[8.5px] text-sky-300 font-bold uppercase">leftSum</div>
+                                        <div id="valLeftSum" class="text-sm font-extrabold text-sky-200 mt-0.5">—</div>
+                                        <div id="subLeftSum" class="text-[8px] text-sky-300/80">left cards</div>
+                                    </div>
+                                    <div id="cardLeaving" class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-rose-400/40">
+                                        <div class="text-[8.5px] text-rose-300 font-bold uppercase">− Leaving</div>
+                                        <div id="valLeaving" class="text-sm font-extrabold text-rose-200 mt-0.5">—</div>
+                                        <div id="subLeaving" class="text-[8px] text-rose-300/80">cardPoints[i]</div>
+                                    </div>
+                                    <div id="cardEntering" class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-emerald-400/40">
+                                        <div class="text-[8.5px] text-emerald-300 font-bold uppercase">+ Entering</div>
+                                        <div id="valEntering" class="text-sm font-extrabold text-emerald-200 mt-0.5">—</div>
+                                        <div id="subEntering" class="text-[8px] text-emerald-300/80">cardPoints[right]</div>
+                                    </div>
+                                    <div id="cardRightSum" class="rounded-xl px-2 py-1.5 bg-slate-950/75 border border-purple-400/40">
+                                        <div class="text-[8.5px] text-purple-300 font-bold uppercase">rightSum</div>
+                                        <div id="valRightSum" class="text-sm font-extrabold text-purple-200 mt-0.5">—</div>
+                                        <div id="subRightSum" class="text-[8px] text-purple-300/80">right cards</div>
+                                    </div>
+                                    <div id="cardTotalScore" class="col-span-2 sm:col-span-1 rounded-xl px-2 py-1.5 bg-slate-950/75 border border-amber-400/40">
+                                        <div class="text-[8.5px] text-amber-300 font-bold uppercase">= Total Score</div>
+                                        <div id="valTotalScore" class="text-sm font-extrabold text-amber-200 mt-0.5">—</div>
+                                        <div id="subTotalScore" class="text-[8px] text-amber-300/80">leftSum + rightSum</div>
+                                    </div>
+                                </div>
+
+                                <!-- Visual Math Proof -->
+                                <div id="visualProofBox" class="rounded-xl bg-slate-950/80 border border-white/10 p-2.5 space-y-1 text-[10.5px] leading-relaxed">
+                                    <div class="text-slate-400">
+                                        Sum the first <code>k</code> cards from the left once, then watch each 1-for-1 swap update the total in <strong class="text-emerald-300">O(1)</strong> without ever recounting the remaining <code>k − 1</code> cards!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART D: LIVE DRY-RUN TABLE & O(k) vs O(k²) SAVINGS -->
+                            <div id="ledgerVaultBox" class="glass-subcard rounded-2xl p-3 border border-sky-400/30 space-y-2 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px]">
+                                    <span class="text-sky-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                        <span>4. Live Sliding-Window Dry-Run Table</span>
+                                    </span>
+                                    <span id="opsComparePill" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-bold">0 O(k) ops (vs. 12 Brute Force)</span>
+                                </div>
+                                <div class="stream-scroll max-h-[160px] overflow-y-auto">
+                                    <table class="w-full text-center font-mono-code text-[10.5px] border-collapse">
+                                        <thead class="sticky top-0 bg-slate-950/95">
+                                            <tr class="border-b border-white/15 text-slate-400 text-[9.5px]">
+                                                <th class="py-1 px-1">i</th>
+                                                <th class="py-1 px-1">right</th>
+                                                <th class="py-1 px-1 text-rose-300">Remove</th>
+                                                <th class="py-1 px-1 text-emerald-300">Add</th>
+                                                <th class="py-1 px-1 text-sky-300">leftSum</th>
+                                                <th class="py-1 px-1 text-purple-300">rightSum</th>
+                                                <th class="py-1 px-1 text-amber-300">Total</th>
+                                                <th class="py-1 px-1 text-emerald-300">max ★</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dryRunBody" class="divide-y divide-white/10 text-slate-300">
+                                            <tr><td colspan="8" class="py-3 text-slate-500 italic text-[11px]">Initial left hand and each O(1) swap will log row-by-row...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Curved SVG Arcs Overlay -->
+                        <svg id="arcOverlay" class="absolute inset-0 !mt-0 w-full h-full pointer-events-none z-30" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                                </marker>
+                                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                                </marker>
+                            </defs>
+                            <g id="arcGroup"></g>
+                        </svg>
+
+                        <!-- Flying Elements Layer -->
+                        <div id="ghostLayer" class="absolute inset-0 !mt-0 pointer-events-none z-50"></div>
+                    </div>
+
+                    <!-- Console & Narration Footer -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5 glass-subcard rounded-xl p-3 space-y-1 font-mono-code">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-emerald-300 font-semibold">▤ Input &amp; Standard Output</span>
+                                <span class="text-slate-500 text-[9.5px]">Scanner / stdout</span>
+                            </div>
+                            <div id="ioInput" class="text-[10px] text-slate-400 truncate">cardPoints = [1, 2, 3, 4, 5, 6, 1], k = 3</div>
+                            <div id="ioStdout" class="text-[10px] text-emerald-300 truncate">stdout: —</div>
+                        </div>
+
+                        <div class="md:col-span-7 glass-subcard rounded-xl p-3 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                            <p id="stepNarration" class="text-xs font-mono-code text-sky-100 leading-relaxed">
+                                Press Start or Next to sum the first k left cards once, then trade 1 left card for 1 right card in O(1) across k swaps!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (5/12): HEIGHT-MATCHED SCROLLABLE JAVA CODE PANEL -->
+            <div class="xl:col-span-5 xl:relative">
+                <aside class="xl:absolute xl:inset-0 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-slate-950/50 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></span>
+                            <span class="font-mono-code text-xs font-semibold text-slate-200 ml-1">Main.java</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeLinePill" class="px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                                Line 5
+                            </span>
+                            <span id="activeFrameBadge" class="px-2.5 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                                Frame: main()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="codeContainer" class="code-scroll relative flex-1 min-h-0 py-2 font-mono-code bg-[#060b16]/85"></div>
+
+                    <div class="px-4 py-2.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-2 shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+                        <span id="codeFooterNarration" class="text-[11px] font-mono-code text-sky-200 truncate">
+                            Entered main(String[] args).
+                        </span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 4. LIVE 2-FRAME CALL STACK & ZERO-AUX HEAP MEMORY VISUALIZATION -->
+        <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                            Live Logical Memory Visualization — 2-Frame Call Stack (main → maxScore) &amp; Heap
+                        </h2>
+                        <p class="text-[10.5px] text-slate-400">
+                            <strong>Logical data-structure model</strong> (exact JVM byte counts depend on JVM compressed OOPs and object headers). Only <code class="font-mono-code text-sky-300">Scanner sc</code> and the input array <code class="font-mono-code text-sky-300">int[] cardPoints</code> live on the Heap — <strong>0 auxiliary Heap objects</strong> are allocated (<code class="font-mono-code text-emerald-300">O(1)</code> auxiliary space alongside <code class="font-mono-code text-emerald-300">O(k)</code> time)!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-200">
+                        Stack Frames: <strong id="memFrames" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200">
+                        Local Vars: <strong id="memVars" class="text-white">1</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Heap Objects: <strong id="memHeapObjs" class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                        Aux Heap Allocs: <strong class="text-white">0</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                        Active Refs: <strong id="memRefs" class="text-white">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10.5px] font-mono-code">
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Input Storage:</span>
+                    <span id="memInputSpace" class="text-sky-300 font-semibold">O(n) — int[7] cardPoints</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between border border-emerald-400/35">
+                    <span class="text-slate-400">Auxiliary Space:</span>
+                    <span class="text-emerald-300 font-bold">O(1) — scalars only</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Call Stack Space:</span>
+                    <span class="text-indigo-300 font-semibold">O(1) — max 2 frames</span>
+                </div>
+                <div class="glass-subcard rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-slate-400">Output Storage:</span>
+                    <span class="text-amber-300 font-semibold">O(1) — primitive int</span>
+                </div>
+            </div>
+
+            <div id="memoryDiagramContainer" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch min-h-[215px]">
+                <svg id="memoryConnectorsSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                <div id="stackFramesHost" class="md:col-span-5 flex flex-col gap-2 relative z-10"></div>
+
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-[10px] font-mono-code uppercase tracking-widest text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-white/10">
+                        Refs → Heap
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 glass-subcard rounded-xl p-3.5 flex flex-col gap-2 relative z-10 border border-emerald-400/25">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Heap Memory</span>
+                        <span class="text-[10px] font-mono-code text-slate-400">Scanner &amp; Input Array Only (0 Aux)</span>
+                    </div>
+                    <div id="heapObjectsList" class="grid grid-cols-1 gap-2 text-xs font-mono-code"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMPLETE EDUCATIONAL DOSSIER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist">
+                    <button class="doc-tab glass-btn glass-btn-active px-3 py-1.5 rounded-lg text-xs font-semibold text-white" data-tab="problem">
+                        A. Full Problem Statement
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="edges">
+                        B. Edge Cases (Click to Load)
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="algo">
+                        C &amp; D. Key Observation &amp; Dry Run
+                    </button>
+                    <button class="doc-tab glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300" data-tab="why">
+                        E, F &amp; G. Comparison, Complexity &amp; Proof
+                    </button>
+                </div>
+                <span class="text-[11px] font-mono-code text-slate-400">Complete Educational Reference</span>
+            </div>
+
+            <!-- TAB A: VERBATIM PROBLEM STATEMENT -->
+            <div id="tab-problem" class="doc-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold text-white">1423. Maximum Points You Can Obtain from Cards</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">Approach 2: Optimized Sliding Window • O(k) Time • O(1) Space</span>
+                    </div>
+                    <p>
+                        There are several cards arranged in a row, and each card has an associated number of points. The points are given in the integer array <code class="font-mono-code text-sky-300">cardPoints</code>.
+                        In one step, you can take one card from the beginning or from the end of the row. You have to take exactly <code class="font-mono-code text-emerald-300">k</code> cards.
+                        Your score is the sum of the points of the cards you have taken.
+                        Given the integer array <code class="font-mono-code">cardPoints</code> and the integer <code class="font-mono-code">k</code>, return the maximum score you can obtain.
+                    </p>
+                    <div class="glass-subcard rounded-xl p-3 font-mono-code text-[11px] space-y-2 border border-emerald-400/25">
+                        <div class="text-emerald-300 font-bold">Supplied Examples:</div>
+                        <div><strong>Example 1:</strong> <code class="text-white">cardPoints = [1, 2, 3, 4, 5, 6, 1], k = 3</code> → Output: <strong class="text-emerald-300">12</strong> <span class="text-slate-400">(1 + 6 + 5 = 12)</span></div>
+                        <div><strong>Example 2:</strong> <code class="text-white">cardPoints = [2, 2, 2], k = 2</code> → Output: <strong class="text-emerald-300">4</strong> <span class="text-slate-400">(Any 2 cards sum to 4)</span></div>
+                        <div><strong>Example 3:</strong> <code class="text-white">cardPoints = [9, 7, 7, 9, 7, 7, 9], k = 7</code> → Output: <strong class="text-emerald-300">55</strong> <span class="text-slate-400">(Take all cards)</span></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-subcard rounded-xl p-4 text-xs space-y-3">
+                    <div>
+                        <div class="font-bold text-sky-300 uppercase tracking-wider mb-1">Constraints (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 font-mono-code text-slate-300 text-[11px]">
+                            <li>1 &le; cardPoints.length &le; 10⁵</li>
+                            <li>1 &le; cardPoints[i] &le; 10⁴</li>
+                            <li>1 &le; k &le; cardPoints.length</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-bold text-emerald-300 uppercase tracking-wider mb-1">Optimized Sliding Window Logic (Supplied)</div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-300 text-[11px]">
+                            <li>Initially calculate the sum of the first <code class="font-mono-code">k</code> cards (<code class="font-mono-code">leftSum</code>).</li>
+                            <li>Remove one card from the selected left portion (<code class="font-mono-code">leftSum -= cardPoints[i]</code>).</li>
+                            <li>Add one card from the right end (<code class="font-mono-code">rightSum += cardPoints[right]; right--;</code>).</li>
+                            <li>Update <code class="font-mono-code">max = Math.max(max, leftSum + rightSum)</code> and repeat <code class="font-mono-code">k</code> times!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB B: EDGE CASES -->
+            <div id="tab-edges" class="doc-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+
+            <!-- TAB C & D: KEY OBSERVATION & SUPPLIED DRY RUN -->
+            <div id="tab-algo" class="doc-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-bold text-emerald-300">C. Key Observation — Circular Two-End Sliding Window</h3>
+                    <p class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-xs text-emerald-100">
+                        <strong>Supplied Takeaway:</strong> Whenever a problem asks you to pick exactly <code class="font-mono-code">k</code> elements from both ends, initially select all <code class="font-mono-code">k</code> elements from one end and gradually replace them one-by-one with elements from the other end!
+                    </p>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300 pl-1">
+                        <li><strong class="text-sky-300">Why <code class="font-mono-code">i</code> counts down <code class="font-mono-code">k - 1 → 0</code>:</strong> The rightmost card of our left prefix is at index <code class="font-mono-code">k - 1</code>, then <code class="font-mono-code">k - 2</code>, …, down to <code class="font-mono-code">0</code>. Removing from the inner edge keeps the remaining left selection a valid prefix!</li>
+                        <li><strong class="text-purple-300">Why <code class="font-mono-code">right</code> counts down <code class="font-mono-code">n - 1 → n - k</code>:</strong> Each time we drop 1 card from the left, we grab the next rightmost card at <code class="font-mono-code">right</code> and move <code class="font-mono-code">right--</code> inward!</li>
+                        <li><strong class="text-amber-300">Bonus note:</strong> Even when <code class="font-mono-code">k == n</code>, <code class="font-mono-code">leftSum</code> shrinks while <code class="font-mono-code">rightSum</code> grows by the exact same cards, always keeping <code class="font-mono-code">leftSum + rightSum == total</code>!</li>
+                    </ul>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">D. Supplied Dry Run (cardPoints = [1, 2, 3, 4, 5, 6, 1], k = 3)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center font-mono-code text-[10px] border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/15 text-slate-400">
+                                    <th class="py-1">i</th><th class="py-1">right</th><th class="py-1 text-rose-300">Rem</th><th class="py-1 text-emerald-300">Add</th><th class="py-1 text-sky-300">L</th><th class="py-1 text-purple-300">R</th><th class="py-1 text-amber-300">Tot</th><th class="py-1 text-emerald-300">max</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10 text-slate-300">
+                                <tr><td class="py-1">Init</td><td>6</td><td>—</td><td>—</td><td>6</td><td>0</td><td>6</td><td>6</td></tr>
+                                <tr><td class="py-1">2</td><td>6</td><td class="text-rose-300">3</td><td class="text-emerald-300">1</td><td>3</td><td>1</td><td>4</td><td>6</td></tr>
+                                <tr><td class="py-1">1</td><td>5</td><td class="text-rose-300">2</td><td class="text-emerald-300">6</td><td>1</td><td>7</td><td>8</td><td>8</td></tr>
+                                <tr class="bg-emerald-500/14 text-emerald-200 font-bold"><td class="py-1">0</td><td>4</td><td class="text-rose-300">1</td><td class="text-emerald-300">5</td><td>0</td><td>12</td><td>12</td><td>12 ★</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-[11px] font-mono-code text-emerald-200">
+                        Only <strong>3k = 9</strong> array reads/updates (3 initial adds + 3 left removes + 3 right adds) instead of Brute Force's <strong>k(k+1) = 12</strong> additions!
+                    </p>
+                </div>
+            </div>
+
+            <!-- TAB E, F & G: COMPARISON, COMPLEXITY & PROOF -->
+            <div id="tab-why" class="doc-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-slate-200 leading-relaxed">
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-emerald-300">E. Brute Force vs. Sliding Window (Supplied)</h3>
+                    <table class="w-full text-left font-mono-code text-[11px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/15 text-slate-400">
+                                <th class="py-1">Approach</th><th class="py-1">Time</th><th class="py-1">Aux Space</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-slate-300">
+                            <tr><td class="py-1.5">Brute Force</td><td class="text-amber-300">O(k²)</td><td>O(1)</td></tr>
+                            <tr class="bg-emerald-500/12 font-bold"><td class="py-1.5 text-emerald-200">Sliding Window</td><td class="text-emerald-300">O(k) ★</td><td class="text-emerald-300">O(1) ★</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="text-[11px] text-slate-400 pt-1">
+                        Notice that <code class="font-mono-code">O(k)</code> doesn't even touch the middle <code class="font-mono-code">n - 2k</code> cards (unlike the complementary "minimum middle subarray" approach, which scans all <code class="font-mono-code">O(n)</code> elements)!
+                    </p>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-purple-300">F. Complexity Analysis</h3>
+                    <div class="space-y-2">
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Time Complexity</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(k)</div>
+                            <p class="text-slate-400 mt-0.5">Loop 1 runs <code class="font-mono-code">k</code> times; Loop 2 runs <code class="font-mono-code">k</code> times with <code class="font-mono-code">O(1)</code> work each → <code class="font-mono-code">3k = O(k)</code> reads/updates (excluding input reading).</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-white/10">
+                            <div class="text-slate-400 text-[10px] uppercase font-bold">Auxiliary Space</div>
+                            <div class="font-mono-code text-base font-bold text-emerald-300">O(1)</div>
+                            <p class="text-slate-400 mt-0.5">Only primitive scalar variables (<code class="font-mono-code">n</code>, <code class="font-mono-code">leftSum</code>, <code class="font-mono-code">rightSum</code>, <code class="font-mono-code">max</code>, <code class="font-mono-code">right</code>, <code class="font-mono-code">i</code>) on the Call Stack.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-subcard rounded-xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sky-300">G. Correctness (Sliding Two-End Invariant)</h3>
+                    <p class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 font-mono-code text-[11px] text-emerald-200">
+                        <strong>Invariant after r swaps (0 &le; r &le; k):</strong> (1) <code>leftSum == Σ cardPoints[0 .. k−r−1]</code>; (2) <code>rightSum == Σ cardPoints[n−r .. n−1]</code>; (3) <code>right == n − 1 − r</code>; (4) <code>max</code> equals the best score among splits taking <code>0..r</code> cards from the right.
+                    </p>
+                    <p class="text-slate-300">
+                        <strong>Base (<code class="font-mono-code">r = 0</code>):</strong> Loop 1 sets <code class="font-mono-code">leftSum = Σ [0..k-1]</code>, <code class="font-mono-code">rightSum = 0</code>, <code class="font-mono-code">max = leftSum</code>. <strong>Maintenance:</strong> Iteration <code class="font-mono-code">i = k - r - 1</code> subtracts <code class="font-mono-code">cardPoints[k - r - 1]</code>, adds <code class="font-mono-code">cardPoints[n - 1 - r]</code>, decrements <code class="font-mono-code">right</code>, and updates <code class="font-mono-code">max</code>. <strong>Termination (<code class="font-mono-code">r = k</code>):</strong> All <code class="font-mono-code">k + 1</code> valid splits have been evaluated exactly!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. EXACT SUPPLIED JAVA SOURCE CODE (49 LINES, PRESERVED VERBATIM)
+           ===================================================================== */
+        const JAVA_CODE_LINES = [
+            'import java.util.*;',
+            '',
+            'public class Main {',
+            '',
+            '    public static void main(String[] args) {',
+            '',
+            '        Scanner sc = new Scanner(System.in);',
+            '',
+            '        int n = sc.nextInt();',
+            '        int[] cardPoints = new int[n];',
+            '',
+            '        for (int i = 0; i < n; i++) {',
+            '            cardPoints[i] = sc.nextInt();',
+            '        }',
+            '',
+            '        int k = sc.nextInt();',
+            '',
+            '        System.out.println(maxScore(cardPoints, k));',
+            '    }',
+            '',
+            '    public static int maxScore(int[] cardPoints, int k) {',
+            '',
+            '        int n = cardPoints.length;',
+            '        int leftSum = 0;',
+            '        int rightSum = 0;',
+            '',
+            '        // Calculate first k cards sum',
+            '        for (int i = 0; i < k; i++) {',
+            '            leftSum += cardPoints[i];',
+            '        }',
+            '',
+            '        int max = leftSum;',
+            '        int right = n - 1;',
+            '',
+            '        // Remove from left and add from right',
+            '        for (int i = k - 1; i >= 0; i--) {',
+            '',
+            '            leftSum -= cardPoints[i];',
+            '',
+            '            rightSum += cardPoints[right];',
+            '',
+            '            right--;',
+            '',
+            '            max = Math.max(max, leftSum + rightSum);',
+            '        }',
+            '',
+            '        return max;',
+            '    }',
+            '}'
+        ];
+
+        const PRESETS = [
+            {
+                id: 0,
+                badge: 'Supplied Example 1',
+                title: '1. [1, 2, 3, 4, 5, 6, 1], k = 3 → 12',
+                cards: [1, 2, 3, 4, 5, 6, 1], k: 3,
+                expected: '12',
+                why: 'Matches the exact supplied Dry Run! Starts with [1,2,3]=6, then swaps 3→1 (4), 2→6 (8), 1→5 (12 ★) in O(k)!',
+                how: 'Returns 12 in 9 O(k) updates (vs. 12 Brute Force additions).'
+            },
+            {
+                id: 1,
+                badge: 'Supplied Example 2',
+                title: '2. Equal Cards ([2, 2, 2], k = 2 → 4)',
+                cards: [2, 2, 2], k: 2,
+                expected: '4',
+                why: 'Every swap removes 2 and adds 2, keeping leftSum + rightSum = 4 throughout!',
+                how: 'Returns 4.'
+            },
+            {
+                id: 2,
+                badge: 'Supplied Example 3',
+                title: '3. Take All k == n ([9, 7, 7, 9, 7, 7, 9], k = 7 → 55)',
+                cards: [9, 7, 7, 9, 7, 7, 9], k: 7,
+                expected: '55',
+                why: 'Shows why top i and bottom right never collide even when k == n! Only 21 O(k) updates vs. Brute Force\'s 56 additions!',
+                how: 'Returns 55.'
+            },
+            {
+                id: 3,
+                badge: 'Mixed Split Wins ★',
+                title: '4. Both Ends Needed ([10, 1, 2, 3, 1, 8, 9], k = 3 → 27)',
+                cards: [10, 1, 2, 3, 1, 8, 9], k: 3,
+                expected: '27',
+                why: 'Pure left is 13 and pure right is 18, but Swap 2 (1L: 10 + 2R: 8, 9) hits the optimal 27 ★!',
+                how: 'Returns 27.'
+            },
+            {
+                id: 4,
+                badge: 'Derived Edge Case',
+                title: '5. Pure Left Wins ([12, 8, 6, 1, 2, 3], k = 3 → 26)',
+                cards: [12, 8, 6, 1, 2, 3], k: 3,
+                expected: '26',
+                why: 'Initial left hand (12+8+6 = 26) immediately sets max = 26 and beats every subsequent swap!',
+                how: 'Returns 26.'
+            },
+            {
+                id: 5,
+                badge: 'Derived Edge Case',
+                title: '6. Single Pick k = 1 ([4, 100, 99, 7], k = 1 → 7)',
+                cards: [4, 100, 99, 7], k: 1,
+                expected: '7',
+                why: 'O(k) touches ONLY the two boundary cards (4 and 7) — completely ignoring the middle 100 and 99!',
+                how: 'Returns 7 in 3 updates.'
+            },
+            {
+                id: 6,
+                badge: 'Derived Edge Case',
+                title: '7. Single Card n = 1, k = 1 ([42], k = 1 → 42)',
+                cards: [42], k: 1,
+                expected: '42',
+                why: 'Minimum constraint boundary (1 <= k <= n = 1): leftSum = 42, swaps 42 out and 42 back in → returns 42.',
+                how: 'Returns 42.'
+            }
+        ];
+
+        /* =====================================================================
+           2. RUNTIME STATE & DOM REFERENCES
+           ===================================================================== */
+        let cfg = { cards: [...PRESETS[0].cards], k: PRESETS[0].k };
+        let maxCardVal = 6;
+        let steps = [];
+        let stepIndex = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let viewMode = 'both';
+        let audioEnabled = true;
+        let hapticsEnabled = true;
+        let audioCtx = null;
+        let activeAnimations = [];
+        let lastScrubCueAt = 0;
+
+        const el = {
+            badgeStep: document.getElementById('badgeStep'),
+            phaseBadge: document.getElementById('phaseBadge'),
+            badgeHandTop: document.getElementById('badgeHandTop'),
+            badgeOutTop: document.getElementById('badgeOutTop'),
+            btnReset: document.getElementById('btnReset'),
+            btnPrev: document.getElementById('btnPrev'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playLabel: document.getElementById('playLabel'),
+            btnNext: document.getElementById('btnNext'),
+            btnAudio: document.getElementById('btnAudio'),
+            audioIcon: document.getElementById('audioIcon'),
+            btnHaptics: document.getElementById('btnHaptics'),
+            hapticsIcon: document.getElementById('hapticsIcon'),
+            stepSlider: document.getElementById('stepSlider'),
+            presetSelect: document.getElementById('presetSelect'),
+            customArr: document.getElementById('customArr'),
+            customK: document.getElementById('customK'),
+            btnLoadCustom: document.getElementById('btnLoadCustom'),
+            errorBanner: document.getElementById('errorBanner'),
+            errorText: document.getElementById('errorText'),
+            btnCloseError: document.getElementById('btnCloseError'),
+
+            kpiFrame: document.getElementById('kpiFrame'),
+            kpiFrameSub: document.getElementById('kpiFrameSub'),
+            kpiPtrCard: document.getElementById('kpiPtrCard'),
+            kpiPtrs: document.getElementById('kpiPtrs'),
+            kpiPtrsSub: document.getElementById('kpiPtrsSub'),
+            kpiLeftCard: document.getElementById('kpiLeftCard'),
+            kpiLeftSum: document.getElementById('kpiLeftSum'),
+            kpiLeftSub: document.getElementById('kpiLeftSub'),
+            kpiRightCard: document.getElementById('kpiRightCard'),
+            kpiRightSum: document.getElementById('kpiRightSum'),
+            kpiRightSub: document.getElementById('kpiRightSub'),
+            kpiOutCard: document.getElementById('kpiOutCard'),
+            kpiMax: document.getElementById('kpiMax'),
+            kpiMaxSub: document.getElementById('kpiMaxSub'),
+
+            visualCanvas: document.getElementById('visualCanvas'),
+            swapPlanStatus: document.getElementById('swapPlanStatus'),
+            swapPlanRow: document.getElementById('swapPlanRow'),
+            arrTitle: document.getElementById('arrTitle'),
+            deckScrollBox: document.getElementById('deckScrollBox'),
+            arrInnerWrap: document.getElementById('arrInnerWrap'),
+            leftBracket: document.getElementById('leftBracket'),
+            leftBracketTag: document.getElementById('leftBracketTag'),
+            rightBracket: document.getElementById('rightBracket'),
+            rightBracketTag: document.getElementById('rightBracketTag'),
+            ptrI: document.getElementById('ptrI'),
+            ptrIArrow: document.getElementById('ptrIArrow'),
+            ptrRight: document.getElementById('ptrRight'),
+            ptrRightArrow: document.getElementById('ptrRightArrow'),
+            arrStripInner: document.getElementById('arrStripInner'),
+            handChamberBox: document.getElementById('handChamberBox'),
+            handTitle: document.getElementById('handTitle'),
+            handStatusBadge: document.getElementById('handStatusBadge'),
+            handSlotsHost: document.getElementById('handSlotsHost'),
+            cardLeftSum: document.getElementById('cardLeftSum'),
+            valLeftSum: document.getElementById('valLeftSum'),
+            subLeftSum: document.getElementById('subLeftSum'),
+            cardLeaving: document.getElementById('cardLeaving'),
+            valLeaving: document.getElementById('valLeaving'),
+            subLeaving: document.getElementById('subLeaving'),
+            cardEntering: document.getElementById('cardEntering'),
+            valEntering: document.getElementById('valEntering'),
+            subEntering: document.getElementById('subEntering'),
+            cardRightSum: document.getElementById('cardRightSum'),
+            valRightSum: document.getElementById('valRightSum'),
+            subRightSum: document.getElementById('subRightSum'),
+            cardTotalScore: document.getElementById('cardTotalScore'),
+            valTotalScore: document.getElementById('valTotalScore'),
+            subTotalScore: document.getElementById('subTotalScore'),
+            visualProofBox: document.getElementById('visualProofBox'),
+            ledgerVaultBox: document.getElementById('ledgerVaultBox'),
+            opsComparePill: document.getElementById('opsComparePill'),
+            dryRunBody: document.getElementById('dryRunBody'),
+            arcGroup: document.getElementById('arcGroup'),
+            ghostLayer: document.getElementById('ghostLayer'),
+
+            ioInput: document.getElementById('ioInput'),
+            ioStdout: document.getElementById('ioStdout'),
+            stepNarration: document.getElementById('stepNarration'),
+            codeFooterNarration: document.getElementById('codeFooterNarration'),
+            activeLinePill: document.getElementById('activeLinePill'),
+            activeFrameBadge: document.getElementById('activeFrameBadge'),
+            codeContainer: document.getElementById('codeContainer'),
+
+            memFrames: document.getElementById('memFrames'),
+            memVars: document.getElementById('memVars'),
+            memHeapObjs: document.getElementById('memHeapObjs'),
+            memRefs: document.getElementById('memRefs'),
+            memInputSpace: document.getElementById('memInputSpace'),
+            stackFramesHost: document.getElementById('stackFramesHost'),
+            heapObjectsList: document.getElementById('heapObjectsList'),
+            memoryDiagramContainer: document.getElementById('memoryDiagramContainer'),
+            memoryConnectorsSvg: document.getElementById('memoryConnectorsSvg')
+        };
+
+        /* =====================================================================
+           3. HELPERS, AUDIO & HAPTICS
+           ===================================================================== */
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') return audioCtx.resume().catch(() => {});
+            } catch (_) {}
+            return Promise.resolve();
+        }
+
+        function playTone(freq = 440, duration = 0.06, type = 'sine', gainPeak = 0.09) {
+            if (!audioEnabled) return;
+            try {
+                const start = () => {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                };
+                if (!audioCtx || audioCtx.state === 'suspended') initAudio().then(start);
+                else start();
+            } catch (_) {}
+        }
+
+        function triggerHaptic(pattern = 8) {
+            if (!hapticsEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playStepCue(step) {
+            if (step.flightEvent?.kind === 'newMax') {
+                playTone(880, 0.14, 'triangle', 0.14);
+                triggerHaptic([14, 10, 22]);
+            } else if (step.flightEvent?.kind === 'remLeft') {
+                playTone(340, 0.08, 'sine', 0.09);
+                triggerHaptic(7);
+            } else if (step.flightEvent?.kind === 'addRight' || step.flightEvent?.kind === 'initAdd') {
+                playTone(680, 0.08, 'triangle', 0.1);
+                triggerHaptic(8);
+            } else if (step.isDone) {
+                playTone(920, 0.18, 'sine', 0.14);
+                triggerHaptic([26, 18, 38]);
+            } else {
+                playTone(420, 0.04, 'sine', 0.05);
+            }
+        }
+
+        /* =====================================================================
+           4. JAVA CODE PANEL (SINGLE-PASS HIGHLIGHTER & STRICT SINGLE-LINE)
+           ===================================================================== */
+        function highlightJavaLine(raw) {
+            const escaped = escapeHtml(raw);
+            const tokenRegex = /(\/\/.*$)|("[^"]*")|\b(import|public|class|static|void|int|for|return|new)\b|\b(Main|Scanner|Math|String|System)\b|\b(main|nextInt|maxScore|max|println)\b(?=\()|\b(\d+)\b/g;
+            return escaped.replace(tokenRegex, (match, cmt, str, kw, type, fn, num) => {
+                if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (fn) return `<span class="tok-fn">${fn}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            }) || ' ';
+        }
+
+        function buildCodePanel() {
+            el.codeContainer.innerHTML = JAVA_CODE_LINES.map((line, idx) => {
+                const ln = idx + 1;
+                return `<div class="code-line" data-line="${ln}"><span class="code-ln">${ln}</span><span class="code-text">${highlightJavaLine(line)}</span></div>`;
+            }).join('');
+        }
+
+        function highlightSingleLine(lineNumber) {
+            el.codeContainer.querySelectorAll('.code-line').forEach((r) => r.classList.remove('active-line'));
+            const activeRow = el.codeContainer.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            el.activeLinePill.textContent = `Line ${lineNumber}`;
+            if (!activeRow) return;
+
+            activeRow.classList.add('active-line');
+            const container = el.codeContainer;
+            const rowTop = activeRow.offsetTop;
+            const rowBottom = rowTop + activeRow.offsetHeight;
+            const viewTop = container.scrollTop;
+            const viewBottom = viewTop + container.clientHeight;
+            if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
+                container.scrollTo({
+                    top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /* =====================================================================
+           5. COMPLETE 2-FRAME STEP-BY-STEP TRACE (ALL 49 LINES, ZERO SKIPS!)
+           ===================================================================== */
+        function generateSteps({ cards: inputCards, k }) {
+            const trace = [];
+            const n = inputCards.length;
+            const bruteOps = (k + 1) * k;
+
+            let mainActive = true;
+            let scAlloc = false;
+            let nVal = undefined;
+            let arrAlloc = false;
+            let arrState = Array(n).fill(0);
+            let loadedCount = 0;
+            let inputI = undefined;
+            let kLoaded = false;
+
+            let fnActive = false;
+            let fnN = undefined;
+            let leftSum = undefined;
+            let rightSum = undefined;
+            let maxVal = undefined;
+            let rightPtr = undefined;
+            let iPtr = undefined;
+            let loopMode = 'none'; // 'none' | 'init' | 'swap' | 'done'
+
+            // Exact active picked ranges in cardPoints[]
+            let leftEnd = -1;       // [0 .. leftEnd]
+            let rightStart = n;     // [rightStart .. n-1]
+            let leavingIdx = -1;
+            let enteringIdx = -1;
+            let handCards = Array(k).fill(null); // [{ side:'L'|'R', idx, val } | { vacated:true, idx, val } | null]
+            let activeSwapIdx = -1; // 0 = Init (kL+0R), 1 = Swap 1, ..., k = Swap k (0L+kR)
+            let bestSwapIdx = -1;   // 0..k
+            let splitScores = Array(k + 1).fill(null);
+            let opsCount = 0;
+            let dryRunRows = []; // [{ iLabel, rightVal, rem, add, lSum, rSum, total, max, isBest }]
+            let stdoutVal = null;
+            let jvmExited = false;
+
+            function snapshotMemory() {
+                if (jvmExited) {
+                    return { jvmExited: true, frames: [], heapObjs: [], activeRefs: 0 };
+                }
+                const frames = [];
+
+                if (fnActive) {
+                    const fvars = [
+                        { name: 'cardPoints', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-cards', tone: 'sky' },
+                        { name: 'k', value: String(k), isRef: false, tone: 'emerald' }
+                    ];
+                    if (fnN !== undefined) fvars.push({ name: 'n', value: String(fnN), isRef: false });
+                    if (leftSum !== undefined) fvars.push({ name: 'leftSum', value: String(leftSum), isRef: false, tone: 'sky' });
+                    if (rightSum !== undefined) fvars.push({ name: 'rightSum', value: String(rightSum), isRef: false, tone: 'purple' });
+                    if (maxVal !== undefined) fvars.push({ name: 'max', value: String(maxVal), isRef: false, tone: 'emerald' });
+                    if (rightPtr !== undefined) fvars.push({ name: 'right', value: String(rightPtr), isRef: false, tone: 'emerald' });
+                    if (iPtr !== undefined) fvars.push({ name: 'i', value: String(iPtr), isRef: false, tone: loopMode === 'swap' ? 'rose' : 'sky' });
+                    frames.push({ title: 'maxScore(cardPoints, k)', badge: 'TOP FRAME', active: true, tone: 'emerald', vars: fvars });
+                }
+
+                if (mainActive) {
+                    const mvars = [{ name: 'args', value: 'String[]', isRef: false }];
+                    if (scAlloc) mvars.push({ name: 'sc', value: 'ref → Scanner', isRef: true, targetId: 'heap-sc', tone: 'sky' });
+                    if (arrAlloc) mvars.push({ name: 'cardPoints', value: `ref → int[${n}]`, isRef: true, targetId: 'heap-cards', tone: 'sky' });
+                    if (nVal !== undefined) mvars.push({ name: 'n', value: String(nVal), isRef: false });
+                    if (inputI !== undefined) mvars.push({ name: 'i', value: String(inputI), isRef: false, tone: 'sky' });
+                    if (kLoaded) mvars.push({ name: 'k', value: String(k), isRef: false, tone: 'emerald' });
+                    frames.push({ title: 'main(String[])', badge: fnActive ? 'WAITING' : 'ACTIVE', active: !fnActive, tone: 'indigo', vars: mvars });
+                }
+
+                const heapObjs = [];
+                if (scAlloc) heapObjs.push({ id: 'heap-sc', title: 'Scanner sc', status: 'INPUT STREAM', detail: 'System.in', tone: 'sky', reachable: mainActive });
+                if (arrAlloc) {
+                    heapObjs.push({
+                        id: 'heap-cards',
+                        title: `int[${n}] cardPoints`,
+                        status: loadedCount < n ? `LOADING (${loadedCount}/${n})` : 'INPUT (0 AUX)',
+                        detail: `[${arrState.join(', ')}]`,
+                        tone: 'emerald',
+                        reachable: mainActive || fnActive
+                    });
+                }
+
+                const activeRefs = frames.reduce((acc, f) => acc + f.vars.filter((v) => v.isRef).length, 0);
+                return { jvmExited: false, frames, heapObjs, activeRefs };
+            }
+
+            function pushStep({
+                line,
+                phase,
+                narration,
+                handBadge = 'Idle',
+                leavingText = '—',
+                leavingSub = 'cardPoints[i]',
+                enteringText = '—',
+                enteringSub = 'cardPoints[right]',
+                proofData = null,
+                flightEvent = null, // { kind: 'initAdd'|'remLeft'|'addRight'|'newMax', idx, slotIdx, val, newMax }
+                isDone = false
+            }) {
+                trace.push({
+                    line,
+                    phase,
+                    narration,
+                    handBadge,
+                    leavingText,
+                    leavingSub,
+                    enteringText,
+                    enteringSub,
+                    proofData,
+                    flightEvent: flightEvent ? { ...flightEvent } : null,
+                    isDone,
+                    cards: [...arrState],
+                    loadedCount, n, k, bruteOps,
+                    mainActive, scAlloc, arrAlloc, kLoaded, fnActive,
+                    inputI, leftSum, rightSum, maxVal, rightPtr, iPtr, loopMode,
+                    leftEnd, rightStart, leavingIdx, enteringIdx,
+                    handCards: handCards.map((c) => (c ? { ...c } : null)),
+                    activeSwapIdx,
+                    bestSwapIdx,
+                    splitScores: [...splitScores],
+                    opsCount,
+                    dryRunRows: dryRunRows.map((r) => ({ ...r })),
+                    stdoutVal,
+                    memory: snapshotMemory()
+                });
+            }
+
+            // Line 5: main() start
+            pushStep({ line: 5, phase: 'main() Start', narration: 'JVM pushes main(String[] args) onto the Call Stack.' });
+
+            // Line 7: Scanner sc
+            scAlloc = true;
+            pushStep({ line: 7, phase: 'Init Scanner sc', narration: 'Creates Scanner sc to read n, cardPoints[], and k.' });
+
+            // Line 9: int n = sc.nextInt();
+            nVal = n;
+            pushStep({ line: 9, phase: `Read n = ${n}`, narration: `Reads number of cards n = ${n}.` });
+
+            // Line 10: int[] cardPoints = new int[n];
+            arrAlloc = true;
+            pushStep({ line: 10, phase: `Alloc int[${n}] cardPoints`, narration: `Allocates int[${n}] cardPoints on the Heap (default 0s).` });
+
+            // Lines 12-14: Read cardPoints[]
+            for (let i = 0; i < n; i++) {
+                inputI = i;
+                pushStep({ line: 12, phase: `Input Loop: i = ${i} (< ${n})`, narration: `Input loop check: i = ${i} < ${n} is TRUE → read cardPoints[${i}].` });
+                arrState[i] = inputCards[i];
+                loadedCount = i + 1;
+                pushStep({ line: 13, phase: `cardPoints[${i}] = ${inputCards[i]}`, narration: `Stores cardPoints[${i}] = ${inputCards[i]} (${loadedCount}/${n} loaded).` });
+            }
+            inputI = n;
+            pushStep({ line: 12, phase: `Input Loop Exit (i = ${n})`, narration: `Loaded all ${n} cards: [${arrState.join(', ')}].` });
+            inputI = undefined;
+
+            // Line 16: int k = sc.nextInt();
+            kLoaded = true;
+            pushStep({ line: 16, phase: `Read k = ${k}`, narration: `Reads k = ${k} cards to pick — Sliding Window will test all ${k + 1} splits in just ${2 * k} O(1) operations!` });
+
+            // Line 18: Call maxScore(cardPoints, k)
+            pushStep({ line: 18, phase: `Call maxScore(cards, ${k})`, narration: `Calls maxScore(cardPoints, ${k}) — pushing a 2nd Call Stack frame!` });
+
+            // Line 21: Enter maxScore
+            fnActive = true;
+            pushStep({ line: 21, phase: 'Enter maxScore()', narration: `maxScore(cardPoints, k = ${k}) pushed onto the Call Stack.` });
+
+            // Line 23-25: int n, leftSum, rightSum
+            fnN = n;
+            pushStep({ line: 23, phase: `int n = ${n}`, narration: `Stores n = cardPoints.length = ${n}.` });
+
+            leftSum = 0;
+            pushStep({ line: 24, phase: 'int leftSum = 0', narration: 'Initializes leftSum = 0 to accumulate the first k cards from the left end.' });
+
+            rightSum = 0;
+            pushStep({ line: 25, phase: 'int rightSum = 0', narration: 'Initializes rightSum = 0 (starts with 0 cards from the right end).' });
+
+            // Lines 28-30: Initial window loop for (int i = 0; i < k; i++)
+            loopMode = 'init';
+            activeSwapIdx = 0;
+            for (let i = 0; i < k; i++) {
+                iPtr = i;
+                enteringIdx = i;
+                const val = arrState[i];
+                pushStep({
+                    line: 28,
+                    phase: `Init Left: i = ${i} (< ${k})`,
+                    narration: `Initial left-hand loop check: i = ${i} < ${k} is TRUE → add cardPoints[${i}] = ${val}.`,
+                    handBadge: `Fill Left ${i + 1}/${k}`,
+                    enteringText: `${val}`,
+                    enteringSub: `cardPoints[${i}]`,
+                    proofData: { kind: 'init', picked: arrState.slice(0, i), nextVal: val, sum: leftSum, k, done: false }
+                });
+
+                const prevL = leftSum;
+                leftSum += val;
+                leftEnd = i;
+                handCards[i] = { side: 'L', idx: i, val };
+                opsCount++;
+
+                pushStep({
+                    line: 29,
+                    phase: `leftSum += ${val} → ${leftSum}`,
+                    narration: `Adds left card cardPoints[${i}] (${val}) to initial hand: leftSum = ${prevL} + ${val} = ${leftSum}.`,
+                    handBadge: `leftSum = ${leftSum}`,
+                    enteringText: `+${val}`,
+                    enteringSub: `cardPoints[${i}]`,
+                    proofData: { kind: 'init', picked: arrState.slice(0, i + 1), sum: leftSum, k, done: true },
+                    flightEvent: { kind: 'initAdd', idx: i, slotIdx: i, val }
+                });
+            }
+
+            // Line 28: Initial loop exit
+            iPtr = k;
+            enteringIdx = -1;
+            pushStep({
+                line: 28,
+                phase: `Init Exit (i = ${k} < ${k} False)`,
+                narration: `Initial hand of ${k} left cards [${arrState.slice(0, k).join(', ')}] ready! leftSum = ${leftSum}, rightSum = 0.`,
+                handBadge: `${k}L + 0R = ${leftSum}`,
+                proofData: { kind: 'init', picked: arrState.slice(0, k), sum: leftSum, k, done: true }
+            });
+            iPtr = undefined;
+
+            // Line 32: int max = leftSum;
+            maxVal = leftSum;
+            bestSwapIdx = 0;
+            splitScores[0] = leftSum;
+            pushStep({
+                line: 32,
+                phase: `int max = ${maxVal}`,
+                narration: `Records initial ${k}L + 0R hand as max = ${maxVal}!`,
+                handBadge: `Init max = ${maxVal} ★`,
+                proofData: { kind: 'init', picked: arrState.slice(0, k), sum: leftSum, k, done: true, note: `Recorded initial max = ${maxVal}` }
+            });
+
+            // Line 33: int right = n - 1;
+            rightPtr = n - 1;
+            dryRunRows.push({
+                iLabel: 'Initial',
+                rightVal: rightPtr,
+                rem: '—',
+                add: '—',
+                lSum: leftSum,
+                rSum: rightSum,
+                total: leftSum + rightSum,
+                max: maxVal,
+                isBest: true
+            });
+            pushStep({
+                line: 33,
+                phase: `int right = ${rightPtr}`,
+                narration: `Sets right = n - 1 = ${rightPtr} pointing to the rightmost card (${arrState[rightPtr]}). Now trade 1 left card for 1 right card!`,
+                handBadge: `right = ${rightPtr}`,
+                proofData: { kind: 'init', picked: arrState.slice(0, k), sum: leftSum, k, done: true, note: `Next: swap cardPoints[${k - 1}] out & cardPoints[${rightPtr}] in!` }
+            });
+
+            // Lines 36-45: Sliding Swap Loop for (int i = k - 1; i >= 0; i--)
+            loopMode = 'swap';
+            for (let i = k - 1; i >= 0; i--) {
+                const swapNum = k - i; // 1 .. k
+                activeSwapIdx = swapNum;
+                iPtr = i;
+                const rBefore = rightPtr;
+                const outVal = arrState[i];
+                const inVal = arrState[rBefore];
+                const prevLeftSum = leftSum;
+                const prevRightSum = rightSum;
+                const prevTotal = prevLeftSum + prevRightSum;
+                const keptLeftVals = arrState.slice(0, i);
+                const keptRightVals = arrState.slice(rightStart, n);
+                const keptAll = [...keptLeftVals, ...keptRightVals];
+                const keptSum = keptAll.reduce((a, b) => a + b, 0);
+
+                leavingIdx = -1;
+                enteringIdx = -1;
+
+                const buildSwapProof = (stage, curL, curR, maxNote = null) => ({
+                    kind: 'swap',
+                    stage,
+                    swapNum,
+                    outIdx: i, outVal,
+                    inIdx: rBefore, inVal,
+                    prevTotal,
+                    keptAll, keptSum,
+                    newTotal: prevTotal - outVal + inVal,
+                    curL, curR,
+                    maxNote
+                });
+
+                pushStep({
+                    line: 36,
+                    phase: `Swap ${swapNum}: i = ${i} (>= 0)`,
+                    narration: `Swap #${swapNum}: i = ${i} >= 0 is TRUE → trade left card cardPoints[${i}] (${outVal}) for right card cardPoints[${rBefore}] (${inVal})!`,
+                    handBadge: `Swap ${swapNum}: ${i}L + ${swapNum}R`,
+                    leavingText: `${outVal}`,
+                    leavingSub: `cardPoints[${i}]`,
+                    enteringText: `${inVal}`,
+                    enteringSub: `cardPoints[${rBefore}]`,
+                    proofData: buildSwapProof('before', leftSum, rightSum)
+                });
+
+                // Line 38: leftSum -= cardPoints[i];
+                leavingIdx = i;
+                enteringIdx = -1;
+                leftSum -= outVal;
+                leftEnd = i - 1;
+                handCards[i] = { vacated: true, idx: i, val: outVal };
+                opsCount++;
+
+                pushStep({
+                    line: 38,
+                    phase: `leftSum -= ${outVal} → ${leftSum}`,
+                    narration: `Removes cardPoints[${i}] (${outVal}) from left hand: leftSum = ${prevLeftSum} − ${outVal} = ${leftSum} (remaining ${k - 1} cards stay untouched in your hand!).`,
+                    handBadge: `− ${outVal} (leftSum=${leftSum})`,
+                    leavingText: `−${outVal}`,
+                    leavingSub: `cardPoints[${i}] out`,
+                    enteringText: `${inVal}`,
+                    enteringSub: `cardPoints[${rBefore}]`,
+                    proofData: buildSwapProof('afterRem', leftSum, rightSum),
+                    flightEvent: { kind: 'remLeft', idx: i, slotIdx: i, val: outVal }
+                });
+
+                // Line 40: rightSum += cardPoints[right];
+                leavingIdx = -1;
+                enteringIdx = rBefore;
+                rightSum += inVal;
+                rightStart = rBefore;
+                handCards[i] = { side: 'R', idx: rBefore, val: inVal };
+                opsCount++;
+
+                pushStep({
+                    line: 40,
+                    phase: `rightSum += ${inVal} → ${rightSum}`,
+                    narration: `Adds cardPoints[${rBefore}] (${inVal}) from right end into the vacated slot: rightSum = ${prevRightSum} + ${inVal} = ${rightSum}. New total = ${leftSum} + ${rightSum} = ${leftSum + rightSum}!`,
+                    handBadge: `+ ${inVal} (Total=${leftSum + rightSum})`,
+                    leavingText: `−${outVal}`,
+                    leavingSub: `cardPoints[${i}]`,
+                    enteringText: `+${inVal}`,
+                    enteringSub: `cardPoints[${rBefore}] in`,
+                    proofData: buildSwapProof('afterAdd', leftSum, rightSum),
+                    flightEvent: { kind: 'addRight', idx: rBefore, slotIdx: i, val: inVal }
+                });
+
+                // Line 42: right--;
+                enteringIdx = -1;
+                rightPtr--;
+                pushStep({
+                    line: 42,
+                    phase: `right-- → ${rightPtr}`,
+                    narration: `Moves right pointer inward from ${rBefore} to ${rightPtr} for the next swap.`,
+                    handBadge: `right → ${rightPtr}`,
+                    leavingText: `−${outVal}`,
+                    leavingSub: `cardPoints[${i}]`,
+                    enteringText: `+${inVal}`,
+                    enteringSub: `cardPoints[${rBefore}]`,
+                    proofData: buildSwapProof('afterAdd', leftSum, rightSum)
+                });
+
+                // Line 44: max = Math.max(max, leftSum + rightSum);
+                const curTotal = leftSum + rightSum;
+                const prevMax = maxVal;
+                const isNewBest = curTotal > maxVal;
+                splitScores[swapNum] = curTotal;
+                if (isNewBest) {
+                    maxVal = curTotal;
+                    bestSwapIdx = swapNum;
+                    dryRunRows.forEach((r) => { r.isBest = false; });
+                }
+                dryRunRows.push({
+                    iLabel: String(i),
+                    rightVal: rBefore,
+                    rem: String(outVal),
+                    add: String(inVal),
+                    lSum: leftSum,
+                    rSum: rightSum,
+                    total: curTotal,
+                    max: maxVal,
+                    isBest: isNewBest
+                });
+
+                pushStep({
+                    line: 44,
+                    phase: isNewBest ? `NEW max = ${maxVal} ★` : `Keep max = ${maxVal}`,
+                    narration: isNewBest
+                        ? `Math.max(${prevMax}, ${curTotal}) = ${maxVal} ★! New best hand is ${i}L + ${swapNum}R!`
+                        : `Math.max(${prevMax}, ${curTotal}) = ${maxVal} — previous best hand (${k - bestSwapIdx}L + ${bestSwapIdx}R) remains higher.`,
+                    handBadge: isNewBest ? `NEW MAX ${maxVal} ★` : `KEEP ${maxVal}`,
+                    leavingText: `−${outVal}`,
+                    leavingSub: `cardPoints[${i}]`,
+                    enteringText: `+${inVal}`,
+                    enteringSub: `cardPoints[${rBefore}]`,
+                    proofData: buildSwapProof('done', leftSum, rightSum, `Math.max(${prevMax}, ${curTotal}) = ${maxVal}${isNewBest ? ' ★' : ''}`),
+                    flightEvent: isNewBest ? { kind: 'newMax', newMax: maxVal } : null
+                });
+            }
+
+            // Line 36: Swap loop exit
+            iPtr = -1;
+            leavingIdx = -1;
+            enteringIdx = -1;
+            pushStep({
+                line: 36,
+                phase: 'Swap Exit (i = -1 >= 0 False)',
+                narration: `All ${k + 1} valid splits tested in O(k) time (${opsCount} updates vs. ${bruteOps} Brute Force additions)! Best score = ${maxVal} (${k - bestSwapIdx}L + ${bestSwapIdx}R).`,
+                handBadge: `Best: ${maxVal} ★`
+            });
+            iPtr = undefined;
+
+            // Line 47: return max; — restore best hand on the stage for visual clarity!
+            loopMode = 'done';
+            const bestLCount = k - bestSwapIdx;
+            const bestRCount = bestSwapIdx;
+            leftEnd = bestLCount - 1;
+            rightStart = n - bestRCount;
+            handCards = [];
+            for (let x = 0; x < bestLCount; x++) handCards.push({ side: 'L', idx: x, val: arrState[x] });
+            for (let x = n - bestRCount; x < n; x++) handCards.push({ side: 'R', idx: x, val: arrState[x] });
+            const finalAns = maxVal;
+
+            pushStep({
+                line: 47,
+                phase: `return ${finalAns} ★`,
+                narration: `Returns max = ${finalAns} (winning hand: ${bestLCount}L + ${bestRCount}R) back to main()!`,
+                handBadge: `Winner: ${finalAns} ★`
+            });
+
+            // Pop maxScore() & print on Line 18
+            fnActive = false;
+            stdoutVal = String(finalAns);
+            pushStep({
+                line: 18,
+                phase: `Print ${finalAns} ★`,
+                narration: `maxScore() frame popped! main() prints ${finalAns} to stdout!`,
+                handBadge: `Winner: ${finalAns} ★`
+            });
+
+            // Line 19: main() returns
+            mainActive = false;
+            pushStep({ line: 19, phase: 'main() Returns', narration: 'main() finishes and pops its stack frame.', handBadge: `Winner: ${finalAns} ★` });
+
+            // Line 49: JVM Exit
+            jvmExited = true;
+            pushStep({
+                line: 49,
+                phase: 'JVM Exit ✓',
+                narration: `JVM process terminates and reclaims Heap memory! Maximum points from ${k} cards: ${finalAns} (O(k) time, O(1) space).`,
+                handBadge: `Winner: ${finalAns} ★`,
+                isDone: true
+            });
+
+            return trace;
+        }
+
+        /* =====================================================================
+           6. GEOMETRY, LABELED BRACKETS, NON-OVERLAPPING POINTERS & FLIGHTS
+           ===================================================================== */
+        function cancelActiveAnimations() {
+            activeAnimations.forEach((a) => {
+                try { a.cancel(); } catch (_) {}
+            });
+            activeAnimations = [];
+            el.ghostLayer.innerHTML = '';
+            el.arcGroup.innerHTML = '';
+        }
+
+        function getRelRect(node, container) {
+            if (!node || !container) return null;
+            const cRect = container.getBoundingClientRect();
+            const r = node.getBoundingClientRect();
+            return {
+                left: r.left - cRect.left + container.scrollLeft,
+                top: r.top - cRect.top + container.scrollTop,
+                right: r.right - cRect.left + container.scrollLeft,
+                bottom: r.bottom - cRect.top + container.scrollTop,
+                width: r.width,
+                height: r.height,
+                cx: r.left - cRect.left + container.scrollLeft + r.width / 2,
+                cy: r.top - cRect.top + container.scrollTop + r.height / 2
+            };
+        }
+
+        function svgEl(tag, attrs = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+            return node;
+        }
+
+        function updatePointersAndFlights(step, animate) {
+            cancelActiveAnimations();
+            const getTile = (idx) => el.arrStripInner.querySelector(`[data-idx="${idx}"]`);
+            const getCol = (idx) => getTile(idx)?.parentElement || null;
+            const hide = (node) => { if (node) node.style.opacity = '0'; };
+
+            const placeBracket = (brkEl, tagEl, labelText, startIdx, endIdx, isWin) => {
+                if (startIdx < 0 || endIdx < startIdx || endIdx >= step.n) return hide(brkEl);
+                const rL = getRelRect(getCol(startIdx), el.arrInnerWrap);
+                const rR = getRelRect(getCol(endIdx), el.arrInnerWrap);
+                if (!rL || !rR) return hide(brkEl);
+                const pad = 5;
+                brkEl.style.transform = `translate3d(${Math.round(rL.left - pad)}px, 0, 0)`;
+                brkEl.style.top = `${Math.round(rL.top - 10)}px`;
+                brkEl.style.height = `${Math.round(rL.height + 15)}px`;
+                brkEl.style.width = `${Math.round(rR.right - rL.left + pad * 2)}px`;
+                brkEl.style.opacity = '1';
+                brkEl.classList.toggle('is-best-win', isWin);
+                if (tagEl) tagEl.textContent = labelText;
+            };
+
+            const isBestNow = step.isDone || (step.line === 44 && step.bestSwapIdx === step.activeSwapIdx) || step.line === 47;
+
+            if (step.leftEnd >= 0) {
+                placeBracket(el.leftBracket, el.leftBracketTag, `LEFT (${step.leftEnd + 1})`, 0, step.leftEnd, isBestNow);
+            } else {
+                hide(el.leftBracket);
+            }
+
+            if (step.rightStart < step.n) {
+                placeBracket(el.rightBracket, el.rightBracketTag, `RIGHT (${step.n - step.rightStart})`, step.rightStart, step.n - 1, isBestNow);
+            } else {
+                hide(el.rightBracket);
+            }
+
+            // 1. Top Pointer i (Sky during Load/Init, Rose during Swap removal) — clears the bracket tag cleanly!
+            const topI = (!step.isDone && step.fnActive && step.iPtr !== undefined && step.iPtr >= 0 && step.iPtr < step.n)
+                ? step.iPtr
+                : (!step.isDone && !step.fnActive && step.inputI !== undefined && step.inputI < step.n ? step.inputI : -1);
+
+            if (topI >= 0) {
+                const rI = getRelRect(getCol(topI), el.arrInnerWrap);
+                if (rI) {
+                    const isSwap = step.fnActive && step.loopMode === 'swap';
+                    const lbl = el.ptrI.querySelector('.ptr-label');
+                    if (lbl) {
+                        lbl.textContent = step.fnActive
+                            ? (isSwap ? `i=${topI} (−out)` : `i=${topI} (+L)`)
+                            : `load[${topI}]`;
+                        lbl.className = isSwap
+                            ? 'ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-rose-500/30 border border-rose-300 text-rose-100 shadow-lg shadow-rose-500/30'
+                            : 'ptr-label px-2 py-0.5 rounded-md font-mono-code text-[9px] font-extrabold bg-sky-500/30 border border-sky-300 text-sky-100 shadow-lg shadow-sky-500/30';
+                    }
+                    el.ptrIArrow.className = `text-[10px] leading-none -mt-0.5 ${isSwap ? 'text-rose-300' : 'text-sky-300'}`;
+                    const pw = el.ptrI.offsetWidth || 64;
+                    const ph = el.ptrI.offsetHeight || 28;
+                    el.ptrI.style.transform = `translate3d(${Math.round(rI.cx - pw / 2)}px, ${Math.round(rI.top - ph - 16)}px, 0)`;
+                    el.ptrI.style.opacity = '1';
+                } else hide(el.ptrI);
+            } else hide(el.ptrI);
+
+            // 2. Bottom Pointer right (Emerald — points straight up at cardPoints[right], never collides with top i!)
+            if (!step.isDone && step.fnActive && step.rightPtr !== undefined && step.rightPtr >= 0 && step.rightPtr < step.n) {
+                const rR = getRelRect(getCol(step.rightPtr), el.arrInnerWrap);
+                if (rR) {
+                    const lbl = el.ptrRight.querySelector('.ptr-label');
+                    if (lbl) lbl.textContent = `right=${step.rightPtr} (+in)`;
+                    const pw = el.ptrRight.offsetWidth || 74;
+                    el.ptrRight.style.transform = `translate3d(${Math.round(rR.cx - pw / 2)}px, ${Math.round(rR.bottom + 8)}px, 0)`;
+                    el.ptrRight.style.opacity = '1';
+                } else hide(el.ptrRight);
+            } else hide(el.ptrRight);
+
+            // 3. Physical Element Flights
+            if (!step.flightEvent) return;
+            const dur = Math.max(340, Math.round(680 / Math.min(speedMultiplier, 2.5)));
+
+            const launch = (rS, rD, mx, my, label, cls, stroke, marker, fromBottom = true) => {
+                const sy = fromBottom ? rS.bottom + 2 : rS.top - 2;
+                const dy = fromBottom ? rD.top - 2 : rD.bottom + 2;
+                el.arcGroup.appendChild(svgEl('path', {
+                    d: `M ${rS.cx} ${sy} Q ${mx} ${my} ${rD.cx} ${dy}`,
+                    fill: 'none',
+                    stroke,
+                    'stroke-width': 2.4,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                if (animate) {
+                    const tok = document.createElement('div');
+                    tok.className = `flying-token px-2.5 py-0.5 rounded-xl font-mono-code text-xs font-extrabold border-2 border-white shadow-xl whitespace-nowrap ${cls}`;
+                    tok.textContent = label;
+                    tok.style.left = '0px';
+                    tok.style.top = '0px';
+                    el.ghostLayer.appendChild(tok);
+
+                    const hw = tok.offsetWidth / 2;
+                    const hh = tok.offsetHeight / 2;
+                    const wa = tok.animate([
+                        { transform: `translate(${rS.cx - hw}px, ${rS.cy - hh}px) scale(0.9)`, opacity: 0.96 },
+                        { transform: `translate(${mx - hw}px, ${my - hh}px) scale(1.14)`, opacity: 1, offset: 0.55 },
+                        { transform: `translate(${rD.cx - hw}px, ${rD.cy - hh}px) scale(1)`, opacity: 1 }
+                    ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                    wa.onfinish = () => {
+                        const fade = tok.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+                        fade.onfinish = () => tok.remove();
+                    };
+                    activeAnimations.push(wa);
+                }
+            };
+
+            const { kind, idx, slotIdx, val, newMax } = step.flightEvent;
+            const slotNode = el.handSlotsHost.querySelector(`[data-hand-slot="${slotIdx}"]`);
+
+            if (kind === 'initAdd') {
+                const rS = getRelRect(getTile(idx), el.visualCanvas);
+                const rD = getRelRect(slotNode || el.cardLeftSum, el.visualCanvas);
+                if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2 - 14, (rS.bottom + rD.top) / 2, `+${val} (L)`, 'text-slate-950 bg-gradient-to-r from-sky-300 to-cyan-200', '#38bdf8', 'arrowSky');
+            } else if (kind === 'remLeft') {
+                const rS = getRelRect(slotNode || getTile(idx), el.visualCanvas);
+                const rD = getRelRect(el.cardLeaving, el.visualCanvas);
+                if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2 - 14, (rS.bottom + rD.top) / 2, `−${val} (Out)`, 'text-white bg-gradient-to-r from-rose-500 to-pink-500', '#fb7185', 'arrowRose');
+            } else if (kind === 'addRight') {
+                const rS = getRelRect(getTile(idx), el.visualCanvas);
+                const rD = getRelRect(slotNode || el.cardEntering, el.visualCanvas);
+                if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2 + 16, (rS.bottom + rD.top) / 2, `+${val} (R)`, 'text-slate-950 bg-gradient-to-r from-emerald-300 to-teal-200', '#34d399', 'arrowEmerald');
+            } else if (kind === 'newMax') {
+                const rS = getRelRect(el.cardTotalScore, el.visualCanvas);
+                const rD = getRelRect(el.ledgerVaultBox, el.visualCanvas);
+                if (rS && rD) launch(rS, rD, (rS.cx + rD.cx) / 2 + 18, (rS.bottom + rD.top) / 2, `NEW MAX ★ ${newMax}`, 'text-slate-950 bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-200', '#34d399', 'arrowEmerald');
+            }
+        }
+
+        /* =====================================================================
+           7. STAGE RENDERING
+           ===================================================================== */
+        function renderStage(step) {
+            // 1. Upfront O(1) Swap Plan Roadmap (0 = Init kL+0R, 1..k = Swaps)
+            const doneSplits = step.splitScores.filter((v) => v !== null).length;
+            el.swapPlanStatus.textContent = `${doneSplits} / ${step.k + 1} hands checked`;
+
+            el.swapPlanRow.innerHTML = Array.from({ length: step.k + 1 }, (_, sIdx) => {
+                const lCnt = step.k - sIdx;
+                const rCnt = sIdx;
+                const score = step.splitScores[sIdx];
+                const isAct = !step.isDone && step.fnActive && step.activeSwapIdx === sIdx;
+                const isWin = step.bestSwapIdx === sIdx && score !== null;
+
+                let cls = 'border-white/10 bg-slate-950/60 text-slate-400';
+                if (isAct) cls = 'border-emerald-400 bg-emerald-500/20 text-white font-bold ring-1 ring-emerald-300/60';
+                else if (isWin) cls = 'border-emerald-400/80 bg-emerald-500/18 text-emerald-100 font-bold';
+                else if (score !== null) cls = 'border-slate-600/70 bg-slate-900/75 text-slate-300';
+
+                const tag = sIdx === 0 ? 'Init' : `Swap ${sIdx}`;
+                return `
+                    <div class="px-2.5 py-1 rounded-xl border ${cls} transition-all flex items-center gap-1.5">
+                        <span class="text-[9px] text-slate-400">${tag}:</span>
+                        <span><span class="text-sky-300">${lCnt}L</span>+<span class="text-purple-300">${rCnt}R</span></span>
+                        ${score !== null ? `<span class="text-amber-200 font-extrabold">= ${score}${isWin ? ' ★' : ''}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Clean True-to-Scale Card Row
+            if (!step.arrAlloc) {
+                el.arrStripInner.innerHTML = `<div class="text-xs text-slate-500 italic py-6">Waiting to allocate int[] cardPoints...</div>`;
+            } else {
+                const tileH = viewMode === 'boxes' ? 'h-14' : 'h-[106px]';
+
+                el.arrStripInner.innerHTML = step.cards.map((val, idx) => {
+                    const isUninit = idx >= step.loadedCount;
+                    const inLeft = idx <= step.leftEnd;
+                    const inRight = idx >= step.rightStart;
+                    const isLeave = !step.isDone && step.leavingIdx === idx;
+                    const isEnter = !step.isDone && step.enteringIdx === idx;
+                    const isInitAdd = isEnter && step.loopMode === 'init';
+                    const isBest = (step.isDone || step.line === 47) && (inLeft || inRight);
+                    const hasAnySelection = step.leftEnd >= 0 || step.rightStart < step.n;
+                    const isMidSkip = hasAnySelection && !inLeft && !inRight && !isLeave && !isEnter;
+
+                    let cls = '';
+                    if (isUninit) cls = 'is-uninit';
+                    else if (isBest) cls = 'is-best-card';
+                    else if (isInitAdd) cls = 'is-init-add';
+                    else if (isLeave) cls = 'is-leaving';
+                    else if (isEnter) cls = 'is-entering';
+                    else if (inLeft) cls = 'is-left-pick';
+                    else if (inRight) cls = 'is-right-pick';
+                    else if (isMidSkip) cls = 'is-middle-skip';
+
+                    const barPx = (isUninit || val <= 0) ? 0 : Math.max(4, Math.round((val / maxCardVal) * 64));
+                    const barBg = isBest
+                        ? 'linear-gradient(180deg, rgba(110,231,183,0.98), rgba(16,185,129,0.88) 55%, rgba(4,120,87,0.98))'
+                        : (inRight
+                            ? 'linear-gradient(180deg, rgba(216,180,254,0.96), rgba(168,85,247,0.86) 55%, rgba(107,33,168,0.96))'
+                            : 'linear-gradient(180deg, rgba(125,211,252,0.96), rgba(14,165,233,0.84) 55%, rgba(3,105,161,0.96))');
+
+                    const tileBg = isBest
+                        ? 'linear-gradient(160deg, rgba(16,185,129,0.36), rgba(6,95,70,0.24) 55%, rgba(6,78,59,0.62))'
+                        : (inRight
+                            ? 'linear-gradient(160deg, rgba(168,85,247,0.3), rgba(107,33,168,0.2) 55%, rgba(46,16,101,0.58))'
+                            : 'linear-gradient(160deg, rgba(56,189,248,0.28), rgba(14,116,144,0.18) 55%, rgba(8,47,73,0.58))');
+
+                    const boxStyle = viewMode === 'bars'
+                        ? 'background:transparent;border-color:transparent;box-shadow:none;'
+                        : `background:${tileBg};`;
+
+                    const sub = isUninit
+                        ? 'init'
+                        : (isBest
+                            ? 'BEST ★'
+                            : (isLeave
+                                ? '−OUT'
+                                : (isEnter
+                                    ? '+IN'
+                                    : (inLeft ? 'LEFT' : (inRight ? 'RIGHT' : (isMidSkip ? 'SKIP' : 'card'))))));
+                    const subCol = isBest || isEnter
+                        ? 'text-emerald-200'
+                        : (isLeave ? 'text-rose-200' : (inRight ? 'text-purple-200' : (inLeft ? 'text-sky-200' : 'text-slate-500')));
+
+                    const inner = viewMode === 'boxes'
+                        ? `<div class="w-full h-full flex flex-col items-center justify-center"><span class="text-base font-extrabold text-white">${val}</span><span class="text-[7px] font-bold mt-0.5 ${subCol}">${sub}</span></div>`
+                        : `<div class="h-[24px] shrink-0 flex flex-col items-center justify-center leading-none"><span class="text-xs font-extrabold text-white">${val}</span><span class="text-[6.8px] font-bold mt-0.5 ${subCol}">${sub}</span></div>
+                           <div class="pos-bar-well">${barPx > 0 ? `<div class="bulky-bar" style="height:${barPx}px;background:${barBg};"></div>` : ''}</div>`;
+
+                    return `
+                        <div class="flex flex-col items-center gap-0.5 shrink-0">
+                            <div data-idx="${idx}" class="card-tile ${cls} w-[54px] sm:w-[62px] ${tileH} rounded-2xl p-1.5 flex flex-col items-center justify-between" style="${boxStyle}">
+                                ${inner}
+                            </div>
+                            <span class="text-[8.5px] ${isBest || isEnter ? 'text-emerald-300 font-bold' : (isLeave ? 'text-rose-300 font-bold' : 'text-slate-400')}">[${idx}]</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Physical "Your Hand (k Card Slots)" Tray
+            el.handTitle.textContent = `3. Your Hand (${step.k} Cards — Keep ${Math.max(0, step.k - 1)} Reused ✓, Swap Only 1 per Step!)`;
+            el.handStatusBadge.textContent = step.handBadge;
+            const isWinHand = step.isDone || step.line === 47 || (step.line === 44 && step.bestSwapIdx === step.activeSwapIdx);
+
+            el.handSlotsHost.innerHTML = step.handCards.map((slot, sIdx) => {
+                if (!slot) {
+                    return `
+                        <div data-hand-slot="${sIdx}" class="hand-slot px-2 py-1">
+                            <span class="text-[9px] text-slate-500">slot ${sIdx + 1}</span>
+                            <span class="text-[8px] text-slate-600">empty</span>
+                        </div>
+                    `;
+                }
+                if (slot.vacated) {
+                    return `
+                        <div data-hand-slot="${sIdx}" class="hand-slot slot-vacated px-2 py-1">
+                            <span class="text-xs font-extrabold text-rose-300 line-through">${slot.val}</span>
+                            <span class="text-[7.5px] font-bold text-rose-300">−removed</span>
+                        </div>
+                    `;
+                }
+                const cls = isWinHand
+                    ? 'filled-best'
+                    : (slot.side === 'R' ? 'filled-right' : 'filled-left');
+                return `
+                    <div data-hand-slot="${sIdx}" class="hand-slot ${cls} px-2 py-1">
+                        <span class="text-sm font-extrabold text-white leading-none">${slot.val}</span>
+                        <span class="text-[7.5px] font-bold mt-0.5 ${isWinHand ? 'text-emerald-200' : (slot.side === 'R' ? 'text-purple-200' : 'text-sky-200')}">
+                            ${slot.side === 'R' ? 'R' : 'L'}[${slot.idx}]
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            // 4. Fixed-Header 5-Card O(1) Swap Row + Visual Math Proof
+            const curTotal = (step.leftSum !== undefined && step.rightSum !== undefined)
+                ? (step.leftSum + step.rightSum)
+                : undefined;
+            const rCount = step.n - step.rightStart;
+
+            el.valLeftSum.textContent = step.leftSum !== undefined ? String(step.leftSum) : '—';
+            el.subLeftSum.textContent = step.leftEnd >= 0 ? `${step.leftEnd + 1} card${step.leftEnd === 0 ? '' : 's'} [0..${step.leftEnd}]` : '0 cards (∅)';
+            el.valLeaving.textContent = step.leavingText;
+            el.subLeaving.textContent = step.leavingSub;
+            el.valEntering.textContent = step.enteringText;
+            el.subEntering.textContent = step.enteringSub;
+            el.valRightSum.textContent = step.rightSum !== undefined ? String(step.rightSum) : '—';
+            el.subRightSum.textContent = rCount > 0 ? `${rCount} card${rCount === 1 ? '' : 's'} [${step.rightStart}..${step.n - 1}]` : '0 cards (∅)';
+            el.valTotalScore.textContent = curTotal !== undefined ? String(curTotal) : '—';
+            el.subTotalScore.textContent = step.rightSum !== undefined ? `${step.leftSum ?? 0} (L) + ${step.rightSum} (R)` : 'leftSum + rightSum';
+
+            const p = step.proofData;
+            if (!p) {
+                el.visualProofBox.innerHTML = `
+                    <div class="text-slate-400">
+                        Sum the first <code>${step.k}</code> cards from the left once, then watch each 1-for-1 swap update the total in <strong class="text-emerald-300">O(1)</strong> without ever recounting the remaining <code>${Math.max(0, step.k - 1)}</code> cards!
+                    </div>
+                `;
+            } else if (p.kind === 'init') {
+                const expr = p.picked.length ? p.picked.join(' + ') : '0';
+                const nextPart = !p.done ? ` + <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold">${p.nextVal}</span>` : '';
+                el.visualProofBox.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-[9.5px] uppercase tracking-wider text-sky-300 font-bold">
+                        <span>📐 Building Initial Left Hand [0..${p.k - 1}] Once</span>
+                        <span class="text-slate-400">${p.note || `${p.picked.length} / ${p.k} cards`}</span>
+                    </div>
+                    <div class="text-slate-200">
+                        <strong class="text-sky-300">leftSum</strong> = ${expr}${nextPart} = <strong class="text-amber-200">${p.done ? p.sum : '?'}</strong> · <span class="text-purple-300">rightSum = 0</span>
+                    </div>
+                `;
+            } else if (p.kind === 'swap') {
+                const keptExpr = p.keptAll.length ? p.keptAll.join(' + ') : null;
+                const struckOut = p.stage !== 'before';
+                const addedIn = p.stage === 'afterAdd' || p.stage === 'done';
+
+                el.visualProofBox.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-[9.5px] uppercase tracking-wider text-emerald-300 font-bold border-b border-white/10 pb-1">
+                        <span>📐 Visual Proof — Swap #${p.swapNum}: Trade Left [${p.outIdx}] for Right [${p.inIdx}]</span>
+                        <span class="text-amber-200">${p.maxNote || (addedIn ? 'EXACT O(1) MATCH ✓' : 'REUSING CORE ✓')}</span>
+                    </div>
+                    <div class="space-y-1 text-[10.5px]">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-slate-400 w-[86px] shrink-0">Old Hand:</span>
+                            <span>
+                                ${keptExpr ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/18 border border-sky-400/45 text-sky-200 font-semibold">[${keptExpr}]</span> + ` : ''}
+                                <span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/50 text-rose-200 ${struckOut ? 'line-through opacity-75' : 'font-bold'}">${p.outVal}</span>
+                                = <strong class="text-white">${p.prevTotal}</strong>
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-amber-300 font-bold w-[86px] shrink-0">O(1) Swap:</span>
+                            <span>
+                                <strong class="text-white">${p.prevTotal}</strong>
+                                <span class="text-rose-300 font-bold">− ${p.outVal}</span>
+                                = <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold">${p.keptSum}</span>
+                                <span class="text-slate-400 text-[9.5px]">(kept!)</span>
+                                <span class="text-emerald-300 font-bold">+ ${p.inVal}</span>
+                                = <strong class="text-amber-200">${addedIn ? p.newTotal : '?'}</strong>
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-emerald-300 font-bold w-[86px] shrink-0">Proof Check:</span>
+                            <span>
+                                ${keptExpr ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/18 border border-sky-400/45 text-sky-200 font-semibold">[${keptExpr}]</span> (${p.keptSum}) + ` : ''}
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-500/22 border border-emerald-400/55 text-emerald-200 font-bold">${p.inVal}</span>
+                                = <strong class="text-emerald-300">${p.newTotal} ✓</strong>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 5. Live Dry-Run Table & O(k) vs O(k²) Efficiency
+            el.opsComparePill.textContent = `${step.opsCount} O(k) op${step.opsCount === 1 ? '' : 's'} (vs. ${step.bruteOps} Brute Force)`;
+            if (!step.dryRunRows.length) {
+                el.dryRunBody.innerHTML = `<tr><td colspan="8" class="py-3 text-slate-500 italic text-[11px]">Initial left hand and each O(1) swap will log row-by-row...</td></tr>`;
+            } else {
+                el.dryRunBody.innerHTML = step.dryRunRows.map((row, idx) => {
+                    const isLatest = idx === step.dryRunRows.length - 1;
+                    return `
+                        <tr class="${row.isBest ? 'bg-emerald-500/14 text-emerald-100 font-bold' : (isLatest ? 'bg-sky-500/10' : '')}">
+                            <td class="py-1 px-1 font-bold text-slate-300">${row.iLabel}</td>
+                            <td class="py-1 px-1 text-slate-400">${row.rightVal}</td>
+                            <td class="py-1 px-1 text-rose-300 font-bold">${row.rem}</td>
+                            <td class="py-1 px-1 text-emerald-300 font-bold">${row.add}</td>
+                            <td class="py-1 px-1 text-sky-200">${row.lSum}</td>
+                            <td class="py-1 px-1 text-purple-200">${row.rSum}</td>
+                            <td class="py-1 px-1 text-amber-200 font-bold">${row.total}</td>
+                            <td class="py-1 px-1 font-extrabold ${row.isBest ? 'text-emerald-300' : 'text-slate-300'}">${row.max}${row.isBest ? ' ★' : ''}</td>
+                        </tr>
+                    `;
+                }).join('');
+                const tableScroll = el.dryRunBody.closest('.stream-scroll');
+                if (tableScroll) tableScroll.scrollTop = tableScroll.scrollHeight;
+            }
+        }
+
+        /* =====================================================================
+           8. LIVE 2-FRAME CALL STACK & HEAP MEMORY DIAGRAM (CLEAN LABELS!)
+           ===================================================================== */
+        function renderMemoryPanel(mem) {
+            const totalVars = mem.frames.reduce((acc, f) => acc + f.vars.length, 0);
+            el.memFrames.textContent = mem.frames.length;
+            el.memVars.textContent = totalVars;
+            el.memHeapObjs.textContent = mem.heapObjs.length;
+            el.memRefs.textContent = mem.activeRefs;
+            el.memInputSpace.textContent = `O(n) — int[${cfg.cards.length}] cardPoints`;
+
+            if (!mem.frames.length) {
+                el.stackFramesHost.innerHTML = `
+                    <div class="glass-subcard rounded-xl p-4 text-xs font-mono-code text-slate-500 italic text-center border border-slate-700/60">
+                        JVM process exited — Call Stack unloaded (0 frames).
+                    </div>
+                `;
+            } else {
+                el.stackFramesHost.innerHTML = mem.frames.map((frame) => {
+                    const fBorder = frame.active ? 'border-emerald-400/55 bg-emerald-500/8' : 'border-indigo-400/30 opacity-85';
+                    const badgeCls = frame.active
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                        : 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35';
+                    return `
+                        <div class="glass-subcard rounded-xl p-2.5 flex flex-col gap-1.5 border ${fBorder}">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider ${frame.active ? 'text-emerald-300' : 'text-indigo-300'}">${frame.title}</span>
+                                <span class="text-[8.5px] font-mono-code px-1.5 py-0.5 rounded border ${badgeCls}">${frame.badge}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono-code">
+                                ${frame.vars.map((v) => {
+                                    const bCls = v.tone === 'emerald'
+                                        ? 'border-emerald-400/65 bg-emerald-500/10'
+                                        : (v.tone === 'purple'
+                                            ? 'border-purple-400/65 bg-purple-500/10'
+                                            : (v.tone === 'rose'
+                                                ? 'border-rose-400/65 bg-rose-500/10'
+                                                : (v.tone === 'sky'
+                                                    ? 'border-sky-400/65 bg-sky-500/10'
+                                                    : 'border-white/10')));
+                                    return `
+                                        <div data-stack-target="${v.targetId || ''}"
+                                             class="${v.isRef ? 'col-span-full ' : ''}flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border ${bCls}">
+                                            <span class="text-[9.5px] font-bold text-indigo-300 truncate">${v.name}</span>
+                                            <span class="text-[9.5px] font-bold ${v.isRef ? 'text-sky-300' : 'text-slate-100'} shrink-0">${escapeHtml(v.value)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!mem.heapObjs.length) {
+                el.heapObjectsList.innerHTML = `<div class="text-slate-500 italic py-6 text-center">${mem.jvmExited ? 'JVM process exited — all Heap objects reclaimed by OS.' : 'No heap objects allocated yet.'}</div>`;
+            } else {
+                el.heapObjectsList.innerHTML = mem.heapObjs.map((obj) => `
+                    <div id="${obj.id}" class="rounded-lg border p-2.5 ${!obj.reachable ? 'opacity-50 border-slate-700 bg-slate-900/50' : (obj.tone === 'emerald' ? 'border-emerald-400/45 bg-emerald-500/10' : 'border-sky-400/45 bg-sky-500/10')}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-bold text-slate-100 text-[10.5px] truncate">${obj.title}</span>
+                            <span class="text-[8px] px-1.5 py-0.5 rounded bg-slate-950/70 text-emerald-300 shrink-0">${obj.status}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-200 mt-1 break-all">${escapeHtml(obj.detail)}</div>
+                    </div>
+                `).join('');
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(drawMemoryConnectors));
+        }
+
+        function drawMemoryConnectors() {
+            const svg = el.memoryConnectorsSvg;
+            const container = el.memoryDiagramContainer;
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            const w = Math.max(1, Math.round(cRect.width));
+            const h = Math.max(1, Math.round(cRect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+            svg.innerHTML = `
+                <defs>
+                    <marker id="memArrowSky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="memArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+            if (window.innerWidth < 768) return;
+
+            container.querySelectorAll('[data-stack-target]').forEach((srcEl) => {
+                const targetId = srcEl.getAttribute('data-stack-target');
+                if (!targetId) return;
+                const dstEl = document.getElementById(targetId);
+                if (!dstEl) return;
+
+                const sRect = srcEl.getBoundingClientRect();
+                const dRect = dstEl.getBoundingClientRect();
+                if (!sRect.width || !dRect.width) return;
+
+                const x1 = sRect.right - cRect.left;
+                const y1 = sRect.top + sRect.height / 2 - cRect.top;
+                const x2 = dRect.left - cRect.left - 4;
+                const y2 = dRect.top + dRect.height / 2 - cRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const isCards = targetId === 'heap-cards';
+                const color = isCards ? '#34d399' : '#38bdf8';
+                const marker = isCards ? 'memArrowEmerald' : 'memArrowSky';
+
+                svg.appendChild(svgEl('path', {
+                    d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+                    fill: 'none',
+                    stroke: color,
+                    'stroke-width': 1.7,
+                    class: 'arc-animated',
+                    'marker-end': `url(#${marker})`
+                }));
+                svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.0, fill: color }));
+            });
+        }
+
+        /* =====================================================================
+           9. MASTER STEP DISPATCHER & PLAYBACK ENGINE
+           ===================================================================== */
+        function renderStep(idx, animate = false, withCue = false) {
+            if (!steps.length) return;
+            stepIndex = Math.max(0, Math.min(idx, steps.length - 1));
+            const s = steps[stepIndex];
+
+            const topName = s.fnActive ? 'maxScore()' : (s.mainActive ? 'main()' : 'none');
+            const tot = (s.leftSum !== undefined && s.rightSum !== undefined) ? (s.leftSum + s.rightSum) : '—';
+
+            el.badgeStep.textContent = `Step: ${stepIndex + 1} / ${steps.length}`;
+            el.phaseBadge.textContent = s.phase;
+            el.badgeHandTop.textContent = `L: ${s.leftSum ?? '—'} · R: ${s.rightSum ?? '—'} · Total: ${tot}`;
+            el.badgeOutTop.textContent = `max: ${s.stdoutVal ?? (s.maxVal ?? '—')}`;
+            el.stepSlider.max = Math.max(0, steps.length - 1);
+            el.stepSlider.value = stepIndex;
+
+            el.btnPrev.disabled = stepIndex === 0;
+            el.btnNext.disabled = stepIndex === steps.length - 1;
+
+            el.kpiFrame.textContent = topName;
+            el.kpiFrameSub.textContent = `${s.memory.frames.length} stack frame${s.memory.frames.length === 1 ? '' : 's'}`;
+
+            el.kpiPtrs.textContent = s.fnActive
+                ? `i=${s.iPtr ?? '—'} · r=${s.rightPtr ?? '—'}`
+                : '—';
+            el.kpiPtrsSub.textContent = `${s.opsCount} ops (vs ${s.bruteOps} O(k²))`;
+
+            el.kpiLeftSum.textContent = s.leftSum !== undefined ? String(s.leftSum) : '—';
+            el.kpiLeftSub.textContent = s.leftEnd >= 0 ? `${s.leftEnd + 1} left card${s.leftEnd === 0 ? '' : 's'}` : '0 left cards';
+            if (s.flightEvent?.kind === 'initAdd' || s.flightEvent?.kind === 'remLeft') {
+                el.kpiLeftCard.classList.remove('flash-pop');
+                void el.kpiLeftCard.offsetWidth;
+                el.kpiLeftCard.classList.add('flash-pop');
+            }
+
+            el.kpiRightSum.textContent = s.rightSum !== undefined ? String(s.rightSum) : '—';
+            el.kpiRightSub.textContent = s.rightStart < s.n ? `${s.n - s.rightStart} right card${s.n - s.rightStart === 1 ? '' : 's'}` : '0 right cards';
+            if (s.flightEvent?.kind === 'addRight') {
+                el.kpiRightCard.classList.remove('flash-pop');
+                void el.kpiRightCard.offsetWidth;
+                el.kpiRightCard.classList.add('flash-pop');
+            }
+
+            el.kpiMax.textContent = s.stdoutVal ?? (s.maxVal !== undefined ? String(s.maxVal) : '—');
+            el.kpiMaxSub.textContent = s.stdoutVal !== null ? 'Printed ✓' : 'O(k) · O(1)';
+            if (s.flightEvent?.kind === 'newMax' || s.isDone) {
+                el.kpiOutCard.classList.remove('flash-pop');
+                void el.kpiOutCard.offsetWidth;
+                el.kpiOutCard.classList.add('flash-pop');
+            }
+
+            el.activeFrameBadge.textContent = `Frame: ${topName}`;
+            el.arrTitle.textContent = `2. Card Row cardPoints = [${s.cards.join(', ')}] (n = ${s.n}, pick k = ${s.k} from ends)`;
+
+            renderStage(s);
+
+            el.ioInput.textContent = `cardPoints = [${cfg.cards.join(', ')}], k = ${cfg.k}`;
+            el.ioStdout.textContent = `stdout: ${s.stdoutVal ?? '—'}`;
+            el.stepNarration.textContent = s.narration;
+            el.codeFooterNarration.textContent = s.narration;
+
+            highlightSingleLine(s.line);
+            requestAnimationFrame(() => updatePointersAndFlights(s, animate));
+            renderMemoryPanel(s.memory);
+
+            if (withCue) playStepCue(s);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            if (playTimer) {
+                clearTimeout(playTimer);
+                playTimer = null;
+            }
+            el.playIcon.textContent = '▶';
+            el.playLabel.textContent = 'Start';
+            el.btnPlayPause.classList.remove('glass-btn-stop');
+            el.btnPlayPause.classList.add('glass-btn-primary');
+        }
+
+        function scheduleNextTick() {
+            if (!isPlaying) return;
+            if (stepIndex >= steps.length - 1) {
+                stopPlayback();
+                return;
+            }
+            const curr = steps[stepIndex];
+            const baseDelay = curr?.flightEvent?.kind === 'newMax'
+                ? 880
+                : (curr?.flightEvent ? 620 : 380);
+            const delay = Math.max(55, Math.round(baseDelay / speedMultiplier));
+            playTimer = setTimeout(() => {
+                if (!isPlaying) return;
+                renderStep(stepIndex + 1, true, true);
+                scheduleNextTick();
+            }, delay);
+        }
+
+        function togglePlayback() {
+            initAudio();
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                if (stepIndex >= steps.length - 1) renderStep(0, false, true);
+                isPlaying = true;
+                el.playIcon.textContent = '⏸';
+                el.playLabel.textContent = 'Pause';
+                el.btnPlayPause.classList.remove('glass-btn-primary');
+                el.btnPlayPause.classList.add('glass-btn-stop');
+                scheduleNextTick();
+            }
+        }
+
+        function showError(msg) {
+            el.errorText.textContent = msg;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        function loadDataset(nextCfg, presetIdx = null) {
+            stopPlayback();
+            cancelActiveAnimations();
+            hideError();
+            cfg = { cards: [...nextCfg.cards], k: nextCfg.k };
+            maxCardVal = Math.max(1, ...cfg.cards);
+            el.customArr.value = cfg.cards.join(', ');
+            el.customK.value = String(cfg.k);
+            if (presetIdx !== null) el.presetSelect.value = String(presetIdx);
+            steps = generateSteps(cfg);
+            el.deckScrollBox.scrollLeft = 0;
+            renderStep(0, false, false);
+        }
+
+        function buildEdgeCaseCards() {
+            const container = document.getElementById('tab-edges');
+            container.innerHTML = PRESETS.map((p) => `
+                <div class="glass-subcard rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white">${escapeHtml(p.title)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-mono-code ${
+                                p.badge.includes('★')
+                                    ? 'bg-emerald-500/22 text-emerald-200 border border-emerald-400/45'
+                                    : (p.badge.startsWith('Supplied')
+                                        ? 'bg-sky-500/18 text-sky-200 border border-sky-400/35'
+                                        : 'bg-purple-500/15 text-purple-200 border border-purple-400/30')
+                            }">${p.badge}</span>
+                        </div>
+                        <div class="font-mono-code text-[11px] text-slate-300">
+                            <div>cards = [${p.cards.join(', ')}], k = ${p.k}</div>
+                            <div class="text-emerald-300 font-bold">Output: ${p.expected}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">Why:</strong> ${escapeHtml(p.why)}<br>
+                            <strong class="text-slate-300">Handled:</strong> ${escapeHtml(p.how)}
+                        </p>
+                    </div>
+                    <button data-preset="${p.id}" class="load-edge-btn glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-200 self-start">
+                        Load in Visualizer →
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.load-edge-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[Number(btn.dataset.preset)];
+                    if (p) {
+                        loadDataset(p, p.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function bindEvents() {
+            el.btnReset.addEventListener('click', () => {
+                stopPlayback();
+                el.deckScrollBox.scrollLeft = 0;
+                renderStep(0, false, true);
+            });
+            el.btnPrev.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+            });
+            el.btnNext.addEventListener('click', () => {
+                stopPlayback();
+                if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+            });
+            el.btnPlayPause.addEventListener('click', togglePlayback);
+
+            el.stepSlider.addEventListener('input', (e) => {
+                stopPlayback();
+                const now = Date.now();
+                const cue = now - lastScrubCueAt > 75;
+                if (cue) lastScrubCueAt = now;
+                renderStep(parseInt(e.target.value, 10), false, cue);
+            });
+
+            document.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speedMultiplier = parseFloat(btn.dataset.speed);
+                    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('glass-btn-active'));
+                    btn.classList.add('glass-btn-active');
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-btn').forEach((b) => {
+                        b.classList.remove('glass-btn-active');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('glass-btn-active');
+                    btn.classList.remove('text-slate-300');
+                    renderStep(stepIndex, false, false);
+                });
+            });
+
+            el.btnAudio.addEventListener('click', () => {
+                audioEnabled = !audioEnabled;
+                el.btnAudio.classList.toggle('glass-btn-active', audioEnabled);
+                el.audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+                if (audioEnabled) {
+                    initAudio();
+                    playTone(580, 0.08);
+                }
+            });
+
+            el.btnHaptics.addEventListener('click', () => {
+                hapticsEnabled = !hapticsEnabled;
+                el.btnHaptics.classList.toggle('glass-btn-active', hapticsEnabled);
+                el.hapticsIcon.textContent = hapticsEnabled ? '📳' : '📴';
+                if (hapticsEnabled) triggerHaptic([20, 20, 30]);
+            });
+
+            el.presetSelect.addEventListener('change', (e) => {
+                const p = PRESETS[parseInt(e.target.value, 10)];
+                if (p) loadDataset(p, p.id);
+            });
+
+            el.btnLoadCustom.addEventListener('click', () => {
+                const raw = el.customArr.value.trim();
+                const rawK = el.customK.value.trim();
+                if (!raw || /,\s*,|^,|,$/.test(raw)) {
+                    showError('Please enter 1 to 9 positive integers between 1 and 10000 for cardPoints (no empty items).');
+                    return;
+                }
+                const tokens = raw.split(/[\s,]+/);
+                if (tokens.length < 1 || tokens.length > 9 || tokens.some((t) => !/^\d+$/.test(t))) {
+                    showError('Please enter 1 to 9 positive integers between 1 and 10000 for cardPoints.');
+                    return;
+                }
+                const parsed = tokens.map(Number);
+                if (parsed.some((v) => !Number.isInteger(v) || v < 1 || v > 10000)) {
+                    showError('Please enter 1 to 9 positive integers between 1 and 10000 for cardPoints.');
+                    return;
+                }
+                if (!/^\d+$/.test(rawK)) {
+                    showError(`k must be an integer between 1 and cardPoints.length (${parsed.length}).`);
+                    return;
+                }
+                const kVal = Number(rawK);
+                if (!Number.isInteger(kVal) || kVal < 1 || kVal > parsed.length) {
+                    showError(`k must be an integer between 1 and cardPoints.length (${parsed.length}).`);
+                    return;
+                }
+                loadDataset({ cards: parsed, k: kVal });
+            });
+
+            el.btnCloseError.addEventListener('click', hideError);
+
+            document.querySelectorAll('.doc-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.tab;
+                    document.querySelectorAll('.doc-tab').forEach((t) => {
+                        t.classList.remove('glass-btn-active', 'text-white');
+                        t.classList.add('text-slate-300');
+                    });
+                    tab.classList.add('glass-btn-active', 'text-white');
+                    tab.classList.remove('text-slate-300');
+
+                    document.querySelectorAll('.doc-panel').forEach((panel) => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('grid');
+                    });
+                    const activePanel = document.getElementById(`tab-${target}`);
+                    if (activePanel) {
+                        activePanel.classList.remove('hidden');
+                        activePanel.classList.add('grid');
+                    }
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayback();
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex < steps.length - 1) renderStep(stepIndex + 1, true, true);
+                } else if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopPlayback();
+                    if (stepIndex > 0) renderStep(stepIndex - 1, false, true);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (steps.length) {
+                    renderStep(stepIndex, false, false);
+                    drawMemoryConnectors();
+                }
+            });
+
+            ['pointerdown', 'keydown'].forEach((evt) => {
+                window.addEventListener(evt, () => initAudio(), { once: true, passive: true });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCodePanel();
+            buildEdgeCaseCards();
+            bindEvents();
+            loadDataset(PRESETS[0], 0);
+        });
+    </script>
+</body>
+</html>
