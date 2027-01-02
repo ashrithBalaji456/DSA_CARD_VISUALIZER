@@ -3466,8 +3466,47 @@ export const PROBLEMS: DSAProblem[] = [
       "Hashing"
     ],
     "addedDate": "2027-01-02",
-    "visualizerUrl": "/visualizers/3sum_bruteforce_visualizer.html",
+    "visualizerUrl": "/visualizers/3sum_two_pointers_visualizer.html",
     "solutions": [
+      {
+        "id": "sorting-two-pointers",
+        "label": "Approach 2: Sorting + Two Pointers (Optimal)",
+        "badge": "Optimal · O(n²)",
+        "approach": "Sort nums[] in-place with Arrays.sort(nums). Fix anchor i from 0 to n - 3 (skipping duplicate anchors where nums[i] == nums[i - 1]). Run converging pointers left = i + 1 and right = n - 1: if sum == 0 record the triplet, move both inward, and skip duplicate left/right values inline (zero HashSet!); if sum < 0 move left++; else move right--.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(log n)",
+        "visualizerUrl": "/visualizers/3sum_two_pointers_visualizer.html",
+        "flowSteps": [
+          {
+            "step": 1,
+            "title": "Sort Array In-Place",
+            "description": "Call Arrays.sort(nums) so values increase left to right and duplicates sit adjacent.",
+            "stateSnapshot": "Arrays.sort(nums);",
+            "highlight": "Sort"
+          },
+          {
+            "step": 2,
+            "title": "Fix Anchor & Skip Duplicate i",
+            "description": "Loop i = 0..n-3; if i > 0 && nums[i] == nums[i - 1], continue to prevent duplicate triplets.",
+            "stateSnapshot": "if (i > 0 && nums[i] == nums[i - 1]) continue;",
+            "highlight": "Anchor"
+          },
+          {
+            "step": 3,
+            "title": "Converge Two Pointers (left → ← right)",
+            "description": "Compute sum = nums[i] + nums[left] + nums[right]; if sum < 0 move left++, if sum > 0 move right--.",
+            "stateSnapshot": "while (left < right) { sum = nums[i] + nums[left] + nums[right]; }",
+            "highlight": "Two Pointers"
+          },
+          {
+            "step": 4,
+            "title": "Record Match & Skip Inner Duplicates",
+            "description": "When sum == 0, add triplet directly to result, move left++ and right--, and skip adjacent repeats on both sides.",
+            "stateSnapshot": "result.add(...); left++; right--; // skip left & right dups",
+            "highlight": "Dedup"
+          }
+        ]
+      },
       {
         "id": "brute-force-hashset",
         "label": "Approach 1: Brute Force (Sort + 3 Loops + HashSet)",
@@ -3527,7 +3566,7 @@ export const PROBLEMS: DSAProblem[] = [
         "exampleNumber": 2,
         "input": "nums = [2, -1, -1, 3, -1]",
         "output": "[[-1, -1, 2]]",
-        "explanation": "Two -1s at different indices form [-1, -1, 2]; reusing the third -1 produces duplicates rejected by HashSet.",
+        "explanation": "Two -1s at different indices form [-1, -1, 2]; reusing the third -1 produces duplicates skipped inline.",
         "type": "official"
       },
       {
@@ -3538,42 +3577,43 @@ export const PROBLEMS: DSAProblem[] = [
         "type": "illustrative"
       }
     ],
-    "approach": "Sort `nums[]` first so every generated triplet `(i < j < k)` is canonical (`nums[i] <= nums[j] <= nums[k]`). Then check all `C(n, 3)` triplets with three nested loops and insert zero-sum triplets into a `HashSet<List<Integer>>` to eliminate duplicates automatically.",
+    "approach": "Sort `nums[]` ascending, then fix each unique anchor `nums[i]` and run converging two pointers `left = i + 1` and `right = n - 1`. Use monotonicity (`sum < 0 → left++`, `sum > 0 → right--`) to find pairs in `O(n)` per anchor, skipping duplicate `i`, `left`, and `right` values inline with **zero `HashSet` allocation**.",
     "flowSteps": [
       {
         "step": 1,
         "title": "Sort Array Ascending",
-        "description": "Call Arrays.sort(nums) so identical triplets always share the same element order."
+        "description": "Call Arrays.sort(nums) so duplicates sit adjacent and sums behave monotonically."
       },
       {
         "step": 2,
-        "title": "Check All Triplets (i < j < k)",
-        "description": "Iterate three nested loops to compute nums[i] + nums[j] + nums[k]."
+        "title": "Fix Anchor & Skip Dup i",
+        "description": "Iterate i = 0..n-3 and continue when i > 0 && nums[i] == nums[i - 1]."
       },
       {
         "step": 3,
-        "title": "Deduplicate with HashSet",
-        "description": "Add zero-sum triplets to set; HashSet discards duplicates automatically."
+        "title": "Converge left → ← right",
+        "description": "Compute sum = nums[i] + nums[left] + nums[right]; move left++ if < 0, right-- if > 0."
       },
       {
         "step": 4,
-        "title": "Return List",
-        "description": "Return new ArrayList<>(set) containing all unique zero-sum triplets."
+        "title": "Add & Skip Inner Dups",
+        "description": "On sum == 0, append triplet to result, move both pointers inward, and skip duplicate left/right values."
       }
     ],
-    "timeComplexity": "O(n^3)",
-    "timeComplexityExplanation": "O(n log n) for Arrays.sort(nums) plus n(n-1)(n-2)/6 triplet checks with O(1) expected HashSet.add().",
-    "spaceComplexity": "O(k + log n)",
-    "spaceComplexityExplanation": "Stores k unique triplets in the HashSet plus O(log n) Dual-Pivot Quicksort recursion stack.",
+    "timeComplexity": "O(n^2)",
+    "timeComplexityExplanation": "O(n log n) for Arrays.sort(nums) plus n anchors each scanned linearly by converging left/right pointers: O(n log n + n^2) = O(n^2).",
+    "spaceComplexity": "O(log n)",
+    "spaceComplexityExplanation": "Zero auxiliary HashSet allocated; uses only O(log n) Dual-Pivot Quicksort recursion stack (excluding the O(k) output list).",
     "keyObservations": [
-      "Sorting before inserting into HashSet is mandatory because Java List.equals() is order-sensitive.",
-      "Using i < j < k guarantees distinct indices and automatically returns [] when n < 3.",
-      "Three nested loops evaluate C(n, 3) combinations, which motivates optimizing to O(n^2) with Two Pointers."
+      "Sorting makes the sum monotonic in left and right, eliminating the 3rd nested loop.",
+      "Inline duplicate skipping on i (compare with i - 1), left (compare with left - 1), and right (compare with right + 1) eliminates the HashSet.",
+      "Comparing i with i - 1 (not i + 1) ensures valid triplets with repeated values like [-1, -1, 2] are still captured."
     ],
-    "importantPattern": "Brute Force Enumeration + Canonical Sorting + HashSet Deduplication",
+    "importantPattern": "Sorting + Converging Two Pointers (3-Way Inline Deduplication)",
     "commonMistakes": [
-      "Skipping Arrays.sort(nums) before inserting Lists into HashSet, allowing permutations like [2,-1,-1] and [-1,2,-1] as duplicates.",
-      "Forgetting to check all three loop bounds (i < n - 2, j < n - 1, k < n)."
+      "Comparing nums[i] == nums[i + 1] instead of nums[i] == nums[i - 1], which misses triplets like [-1, -1, 2].",
+      "Forgetting to skip duplicates on both left and right after recording a sum == 0 match.",
+      "Moving only left++ or only right-- instead of both after finding a zero-sum triplet."
     ],
     "optimalApproach": "Sorting + Converging Two Pointers with duplicate skipping reduces time to O(n^2) and auxiliary space to O(log n).",
     "relatedProblems": [

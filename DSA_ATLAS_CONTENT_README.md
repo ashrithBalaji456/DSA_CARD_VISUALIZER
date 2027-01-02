@@ -5,7 +5,7 @@
 <br/><br/>
 
 [![Curated DSA Problems](https://img.shields.io/badge/DSA_Play_Cards-121_Problems-0EA5E9?style=for-the-badge&logo=leetcode&logoColor=white)](#4--complete-dsa-problem-library--play-cards-by-category)
-[![Approach Visualizers](https://img.shields.io/badge/Interactive_Play_Card_Views-212_Visualizers-8B5CF6?style=for-the-badge&logo=youtube&logoColor=white)](#2--what-are-play-cards--where-are-they-available)
+[![Approach Visualizers](https://img.shields.io/badge/Interactive_Play_Card_Views-213_Visualizers-8B5CF6?style=for-the-badge&logo=youtube&logoColor=white)](#2--what-are-play-cards--where-are-they-available)
 [![Unified Coding Catalog](https://img.shields.io/badge/Unified_Coding_Items-4,722-10B981?style=for-the-badge&logo=databricks&logoColor=white)](#1--website-services-at-a-glance)
 [![Companies Covered](https://img.shields.io/badge/Companies_%26_Sheets-693-F59E0B?style=for-the-badge&logo=glassdoor&logoColor=white)](#7--company-prep-directory-693-companies--sheets)
 [![Infosys Prep](https://img.shields.io/badge/Infosys_Bank-649_Questions-06B6D4?style=for-the-badge&logo=infosys&logoColor=white)](#6--infosys-prep-hub--6th-december-3d-exam-pack)
@@ -24,7 +24,7 @@
 | Section | What You'll Find Inside |
 | :--- | :--- |
 | [**1. Website Services Overview**](#-1-website-services-at-a-glance) | All 10 learning hubs, interactive sandbox, progress tracking & search tools |
-| [**2. Play Cards Coverage Map**](#-2-what-are-play-cards--where-are-they-available) | Exact breakdown of all **212** interactive Play Card visualizers across DSA, Companies & Infosys |
+| [**2. Play Cards Coverage Map**](#-2-what-are-play-cards--where-are-they-available) | Exact breakdown of all **213** interactive Play Card visualizers across DSA, Companies & Infosys |
 | [**3. Category Distribution**](#-3-category-coverage-summary) | All **22 unified coding topics** & **121 curated Play Card problems** at a glance |
 | [**4. All 121 DSA Problems by Category**](#-4-complete-dsa-problem-library--play-cards-by-category) | Every single problem in category-separated tables with Difficulty, Play Cards, Patterns & Complexities |
 | [**5. Live Java Code Sandbox**](#-5-live-java-code-sandbox--bug-debugger) | Trace your own Java code (Java 8–22), **11 ready presets**, memory & recursion tree visualizers |
@@ -44,7 +44,7 @@
 
 ```mermaid
 flowchart LR
-    A["🧭 DSA Atlas Hub"] --> B["🎬 121 DSA Problems<br/>207 Play Card Views"]
+    A["🧭 DSA Atlas Hub"] --> B["🎬 121 DSA Problems<br/>208 Play Card Views"]
     A --> C["💼 Infosys Prep<br/>649 Qs + 30-Day Plan + 5 Dec 6 3D Cards"]
     A --> D["🏢 Company Prep<br/>693 Companies/Sheets • 3,883 Unique Qs"]
     A --> E["🧪 OA Code Bank<br/>223 Solutions • 38 Companies"]
@@ -59,7 +59,7 @@ flowchart LR
 | Service / Section | What It Offers Learners | Scale & Highlights |
 | :--- | :--- | :--- |
 | **🏠 Dashboard & Latest Additions** | Quick-launch hub featuring recently added visualizers, solve streaks, and direct jumps to every study track | Live recent drops feed sorted by date |
-| **📚 DSA Problem Library** | Hand-crafted problem cards with input/output specs, official & edge-case examples, step-by-step memory snapshots, key observations, common pitfalls & related problems | **121 Problems** • **207 Approach Visualizers** |
+| **📚 DSA Problem Library** | Hand-crafted problem cards with input/output specs, official & edge-case examples, step-by-step memory snapshots, key observations, common pitfalls & related problems | **121 Problems** • **208 Approach Visualizers** |
 | **🎬 Interactive Play Cards** | Dedicated animated HTML visualizers embedded directly in problems with step-by-step controls, variable states, pointers & multi-approach comparison tabs | **100% Play Card coverage** across all **121** DSA problems + **5** Infosys Dec 6 3D cards |
 | **⚡ Live Java Code Sandbox** | Paste any Java code or method (Java 8, 11, 17, 21, 22 auto-detected), step forward/backward line-by-line, inspect live Call Stack & Heap objects, Recursion Trees & Runtime Crashes | **11 Ready Presets** + Custom Input Args + Audio/Haptic Step Feedback |
 | **💼 Infosys Prep Hub** | Real campus & off-campus question bank filterable by **SP**, **DSE**, **System Engineer**, and **Power Programmer** roles, exam years & frequency citations | **649 Questions** • **1,246 Citations** • **30-Day Plan** • **5 Dec 6 3D Cards** |
@@ -83,7 +83,7 @@ flowchart LR
 
 | Platform Section | Questions Covered | Play Card Availability | Play Card Details |
 | :--- | :---: | :---: | :--- |
-| **DSA Problem Library** | **121** | ✅ **100% Covered (121/121)** | **207 individual approach Play Cards** (**59 problems** let you switch between multiple animated approaches like Optimal vs. Brute Force!) |
+| **DSA Problem Library** | **121** | ✅ **100% Covered (121/121)** | **208 individual approach Play Cards** (**60 problems** let you switch between multiple animated approaches like Optimal vs. Brute Force!) |
 | **Infosys 6th Dec Exam Archive** | **5** | ✅ **100% Covered (5/5)** | **5 dedicated 3D & interactive animated visualizers** tailored to the 6th December Infosys exam questions |
 | **Company Prep Explorer** | **3,883** | 🎯 **91 Directly Linked Play Cards** | Shows a live **Play Card** badge directly inside Google, Amazon, Meta, Microsoft, NeetCode 150, Blind 75, Final 450 & other company tables |
 | **Infosys Prep Bank** | **649** | 🎯 **103 Directly Linked Play Cards** | High-frequency Infosys questions link straight to interactive Play Cards (plus one-click **"Visualize My Code"** into the Live Java Sandbox) |
@@ -139,7 +139,7 @@ All **121 curated DSA problems** are listed below in **category-separated tables
 
 ### 🧊 Arrays
 
-[![Problems](https://img.shields.io/badge/Problems-46-0EA5E9?style=flat-square)](#) [![Play Cards](https://img.shields.io/badge/Play_Cards-84_Views-10B981?style=flat-square)](#)
+[![Problems](https://img.shields.io/badge/Problems-46-0EA5E9?style=flat-square)](#) [![Play Cards](https://img.shields.io/badge/Play_Cards-85_Views-10B981?style=flat-square)](#)
 
 > *Prefix Sums, Boyer-Moore Voting, Kadane, Permutations, In-Place Partitioning & Multiset Hashing*
 
@@ -165,7 +165,7 @@ All **121 curated DSA problems** are listed below in **category-separated tables
 | `#493` | **Reverse Pairs** | 🔴 Hard | `Arrays` `Sorting` `Two Pointers` | 🎬 Interactive Play Card | Modified Merge Sort (Divide & Conquer with Monotonic Two-Pointer Counting) | `O(n log n)` / `O(n)` |
 | `#325` | **Maximum Size Subarray Sum Equals K** | 🟡 Medium | `Arrays` `Hashing` `Prefix Sum` | 🎬 Interactive Play Card | Prefix Sum with Earliest Index Hash Map | `O(n)` / `O(n)` |
 | `#560` | **Subarray Sum Equals K** | 🟡 Medium | `Arrays` `Hashing` `Prefix Sum` | **2 Play Cards:**<br/>🎬 Prefix Sum + Frequency Hash Map<br/>🎬 Brute Force Subarray Scan | Prefix Sum with Frequency Hash Map | `O(n)` / `O(n)` |
-| `#15` | **3Sum** | 🟡 Medium | `Arrays` `Two Pointers` `Sorting` `Hashing` | 🎬 Approach 1: Brute Force (Sort + 3 Loops + HashSet) | Brute Force Enumeration + Canonical Sorting + HashSet Deduplication | `O(n^3)` / `O(k + log n)` |
+| `#15` | **3Sum** | 🟡 Medium | `Arrays` `Two Pointers` `Sorting` `Hashing` | **2 Play Cards:**<br/>🎬 Approach 2: Sorting + Two Pointers (Optimal)<br/>🎬 Approach 1: Brute Force (Sort + 3 Loops + HashSet) | Sorting + Converging Two Pointers (3-Way Inline Deduplication) | `O(n^2)` / `O(log n)` |
 | `#31` | **Next Permutation** | 🟡 Medium | `Arrays` `Two Pointers` | **2 Play Cards:**<br/>🎬 In-Place Pivot & Suffix Reversal<br/>🎬 In-Place Pivot & Reverse (Java) | Lexicographic Pivot Breakpoint + Suffix Reversal | `O(n)` / `O(1)` |
 | `#75` | **Sort Colors** | 🟡 Medium | `Arrays` `Two Pointers` `Sorting` | **3 Play Cards:**<br/>🎬 Dutch National Flag (1-Pass Q12)<br/>🎬 Two-Pass Counting Sort (Q12)<br/>🎬 Dutch National Flag (Classic) | Dutch National Flag 3-Way Partitioning | `O(n)` / `O(1)` |
 | `#88` | **Merge Sorted Array** | 🟢 Easy | `Arrays` `Two Pointers` `Sorting` | **4 Play Cards:**<br/>🎬 Reverse 3-Pointer In-Place (LC 88)<br/>🎬 Gap Method / Shell Sort (GFG)<br/>🎬 Extra Array Two-Pointer<br/>🎬 In-Place Merge (Classic View) | Reverse Three-Pointer In-Place Traversal | `O(m + n)` / `O(1)` |
@@ -660,6 +660,6 @@ Designed as an **isolated placement readiness workspace** (tracked separately fr
 <div align="center">
 
 ### 🧭 Built for Complete Coding, SQL, Company & Placement Mastery
-**121 DSA Play Card Problems** • **212 Animated Visualizers** • **693 Companies & Sheets** • **649 Infosys Questions** • **29 SQL Modules** • **1,612 Aptitude Questions**
+**121 DSA Play Card Problems** • **213 Animated Visualizers** • **693 Companies & Sheets** • **649 Infosys Questions** • **29 SQL Modules** • **1,612 Aptitude Questions**
 
 </div>

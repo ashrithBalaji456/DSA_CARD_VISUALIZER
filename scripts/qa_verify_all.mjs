@@ -366,13 +366,16 @@ for (const reqVis of [
   'max_vowels_substring_bruteforce_visualizer.html',
   'max_vowels_substring_sliding_window_visualizer.html',
   '3sum_bruteforce_visualizer.html',
+  '3sum_two_pointers_visualizer.html',
 ]) {
   check(`recent visualizer exists: ${reqVis}`, fs.existsSync(path.join(visDir, reqVis)));
 }
 
-// New #15 3Sum (Approach 1: Brute Force) preset oracle checks
-{
-  const visFile = '3sum_bruteforce_visualizer.html';
+// New #15 3Sum (Approach 1: Brute Force & Approach 2: Sorting + Two Pointers) preset oracle checks
+for (const visFile of [
+  '3sum_bruteforce_visualizer.html',
+  '3sum_two_pointers_visualizer.html',
+]) {
   const html = fs.readFileSync(path.join(visDir, visFile), 'utf8');
   const m = html.match(/const PRESETS = (\[[\s\S]*?\n        \]);/);
   const presets = m ? vm.runInNewContext(m[1]) : [];
