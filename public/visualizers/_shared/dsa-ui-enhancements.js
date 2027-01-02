@@ -850,7 +850,7 @@
     window.__dsaCodeCenterActive = true;
 
     const ACTIVE_SELECTOR = '.code-line.active-line, .code-line.code-active, .code-line.border-l-4, #editor .line.on';
-    if (typeof MutationObserver === 'undefined') return;
+    if (typeof MutationObserver === 'undefined' || typeof document.querySelector !== 'function' || typeof document.querySelectorAll !== 'function') return;
     const reqRaf = typeof requestAnimationFrame === 'function'
       ? requestAnimationFrame.bind(window)
       : (cb) => setTimeout(cb, 16);
@@ -861,6 +861,70 @@
     const lastScrollAt = new WeakMap();
     let rafId = 0;
     let rafPending = false;
+    let observedHeader = null;
+    let headerRo = null;
+
+    function getStickyHeaderBottom() {
+      const header = document.querySelector('header');
+      if (!header) return 0;
+      const cs = window.getComputedStyle(header);
+      if (cs.position !== 'sticky' && cs.position !== 'fixed') return 0;
+      const topPx = parseFloat(cs.top) || 0;
+      return Math.max(0, Math.round(topPx + header.offsetHeight));
+    }
+
+    // Keep right-column code cards fitted to the visible viewport (sticky) on desktop
+    // so long code scrolls cleanly inside the card instead of stretching below the screen.
+    function fitCodeCardToViewport() {
+      const isDesktop = window.innerWidth >= 1280;
+      const headerBottom = getStickyHeaderBottom();
+      const stickyTop = headerBottom > 0 ? headerBottom + 12 : 16;
+      const availCardH = Math.max(260, window.innerHeight - stickyTop - 18);
+
+      const asides = document.querySelectorAll('aside');
+      for (let i = 0; i < asides.length; i++) {
+        const aside = asides[i];
+        const codeEl = aside.querySelector('#codeContainer, .code-scroll, #editor');
+        if (!codeEl) continue;
+
+        const isAbsMatched = aside.classList.contains('xl:absolute') || aside.dataset.dsaStickyCode === '1';
+        if (!isAbsMatched) continue;
+        aside.dataset.dsaStickyCode = '1';
+
+        if (!isDesktop) {
+          aside.style.position = '';
+          aside.style.top = '';
+          aside.style.right = '';
+          aside.style.bottom = '';
+          aside.style.left = '';
+          aside.style.height = '';
+          aside.style.maxHeight = '';
+          codeEl.style.maxHeight = '';
+          continue;
+        }
+
+        aside.style.position = 'sticky';
+        aside.style.top = stickyTop + 'px';
+        aside.style.right = 'auto';
+        aside.style.bottom = 'auto';
+        aside.style.left = 'auto';
+        aside.style.height = 'auto';
+        aside.style.maxHeight = availCardH + 'px';
+
+        // Measure sibling chrome inside the card (title bar + narration footer)
+        let chromeH = 0;
+        for (let c = 0; c < aside.children.length; c++) {
+          const ch = aside.children[c];
+          if (ch !== codeEl && !ch.contains(codeEl)) {
+            chromeH += ch.offsetHeight || 0;
+          }
+        }
+        codeEl.style.overflowY = 'auto';
+        codeEl.style.flex = '1 1 auto';
+        codeEl.style.minHeight = '0';
+        codeEl.style.maxHeight = Math.max(180, availCardH - chromeH) + 'px';
+      }
+    }
 
     function findScrollableCodeContainer(lineEl) {
       let cur = lineEl.parentElement;
@@ -887,9 +951,11 @@
     }
 
     function centerActiveLines(forceImmediate) {
+      fitCodeCardToViewport();
       const actives = document.querySelectorAll(ACTIVE_SELECTOR);
       if (!actives.length) return;
       const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      const headerBottom = getStickyHeaderBottom();
 
       for (let i = 0; i < actives.length; i++) {
         const lineEl = actives[i];
@@ -905,8 +971,13 @@
         if (!lineRect.height || !contRect.height) continue;
 
         const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+        // Center within the portion of the code card that is actually visible on screen
+        const visTop = Math.max(contRect.top, headerBottom);
+        const visBottom = Math.min(contRect.bottom, window.innerHeight || contRect.bottom);
+        const desiredCenter = (visBottom - visTop > 80)
+          ? ((visTop + visBottom) / 2) - contRect.top
+          : (contRect.height / 2);
         const lineCenterInView = (lineRect.top - contRect.top) + (lineRect.height / 2);
-        const desiredCenter = contRect.height / 2;
         const delta = lineCenterInView - desiredCenter;
         const targetTop = Math.max(0, Math.min(maxScroll, container.scrollTop + delta));
 
@@ -962,6 +1033,18 @@
         attributes: true,
         attributeFilter: ['class']
       });
+      if (typeof ResizeObserver !== 'undefined') {
+        const header = document.querySelector('header');
+        if (header && header !== observedHeader) {
+          observedHeader = header;
+          headerRo = new ResizeObserver(() => {
+            fitCodeCardToViewport();
+            scheduleCenter();
+          });
+          headerRo.observe(header);
+        }
+      }
+      fitCodeCardToViewport();
       reqRaf(() => centerActiveLines(true));
     };
 
