@@ -595,7 +595,82 @@
     });
   }
 
-  // --- 4. Persistent Global Full Screen Toggle (all standalone visualizers) ---
+  // --- 4. Persistent Global Full Screen Toggle & Consistent Header Back Button ---
+  function createBackElement(closeHandler) {
+    const a = document.createElement('a');
+    a.id = 'dsa-header-back-btn';
+    a.href = '/';
+    a.title = 'Return to DSA Atlas Library';
+    a.setAttribute('aria-label', 'Return to DSA Atlas Library');
+    a.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor" style="width:14px;height:14px;color:#38bdf8;flex-shrink:0;"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd"/></svg><span>Back</span>';
+    a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;border:1px solid rgba(186,230,253,0.24);background:linear-gradient(165deg,rgba(255,255,255,0.12),rgba(15,23,42,0.68));color:#f1f5f9;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:12px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;flex-shrink:0;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 12px rgba(2,6,23,0.34),inset 0 1px 0 rgba(255,255,255,0.2);transition:border-color 0.16s ease,background 0.16s ease,transform 0.14s ease;';
+    a.addEventListener('mouseenter', () => {
+      a.style.borderColor = 'rgba(56,189,248,0.65)';
+      a.style.transform = 'translateY(-1px)';
+    });
+    a.addEventListener('mouseleave', () => {
+      a.style.borderColor = 'rgba(186,230,253,0.24)';
+      a.style.transform = '';
+    });
+    if (closeHandler) {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeHandler();
+      });
+    }
+    return a;
+  }
+
+  function ensureHeaderBackButton(closeHandler) {
+    if (typeof document.querySelector !== 'function') return false;
+    if (document.getElementById('dsa-header-back-btn')) return true;
+    const hasBuiltInBack = !!document.querySelector('a[href="/"], a[href="/index.html"], a[href="../"], a[href="../index.html"], a[title*="Return to DSA Atlas"]');
+    if (hasBuiltInBack) return true;
+
+    const header = document.querySelector('header');
+    if (!header) return false;
+
+    const btn = createBackElement(closeHandler);
+    // Prefer inserting at the far left of the header title row so it matches native layout
+    const titleRow = header.querySelector('.flex.items-center.gap-3, .flex.items-center.gap-2\\.5, .flex.items-center.gap-2') || header.firstElementChild;
+    if (titleRow && titleRow.parentNode) {
+      titleRow.insertBefore(btn, titleRow.firstChild);
+    } else {
+      header.insertBefore(btn, header.firstChild);
+    }
+    // Remove bottom-left fallback pill if it existed
+    const oldPill = document.getElementById('dsa-iframe-back-btn');
+    if (oldPill) oldPill.remove();
+    return true;
+  }
+
+  function initBalancedLayoutSpacing() {
+    if (typeof document.querySelector !== 'function' || !document.body) return;
+    const wrapper = document.querySelector('body > div.mx-auto, body > div[class*="max-w-"]');
+    if (!wrapper) return;
+    const apply = () => {
+      const w = window.innerWidth || 0;
+      if (w >= 1024) {
+        wrapper.style.maxWidth = 'min(1760px, calc(100% - 64px))';
+        wrapper.style.width = '100%';
+        wrapper.style.marginLeft = 'auto';
+        wrapper.style.marginRight = 'auto';
+        wrapper.style.paddingLeft = '0px';
+        wrapper.style.paddingRight = '0px';
+      } else {
+        wrapper.style.maxWidth = '';
+        wrapper.style.width = '';
+        wrapper.style.marginLeft = '';
+        wrapper.style.marginRight = '';
+        wrapper.style.paddingLeft = '';
+        wrapper.style.paddingRight = '';
+      }
+    };
+    apply();
+    window.addEventListener('resize', apply);
+  }
+
   function initIframeBackBridge() {
     if (window.self === window.top) return;
 
@@ -631,11 +706,10 @@
       }
     }, true);
 
-    // If a visualizer has no built-in Back link, provide a compact floating Back pill
-    const ensureBackPill = () => {
+    // Put Back cleanly in the top <header> toolbar; fall back to bottom-left pill only if no <header> exists
+    const ensureBackControl = () => {
+      if (ensureHeaderBackButton(closeParentVisualizer)) return;
       if (document.getElementById('dsa-iframe-back-btn')) return;
-      const hasBuiltInBack = !!document.querySelector('a[href="/"], a[href="/index.html"], a[href="../"], a[href="../index.html"], a[title*="Return to DSA Atlas"]');
-      if (hasBuiltInBack) return;
 
       const btn = document.createElement('button');
       btn.id = 'dsa-iframe-back-btn';
@@ -649,9 +723,9 @@
     };
 
     if (document.body) {
-      ensureBackPill();
+      ensureBackControl();
     } else {
-      document.addEventListener('DOMContentLoaded', ensureBackPill);
+      document.addEventListener('DOMContentLoaded', ensureBackControl);
     }
   }
 
@@ -840,8 +914,14 @@
 
   if (document.body) {
     initStandaloneFullscreenButton();
+    ensureHeaderBackButton(null);
+    initBalancedLayoutSpacing();
   } else {
-    document.addEventListener('DOMContentLoaded', initStandaloneFullscreenButton);
+    document.addEventListener('DOMContentLoaded', () => {
+      initStandaloneFullscreenButton();
+      ensureHeaderBackButton(null);
+      initBalancedLayoutSpacing();
+    });
   }
 
   // --- 5. Universal Auto-Center Active Code Line (all 218 standalone visualizers) ---
@@ -879,7 +959,6 @@
       const isDesktop = window.innerWidth >= 1280;
       const headerBottom = getStickyHeaderBottom();
       const stickyTop = headerBottom > 0 ? headerBottom + 12 : 16;
-      const availCardH = Math.max(260, window.innerHeight - stickyTop - 18);
 
       const asides = document.querySelectorAll('aside');
       for (let i = 0; i < asides.length; i++) {
@@ -900,6 +979,7 @@
           aside.style.height = '';
           aside.style.maxHeight = '';
           codeEl.style.maxHeight = '';
+          codeEl.style.paddingBottom = '';
           continue;
         }
 
@@ -909,10 +989,17 @@
         aside.style.bottom = 'auto';
         aside.style.left = 'auto';
         aside.style.height = 'auto';
+
+        // Account for test-case bar sitting above <main> when at scrollY = 0 so the footer & last line stay inside 100vh!
+        const aRectTop = (typeof aside.getBoundingClientRect === 'function')
+          ? Math.round(aside.getBoundingClientRect().top)
+          : stickyTop;
+        const effectiveTop = Math.max(stickyTop, Math.min(aRectTop, Math.max(stickyTop, window.innerHeight - 320)));
+        const availCardH = Math.max(280, window.innerHeight - effectiveTop - 20);
         aside.style.maxHeight = availCardH + 'px';
 
-        // Measure sibling chrome inside the card (title bar + narration footer)
-        let chromeH = 0;
+        // Measure sibling chrome inside the card (title bar + narration footer) + 6px border/rounding safety margin
+        let chromeH = 6;
         for (let c = 0; c < aside.children.length; c++) {
           const ch = aside.children[c];
           if (ch !== codeEl && !ch.contains(codeEl)) {
@@ -922,6 +1009,7 @@
         codeEl.style.overflowY = 'auto';
         codeEl.style.flex = '1 1 auto';
         codeEl.style.minHeight = '0';
+        codeEl.style.paddingBottom = '12px';
         codeEl.style.maxHeight = Math.max(180, availCardH - chromeH) + 'px';
       }
     }
@@ -1063,6 +1151,17 @@
         centerActiveLines(true);
       });
     });
+
+    // Smoothly expand/adjust sticky code card height as user scrolls past the test-case bar
+    let scrollFitPending = false;
+    window.addEventListener('scroll', () => {
+      if (scrollFitPending) return;
+      scrollFitPending = true;
+      reqRaf(() => {
+        scrollFitPending = false;
+        fitCodeCardToViewport();
+      });
+    }, { passive: true });
   }
 
   initAutoCenterCodeLine();
